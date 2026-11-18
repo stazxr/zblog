@@ -178,7 +178,7 @@
             <span v-else />
           </template>
         </el-table-column>
-        <el-table-column prop="publishTime" label="最新发布时间" width="160" align="center" />
+        <el-table-column prop="publishTime" label="发布时间" width="160" align="center" />
         <el-table-column prop="updateTime" label="更新时间" width="160" align="center" />
         <div slot="empty">
           <muses-empty />

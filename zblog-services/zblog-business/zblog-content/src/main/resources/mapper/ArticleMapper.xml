@@ -138,6 +138,7 @@
             <choose>
                 <!-- 已发布：使用正式发布版本的数据 -->
                 <when test='query.tagStatus == "1"'>
+                    av.ID AS VERSION_ID,
                     av.TITLE,
                     av.SUMMARY,
                     av.ARTICLE_TYPE,
