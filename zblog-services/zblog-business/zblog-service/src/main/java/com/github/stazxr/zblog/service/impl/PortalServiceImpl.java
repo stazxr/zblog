@@ -211,16 +211,6 @@
 //    }
 //
 //    /**
-//     * 查询首页轮播的说说列表
-//     *
-//     * @return TalkList
-//     */
-//    @Override
-//    public List<TalkVo> queryBoardTalkList() {
-//        return talkMapper.queryBoardTalkList();
-//    }
-//
-//    /**
 //     * 分页查询前台文章列表
 //     *
 //     * @param queryDto 查询参数

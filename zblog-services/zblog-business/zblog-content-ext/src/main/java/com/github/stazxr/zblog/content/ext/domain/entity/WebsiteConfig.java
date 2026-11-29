@@ -78,7 +78,7 @@ public class WebsiteConfig implements Serializable {
     private String websiteAuthorAvatar;
 
     /**
-     * 网站创建日期
+     * 网站公告
      */
     private String websiteNotice;
 

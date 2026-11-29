@@ -23,10 +23,10 @@ public class ArticleDraftDto implements Serializable {
     private static final long serialVersionUID = 617741227587335536L;
 
     /**
-     * 文章ID
+     * 文章id
      */
     @NotNull(message = "{TECH_PARAM_MISS}")
-    @ApiModelProperty(value = "文章ID")
+    @ApiModelProperty(value = "文章id")
     private Long id;
 
     /**

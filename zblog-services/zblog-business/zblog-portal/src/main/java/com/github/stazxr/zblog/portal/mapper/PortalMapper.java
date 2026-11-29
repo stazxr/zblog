@@ -2,7 +2,9 @@ package com.github.stazxr.zblog.portal.mapper;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.stazxr.zblog.portal.domain.dto.query.PortalArticleQueryDto;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalCommentQueryDto;
+import com.github.stazxr.zblog.portal.domain.vo.PortalArticleVo;
 import com.github.stazxr.zblog.portal.domain.vo.PortalCommentVo;
 import org.apache.ibatis.annotations.Param;
 
@@ -46,4 +48,13 @@ public interface PortalMapper {
      * @return PortalCommentVo
      */
     PortalCommentVo selectCommentById(@Param("commentId") Long commentId);
+
+    /**
+     * 查询前台文章列表
+     *
+     * @param page     分页参数
+     * @param queryDto 查询参数
+     * @return IPage<PortalArticleVo>
+     */
+    IPage<PortalArticleVo> selectArticleList(@Param("page") Page<PortalArticleVo> page, @Param("query") PortalArticleQueryDto queryDto);
 }

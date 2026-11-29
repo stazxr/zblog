@@ -85,4 +85,48 @@
         LEFT JOIN visitor_profile v2 ON v2.VISITOR_ID = c.REPLY_VISITOR_ID
         WHERE c.ID = #{commentId}
     </select>
+
+    <select id="selectArticleList" resultType="com.github.stazxr.zblog.portal.domain.vo.PortalArticleVo">
+        SELECT
+            a.ID,
+            av.ID AS VERSION_ID,
+            av.SLUG,
+            av.TITLE,
+            av.SUMMARY,
+            av.ARTICLE_TYPE,
+            av.ARTICLE_PERM,
+            av.COMMENT_FLAG,
+            av.WORDS_COUNT,
+            av.COVER_IMAGE_TYPE,
+            av.VERSION,
+            a.CREATE_TIME,
+            av.PUBLISH_TIME,
+            a.VIEW_COUNT,
+            a.LIKE_COUNT,
+            a.COMMENT_COUNT,
+            a.FAVORITE_COUNT,
+            a.AUTHOR_ID,
+            u.NICKNAME AS AUTHOR_NAME,
+            c.NAME AS CATEGORY_NAME
+        FROM article a
+        INNER JOIN article_version av ON av.ARTICLE_ID = a.ID AND av.VERSION = a.VERSION
+        LEFT JOIN category c ON c.ID = av.CATEGORY_ID
+        LEFT JOIN user u ON u.ID = a.AUTHOR_ID
+        WHERE a.DELETE_FLAG = 0 AND (av.ARTICLE_PERM NOT IN (2, 3)
+            <if test="query.authorId != null">
+                OR (av.ARTICLE_PERM = 2)
+                OR (av.ARTICLE_PERM = 3 AND a.AUTHOR_ID = #{query.authorId})
+            </if>
+        )
+        <if test="query.categoryId != null">
+            AND av.CATEGORY_ID = #{query.categoryId}
+        </if>
+        <if test="query.tagId != null">
+            AND EXISTS (
+                SELECT 1 FROM article_version_tag_relation avtr
+                WHERE avtr.ARTICLE_VERSION_ID = av.ID AND avtr.TAG_ID = #{query.tagId}
+            )
+        </if>
+        ORDER BY av.PUBLISH_TIME DESC
+    </select>
 </mapper>

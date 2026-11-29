@@ -23,7 +23,7 @@ public class ArticleView extends BaseEntity {
     private Long id;
 
     /**
-     * 文章ID
+     * 文章id
      */
     private Long articleId;
 

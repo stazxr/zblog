@@ -37,65 +37,6 @@
 //public class PortalController {
 //    private final PortalService portalService;
 //    /**
-//     * 分页查询前台文章列表
-//     *
-//     * @param queryDto 查询参数
-//     * @return ArticleList
-//     */
-//    @GetMapping("/queryArticleList")
-//    @ApiOperation(value = "分页查询前台文章列表")
-//    @ApiVersion(group = { BaseConst.ApiVersion.V_4_0_0 })
-//    @Router(name = "分页查询前台文章列表", code = "queryWebArticleList", level = RouterLevel.OPEN)
-//    public Result queryArticleList(ArticleQueryDto queryDto) {
-//        return Result.success().data(portalService.queryArticleList(queryDto));
-//    }
-//
-//    /**
-//     * 查询前台文章详情
-//     *
-//     * @param articleId 文章ID
-//     * @return ArticleVo
-//     */
-//    @GetMapping("/queryArticleDetail")
-//    @ApiOperation(value = "查询前台文章详情")
-//    @ApiImplicitParams({
-//        @ApiImplicitParam(name = "articleId", value = "文章id", dataTypeClass = Long.class)
-//    })
-//    @ApiVersion(group = { BaseConst.ApiVersion.V_4_0_0 })
-//    @Router(name = "查询前台文章详情", code = "queryWebArticleDetail", level = RouterLevel.OPEN)
-//    public Result queryArticleDetail(@RequestParam(required = false) Long articleId) {
-//        return Result.success().data(portalService.queryArticleDetail(articleId));
-//    }
-//
-//    /**
-//     * 前台登录
-//     *
-//     * @param request    请求信息
-//     * @param loginDto   登录信息
-//     * @return User
-//     */
-//    @PostMapping(value = "/webLogin")
-//    @ApiOperation(value = "前台登录")
-//    @ApiVersion(group = { BaseConst.ApiVersion.V_4_0_0 })
-//    @Router(name = "前台登录", code = "webLogin", level = RouterLevel.OPEN)
-//    public Result webLogin(HttpServletRequest request, @RequestBody UserLoginDto loginDto) {
-//        return Result.success().data(portalService.webLogin(request, loginDto));
-//    }
-//
-//    /**
-//     * 查询首页轮播的说说列表
-//     *
-//     * @return TalkList
-//     */
-//    @GetMapping("/queryBoardTalkList")
-//    @ApiOperation(value = "查询首页轮播的说说列表")
-//    @ApiVersion(group = { BaseConst.ApiVersion.V_4_0_0 })
-//    @Router(name = "查询首页轮播的说说列表", code = "queryWebBoardTalkList", level = RouterLevel.OPEN)
-//    public Result queryBoardTalkList() {
-//        return Result.success().data(portalService.queryBoardTalkList());
-//    }
-//
-//    /**
 //     * 获取标签云数据
 //     *
 //     * @return CloudTagVos
@@ -192,41 +133,6 @@
 //    public Result likeTalk(HttpServletRequest request, @RequestBody TalkLikeDto talkDto) {
 //        portalService.likeTalk(request, talkDto);
 //        return Result.success();
-//    }
-//
-//    /**
-//     * 点赞文章
-//     *
-//     * @param request    请求信息
-//     * @param articleDto 文章信息
-//     * @return Result
-//     */
-//    @FormResubmitCheck
-//    @PostMapping(value = "/likeArticle")
-//    @ApiOperation(value = "点赞文章")
-//    @ApiVersion(group = { BaseConst.ApiVersion.V_4_0_0 })
-//    @Router(name = "点赞文章", code = "likeArticle", level = RouterLevel.OPEN)
-//    public Result likeArticle(HttpServletRequest request, @RequestBody ArticleLikeDto articleDto) {
-//        portalService.likeArticle(request, articleDto);
-//        return Result.success();
-//    }
-//
-//    /**
-//     * 浏览文章
-//     *
-//     * @param request   请求信息
-//     * @param articleId 文章id
-//     * @return Result
-//     */
-//    @PostMapping(value = "/viewArticle")
-//    @ApiOperation(value = "浏览文章")
-//    @ApiImplicitParams({
-//        @ApiImplicitParam(name = "articleId", value = "文章id", required = true, dataTypeClass = Long.class)
-//    })
-//    @ApiVersion(group = { BaseConst.ApiVersion.V_4_0_0 })
-//    @Router(name = "浏览文章", code = "viewArticle", level = RouterLevel.OPEN)
-//    public Result viewArticle(HttpServletRequest request, @RequestParam Long articleId) {
-//        return portalService.viewArticle(request, articleId) ? Result.success() : Result.failure();
 //    }
 //
 //    /**

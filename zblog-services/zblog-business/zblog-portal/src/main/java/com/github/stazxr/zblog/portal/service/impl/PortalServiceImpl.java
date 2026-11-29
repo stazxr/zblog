@@ -21,11 +21,14 @@ import com.github.stazxr.zblog.base.mapper.FileMapper;
 import com.github.stazxr.zblog.base.mapper.FileRelationMapper;
 import com.github.stazxr.zblog.base.util.Constants;
 import com.github.stazxr.zblog.content.domain.enums.ServiceUploadBusinessType;
+import com.github.stazxr.zblog.content.domain.vo.ArticleCoverImageVo;
+import com.github.stazxr.zblog.content.domain.vo.ArticleTagNameVo;
 import com.github.stazxr.zblog.content.ext.domain.entity.*;
 import com.github.stazxr.zblog.content.ext.domain.enums.*;
 import com.github.stazxr.zblog.content.ext.domain.error.FriendLinkErrorCode;
 import com.github.stazxr.zblog.content.ext.domain.vo.*;
 import com.github.stazxr.zblog.content.ext.mapper.*;
+import com.github.stazxr.zblog.content.mapper.ArticleVersionMapper;
 import com.github.stazxr.zblog.core.base.BaseErrorCode;
 import com.github.stazxr.zblog.portal.domain.bo.SaveCommentResBo;
 import com.github.stazxr.zblog.portal.domain.bo.UserBaseInfo;
@@ -34,8 +37,10 @@ import com.github.stazxr.zblog.portal.domain.bo.WebLoginUser;
 import com.github.stazxr.zblog.portal.domain.dto.ApplyFriendLinkDto;
 import com.github.stazxr.zblog.portal.domain.dto.BarrageMessageDto;
 import com.github.stazxr.zblog.portal.domain.dto.CommentDto;
+import com.github.stazxr.zblog.portal.domain.dto.query.PortalArticleQueryDto;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalCommentQueryDto;
 import com.github.stazxr.zblog.portal.domain.error.PortalErrorCode;
+import com.github.stazxr.zblog.portal.domain.vo.PortalArticleVo;
 import com.github.stazxr.zblog.portal.domain.vo.PortalCommentVo;
 import com.github.stazxr.zblog.portal.mapper.PortalMapper;
 import com.github.stazxr.zblog.portal.publisher.BarrageMessagePublisher;
@@ -111,6 +116,8 @@ public class PortalServiceImpl implements PortalService {
     private final CommentLikeMapper commentLikeMapper;
 
     private final CommentObjectService commentObjectService;
+
+    private final ArticleVersionMapper articleVersionMapper;
 
     private final FileMapper fileMapper;
 
@@ -513,8 +520,7 @@ public class PortalServiceImpl implements PortalService {
 
         // 分页查询
         queryDto.checkPage();
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<PortalCommentVo> page =
-                new Page<>(queryDto.getPage(), queryDto.getPageSize());
+        Page<PortalCommentVo> page = new Page<>(queryDto.getPage(), queryDto.getPageSize());
         return portalMapper.selectCommentList(page, queryDto);
     }
 
@@ -537,8 +543,7 @@ public class PortalServiceImpl implements PortalService {
 
         // 分页查询
         queryDto.checkPage();
-        com.baomidou.mybatisplus.extension.plugins.pagination.Page<PortalCommentVo> page =
-                new Page<>(queryDto.getPage(), queryDto.getPageSize());
+        Page<PortalCommentVo> page = new Page<>(queryDto.getPage(), queryDto.getPageSize());
         return portalMapper.selectReplyCommentList(page, queryDto);
     }
 
@@ -781,6 +786,50 @@ public class PortalServiceImpl implements PortalService {
         }
     }
 
+    /**
+     * 查询前台文章列表
+     *
+     * @param queryDto 查询参数
+     * @return IPage<PortalArticleVo>
+     */
+    @Override
+    public IPage<PortalArticleVo> queryArticleList(PortalArticleQueryDto queryDto) {
+        // 设置用户信息
+        if (SecurityUtils.isAuthenticated()) {
+            queryDto.setAuthorId(SecurityUtils.getLoginId());
+        }
+
+        // 分页查询
+        queryDto.checkPage();
+        Page<PortalArticleVo> page = new Page<>(queryDto.getPage(), queryDto.getPageSize());
+        IPage<PortalArticleVo> articlePageList = portalMapper.selectArticleList(page, queryDto);
+
+        // 当前页文章 ID
+        List<PortalArticleVo> records = articlePageList.getRecords();
+        List<Long> articleVersionIds = records.stream().map(PortalArticleVo::getVersionId).collect(Collectors.toList());
+        if (!articleVersionIds.isEmpty()) {
+            // 批量查询标签
+            List<ArticleTagNameVo> tagRows = articleVersionMapper.selectArticleTagNamesByArticleVersionIds(articleVersionIds);
+            Map<Long, List<String>> tagMap = tagRows.stream().collect(Collectors.groupingBy(
+                ArticleTagNameVo::getArticleId, Collectors.mapping(ArticleTagNameVo::getTagName, Collectors.toList())
+            ));
+
+            // 批量查询封面
+            List<ArticleCoverImageVo> imageRows = articleVersionMapper.selectArticleCoverImagesByArticleVersionIds(articleVersionIds);
+            Map<Long, List<String>> imageMap = imageRows.stream().collect(Collectors.groupingBy(
+                ArticleCoverImageVo::getArticleId, Collectors.mapping(ArticleCoverImageVo::getCoverImage, Collectors.toList())
+            ));
+
+            // 回填文章标签和封面
+            for (PortalArticleVo articleVo : records) {
+                articleVo.setTagNames(tagMap.getOrDefault(articleVo.getVersionId(), Collections.emptyList()));
+                articleVo.setCoverImageList(imageMap.getOrDefault(articleVo.getVersionId(), Collections.emptyList()));
+            }
+        }
+
+        return articlePageList;
+    }
+
     // 评论审核
     private AuditResult auditComment(Long commentId, String content, Long userId, String visitorId) {
         AuditContext auditContext = new AuditContext(content, AuditScene.COMMENT);
@@ -866,7 +915,7 @@ public class PortalServiceImpl implements PortalService {
         message.setIpRegion(IpRegionUtils.getRegion(ip));
         message.setUserAgent(userAgent);
         message.setDeviceId(buildDeviceId(ip, userAgent));
-        message.setColor("#FFFFFF"); // TODO 弹幕颜色待配置化
+        message.setColor("#FFFFFF");
         message.setCreateTime(now);
         return message;
     }
@@ -993,22 +1042,4 @@ public class PortalServiceImpl implements PortalService {
         }
         return false;
     }
-
-//    private List<Long> extractCommentImageIds(String content) {
-//        List<Long> imageIds = new ArrayList<>();
-//        Matcher matcher = IMAGE_PATTERN.matcher(content);
-//        while (matcher.find()) {
-//            imageIds.add(Long.valueOf(matcher.group(1)));
-//        }
-//        return imageIds;
-//    }
-//
-//    private List<Long> extractCommentEmojis(String content) {
-//        List<Long> imageIds = new ArrayList<>();
-//        Matcher matcher = IMAGE_PATTERN.matcher(content);
-//        while (matcher.find()) {
-//            imageIds.add(Long.valueOf(matcher.group(1)));
-//        }
-//        return imageIds;
-//    }
 }

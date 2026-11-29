@@ -1,3 +1,5 @@
+import dayjs from 'dayjs'
+
 /**
  * 格式化相对时间
  *
@@ -87,4 +89,24 @@ function formatDate(date) {
   const day = String(date.getDate()).padStart(2, '0')
 
   return `${year}-${month}-${day}`
+}
+
+/**
+ * 获取年份
+ *
+ * @param {string|Date|number} value 日期
+ * @returns {string} 年份
+ */
+export function formatYear(value) {
+  return value ? dayjs(value).format('YYYY') : ''
+}
+
+/**
+ * 获取时分秒
+ *
+ * @param {string|Date|number} value 日期
+ * @returns {string} 时分秒
+ */
+export function formatHour(value) {
+  return value ? dayjs(value).format('HH:mm:ss') : ''
 }

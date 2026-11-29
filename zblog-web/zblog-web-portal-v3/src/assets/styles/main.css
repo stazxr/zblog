@@ -1,0 +1,17 @@
+/**
+ * 全局样式入口
+ */
+
+/* 全局变量 */
+@import "./variable.css";
+
+/* 全局样式 */
+@import "./index.css";
+
+/* 全局动画 */
+@import "./animation.css";
+
+/* 页面样式 */
+@import "./pages/home.css";
+@import "./pages/footer.css";
+@import './pages/legal.css';

@@ -1,0 +1,758 @@
+/* =========================================================
+ * Header
+ * ======================================================= */
+
+/* =========================
+   基础结构
+   ========================= */
+
+.site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--z-index-header, 20);
+
+  width: 100%;
+  height: var(--header-height, 60px);
+
+  color: #fff;
+
+  background: linear-gradient(
+    180deg,
+    rgba(10, 35, 43, 0.32),
+    transparent
+  );
+
+  border: none;
+  box-shadow: none;
+
+  transition:
+    transform 0.28s ease,
+    background 0.28s ease,
+    color 0.28s ease,
+    box-shadow 0.28s ease;
+
+  will-change: transform;
+}
+
+/* 滚动后固定在顶部 */
+.site-header--floating {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+/* 向下滚动隐藏 */
+.site-header--hidden {
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
+/* =========================
+   滚动后的玻璃效果
+   ========================= */
+
+.v-theme--light .site-header--scrolled {
+  color: var(--theme-text, #263238);
+
+  background: rgba(255, 255, 255, 0.30);
+
+  border: none;
+  box-shadow: 0 4px 18px rgba(35, 55, 60, 0.035);
+
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+}
+
+.v-theme--dark .site-header--scrolled {
+  color: var(--theme-text, #e7edef);
+
+  background: rgba(18, 26, 32, 0.30);
+
+  border: none;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+
+/* =========================
+   Header Inner
+   ========================= */
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  max-width: 1500px;
+  height: 100%;
+  min-height: 0;
+
+  margin: 0 auto;
+  padding: 0 34px;
+}
+
+/* =========================
+   Logo
+   ========================= */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  flex-shrink: 0;
+
+  color: inherit;
+  text-decoration: none;
+
+  transition: opacity var(--transition-fast);
+}
+
+.brand:hover {
+  opacity: 0.85;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+
+  width: 34px;
+  height: 34px;
+
+  border: 1px solid currentColor;
+  border-radius: 11px;
+
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.brand-mark .v-icon {
+  font-size: 20px;
+}
+
+.brand-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-info strong {
+  display: block;
+
+  font-size: 16px;
+  line-height: 1.2;
+  letter-spacing: 2px;
+}
+
+.brand-info small {
+  display: block;
+
+  margin-top: 2px;
+
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: 1.5px;
+
+  opacity: 0.8;
+}
+
+/* =========================
+   Desktop Navigation
+   ========================= */
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 26px;
+
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* 一级菜单：有二级菜单 */
+.desktop-nav-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px 0;
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: inherit;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  opacity: 0.92;
+  cursor: pointer;
+
+  transition:
+    opacity var(--transition-fast),
+    color var(--transition-fast);
+}
+
+/* 一级菜单：没有二级菜单 */
+.desktop-nav-link {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 8px 0;
+
+  color: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+
+  opacity: 0.92;
+
+  transition:
+    opacity var(--transition-fast),
+    color var(--transition-fast);
+}
+
+/* Hover */
+.desktop-nav-trigger:hover,
+.desktop-nav-link:hover {
+  opacity: 1;
+}
+
+/* 当前一级菜单 */
+.desktop-nav-trigger.is-active,
+.desktop-nav-link.router-link-active {
+  opacity: 1;
+  font-weight: 600;
+}
+
+/* 顶部 Banner 状态：一级菜单使用浅色 */
+.site-header:not(.site-header--scrolled) .desktop-nav-link.router-link-active,
+.site-header:not(.site-header--scrolled) .desktop-nav-link:hover,
+.site-header:not(.site-header--scrolled) .desktop-nav-trigger:hover,
+.site-header:not(.site-header--scrolled) .desktop-nav-trigger.is-active {
+  color: #ffe0d7;
+}
+
+/* 滚动玻璃状态 */
+.site-header--scrolled .desktop-nav-link.router-link-active,
+.site-header--scrolled .desktop-nav-link:hover,
+.site-header--scrolled .desktop-nav-trigger:hover,
+.site-header--scrolled .desktop-nav-trigger.is-active {
+  color: var(--primary-color);
+}
+
+/* =========================
+   Desktop Dropdown
+   ========================= */
+
+.header-dropdown {
+  display: flex;
+  flex-direction: column;
+
+  width: 190px;
+  min-width: 190px;
+
+  padding: 8px !important;
+
+  border: 1px solid var(--header-dropdown-border);
+  border-radius: 14px !important;
+
+  color: var(--header-dropdown-text) !important;
+  background: var(--header-dropdown-background) !important;
+
+  box-shadow: var(--header-dropdown-shadow) !important;
+
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+
+  overflow: hidden;
+}
+
+/* 二级菜单项 */
+.header-dropdown .header-dropdown-item {
+  display: flex;
+  align-items: center;
+
+  min-height: 42px;
+  margin: 3px 0;
+  padding: 0 13px;
+
+  border-radius: 9px;
+
+  color: var(--header-dropdown-text);
+  background: transparent;
+
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+/* 菜单图标 */
+.header-dropdown .header-dropdown-item .v-list-item__prepend {
+  color: var(--header-dropdown-muted);
+}
+
+/* 图标尺寸 */
+.header-dropdown .header-dropdown-item .v-list-item__prepend > .v-icon {
+  font-size: 18px;
+  opacity: 1;
+}
+
+/* 菜单文字 */
+.header-dropdown .header-dropdown-item .v-list-item-title {
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Hover */
+.header-dropdown .header-dropdown-item:hover {
+  color: var(--primary-color);
+  background: var(--header-dropdown-hover);
+}
+
+.header-dropdown .header-dropdown-item:hover .v-list-item__prepend {
+  color: var(--primary-color);
+}
+
+/* 当前路由 */
+.header-dropdown .header-dropdown-item.v-list-item--active {
+  color: var(--primary-color);
+  background: var(--header-dropdown-active);
+}
+
+.header-dropdown .header-dropdown-item.v-list-item--active .v-list-item-title {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+/* 避免 Vuetify 默认状态层影响自定义背景 */
+.header-dropdown .header-dropdown-item::before {
+  opacity: 0;
+}
+
+/* =========================
+   Header Actions
+   ========================= */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 6px;
+  flex-shrink: 0;
+
+  color: inherit;
+}
+
+/* =========================
+   User Avatar
+   ========================= */
+
+.header-user {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+  padding: 0;
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: inherit;
+  cursor: pointer;
+}
+
+.header-user-avatar {
+  border: 2px solid currentColor;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+
+  transition:
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.header-user:hover .header-user-avatar {
+  transform: scale(1.06);
+}
+
+/* =========================
+   User Menu
+   ========================= */
+
+.header-user-menu {
+  overflow: hidden;
+
+  border: 1px solid var(--theme-card-border);
+  border-radius: 12px !important;
+
+  color: var(--theme-text);
+  background: var(--theme-card-background);
+
+  box-shadow: var(--theme-shadow);
+}
+
+/* 用户资料区域 */
+.user-menu-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 16px;
+}
+
+.user-menu-info {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  flex: 1;
+}
+
+.user-menu-info strong {
+  overflow: hidden;
+
+  color: var(--theme-text);
+  font-size: 14px;
+  font-weight: 600;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu-info span {
+  overflow: hidden;
+
+  margin-top: 4px;
+
+  color: var(--theme-muted-text);
+  font-size: 12px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 用户菜单列表 */
+.header-user-menu .v-list {
+  color: var(--theme-text);
+  background: transparent;
+}
+
+.header-user-menu .v-list-item {
+  color: var(--theme-text);
+}
+
+/* =========================
+   Mobile Menu Button
+   ========================= */
+
+.mobile-menu {
+  display: none;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+  padding: 0;
+
+  border: none;
+  border-radius: 8px;
+  outline: none;
+  background: transparent;
+
+  color: inherit;
+  cursor: pointer;
+
+  transition: background var(--transition-fast);
+}
+
+.mobile-menu:hover {
+  background: rgba(128, 128, 128, 0.12);
+}
+
+/* =========================
+   Mobile Drawer
+   ========================= */
+
+/*
+ * 抽屉已经移到 header 外部。
+ * 这里单独设置抽屉本身和内容区域的主题颜色。
+ */
+
+.header-mobile-drawer {
+  color: var(--theme-text);
+  background: var(--theme-background);
+}
+
+.header-mobile-drawer .v-navigation-drawer__content {
+  color: var(--theme-text);
+  background: var(--theme-background);
+}
+
+.mobile-drawer {
+  min-height: 100%;
+
+  color: var(--theme-text);
+  background: var(--theme-background);
+}
+
+/* 移动端用户信息 */
+.mobile-user-section {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 24px 18px;
+}
+
+.mobile-user-info {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  flex: 1;
+}
+
+.mobile-user-info strong {
+  overflow: hidden;
+
+  color: var(--theme-text);
+  font-size: 15px;
+  font-weight: 600;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-user-info span {
+  overflow: hidden;
+
+  margin-top: 5px;
+
+  color: var(--theme-muted-text);
+  font-size: 12px;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 登录注册入口 */
+.mobile-login-link {
+  align-self: flex-start;
+
+  margin-top: 5px;
+  padding: 0;
+
+  border: none;
+  background: transparent;
+
+  color: var(--primary-color);
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+/* 移动端导航列表 */
+.mobile-nav-list {
+  padding: 4px 10px;
+
+  color: var(--theme-text);
+  background: transparent;
+}
+
+/* 一级菜单 */
+.mobile-nav-list > .v-list-item,
+.mobile-nav-list > .v-list-group > .v-list-item {
+  min-height: 46px;
+  color: var(--theme-text);
+}
+
+/* 二级菜单缩进 */
+.mobile-submenu-item {
+  margin-left: 12px;
+}
+
+/* 移动端菜单图标 */
+.mobile-nav-list .v-list-item__prepend > .v-icon {
+  font-size: 20px;
+  color: var(--theme-muted-text);
+  opacity: 1;
+}
+
+/* 移动端菜单文字 */
+.mobile-nav-list .v-list-item-title {
+  font-size: 14px;
+}
+
+/* 当前页面 */
+.mobile-nav-list .v-list-item--active {
+  color: var(--primary-color);
+  background: var(--header-dropdown-active);
+}
+
+/* 菜单分组箭头 */
+.mobile-nav-list .v-list-group__header .v-list-item__append > .v-icon {
+  color: var(--theme-muted-text);
+}
+
+/* =========================
+   主题变量
+   ========================= */
+
+/*
+ * 默认值作为主题类未覆盖时的回退。
+ * 正常情况下由 Vuetify 的 v-theme--light / v-theme--dark 提供主题变量。
+ */
+
+:root {
+  --header-dropdown-background: rgba(255, 255, 255, 0.96);
+  --header-dropdown-text: #263238;
+  --header-dropdown-muted: #879194;
+  --header-dropdown-border: rgba(35, 55, 60, 0.08);
+  --header-dropdown-hover: rgba(35, 55, 60, 0.06);
+  --header-dropdown-active: rgba(239, 118, 94, 0.10);
+
+  --header-dropdown-shadow:
+    0 12px 32px rgba(35, 55, 60, 0.13),
+    0 2px 8px rgba(35, 55, 60, 0.05);
+}
+
+/* 亮色主题 */
+.v-theme--light {
+  --header-dropdown-background: rgba(255, 255, 255, 0.96);
+  --header-dropdown-text: var(--theme-text, #263238);
+  --header-dropdown-muted: var(--theme-muted-text, #879194);
+  --header-dropdown-border: var(--theme-border, rgba(35, 55, 60, 0.08));
+  --header-dropdown-hover: var(--theme-hover-background, #f1f4f4);
+  --header-dropdown-active: rgba(239, 118, 94, 0.10);
+
+  --header-dropdown-shadow:
+    0 12px 32px rgba(35, 55, 60, 0.13),
+    0 2px 8px rgba(35, 55, 60, 0.05);
+}
+
+/* 暗色主题 */
+.v-theme--dark {
+  --header-dropdown-background: rgba(29, 41, 49, 0.96);
+  --header-dropdown-text: var(--theme-text, #e7edef);
+  --header-dropdown-muted: var(--theme-muted-text, #a6b2b8);
+  --header-dropdown-border: var(--theme-border, rgba(255, 255, 255, 0.08));
+  --header-dropdown-hover: var(--theme-hover-background, #293740);
+  --header-dropdown-active: rgba(239, 128, 107, 0.14);
+
+  --header-dropdown-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.32),
+    0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+/* =========================
+   Responsive
+   ========================= */
+
+/* 平板及较窄桌面 */
+@media (max-width: 1100px) {
+  .header-inner {
+    padding: 0 24px;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  .mobile-menu {
+    display: inline-flex;
+  }
+
+  .header-actions {
+    margin-left: auto;
+    margin-right: 8px;
+  }
+}
+
+/* 手机 */
+@media (max-width: 760px) {
+  .site-header,
+  .header-inner {
+    height: 54px;
+    min-height: 54px;
+  }
+
+  .header-inner {
+    padding: 0 16px;
+  }
+
+  .brand {
+    gap: 7px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+
+    border-radius: 9px;
+  }
+
+  .brand-mark .v-icon {
+    font-size: 18px;
+  }
+
+  .brand-info strong {
+    font-size: 15px;
+    letter-spacing: 1.5px;
+  }
+
+  .brand-info small {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .header-user {
+    width: 36px;
+    height: 36px;
+  }
+
+  .header-user-avatar {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .mobile-menu {
+    width: 34px;
+    height: 34px;
+  }
+
+  .header-mobile-drawer {
+    max-width: calc(100vw - 24px);
+  }
+}
+
+/* =========================
+   Reduced Motion
+   ========================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .brand,
+  .brand-mark,
+  .desktop-nav-trigger,
+  .desktop-nav-link,
+  .header-user-avatar,
+  .mobile-menu,
+  .header-dropdown-item {
+    transition: none !important;
+  }
+}

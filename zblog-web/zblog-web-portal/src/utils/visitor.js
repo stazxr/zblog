@@ -16,12 +16,12 @@ export function getVisitorId() {
 }
 
 /**
- * 获取访客日志
+ * 记录访客日志
  */
 export function recordVisitorLog() {
   try {
     portal.recordVisitorLog()
   } catch (e) {
-    console.error('记录操作日志异常', e)
+    console.error('write visitor log error', e)
   }
 }

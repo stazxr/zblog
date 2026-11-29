@@ -11,7 +11,9 @@ import com.github.stazxr.zblog.portal.domain.bo.WebLoginUser;
 import com.github.stazxr.zblog.portal.domain.dto.ApplyFriendLinkDto;
 import com.github.stazxr.zblog.portal.domain.dto.BarrageMessageDto;
 import com.github.stazxr.zblog.portal.domain.dto.CommentDto;
+import com.github.stazxr.zblog.portal.domain.dto.query.PortalArticleQueryDto;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalCommentQueryDto;
+import com.github.stazxr.zblog.portal.domain.vo.PortalArticleVo;
 import com.github.stazxr.zblog.portal.domain.vo.PortalCommentVo;
 
 import javax.servlet.http.HttpServletRequest;
@@ -163,4 +165,12 @@ public interface PortalService {
      * @param commentId 评论id
      */
     void deleteComment(Long commentId);
+
+    /**
+     * 查询前台文章列表
+     *
+     * @param queryDto 查询参数
+     * @return IPage<PortalArticleVo>
+     */
+    IPage<PortalArticleVo> queryArticleList(PortalArticleQueryDto queryDto);
 }

@@ -1,5 +1,5 @@
 <template>
-  <router-link to="/talks" class="swiper-container">
+  <router-link to="#" class="swiper-container">
     <i class="iconfont icon-feed" />
     <div id="rollScreen_container" :style="{ height: height * lineNum + 'px' }" class="rollScreen_container">
       <ul class="rollScreen_list" :style="{ transform: transform }" :class="{ rollScreen_list_unanim: num === 0 }">

@@ -1,0 +1,797 @@
+/*
+ * 首页专属样式
+ * 负责首页 Header、Banner、内容区域及首页响应式布局。
+ * Footer 使用独立的 footer.css。
+ * 返回顶部由 DefaultLayout.vue 管理。
+ */
+
+/* =========================================================
+ * 顶部导航栏
+ * ======================================================= */
+
+.site-header {
+  position: absolute;
+  z-index: var(--z-index-header);
+  inset: 0 0 auto;
+  height: var(--header-height);
+  color: #fff;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 35, 43, 0.3),
+    transparent
+  );
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1500px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 34px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+}
+
+.brand strong {
+  display: block;
+  font-size: 15px;
+  letter-spacing: 2px;
+}
+
+.brand small {
+  display: block;
+  font-size: 10px;
+  opacity: 0.8;
+  letter-spacing: 2px;
+}
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.desktop-nav a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: inherit;
+  font-size: 15px;
+  text-decoration: none;
+  opacity: 0.94;
+  transition:
+    opacity var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.desktop-nav a:hover,
+.desktop-nav a.router-link-active {
+  color: #ffe0d7;
+  opacity: 1;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+}
+
+.mobile-menu {
+  display: none;
+}
+
+/* =========================================================
+ * 首页 Banner
+ * ======================================================= */
+
+.home-banner {
+  position: relative;
+  height: min(690px, 76vh);
+  min-height: 510px;
+  overflow: hidden;
+  background-color: #3b9da6;
+  background-position: center 48%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* Banner 背景遮罩 */
+
+.home-overlay {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 48, 58, 0.25),
+    rgba(6, 73, 82, 0.18) 55%,
+    rgba(248, 250, 251, 0.08)
+  );
+}
+
+/* Banner 内容区域 */
+
+.home-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: inherit;
+  box-sizing: border-box;
+  padding: 0 24px 100px;
+  text-align: center;
+}
+
+/* 网站名称 */
+
+.home-title {
+  margin: 0 0 24px;
+  color: #fff;
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 3px;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.25);
+}
+
+/* 今日诗词 */
+
+.home-poem {
+  max-width: 760px;
+  min-height: 60px;
+  text-align: center;
+}
+
+.home-subtitle {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.95);
+  font-size: clamp(16px, 2vw, 21px);
+  line-height: 1.8;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.home-poem-author {
+  margin: 10px 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+  line-height: 1.6;
+  letter-spacing: 1px;
+}
+
+/* 诗词打字光标 */
+
+.typing-caret {
+  display: inline-block;
+  margin-left: 3px;
+  animation: home-blink 1s steps(2, start) infinite;
+}
+
+@keyframes home-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* 向下浏览按钮 */
+
+.scroll-cue {
+  position: absolute;
+  bottom: 76px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  text-decoration: none;
+  transform: translateX(-50%);
+  transition: background 0.25s ease;
+  animation: home-scroll-bounce 1.8s ease-in-out infinite;
+}
+
+.scroll-cue:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.scroll-cue .v-icon {
+  font-size: 26px;
+}
+
+/* 向下滚动动画 */
+
+@keyframes home-scroll-bounce {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+
+  50% {
+    transform: translate(-50%, 8px);
+  }
+}
+
+/* Banner 底部波浪 */
+
+.home-bottom-wave {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: 75px;
+  pointer-events: none;
+}
+
+.home-bottom-wave svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.home-bottom-wave path {
+  fill: var(--theme-background, #f8fafb);
+}
+
+/* =========================================================
+ * 首页主体布局
+ * ======================================================= */
+
+.page-shell {
+  width: min(1380px, calc(100% - 64px));
+  margin: 0 auto;
+}
+
+.home-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 34px;
+  padding-top: 34px;
+  padding-bottom: 90px;
+}
+
+.main-column {
+  min-width: 0;
+}
+
+/* =========================================================
+ * 公告栏
+ * ======================================================= */
+
+.notice-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 70px;
+  padding: 16px 22px;
+  border: 1px dashed var(--theme-border);
+  border-radius: 13px;
+  color: var(--theme-muted-text);
+  background: var(--theme-surface);
+  font-size: 14px;
+}
+
+/* =========================================================
+ * 首页内容区块
+ * ======================================================= */
+
+.content-section {
+  margin-top: 42px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 13px;
+  margin-bottom: 22px;
+  border-bottom: 1px dashed var(--theme-divider);
+}
+
+.section-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: var(--theme-text);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.section-heading > a {
+  display: flex;
+  align-items: center;
+  color: var(--theme-muted-text);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.section-heading > a:hover {
+  color: var(--primary-color);
+}
+
+/* =========================================================
+ * 文章卡片列表
+ * ======================================================= */
+
+.article-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.article-card {
+  overflow: hidden;
+  border: 1px solid var(--theme-card-border);
+  background: var(--theme-card-background);
+  box-shadow: var(--theme-shadow) !important;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background var(--transition-normal),
+    border-color var(--transition-normal);
+}
+
+.article-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg) !important;
+}
+
+.article-cover-wrap {
+  position: relative;
+  height: 176px;
+  overflow: hidden;
+}
+
+.article-cover {
+  height: 100%;
+  transition: transform 0.5s ease;
+}
+
+.article-card:hover .article-cover {
+  transform: scale(1.05);
+}
+
+.cover-category {
+  position: absolute;
+  bottom: 12px;
+  left: 13px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  color: #58676b;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 11px;
+}
+
+/* =========================================================
+ * 文章卡片内容
+ * ======================================================= */
+
+.article-body {
+  padding: 15px 17px 17px;
+}
+
+.article-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--theme-muted-text);
+  font-size: 11px;
+}
+
+.article-body h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 11px 0 8px;
+  color: var(--theme-text);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.article-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: 40px;
+  margin: 0;
+  color: var(--theme-muted-text);
+  font-size: 12px;
+  line-height: 1.7;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 13px;
+  color: var(--theme-muted-text);
+  font-size: 11px;
+}
+
+.article-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.article-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+}
+
+/* =========================================================
+ * 右侧边栏
+ * ======================================================= */
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+/* =========================================================
+ * 个人信息卡片
+ * ======================================================= */
+
+.profile-card {
+  overflow: hidden;
+  border: 1px solid var(--theme-card-border);
+  background: var(--theme-card-background);
+  box-shadow: var(--theme-shadow) !important;
+}
+
+.profile-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 205px;
+  padding: 27px 16px 20px;
+  background: var(--theme-profile-background);
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  border: 5px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  color: #65aeb1;
+  background: var(--theme-profile-avatar-background);
+  box-shadow: 0 4px 15px rgba(40, 100, 100, 0.12);
+}
+
+.profile-art h2 {
+  margin: 12px 0 2px;
+  color: var(--theme-profile-text);
+  font-size: 25px;
+  letter-spacing: 2px;
+}
+
+.profile-art p {
+  margin: 0;
+  color: var(--theme-profile-subtext);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+/* =========================================================
+ * 个人统计数据
+ * ======================================================= */
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 18px 8px 12px;
+  color: var(--theme-text);
+  text-align: center;
+}
+
+.profile-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-stats strong {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.profile-stats span {
+  color: var(--theme-muted-text);
+  font-size: 11px;
+}
+
+.profile-social {
+  display: flex;
+  justify-content: center;
+  padding: 0 0 10px;
+}
+
+/* =========================================================
+ * 侧边栏通用卡片
+ * ======================================================= */
+
+.side-card {
+  padding: 19px;
+  border: 1px solid var(--theme-card-border);
+  background: var(--theme-card-background);
+  box-shadow: var(--theme-shadow) !important;
+}
+
+.side-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 17px;
+  color: var(--theme-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* =========================================================
+ * 标签云
+ * ======================================================= */
+
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* =========================================================
+ * 最近评论
+ * ======================================================= */
+
+.comment-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--theme-divider);
+}
+
+.comment-item:first-of-type {
+  border-top: 0;
+}
+
+.comment-item strong {
+  color: var(--theme-text);
+  font-size: 12px;
+}
+
+.comment-item p {
+  margin: 3px 0;
+  color: var(--theme-muted-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.comment-item small {
+  color: var(--theme-disabled-text);
+  font-size: 10px;
+}
+
+/* =========================================================
+ * 生活随笔
+ * ======================================================= */
+
+.life-note {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: 28px;
+  min-height: 220px;
+  overflow: hidden;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--theme-surface);
+  box-shadow: var(--theme-shadow);
+}
+
+.life-note-image {
+  min-height: 180px;
+  border-radius: 12px;
+  background:
+    url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=900&q=85')
+    center / cover no-repeat;
+}
+
+.life-note span {
+  color: var(--primary-color);
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.life-note h3 {
+  margin: 10px 0;
+  color: var(--theme-text);
+  font-size: 21px;
+}
+
+.life-note p {
+  color: var(--theme-muted-text);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+/* =========================================================
+ * 中等屏幕
+ * ======================================================= */
+
+@media (max-width: 1100px) {
+  .home-layout {
+    grid-template-columns: minmax(0, 1fr) 270px;
+    gap: 22px;
+  }
+
+  .article-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .desktop-nav {
+    gap: 18px;
+  }
+}
+
+/* =========================================================
+ * 移动端
+ * ======================================================= */
+
+@media (max-width: 760px) {
+  /* 顶部导航 */
+
+  .header-inner {
+    padding: 0 18px;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  .mobile-menu {
+    display: inline-flex;
+  }
+
+  /* Banner */
+
+  .home-banner {
+    height: 68vh;
+    min-height: 480px;
+  }
+
+  .home-content {
+    padding: 0 18px 80px;
+  }
+
+  .home-title {
+    margin-bottom: 18px;
+    font-size: 36px;
+    letter-spacing: 2px;
+  }
+
+  .home-poem {
+    max-width: 100%;
+  }
+
+  .home-subtitle {
+    font-size: 16px;
+  }
+
+  .home-poem-author {
+    margin-top: 8px;
+    font-size: 12px;
+  }
+
+  .scroll-cue {
+    bottom: 58px;
+  }
+
+  .home-bottom-wave {
+    height: 55px;
+  }
+
+  /* 页面主体 */
+
+  .page-shell {
+    width: min(100% - 30px, 620px);
+  }
+
+  .home-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-top: 18px;
+  }
+
+  /* 文章列表 */
+
+  .article-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .article-cover-wrap {
+    height: 205px;
+  }
+
+  /* 侧边栏 */
+
+  .sidebar {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  /* 生活随笔 */
+
+  .life-note {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .life-note-image {
+    min-height: 160px;
+  }
+
+  .section-heading h2 {
+    font-size: 17px;
+  }
+}
+
+/* =========================================================
+ * 减少动态效果
+ * ======================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue,
+  .typing-caret {
+    animation: none;
+  }
+
+  .article-card,
+  .article-cover,
+  .scroll-cue,
+  .desktop-nav a {
+    transition: none;
+  }
+}

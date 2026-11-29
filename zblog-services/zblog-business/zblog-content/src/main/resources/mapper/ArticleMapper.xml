@@ -240,12 +240,14 @@
             <choose>
                 <when test='query.tagStatus == "1"'>
                     AND EXISTS (
-                        SELECT 1 FROM article_version_tag_relation avtr WHERE avtr.ARTICLE_VERSION_ID = av.ID AND avtr.TAG_ID = #{query.tagId}
+                        SELECT 1 FROM article_version_tag_relation avtr
+                        WHERE avtr.ARTICLE_VERSION_ID = av.ID AND avtr.TAG_ID = #{query.tagId}
                     )
                 </when>
                 <otherwise>
                     AND EXISTS (
-                        SELECT 1 FROM article_tag_relation atr WHERE atr.ARTICLE_ID = a.ID AND atr.TAG_ID = #{query.tagId}
+                        SELECT 1 FROM article_tag_relation atr
+                        WHERE atr.ARTICLE_ID = a.ID AND atr.TAG_ID = #{query.tagId}
                     )
                 </otherwise>
             </choose>

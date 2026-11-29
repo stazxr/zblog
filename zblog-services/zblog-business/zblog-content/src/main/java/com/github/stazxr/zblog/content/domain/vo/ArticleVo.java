@@ -23,9 +23,9 @@ public class ArticleVo implements Serializable {
     private static final long serialVersionUID = 2088450969322672429L;
 
     /**
-     * 文章ID
+     * 文章id
      */
-    @ApiModelProperty(value = "文章ID")
+    @ApiModelProperty(value = "文章id")
     private Long id;
 
     /**

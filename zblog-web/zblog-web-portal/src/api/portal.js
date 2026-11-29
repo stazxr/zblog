@@ -105,10 +105,6 @@ export default {
   queryArticleDetail: params => {
     return api.httpRequest().get(`${portalApi}/queryArticleDetail`, params)
   },
-  // 获取轮播的说说列表
-  queryBoardTalkList: params => {
-    return api.httpRequest().get(`${portalApi}/queryBoardTalkList`, params)
-  },
   // 获取热门文章列表
   queryBoardHotArticleList: params => {
     return api.httpRequest().get(`${portalApi}/queryBoardHotArticleList`, params)

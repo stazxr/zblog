@@ -37,13 +37,6 @@
 //    void recordVisitor(HttpServletRequest request);
 //
 //    /**
-//     * 查询首页轮播的说说列表
-//     *
-//     * @return TalkList
-//     */
-//    List<TalkVo> queryBoardTalkList();
-//
-//    /**
 //     * 分页查询前台文章列表
 //     *
 //     * @param queryDto 查询参数

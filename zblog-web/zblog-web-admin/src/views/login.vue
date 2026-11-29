@@ -154,6 +154,10 @@ export default {
       if (this.loginLoading) return
       this.$refs.loginForm.validate(valid => {
         if (valid) {
+          if (!this.publicKey) {
+            this.loadPublicKey()
+          }
+
           const username = this.loginForm.username
           const payload = encrypt(this.publicKey, JSON.stringify({
             username: username,

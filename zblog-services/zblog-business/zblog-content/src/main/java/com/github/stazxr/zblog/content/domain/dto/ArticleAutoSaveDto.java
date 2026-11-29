@@ -16,9 +16,9 @@ public class ArticleAutoSaveDto implements Serializable {
     private static final long serialVersionUID = -545643552016307947L;
 
     /**
-     * 文章ID
+     * 文章id
      */
-    @ApiModelProperty(value = "文章ID")
+    @ApiModelProperty(value = "文章id")
     private Long articleId;
 
     /**

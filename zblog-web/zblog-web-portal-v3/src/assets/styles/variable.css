@@ -1,0 +1,170 @@
+/*
+ * 全局 CSS 变量
+ * 统一管理网站颜色、字体、布局、阴影和动画变量。
+ * Vuetify 组件自身仍由 vuetify.js 管理主题，网站自定义 CSS 由 variable.css 管理。两处颜色值需保持一致
+ */
+
+/* =========================================================
+ * 基础变量
+ * ======================================================= */
+
+:root {
+  /* 字体 */
+  --globalFont: Inter, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --globalFontSize: 16px;
+
+  /* 品牌色 */
+  --primary-color: #ef765e;
+  --secondary-color: #63aeb2;
+  --blue-color: #49b1f5;
+  --light-blue-color: #80c8f8;
+
+  /* 状态色 */
+  --success-color: #68a88a;
+  --warning-color: #e9b45e;
+  --error-color: #d9534f;
+  --info-color: #4c9ca7;
+
+  /* 基础颜色 */
+  --white-color: #ffffff;
+  --black-color: #263238;
+  --transparent: transparent;
+
+  /* 圆角 */
+  --border-radius-sm: 6px;
+  --border-radius-md: 10px;
+  --border-radius-lg: 14px;
+  --border-radius-xl: 18px;
+  --border-radius-round: 999px;
+
+  /* 阴影 */
+  --shadow-sm: 0 2px 8px rgba(35, 55, 60, 0.05);
+  --shadow-md: 0 4px 16px rgba(35, 55, 60, 0.07);
+  --shadow-lg: 0 12px 26px rgba(35, 55, 60, 0.12);
+
+  /* 动画 */
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s ease;
+  --transition-slow: 0.5s ease;
+
+  /* 布局 */
+  --header-height: 76px;
+  --page-max-width: 1380px;
+  --page-horizontal-padding: 32px;
+
+  /* 层级 */
+  --z-index-header: 20;
+  --z-index-dropdown: 100;
+  --z-index-dialog: 1000;
+  --z-index-back-top: 10;
+}
+
+/* =========================================================
+ * 浅色主题
+ * ======================================================= */
+
+.v-theme--light {
+  color-scheme: light;
+
+  /* 主题颜色 */
+  --theme-background: #f8fafb;
+  --theme-surface: #ffffff;
+  --theme-text: #263238;
+  --theme-muted-text: #879194;
+  --theme-disabled-text: #a5adaf;
+
+  --primary-color: #ef765e;
+  --secondary-color: #63aeb2;
+
+  /* 边框与分隔线 */
+  --theme-border: #edf0ef;
+  --theme-divider: #e8eded;
+
+  /* 阴影 */
+  --theme-shadow: 0 4px 16px rgba(35, 55, 60, 0.07);
+
+  /* 交互状态 */
+  --theme-hover-background: #f1f4f4;
+
+  /* 导航栏 */
+  --nav-bg-color: transparent;
+  --nav-font-color: #ffffff;
+  --nav-fixed-shadow: 0 5px 6px -5px rgba(133, 133, 133, 0.6);
+
+  /* 个人信息卡片 */
+  --theme-profile-background: linear-gradient(
+    145deg,
+    #f1fbf7,
+    #d7f1f4 58%,
+    #dff4eb
+  );
+  --theme-profile-text: #17292d;
+  --theme-profile-subtext: #73888b;
+  --theme-profile-avatar-background: #ffffff;
+}
+
+/* =========================================================
+ * 深色主题
+ * ======================================================= */
+
+.v-theme--dark {
+  color-scheme: dark;
+
+  /* 主题颜色 */
+  --theme-background: #121a20;
+  --theme-surface: #1d2931;
+  --theme-text: #e7edef;
+  --theme-muted-text: #a6b2b8;
+  --theme-disabled-text: #75858d;
+
+  --primary-color: #ef806b;
+  --secondary-color: #72bdc0;
+
+  /* 边框与分隔线 */
+  --theme-border: rgba(255, 255, 255, 0.08);
+  --theme-divider: rgba(255, 255, 255, 0.1);
+
+  /* 阴影 */
+  --theme-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+
+  /* 交互状态 */
+  --theme-hover-background: #293740;
+
+  /* 导航栏 */
+  --nav-bg-color: transparent;
+  --nav-font-color: #ffffff;
+  --nav-fixed-shadow: 0 5px 12px rgba(0, 0, 0, 0.2);
+
+  /* 个人信息卡片 */
+  --theme-profile-background: linear-gradient(
+    145deg,
+    #233d3b,
+    #24434a 58%,
+    #263f3c
+  );
+  --theme-profile-text: #f1f7f5;
+  --theme-profile-subtext: #b2c9c5;
+  --theme-profile-avatar-background: #314b4d;
+}
+
+/* =========================================================
+ * 主题通用变量
+ * ======================================================= */
+
+.v-theme--light,
+.v-theme--dark {
+  --theme-card-background: var(--theme-surface);
+  --theme-card-border: var(--theme-border);
+  --theme-divider-color: var(--theme-divider);
+  --theme-link-color: var(--primary-color);
+}
+
+/* =========================================================
+ * 页面布局变量
+ * ======================================================= */
+
+@media (max-width: 760px) {
+  :root {
+    --page-horizontal-padding: 15px;
+  }
+}

@@ -1,0 +1,469 @@
+/*
+ * 全局公共样式
+ * 不包含任何具体页面的业务布局样式。
+ */
+
+/* =========================================================
+ * 基础样式重置
+ * ======================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  font-family: var(--globalFont);
+  font-size: var(--globalFontSize);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Vuetify 应用主题容器 */
+.v-application {
+  color: var(--theme-text);
+  background-color: var(--theme-background);
+}
+
+#app {
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+img {
+  display: block;
+}
+
+ul,
+ol {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-top: 0;
+  font-weight: inherit;
+}
+
+p {
+  margin-top: 0;
+}
+
+/* =========================================================
+ * 全局滚动条
+ * ======================================================= */
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(140, 155, 160, 0.55) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: rgba(140, 155, 160, 0.45);
+  transition: background var(--transition-fast);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 130, 136, 0.7);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* =========================================================
+ * 全局文字样式
+ * ======================================================= */
+
+.text-primary {
+  color: var(--primary-color) !important;
+}
+
+.text-secondary {
+  color: var(--secondary-color) !important;
+}
+
+.text-muted {
+  color: var(--theme-muted-text) !important;
+}
+
+.text-disabled {
+  color: var(--theme-disabled-text) !important;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-left {
+  text-align: left;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text-break {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* =========================================================
+ * 全局布局工具
+ * ======================================================= */
+
+.page-container {
+  width: min(var(--page-max-width), calc(100% - 64px));
+  margin: 0 auto;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.flex-wrap {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.h-full {
+  height: 100%;
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+/* =========================================================
+ * 公共卡片
+ * ======================================================= */
+
+.common-card {
+  overflow: hidden;
+  border: 1px solid var(--theme-card-border);
+  border-radius: var(--border-radius-lg);
+  background: var(--theme-card-background);
+  box-shadow: var(--theme-shadow);
+}
+
+/* =========================================================
+ * 公共分隔线
+ * ======================================================= */
+
+.common-divider {
+  width: 100%;
+  height: 1px;
+  border: 0;
+  background: var(--theme-divider-color);
+}
+
+.dashed-divider {
+  width: 100%;
+  height: 1px;
+  border: 0;
+  border-top: 1px dashed var(--theme-divider-color);
+  background: transparent;
+}
+
+/* =========================================================
+ * 公共图标
+ * ======================================================= */
+
+.iconfont_svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+/* =========================================================
+ * 公共图片
+ * ======================================================= */
+
+.common-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-cover {
+  object-fit: cover;
+}
+
+.image-contain {
+  object-fit: contain;
+}
+
+.image-circle {
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+/* =========================================================
+ * 公共标签
+ * ======================================================= */
+
+.common-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid var(--theme-border);
+  border-radius: var(--border-radius-round);
+  color: var(--theme-muted-text);
+  background: var(--theme-hover-background);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* =========================================================
+ * 公共空状态
+ * ======================================================= */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  padding: 30px 16px;
+  color: var(--theme-muted-text);
+  text-align: center;
+}
+
+.empty-state-icon {
+  margin-bottom: 12px;
+  font-size: 42px;
+  opacity: 0.65;
+}
+
+.empty-state-text {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* =========================================================
+ * 公共加载状态
+ * ======================================================= */
+
+.loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  color: var(--theme-muted-text);
+}
+
+/* =========================================================
+ * 公共按钮辅助样式
+ * ======================================================= */
+
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  color: var(--primary-color);
+  background: transparent;
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+
+.link-button:hover {
+  opacity: 0.75;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.icon-button:hover {
+  background: var(--theme-hover-background);
+}
+
+/* =========================================================
+ * NProgress 页面加载进度条
+ * ======================================================= */
+
+#nprogress {
+  pointer-events: none;
+}
+
+#nprogress .bar {
+  position: fixed;
+  z-index: 9999;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--primary-color);
+}
+
+#nprogress .peg {
+  position: absolute;
+  right: 0;
+  display: block;
+  width: 100px;
+  height: 100%;
+  box-shadow: 0 0 10px var(--primary-color), 0 0 5px var(--primary-color);
+  opacity: 1;
+  transform: rotate(3deg) translate(0, -4px);
+}
+
+#nprogress .spinner {
+  position: fixed;
+  z-index: 9999;
+  top: 15px;
+  right: 15px;
+}
+
+#nprogress .spinner-icon {
+  width: 18px;
+  height: 18px;
+  border: 2px solid transparent;
+  border-top-color: var(--primary-color);
+  border-left-color: var(--primary-color);
+  border-radius: 50%;
+  animation: nprogress-spinner 400ms linear infinite;
+}
+
+@keyframes nprogress-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================================
+ * 响应式公共样式
+ * ======================================================= */
+
+@media (max-width: 760px) {
+  .page-container {
+    width: min(100% - 30px, 620px);
+  }
+}
+
+/* =========================================================
+ * 减少动态效果
+ * ======================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================
+   主题切换性能优化
+   ========================= */
+
+/* 主题切换过程中禁用过渡和动画 */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* 减少主题切换期间不必要的平滑滚动 */
+.theme-switching {
+  scroll-behavior: auto !important;
+}

@@ -1,0 +1,241 @@
+
+/* =========================
+   Footer
+   ========================= */
+
+.site-footer {
+  position: relative;
+  width: 100%;
+  margin-top: 64px;
+  overflow: hidden;
+}
+
+.footer-background {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  padding: 76px 24px 28px;
+  color: #fff;
+  background-color: #397c7d;
+  background-position: center, center;
+  background-size: 100% 100%, cover;
+  background-repeat: no-repeat, no-repeat;
+}
+
+/* 顶部波浪装饰 */
+.footer-background::before {
+  position: absolute;
+  top: -42px;
+  left: -5%;
+  z-index: 1;
+  width: 110%;
+  height: 75px;
+  content: '';
+  background: var(--theme-background, #f8fafb);
+  border-radius: 0 0 50% 50%;
+  transform: rotate(-1deg);
+  opacity: .98;
+}
+
+/* Footer 内容 */
+.footer-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--page-max-width, 1380px);
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* 默认渐变背景 */
+.footer-default-background {
+  background:
+    radial-gradient(
+      ellipse at 15% 20%,
+      rgba(110, 190, 174, .32) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 85% 80%,
+      rgba(83, 145, 153, .38) 0%,
+      transparent 48%
+    ),
+    linear-gradient(
+      125deg,
+      #244b54 0%,
+      #32777b 45%,
+      #426f72 72%,
+      #294f59 100%
+    );
+}
+
+/* 品牌签名 */
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.footer-signature {
+  color: #fff;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+}
+
+/* 快捷导航 */
+.footer-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 30px;
+  margin-top: 30px;
+}
+
+.footer-nav a {
+  color: rgba(255, 255, 255, .86);
+  font-size: 14px;
+  text-decoration: none;
+  transition: color .2s ease, transform .2s ease;
+}
+
+.footer-nav a:hover {
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* 分隔线 */
+.footer-divider {
+  width: min(680px, 80%);
+  height: 1px;
+  margin: 34px auto 22px;
+  background: rgba(255, 255, 255, .25);
+}
+
+/* 底部信息 */
+.footer-bottom {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  color: rgba(255, 255, 255, .8);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.footer-copyright {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.footer-powered {
+  color: rgba(255, 255, 255, .65);
+}
+
+/* 备案信息 */
+.footer-records {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.footer-records a {
+  color: rgba(255, 255, 255, .8);
+  text-decoration: none;
+  transition: color .2s ease;
+}
+
+.footer-records a:hover {
+  color: #fff;
+}
+
+/* 法律声明 */
+.footer-legal {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.footer-legal a {
+  color: rgba(255, 255, 255, .8);
+  text-decoration: none;
+  transition: color .2s ease;
+}
+
+.footer-legal a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+/* =========================
+   响应式
+   ========================= */
+
+@media (max-width: 760px) {
+  .site-footer {
+    margin-top: 44px;
+  }
+
+  .footer-background {
+    padding: 64px 16px 24px;
+  }
+
+  .footer-background::before {
+    top: -30px;
+    height: 55px;
+  }
+
+  .footer-signature {
+    font-size: 21px;
+    letter-spacing: 1px;
+  }
+
+  .footer-nav {
+    gap: 12px 20px;
+    margin-top: 24px;
+  }
+
+  .footer-nav a {
+    font-size: 13px;
+  }
+
+  .footer-divider {
+    margin: 26px auto 18px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  .footer-copyright {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .footer-records,
+  .footer-legal {
+    gap: 8px 14px;
+  }
+}
+
+/* 减少动态效果 */
+@media (prefers-reduced-motion: reduce) {
+  .footer-nav a,
+  .footer-records a,
+  .footer-legal a {
+    transition: none;
+  }
+}

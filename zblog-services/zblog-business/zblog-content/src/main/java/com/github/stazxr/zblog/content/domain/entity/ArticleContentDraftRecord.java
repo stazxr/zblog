@@ -26,7 +26,7 @@ public class ArticleContentDraftRecord implements Serializable {
     private Long id;
 
     /**
-     * 文章ID
+     * 文章id
      */
     private Long articleId;
 

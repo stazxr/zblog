@@ -16,15 +16,15 @@ public class ArticleAutoSaveVo implements Serializable {
     private static final long serialVersionUID = 5630811318256498503L;
 
     /**
-     * 草稿ID
+     * 草稿id
      */
-    @ApiModelProperty(value = "草稿ID")
+    @ApiModelProperty(value = "草稿id")
     private Long id;
 
     /**
-     * 文章ID
+     * 文章id
      */
-    @ApiModelProperty(value = "文章ID")
+    @ApiModelProperty(value = "文章id")
     private Long articleId;
 
     /**

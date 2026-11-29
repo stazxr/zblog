@@ -39,13 +39,6 @@ public interface TalkMapper extends BaseMapper<Talk> {
     void updateTopStatus(@Param("talkId") Long talkId);
 
     /**
-     * 查询首页轮播的说说列表
-     *
-     * @return TalkList
-     */
-    List<TalkVo> queryBoardTalkList();
-
-    /**
      * 查询前台说说列表
      *
      * @param queryDto 查询参数

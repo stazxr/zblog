@@ -24,7 +24,7 @@ public class Article implements Serializable {
     private static final long serialVersionUID = -7982622581367637277L;
 
     /**
-     * 文章ID
+     * 文章id
      */
     @TableId
     private Long id;

@@ -105,6 +105,12 @@ public class WebsiteConfigDto implements Serializable {
     private String websiteDescription;
 
     /**
+     * 网站公告
+     */
+    @ApiModelProperty("网站公告")
+    private String websiteNotice;
+
+    /**
      * 页脚签名
      */
     @ApiModelProperty("页脚签名")
