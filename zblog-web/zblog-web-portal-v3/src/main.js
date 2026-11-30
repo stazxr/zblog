@@ -1,5 +1,4 @@
 import { createApp } from 'vue'
-import { createPinia } from 'pinia'
 
 import App from '@/App.vue'
 import router from '@/router'
@@ -11,8 +10,8 @@ import api from '@/api'
 // WS
 import ws from '@/utils/websocket'
 
-// 访客头像
-import { getAvatar } from '@/utils/avatar'
+// Pinia
+import pinia from '@/stores'
 
 // 网站配置
 import { useWebsiteStore } from '@/stores/website'
@@ -21,13 +20,15 @@ import { applyWebsiteConfig } from '@/utils/website'
 // 页面配置
 import { getPageRandomCover } from '@/utils/page'
 
+// 访客头像
+import { getAvatar } from '@/utils/avatar'
+
 // 项目样式
 import '@/assets/styles/main.css'
 
 const app = createApp(App)
-const pinia = createPinia()
 
-// 注册 Pinia
+// 注册 Pinia，需要尽量靠前！
 app.use(pinia)
 
 // 注册路由
@@ -61,4 +62,6 @@ async function bootstrap() {
   app.mount('#app')
 }
 
-bootstrap()
+bootstrap().then(_ => {
+  console.log('TODO 打印启动成功及项目信息等')
+})
