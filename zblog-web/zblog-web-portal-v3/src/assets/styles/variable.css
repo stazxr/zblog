@@ -48,7 +48,7 @@
   --transition-slow: 0.5s ease;
 
   /* 布局 */
-  --header-height: 76px;
+  --header-height: 60px;
   --page-max-width: 1380px;
   --page-horizontal-padding: 32px;
 

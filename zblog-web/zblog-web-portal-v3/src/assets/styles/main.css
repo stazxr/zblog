@@ -13,5 +13,6 @@
 
 /* 页面样式 */
 @import "./pages/home.css";
+@import "./pages/header.css";
 @import "./pages/footer.css";
-@import './pages/legal.css';
+@import "./pages/legal.css";

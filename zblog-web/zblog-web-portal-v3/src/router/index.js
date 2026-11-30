@@ -17,7 +17,7 @@ const routes = [
       {
         path: 'category',
         name: 'Category',
-        component: () => import('@/views/Category.vue'),
+        component: () => import('@/views/category/Category.vue'),
         meta: {
           title: '分类'
         }

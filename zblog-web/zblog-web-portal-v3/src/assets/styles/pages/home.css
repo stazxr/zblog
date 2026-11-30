@@ -1,102 +1,6 @@
 /*
  * 首页专属样式
- * 负责首页 Header、Banner、内容区域及首页响应式布局。
- * Footer 使用独立的 footer.css。
- * 返回顶部由 DefaultLayout.vue 管理。
  */
-
-/* =========================================================
- * 顶部导航栏
- * ======================================================= */
-
-.site-header {
-  position: absolute;
-  z-index: var(--z-index-header);
-  inset: 0 0 auto;
-  height: var(--header-height);
-  color: #fff;
-  background: linear-gradient(
-    180deg,
-    rgba(10, 35, 43, 0.3),
-    transparent
-  );
-}
-
-.header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 1500px;
-  height: 100%;
-  margin: 0 auto;
-  padding: 0 34px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #fff;
-  text-decoration: none;
-}
-
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 12px;
-}
-
-.brand strong {
-  display: block;
-  font-size: 15px;
-  letter-spacing: 2px;
-}
-
-.brand small {
-  display: block;
-  font-size: 10px;
-  opacity: 0.8;
-  letter-spacing: 2px;
-}
-
-.desktop-nav {
-  display: flex;
-  align-items: center;
-  gap: 30px;
-}
-
-.desktop-nav a {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: inherit;
-  font-size: 15px;
-  text-decoration: none;
-  opacity: 0.94;
-  transition:
-    opacity var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.desktop-nav a:hover,
-.desktop-nav a.router-link-active {
-  color: #ffe0d7;
-  opacity: 1;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #fff;
-}
-
-.mobile-menu {
-  display: none;
-}
 
 /* =========================================================
  * 首页 Banner
@@ -668,10 +572,6 @@
   .article-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .desktop-nav {
-    gap: 18px;
-  }
 }
 
 /* =========================================================
@@ -679,20 +579,6 @@
  * ======================================================= */
 
 @media (max-width: 760px) {
-  /* 顶部导航 */
-
-  .header-inner {
-    padding: 0 18px;
-  }
-
-  .desktop-nav {
-    display: none;
-  }
-
-  .mobile-menu {
-    display: inline-flex;
-  }
-
   /* Banner */
 
   .home-banner {
