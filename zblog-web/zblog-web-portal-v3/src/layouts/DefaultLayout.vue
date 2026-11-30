@@ -3,6 +3,8 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import Header from '@/components/layout/Header.vue'
 import Footer from '@/components/layout/Footer.vue'
+import BackTop from '@/components/layout/BackTop.vue'
+import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 
 const route = useRoute()
 
@@ -42,16 +44,10 @@ function toTop() {
 
     <Footer v-if="showFooter" />
 
-<!--    <v-btn-->
-<!--      v-if="showBackTop"-->
-<!--      class="back-top"-->
-<!--      icon="mdi-chevron-up"-->
-<!--      color="primary"-->
-<!--      size="large"-->
-<!--      elevation="3"-->
-<!--      aria-label="回到顶部"-->
-<!--      @click="toTop"-->
-<!--    />-->
+    <div class="floating-actions">
+      <BackTop />
+      <ThemeToggle />
+    </div>
   </div>
 </template>
 

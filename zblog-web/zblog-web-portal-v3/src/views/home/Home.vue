@@ -29,14 +29,15 @@
           </div>
         </section>
       </main>
-      <ProfileSidebar />
+      <Sidebar />
     </div>
   </div>
 </template>
 
 <script setup>
 import Banner from './HomeBanner.vue'
+import Sidebar from './HomeSidebar.vue'
 import ArticleCard from '@/components/ArticleCard.vue'
-import ProfileSidebar from '@/components/ProfileSidebar.vue'
+
 import { articles } from '@/data/articles'
 </script>
