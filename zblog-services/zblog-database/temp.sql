@@ -143,57 +143,57 @@ article
 
 DROP TABLE IF EXISTS `article_top`;
 CREATE TABLE `article_top` (
-                               `ID` BIGINT UNSIGNED NOT NULL COMMENT '主键',
-                               `ARTICLE_ID` BIGINT UNSIGNED NOT NULL COMMENT '文章ID',
-                               `SORT` INT NOT NULL DEFAULT 99999 COMMENT '置顶排序',
-                               `STATUS` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '状态：0-停用；1-启用',
-                               `START_TIME` DATETIME DEFAULT NULL COMMENT '开始置顶时间',
-                               `END_TIME` DATETIME DEFAULT NULL COMMENT '结束置顶时间',
-                               `CREATE_USER` BIGINT DEFAULT NULL COMMENT '创建人',
-                               `CREATE_TIME` DATETIME NOT NULL COMMENT '创建时间',
-                               `UPDATE_USER` BIGINT DEFAULT NULL COMMENT '更新人',
-                               `UPDATE_TIME` DATETIME DEFAULT NULL COMMENT '更新时间',
-                               PRIMARY KEY (`ID`) USING BTREE,
-                               UNIQUE KEY `uk_article_top_article` (`ARTICLE_ID`),
-                               KEY `idx_article_top_sort` (`SORT`),
-                               KEY `idx_article_top_status_time` (`STATUS`, `START_TIME`, `END_TIME`)
+`ID` BIGINT UNSIGNED NOT NULL COMMENT '主键',
+`ARTICLE_ID` BIGINT UNSIGNED NOT NULL COMMENT '文章ID',
+`SORT` INT NOT NULL DEFAULT 99999 COMMENT '置顶排序',
+`STATUS` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '状态：0-停用；1-启用',
+`START_TIME` DATETIME DEFAULT NULL COMMENT '开始置顶时间',
+`END_TIME` DATETIME DEFAULT NULL COMMENT '结束置顶时间',
+`CREATE_USER` BIGINT DEFAULT NULL COMMENT '创建人',
+`CREATE_TIME` DATETIME NOT NULL COMMENT '创建时间',
+`UPDATE_USER` BIGINT DEFAULT NULL COMMENT '更新人',
+`UPDATE_TIME` DATETIME DEFAULT NULL COMMENT '更新时间',
+PRIMARY KEY (`ID`) USING BTREE,
+UNIQUE KEY `uk_article_top_article` (`ARTICLE_ID`),
+KEY `idx_article_top_sort` (`SORT`),
+KEY `idx_article_top_status_time` (`STATUS`, `START_TIME`, `END_TIME`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='文章置顶运营表';
 
 DROP TABLE IF EXISTS `article_recommend`;
 CREATE TABLE `article_recommend` (
-                                     `ID` BIGINT UNSIGNED NOT NULL COMMENT '主键',
-                                     `ARTICLE_ID` BIGINT UNSIGNED NOT NULL COMMENT '文章ID',
-                                     `SORT` INT NOT NULL DEFAULT 99999 COMMENT '推荐排序',
-                                     `STATUS` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '状态：0-停用；1-启用',
-                                     `START_TIME` DATETIME DEFAULT NULL COMMENT '开始推荐时间',
-                                     `END_TIME` DATETIME DEFAULT NULL COMMENT '结束推荐时间',
-                                     `CREATE_USER` BIGINT DEFAULT NULL COMMENT '创建人',
-                                     `CREATE_TIME` DATETIME NOT NULL COMMENT '创建时间',
-                                     `UPDATE_USER` BIGINT DEFAULT NULL COMMENT '更新人',
-                                     `UPDATE_TIME` DATETIME DEFAULT NULL COMMENT '更新时间',
-                                     PRIMARY KEY (`ID`) USING BTREE,
-                                     UNIQUE KEY `uk_article_recommend_article` (`ARTICLE_ID`),
-                                     KEY `idx_article_recommend_sort` (`SORT`),
-                                     KEY `idx_article_recommend_status_time` (`STATUS`, `START_TIME`, `END_TIME`)
+`ID` BIGINT UNSIGNED NOT NULL COMMENT '主键',
+`ARTICLE_ID` BIGINT UNSIGNED NOT NULL COMMENT '文章ID',
+`SORT` INT NOT NULL DEFAULT 99999 COMMENT '推荐排序',
+`STATUS` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '状态：0-停用；1-启用',
+`START_TIME` DATETIME DEFAULT NULL COMMENT '开始推荐时间',
+`END_TIME` DATETIME DEFAULT NULL COMMENT '结束推荐时间',
+`CREATE_USER` BIGINT DEFAULT NULL COMMENT '创建人',
+`CREATE_TIME` DATETIME NOT NULL COMMENT '创建时间',
+`UPDATE_USER` BIGINT DEFAULT NULL COMMENT '更新人',
+`UPDATE_TIME` DATETIME DEFAULT NULL COMMENT '更新时间',
+PRIMARY KEY (`ID`) USING BTREE,
+UNIQUE KEY `uk_article_recommend_article` (`ARTICLE_ID`),
+KEY `idx_article_recommend_sort` (`SORT`),
+KEY `idx_article_recommend_status_time` (`STATUS`, `START_TIME`, `END_TIME`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='文章推荐运营表';
 
 DROP TABLE IF EXISTS `article_operation`;
 CREATE TABLE `article_operation` (
-                                     `ID` BIGINT UNSIGNED NOT NULL COMMENT '主键',
-                                     `ARTICLE_ID` BIGINT UNSIGNED NOT NULL COMMENT '文章ID',
-                                     `OPERATION_TYPE` TINYINT NOT NULL COMMENT '运营类型：1-置顶；2-推荐；3-热门；4-精选',
-                                     `SORT` INT NOT NULL DEFAULT 99999 COMMENT '运营排序',
-                                     `STATUS` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '状态：0-停用；1-启用',
-                                     `START_TIME` DATETIME DEFAULT NULL COMMENT '开始时间',
-                                     `END_TIME` DATETIME DEFAULT NULL COMMENT '结束时间',
-                                     `CREATE_USER` BIGINT DEFAULT NULL COMMENT '创建人',
-                                     `CREATE_TIME` DATETIME NOT NULL COMMENT '创建时间',
-                                     `UPDATE_USER` BIGINT DEFAULT NULL COMMENT '更新人',
-                                     `UPDATE_TIME` DATETIME DEFAULT NULL COMMENT '更新时间',
-                                     PRIMARY KEY (`ID`) USING BTREE,
-                                     UNIQUE KEY `uk_article_operation` (`ARTICLE_ID`, `OPERATION_TYPE`),
-                                     KEY `idx_article_operation_type_status` (`OPERATION_TYPE`, `STATUS`),
-                                     KEY `idx_article_operation_sort` (`OPERATION_TYPE`, `SORT`)
+`ID` BIGINT UNSIGNED NOT NULL COMMENT '主键',
+`ARTICLE_ID` BIGINT UNSIGNED NOT NULL COMMENT '文章ID',
+`OPERATION_TYPE` TINYINT NOT NULL COMMENT '运营类型：1-置顶；2-推荐；3-热门；4-精选',
+`SORT` INT NOT NULL DEFAULT 99999 COMMENT '运营排序',
+`STATUS` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '状态：0-停用；1-启用',
+`START_TIME` DATETIME DEFAULT NULL COMMENT '开始时间',
+`END_TIME` DATETIME DEFAULT NULL COMMENT '结束时间',
+`CREATE_USER` BIGINT DEFAULT NULL COMMENT '创建人',
+`CREATE_TIME` DATETIME NOT NULL COMMENT '创建时间',
+`UPDATE_USER` BIGINT DEFAULT NULL COMMENT '更新人',
+`UPDATE_TIME` DATETIME DEFAULT NULL COMMENT '更新时间',
+PRIMARY KEY (`ID`) USING BTREE,
+UNIQUE KEY `uk_article_operation` (`ARTICLE_ID`, `OPERATION_TYPE`),
+KEY `idx_article_operation_type_status` (`OPERATION_TYPE`, `STATUS`),
+KEY `idx_article_operation_sort` (`OPERATION_TYPE`, `SORT`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='文章运营表';
 
 运营管理

@@ -80,6 +80,14 @@ export default {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' }
     })
   },
+  // 查询前台文章列表
+  queryArticleList: params => {
+    return api.httpRequest().get(`${portalApi}/queryArticleList`, params)
+  },
+  // 查询精选文章列表
+  queryFeaturedArticleList: params => {
+    return api.httpRequest().get(`${portalApi}/queryFeaturedArticleList`, params)
+  },
 
   // 登录
   webLogin: params => {
@@ -96,10 +104,6 @@ export default {
   // 获取标签云数据
   queryBoardTagList: params => {
     return api.httpRequest().get(`${portalApi}/queryBoardTagList`, params)
-  },
-  // 获取文章列表
-  queryArticleList: params => {
-    return api.httpRequest().get(`${portalApi}/queryArticleList`, params)
   },
   // 获取文章详情
   queryArticleDetail: params => {

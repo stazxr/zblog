@@ -830,6 +830,19 @@ public class PortalServiceImpl implements PortalService {
         return articlePageList;
     }
 
+    /**
+     * 查询精选文章列表
+     *
+     * @return List<PortalArticleVo>
+     */
+    @Override
+    public List<PortalArticleVo> queryFeaturedArticleList() {
+        PortalArticleQueryDto queryDto = new PortalArticleQueryDto();
+        Page<PortalArticleVo> page = new Page<>(1, 3);
+        IPage<PortalArticleVo> articlePageList = portalMapper.selectArticleList(page, queryDto);
+        return articlePageList.getRecords();
+    }
+
     // 评论审核
     private AuditResult auditComment(Long commentId, String content, Long userId, String visitorId) {
         AuditContext auditContext = new AuditContext(content, AuditScene.COMMENT);

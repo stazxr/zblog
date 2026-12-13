@@ -173,4 +173,11 @@ public interface PortalService {
      * @return IPage<PortalArticleVo>
      */
     IPage<PortalArticleVo> queryArticleList(PortalArticleQueryDto queryDto);
+
+    /**
+     * 查询精选文章列表
+     *
+     * @return List<PortalArticleVo>
+     */
+    List<PortalArticleVo> queryFeaturedArticleList();
 }

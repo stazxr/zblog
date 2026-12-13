@@ -10,11 +10,11 @@
         <where>
             <if test="query.versionName != null and query.versionName != ''">
                 <bind name="versionNameBind" value="'%' + query.versionName + '%'"/>
-                VERSION_NAME LIKE #{versionNameBind}
+                AND VERSION_NAME LIKE #{versionNameBind}
             </if>
             <if test="query.updateContent != null and query.updateContent != ''">
                 <bind name="updateContentBind" value="'%' + query.updateContent + '%'"/>
-                UPDATE_CONTENT LIKE #{updateContentBind}
+                AND UPDATE_CONTENT LIKE #{updateContentBind}
             </if>
         </where>
         ORDER BY SORT DESC

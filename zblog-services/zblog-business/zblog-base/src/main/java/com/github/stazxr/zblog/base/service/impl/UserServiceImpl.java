@@ -394,7 +394,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         } else {
             userRoleMapper.deleteByUserIdHard(userId);
         }
-        if (roleIds != null && roleIds.size() > 0) {
+        if (roleIds != null && !roleIds.isEmpty()) {
             for (Long roleId : roleIds) {
                 UserRoleRelation userRole = new UserRoleRelation();
                 userRole.setUserId(userId);

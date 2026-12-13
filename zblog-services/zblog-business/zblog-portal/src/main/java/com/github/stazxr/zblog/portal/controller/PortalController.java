@@ -337,6 +337,19 @@ public class PortalController {
         return portalService.queryArticleList(queryDto);
     }
 
+    /**
+     * 查询精选文章列表
+     *
+     * @return List<PortalArticleVo>
+     */
+    @GetMapping("/queryFeaturedArticleList")
+    @ApiOperation(value = "查询精选文章列表")
+    @ApiVersion(value = BaseConst.ApiVersion.V_P_1_0_0)
+    @Router(name = "查询精选文章列表", code = "PORTQ010", level = RouterLevel.OPEN)
+    public List<PortalArticleVo> queryFeaturedArticleList() {
+        return portalService.queryFeaturedArticleList();
+    }
+
 //    /**
 //     * 查询前台文章详情
 //     *

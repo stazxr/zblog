@@ -188,7 +188,7 @@
                 :rows="4"
                 maxlength="1000"
                 show-word-limit
-                placeholder="请输入网站公告内容"
+                placeholder="记录技术探索，分享生活点滴，欢迎交流与分享。"
               />
               <div class="form-tip">
                 公告内容可用于网站首页位置展示

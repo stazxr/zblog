@@ -1,0 +1,221 @@
+/* =========================
+   内容分类导航
+   ========================= */
+
+.category-navigation {
+  width: 100%;
+  margin-top: 36px;
+}
+
+/* 分类网格 */
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+/* 分类卡片 */
+
+.category-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 104px;
+  padding: 18px 16px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--border-radius-lg);
+  text-decoration: none;
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.category-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.category-icon {
+  display: flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 12px;
+  border-radius: 13px;
+  font-size: 23px;
+}
+
+.category-info {
+  min-width: 0;
+}
+
+.category-info h3 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--theme-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.category-info p {
+  margin: 7px 0 0;
+  color: var(--theme-muted-text);
+  font-size: 12px;
+}
+
+.category-arrow {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 16px;
+  opacity: 0;
+  transform: translate(-3px, 3px);
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.category-card:hover .category-arrow {
+  opacity: 0.7;
+  transform: translate(0, 0);
+}
+
+/* 蓝色 */
+
+.category-card--blue {
+  background: rgba(73, 145, 220, 0.09);
+  border-color: rgba(73, 145, 220, 0.12);
+}
+
+.category-card--blue .category-icon {
+  color: #4388d5;
+  background: rgba(73, 145, 220, 0.13);
+}
+
+/* 绿色 */
+
+.category-card--green {
+  background: rgba(77, 155, 117, 0.09);
+  border-color: rgba(77, 155, 117, 0.12);
+}
+
+.category-card--green .category-icon {
+  color: #4d9b75;
+  background: rgba(77, 155, 117, 0.13);
+}
+
+/* 橙色 */
+
+.category-card--orange {
+  background: rgba(213, 139, 76, 0.09);
+  border-color: rgba(213, 139, 76, 0.12);
+}
+
+.category-card--orange .category-icon {
+  color: #d58b4c;
+  background: rgba(213, 139, 76, 0.13);
+}
+
+/* 紫色 */
+
+.category-card--purple {
+  background: rgba(146, 112, 201, 0.09);
+  border-color: rgba(146, 112, 201, 0.12);
+}
+
+.category-card--purple .category-icon {
+  color: #9270c9;
+  background: rgba(146, 112, 201, 0.13);
+}
+
+/* 粉色 */
+
+.category-card--pink {
+  background: rgba(216, 120, 130, 0.09);
+  border-color: rgba(216, 120, 130, 0.12);
+}
+
+.category-card--pink .category-icon {
+  color: #d87882;
+  background: rgba(216, 120, 130, 0.13);
+}
+
+/* 暗色主题 */
+
+.v-theme--dark .category-card {
+  background-color: rgba(255, 255, 255, 0.035);
+  border-color: var(--theme-border);
+}
+
+.v-theme--dark .category-card--blue .category-icon {
+  background: rgba(73, 145, 220, 0.16);
+}
+
+.v-theme--dark .category-card--green .category-icon {
+  background: rgba(77, 155, 117, 0.16);
+}
+
+.v-theme--dark .category-card--orange .category-icon {
+  background: rgba(213, 139, 76, 0.16);
+}
+
+.v-theme--dark .category-card--purple .category-icon {
+  background: rgba(146, 112, 201, 0.16);
+}
+
+.v-theme--dark .category-card--pink .category-icon {
+  background: rgba(216, 120, 130, 0.16);
+}
+
+/* 平板 */
+
+@media (max-width: 1100px) {
+  .category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 手机 */
+
+@media (max-width: 760px) {
+  .category-navigation {
+    margin-top: 28px;
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .category-card {
+    min-height: 88px;
+    padding: 14px 12px;
+  }
+
+  .category-icon {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+    margin-right: 10px;
+    font-size: 20px;
+  }
+
+  .category-info h3 {
+    font-size: 13px;
+  }
+
+  .category-info p {
+    margin-top: 5px;
+    font-size: 11px;
+  }
+}
