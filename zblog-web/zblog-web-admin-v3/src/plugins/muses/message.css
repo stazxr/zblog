@@ -1,0 +1,26 @@
+.el-message.muses-message {
+  left:auto;
+  right:20px;
+  transform:none;
+  width:fit-content;
+  max-width:min(420px, calc(100vw - 32px));
+  min-width:0;
+  box-sizing:border-box;
+  box-shadow:0 4px 18px #18293f16;
+}
+.muses-message .el-message__content { min-width:0; overflow-wrap:anywhere; line-height:1.5 }
+.muses-message .el-message__closeBtn { flex:none; padding:5px }
+@media(max-width:760px) {
+  .el-message.muses-message {
+    right:12px;
+    left:12px;
+    width:auto;
+    max-width:none;
+    margin-top:env(safe-area-inset-top);
+    padding:12px;
+    border-radius:10px;
+  }
+  .el-overlay-message-box:has(.muses-confirm) { display:flex; align-items:flex-end; padding:12px; box-sizing:border-box }
+  .el-message-box.muses-confirm { width:100%; max-width:none; margin-bottom:env(safe-area-inset-bottom); border-radius:14px }
+  .muses-confirm .el-message-box__btns button { flex:1; height:42px }
+}
