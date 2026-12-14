@@ -1,10 +1,10 @@
 package com.github.stazxr.zblog.base.controller;
 
-import com.github.stazxr.zblog.bas.exception.ServiceException;
-import com.github.stazxr.zblog.bas.router.ApiVersion;
-import com.github.stazxr.zblog.bas.router.Router;
-import com.github.stazxr.zblog.bas.router.RouterLevel;
-import com.github.stazxr.zblog.bas.sequence.util.SequenceUtils;
+import com.github.stazxr.zblog.foundation.exception.ServiceException;
+import com.github.stazxr.zblog.foundation.router.ApiVersion;
+import com.github.stazxr.zblog.foundation.router.Router;
+import com.github.stazxr.zblog.foundation.router.RouterLevel;
+import com.github.stazxr.zblog.foundation.sequence.util.SequenceUtils;
 import com.github.stazxr.zblog.base.domain.error.SequenceErrorCode;
 import com.github.stazxr.zblog.core.base.BaseConst;
 import io.swagger.annotations.Api;

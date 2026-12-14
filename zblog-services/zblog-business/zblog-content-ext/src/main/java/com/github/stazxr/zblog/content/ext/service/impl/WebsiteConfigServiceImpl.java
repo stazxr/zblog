@@ -1,7 +1,7 @@
 package com.github.stazxr.zblog.content.ext.service.impl;
 
-import com.github.stazxr.zblog.bas.exception.ThrowUtils;
-import com.github.stazxr.zblog.bas.sequence.util.SequenceUtils;
+import com.github.stazxr.zblog.foundation.exception.ThrowUtils;
+import com.github.stazxr.zblog.foundation.sequence.util.SequenceUtils;
 import com.github.stazxr.zblog.base.domain.entity.User;
 import com.github.stazxr.zblog.base.mapper.UserMapper;
 import com.github.stazxr.zblog.content.ext.converter.WebsiteConfigConverter;

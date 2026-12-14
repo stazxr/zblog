@@ -2,7 +2,7 @@ package com.github.stazxr.zblog.base.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.github.stazxr.zblog.bas.security.service.SecurityUserService;
+import com.github.stazxr.zblog.foundation.security.service.SecurityUserService;
 import com.github.stazxr.zblog.base.domain.dto.UserDto;
 import com.github.stazxr.zblog.base.domain.dto.query.UserQueryDto;
 import com.github.stazxr.zblog.base.domain.entity.User;

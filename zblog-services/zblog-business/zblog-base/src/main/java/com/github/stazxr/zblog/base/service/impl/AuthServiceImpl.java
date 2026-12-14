@@ -1,16 +1,16 @@
 package com.github.stazxr.zblog.base.service.impl;
 
-import com.github.stazxr.zblog.bas.cache.util.GlobalCache;
-import com.github.stazxr.zblog.bas.security.SecurityUtils;
-import com.github.stazxr.zblog.bas.security.core.UserType;
-import com.github.stazxr.zblog.bas.security.jwt.JwtConstants;
-import com.github.stazxr.zblog.bas.security.jwt.autoconfigure.properties.JwtCookieProperties;
-import com.github.stazxr.zblog.bas.security.jwt.autoconfigure.properties.JwtProperties;
-import com.github.stazxr.zblog.bas.security.jwt.decoder.JwtDecoder;
-import com.github.stazxr.zblog.bas.security.jwt.encoder.JwtEncoder;
-import com.github.stazxr.zblog.bas.security.jwt.storage.JwtTokenStorage;
-import com.github.stazxr.zblog.bas.security.jwt.storage.TokenPayload;
-import com.github.stazxr.zblog.bas.sequence.util.SequenceUtils;
+import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
+import com.github.stazxr.zblog.foundation.security.SecurityUtils;
+import com.github.stazxr.zblog.foundation.security.core.UserType;
+import com.github.stazxr.zblog.foundation.security.jwt.JwtConstants;
+import com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.properties.JwtCookieProperties;
+import com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.properties.JwtProperties;
+import com.github.stazxr.zblog.foundation.security.jwt.decoder.JwtDecoder;
+import com.github.stazxr.zblog.foundation.security.jwt.encoder.JwtEncoder;
+import com.github.stazxr.zblog.foundation.security.jwt.storage.JwtTokenStorage;
+import com.github.stazxr.zblog.foundation.security.jwt.storage.TokenPayload;
+import com.github.stazxr.zblog.foundation.sequence.util.SequenceUtils;
 import com.github.stazxr.zblog.base.domain.bo.LoginUser;
 import com.github.stazxr.zblog.base.domain.entity.User;
 import com.github.stazxr.zblog.base.domain.vo.MenuVo;

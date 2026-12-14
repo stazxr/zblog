@@ -122,8 +122,8 @@
         <Logger name="com.github.stazxr.zblog.content.ext.mapper" level="INFO"/>
         <Logger name="com.github.stazxr.zblog.portal.mapper" level="INFO"/>
 
-        <Logger name="com.github.stazxr.zblog.bas.validation.ValidatorExceptionHandler" level="DEBUG"/>
-        <Logger name="com.github.stazxr.zblog.bas.context.Context" level="INFO"/>
+        <Logger name="com.github.stazxr.zblog.foundation.validation.ValidatorExceptionHandler" level="DEBUG"/>
+        <Logger name="com.github.stazxr.zblog.foundation.context.Context" level="INFO"/>
 
         <!-- Spring 日志 -->
         <Logger name="org.springframework" level="INFO"/>

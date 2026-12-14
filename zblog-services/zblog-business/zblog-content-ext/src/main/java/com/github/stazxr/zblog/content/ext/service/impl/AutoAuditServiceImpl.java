@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.stazxr.zblog.audit.mapper.AuditRecordMapper;
 import com.github.stazxr.zblog.audit.model.AuditRecord;
-import com.github.stazxr.zblog.bas.exception.ThrowUtils;
+import com.github.stazxr.zblog.foundation.exception.ThrowUtils;
 import com.github.stazxr.zblog.content.ext.domain.dto.query.AuditRecordQueryDto;
 import com.github.stazxr.zblog.content.ext.service.AutoAuditService;
 import com.github.stazxr.zblog.core.base.BaseErrorCode;

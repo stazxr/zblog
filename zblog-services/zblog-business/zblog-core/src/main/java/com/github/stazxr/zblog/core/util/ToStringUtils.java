@@ -1,7 +1,7 @@
 package com.github.stazxr.zblog.core.util;
 
-import com.github.stazxr.zblog.bas.mask.MaskUtil;
-import com.github.stazxr.zblog.bas.mask.core.FieldMask;
+import com.github.stazxr.zblog.foundation.mask.MaskUtil;
+import com.github.stazxr.zblog.foundation.mask.core.FieldMask;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

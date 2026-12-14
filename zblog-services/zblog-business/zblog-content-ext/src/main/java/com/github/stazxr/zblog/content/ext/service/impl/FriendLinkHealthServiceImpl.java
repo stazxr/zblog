@@ -1,6 +1,6 @@
 package com.github.stazxr.zblog.content.ext.service.impl;
 
-import com.github.stazxr.zblog.bas.sequence.util.SequenceUtils;
+import com.github.stazxr.zblog.foundation.sequence.util.SequenceUtils;
 import com.github.stazxr.zblog.content.ext.domain.entity.FriendLinkCheckLog;
 import com.github.stazxr.zblog.content.ext.domain.entity.FriendLinkHealth;
 import com.github.stazxr.zblog.content.ext.domain.entity.WebsiteConfig;

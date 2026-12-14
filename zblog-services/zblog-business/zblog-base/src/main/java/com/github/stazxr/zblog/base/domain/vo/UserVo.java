@@ -1,7 +1,7 @@
 package com.github.stazxr.zblog.base.domain.vo;
 
-import com.github.stazxr.zblog.bas.mask.MaskType;
-import com.github.stazxr.zblog.bas.mask.core.FieldMask;
+import com.github.stazxr.zblog.foundation.mask.MaskType;
+import com.github.stazxr.zblog.foundation.mask.core.FieldMask;
 import com.github.stazxr.zblog.core.base.BaseVo;
 import com.github.stazxr.zblog.util.time.DateUtils;
 import io.swagger.annotations.ApiModel;

@@ -1,10 +1,10 @@
 package com.github.stazxr.zblog.content.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.github.stazxr.zblog.bas.router.ApiVersion;
-import com.github.stazxr.zblog.bas.router.Router;
-import com.github.stazxr.zblog.bas.validation.group.Create;
-import com.github.stazxr.zblog.bas.validation.group.Update;
+import com.github.stazxr.zblog.foundation.router.ApiVersion;
+import com.github.stazxr.zblog.foundation.router.Router;
+import com.github.stazxr.zblog.foundation.validation.group.Create;
+import com.github.stazxr.zblog.foundation.validation.group.Update;
 import com.github.stazxr.zblog.content.domain.dto.TagDto;
 import com.github.stazxr.zblog.content.domain.dto.query.TagQueryDto;
 import com.github.stazxr.zblog.content.domain.vo.TagVo;

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.github.stazxr.zblog.base.mapper.ResourceMapper">
-    <select id="selectByUriAndMethod" resultType="com.github.stazxr.zblog.bas.router.Resource">
+    <select id="selectByUriAndMethod" resultType="com.github.stazxr.zblog.foundation.router.Resource">
         SELECT
             r.RESOURCE_NAME, r.RESOURCE_URI, r.RESOURCE_METHOD, r.RESOURCE_CODE,
             CASE

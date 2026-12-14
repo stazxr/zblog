@@ -3,6 +3,13 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.6.3</version>
+        <relativePath/>
+    </parent>
+
     <groupId>com.github.stazxr.zblog</groupId>
     <artifactId>zblog-dependencies</artifactId>
     <version>5.0.0</version>
@@ -19,7 +26,7 @@
         <developer>
             <name>Sun Tao</name>
             <email>1027353579@qq.com</email>
-            <url>https://www.suntaoblog.com</url>
+            <url>https://www.yiyucangji.com</url>
         </developer>
     </developers>
 
@@ -39,18 +46,15 @@
 
     <!-- 版本号管理 -->
     <properties>
-        <!-- maven properties -->
-        <java.version>1.8</java.version>
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <!-- springboot properties -->
-        <springboot.version>2.6.3</springboot.version>
-        <!-- other -->
+        <zblog.version>5.0.0</zblog.version>
+        <!-- 第三方依赖版本 -->
         <hutool.version>5.8.18</hutool.version>
         <fastjson.version>2.0.57</fastjson.version>
-        <jackson.version>2.13.1</jackson.version>
+        <jackson-bom.version>2.13.1</jackson-bom.version>
+        <commons-lang3.version>3.12.0</commons-lang3.version>
+        <commons-pool2.version>2.11.1</commons-pool2.version>
+        <javaparser.version>3.25.10</javaparser.version>
+        <bitwalker.version>1.21</bitwalker.version>
         <tencentcloud.version>3.1.1493</tencentcloud.version>
         <jsch.version>0.1.55</jsch.version>
         <pinyin4j.version>2.5.1</pinyin4j.version>
@@ -87,20 +91,11 @@
         <flexmark.version>0.62.2</flexmark.version>
         <lombok.version>1.18.22</lombok.version>
         <mapstruct.version>1.5.3.Final</mapstruct.version>
-        <lombok-mapstruct.version>0.2.0</lombok-mapstruct.version>
     </properties>
 
     <!-- 版本管理 -->
     <dependencyManagement>
         <dependencies>
-            <!-- SpringBoot 依赖管理 -->
-            <dependency>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-dependencies</artifactId>
-                <version>${springboot.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
             <!-- Hutool 工具包 -->
             <dependency>
                 <groupId>cn.hutool</groupId>
@@ -123,11 +118,6 @@
                 <groupId>com.alibaba.fastjson2</groupId>
                 <artifactId>fastjson2-extension-spring5</artifactId>
                 <version>${fastjson.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-databind</artifactId>
-                <version>${jackson.version}</version>
             </dependency>
             <!-- 腾讯云 SDK -->
             <dependency>
@@ -361,18 +351,72 @@
                 <artifactId>mapstruct-processor</artifactId>
                 <version>${mapstruct.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.github.javaparser</groupId>
+                <artifactId>javaparser-core</artifactId>
+                <version>${javaparser.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>eu.bitwalker</groupId>
+                <artifactId>UserAgentUtils</artifactId>
+                <version>${bitwalker.version}</version>
+            </dependency>
+            <!-- ZBLOG 内部组件（统一发布版本） -->
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-util</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-foundation</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-core</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-log</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-base</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-audit</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-content</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-content-ext</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-portal</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-app</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-service</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
-
-    <build>
-        <pluginManagement>
-            <plugins>
-                <plugin>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-maven-plugin</artifactId>
-                    <version>${springboot.version}</version>
-                </plugin>
-            </plugins>
-        </pluginManagement>
-    </build>
 </project>

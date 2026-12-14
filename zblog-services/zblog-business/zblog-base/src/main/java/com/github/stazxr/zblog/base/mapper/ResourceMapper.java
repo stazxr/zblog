@@ -1,6 +1,6 @@
 package com.github.stazxr.zblog.base.mapper;
 
-import com.github.stazxr.zblog.bas.router.Resource;
+import com.github.stazxr.zblog.foundation.router.Resource;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;

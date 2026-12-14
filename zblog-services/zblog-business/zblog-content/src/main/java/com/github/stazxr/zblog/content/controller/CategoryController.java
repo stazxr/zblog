@@ -1,10 +1,10 @@
 package com.github.stazxr.zblog.content.controller;
 
-import com.github.stazxr.zblog.bas.router.ApiVersion;
-import com.github.stazxr.zblog.bas.router.Router;
-import com.github.stazxr.zblog.bas.router.RouterLevel;
-import com.github.stazxr.zblog.bas.validation.group.Create;
-import com.github.stazxr.zblog.bas.validation.group.Update;
+import com.github.stazxr.zblog.foundation.router.ApiVersion;
+import com.github.stazxr.zblog.foundation.router.Router;
+import com.github.stazxr.zblog.foundation.router.RouterLevel;
+import com.github.stazxr.zblog.foundation.validation.group.Create;
+import com.github.stazxr.zblog.foundation.validation.group.Update;
 import com.github.stazxr.zblog.content.domain.dto.CategoryDto;
 import com.github.stazxr.zblog.content.domain.dto.query.CategoryQueryDto;
 import com.github.stazxr.zblog.content.domain.vo.CategoryVo;

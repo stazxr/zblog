@@ -3,6 +3,10 @@ package com.github.stazxr.zblog.base.domain.entity;
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.github.stazxr.zblog.core.base.BaseEntity;
+import com.github.stazxr.zblog.foundation.router.Resource;
+import com.github.stazxr.zblog.foundation.router.Router;
+import com.github.stazxr.zblog.foundation.router.RouterExtLevel;
+import com.github.stazxr.zblog.foundation.router.RouterLevel;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -53,8 +57,8 @@ public class Permission extends BaseEntity {
      *  权限编码则为 NULL
      * </li>
      *
-     * @see com.github.stazxr.zblog.bas.router.Router#code() 路由(接口)配置, 配置接口的访问规则
-     * @see com.github.stazxr.zblog.bas.router.Resource#getResourceCode() 系统会将路由配置转为资源信息
+     * @see Router#code() 路由(接口)配置, 配置接口的访问规则
+     * @see Resource#getResourceCode() 系统会将路由配置转为资源信息
      */
     @TableField(updateStrategy = FieldStrategy.IGNORED)
     private String permCode;
@@ -77,10 +81,10 @@ public class Permission extends BaseEntity {
     /**
      * 权限访问级别（可在服务运行后动态修改权限的访问级别）
      *
-     * @see com.github.stazxr.zblog.bas.router.RouterLevel
-     * @see com.github.stazxr.zblog.bas.router.RouterExtLevel
-     * @see com.github.stazxr.zblog.bas.router.Router#level()
-     * @see com.github.stazxr.zblog.bas.router.Resource#getResourceLevel()
+     * @see RouterLevel
+     * @see RouterExtLevel
+     * @see Router#level()
+     * @see Resource#getResourceLevel()
      */
     private Integer permLevel;
 

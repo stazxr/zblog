@@ -1,11 +1,11 @@
 package com.github.stazxr.zblog.base.controller;
 
-import com.github.stazxr.zblog.bas.router.ApiVersion;
-import com.github.stazxr.zblog.bas.router.Resource;
-import com.github.stazxr.zblog.bas.router.Router;
-import com.github.stazxr.zblog.bas.router.RouterLevel;
-import com.github.stazxr.zblog.bas.validation.group.Create;
-import com.github.stazxr.zblog.bas.validation.group.Update;
+import com.github.stazxr.zblog.foundation.router.ApiVersion;
+import com.github.stazxr.zblog.foundation.router.Resource;
+import com.github.stazxr.zblog.foundation.router.Router;
+import com.github.stazxr.zblog.foundation.router.RouterLevel;
+import com.github.stazxr.zblog.foundation.validation.group.Create;
+import com.github.stazxr.zblog.foundation.validation.group.Update;
 import com.github.stazxr.zblog.base.domain.dto.PermissionDto;
 import com.github.stazxr.zblog.base.domain.dto.query.PermissionQueryDto;
 import com.github.stazxr.zblog.base.domain.vo.PermCodeVo;
@@ -102,7 +102,7 @@ public class PermissionController {
      * 根据权限编码查询资源信息
      *
      * @param permCode 权限编码
-     * @return {@link com.github.stazxr.zblog.bas.router.Resource}
+     * @return {@link Resource}
      */
     @GetMapping(value = "/queryResourceByPermCode")
     @ApiOperation(value = "根据权限编码查询资源信息")

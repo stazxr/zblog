@@ -2,8 +2,8 @@ package com.github.stazxr.zblog.content.ext.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.stazxr.zblog.audit.model.AuditRecord;
-import com.github.stazxr.zblog.bas.router.ApiVersion;
-import com.github.stazxr.zblog.bas.router.Router;
+import com.github.stazxr.zblog.foundation.router.ApiVersion;
+import com.github.stazxr.zblog.foundation.router.Router;
 import com.github.stazxr.zblog.content.ext.domain.dto.query.AuditRecordQueryDto;
 import com.github.stazxr.zblog.content.ext.service.AutoAuditService;
 import com.github.stazxr.zblog.core.base.BaseConst;

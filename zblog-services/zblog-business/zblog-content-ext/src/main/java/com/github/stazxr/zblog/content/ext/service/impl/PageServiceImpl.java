@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.github.stazxr.zblog.bas.exception.ThrowUtils;
+import com.github.stazxr.zblog.foundation.exception.ThrowUtils;
 import com.github.stazxr.zblog.content.ext.converter.PageConverter;
 import com.github.stazxr.zblog.content.ext.domain.dto.PageDto;
 import com.github.stazxr.zblog.content.ext.domain.dto.query.PageQueryDto;

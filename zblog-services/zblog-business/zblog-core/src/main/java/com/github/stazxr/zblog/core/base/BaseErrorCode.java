@@ -1,6 +1,6 @@
 package com.github.stazxr.zblog.core.base;
 
-import com.github.stazxr.zblog.bas.exception.code.ErrorCode;
+import com.github.stazxr.zblog.foundation.exception.code.ErrorCode;
 
 /**
  * 错误码配置

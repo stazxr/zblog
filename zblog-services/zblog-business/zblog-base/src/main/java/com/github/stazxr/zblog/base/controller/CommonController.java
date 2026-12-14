@@ -1,13 +1,13 @@
 package com.github.stazxr.zblog.base.controller;
 
-import com.github.stazxr.zblog.bas.cache.util.GlobalCache;
-import com.github.stazxr.zblog.bas.notify.mail.MailReceiver;
-import com.github.stazxr.zblog.bas.ratelimit.annotation.RateLimit;
-import com.github.stazxr.zblog.bas.router.ApiVersion;
-import com.github.stazxr.zblog.bas.router.Router;
-import com.github.stazxr.zblog.bas.router.RouterLevel;
-import com.github.stazxr.zblog.bas.sequence.util.SequenceUtils;
-import com.github.stazxr.zblog.bas.validation.Assert;
+import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
+import com.github.stazxr.zblog.foundation.notify.mail.MailReceiver;
+import com.github.stazxr.zblog.foundation.ratelimit.annotation.RateLimit;
+import com.github.stazxr.zblog.foundation.router.ApiVersion;
+import com.github.stazxr.zblog.foundation.router.Router;
+import com.github.stazxr.zblog.foundation.router.RouterLevel;
+import com.github.stazxr.zblog.foundation.sequence.util.SequenceUtils;
+import com.github.stazxr.zblog.foundation.validation.Assert;
 import com.github.stazxr.zblog.base.domain.enums.CacheKey;
 import com.github.stazxr.zblog.base.domain.enums.MailTemplate;
 import com.github.stazxr.zblog.base.util.MailTemplateSender;

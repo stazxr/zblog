@@ -1,11 +1,11 @@
 package com.github.stazxr.zblog.base.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
-import com.github.stazxr.zblog.bas.mask.MaskType;
-import com.github.stazxr.zblog.bas.mask.core.FieldMask;
-import com.github.stazxr.zblog.bas.security.core.SecurityUser;
-import com.github.stazxr.zblog.bas.security.core.UserStatus;
-import com.github.stazxr.zblog.bas.security.core.UserType;
+import com.github.stazxr.zblog.foundation.mask.MaskType;
+import com.github.stazxr.zblog.foundation.mask.core.FieldMask;
+import com.github.stazxr.zblog.foundation.security.core.SecurityUser;
+import com.github.stazxr.zblog.foundation.security.core.UserStatus;
+import com.github.stazxr.zblog.foundation.security.core.UserType;
 import com.github.stazxr.zblog.core.util.ToStringUtils;
 import com.github.stazxr.zblog.util.StringUtils;
 import lombok.Getter;

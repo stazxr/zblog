@@ -42,7 +42,7 @@
         WHERE r.ID = #{roleId} AND r.DELETED = 0
     </select>
 
-    <select id="selectResourceByRoleId" resultType="com.github.stazxr.zblog.bas.router.Resource">
+    <select id="selectResourceByRoleId" resultType="com.github.stazxr.zblog.foundation.router.Resource">
         SELECT RESOURCE_URI, RESOURCE_METHOD FROM resource WHERE RESOURCE_CODE IN (
             SELECT PERM_CODE FROM permission WHERE DELETED = 0 AND PERM_CODE IS NOT NULL AND ID IN (
                 SELECT PERM_ID from role_permission_relation WHERE DELETED = 0 AND ROLE_ID = #{roleId}

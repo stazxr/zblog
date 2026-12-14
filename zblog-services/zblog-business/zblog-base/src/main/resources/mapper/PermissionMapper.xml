@@ -46,7 +46,7 @@
         ORDER BY r.RESOURCE_NAME
     </select>
 
-    <select id="selectResourceByPermCode" resultType="com.github.stazxr.zblog.bas.router.Resource">
+    <select id="selectResourceByPermCode" resultType="com.github.stazxr.zblog.foundation.router.Resource">
         SELECT * FROM resource WHERE RESOURCE_CODE = #{permCode}
     </select>
 

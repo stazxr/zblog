@@ -1,7 +1,7 @@
 package com.github.stazxr.zblog.content.ext.domain.dto;
 
-import com.github.stazxr.zblog.bas.validation.group.Create;
-import com.github.stazxr.zblog.bas.validation.group.Update;
+import com.github.stazxr.zblog.foundation.validation.group.Create;
+import com.github.stazxr.zblog.foundation.validation.group.Update;
 import com.github.stazxr.zblog.core.base.BaseDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;

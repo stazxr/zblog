@@ -1,6 +1,6 @@
 package com.github.stazxr.zblog.base.runner;
 
-import com.github.stazxr.zblog.bas.security.cache.BlackWhiteListCache;
+import com.github.stazxr.zblog.foundation.security.cache.BlackWhiteListCache;
 import com.github.stazxr.zblog.util.thread.ThreadUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -3,7 +3,7 @@
 //import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 //import com.github.pagehelper.PageInfo;
 //import com.github.pagehelper.page.PageMethod;
-//import com.github.stazxr.zblog.bas.sequence.util.SequenceUtils;
+//import com.github.stazxr.zblog.util.sequence.foundation.SequenceUtils;
 //import com.github.stazxr.zblog.converter.ArticleColumnConverter;
 //import com.github.stazxr.zblog.core.util.DataValidated;
 //import com.github.stazxr.zblog.core.util.SecurityUtils;

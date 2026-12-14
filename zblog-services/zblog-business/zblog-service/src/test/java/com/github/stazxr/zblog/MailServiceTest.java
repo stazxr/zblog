@@ -1,7 +1,7 @@
 package com.github.stazxr.zblog;
 
-import com.github.stazxr.zblog.bas.notify.mail.MailReceiver;
-import com.github.stazxr.zblog.bas.notify.mail.MailService;
+import com.github.stazxr.zblog.foundation.notify.mail.MailReceiver;
+import com.github.stazxr.zblog.foundation.notify.mail.MailService;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

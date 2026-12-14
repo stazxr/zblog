@@ -1,8 +1,8 @@
 package com.github.stazxr.zblog.base.controller;
 
-import com.github.stazxr.zblog.bas.router.ApiVersion;
-import com.github.stazxr.zblog.bas.router.Router;
-import com.github.stazxr.zblog.bas.router.RouterLevel;
+import com.github.stazxr.zblog.foundation.router.ApiVersion;
+import com.github.stazxr.zblog.foundation.router.Router;
+import com.github.stazxr.zblog.foundation.router.RouterLevel;
 import com.github.stazxr.zblog.base.domain.vo.MenuVo;
 import com.github.stazxr.zblog.base.service.MenuService;
 import com.github.stazxr.zblog.core.base.BaseConst;

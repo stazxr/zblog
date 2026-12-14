@@ -1,0 +1,203 @@
+package com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.properties;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+/**
+ * Jwt 配置信息
+ * <p>
+ * 配置 JWT 相关的属性，主要包括访问令牌（accessToken）和刷新令牌（refreshToken）的有效时间、签名算法、证书信息等。
+ * </p>
+ *
+ * @author SunTao
+ * @since 2022-01-19
+ */
+@ConfigurationProperties(prefix= JwtProperties.JWT_PREFIX)
+public class JwtProperties {
+    static final String JWT_PREFIX = "zblog.base.security.jwt";
+
+    /**
+     * 访问令牌有效时间，单位为秒，默认值 30 分钟
+     */
+    private int accessTokenTtl = 1800;
+
+    /**
+     * 刷新令牌有效时间，单位为秒，默认 7 天
+     */
+    private int refreshTokenTtl = 604800;
+
+    /**
+     * 是否允许续签，默认不允许（refreshToken 机制不生效）
+     */
+    private boolean allowedRenewToken = false;
+
+    /**
+     * 是否检查IP地址是否变化
+     */
+    private boolean checkIpChange = true;
+
+    /**
+     * 证书信息
+     */
+    private CertInfo certInfo;
+
+    /**
+     * 声明信息
+     */
+    private Claims claims;
+
+    public static class CertInfo {
+        /**
+         * 证书名称
+         */
+        private String alias;
+
+        /**
+         * 证书密钥
+         */
+        private String keyPassword;
+
+        /**
+         * JWT 密钥库文件位置
+         *
+         * <p>
+         * 支持 Spring Resource 位置，例如：
+         * <ul>
+         *     <li>classpath:zblog.jks</li>
+         *     <li>file:/appuser/cert/zblog.jks</li>
+         * </ul>
+         * </p>
+         */
+        private String certLocation;
+
+        public String getAlias() {
+            return alias;
+        }
+
+        public void setAlias(String alias) {
+            this.alias = alias;
+        }
+
+        public String getKeyPassword() {
+            return keyPassword;
+        }
+
+        public void setKeyPassword(String keyPassword) {
+            this.keyPassword = keyPassword;
+        }
+
+        public String getCertLocation() {
+            return certLocation;
+        }
+
+        public void setCertLocation(String certLocation) {
+            this.certLocation = certLocation;
+        }
+    }
+
+    public static class Claims {
+        /**
+         * JWT 发布者的 URL 地址
+         */
+        private String issuer;
+
+        /**
+         * JWT 面向的对象
+         */
+        private String audience;
+
+        public String getIssuer() {
+            return issuer;
+        }
+
+        public void setIssuer(String issuer) {
+            this.issuer = issuer;
+        }
+
+        public String getAudience() {
+            return audience;
+        }
+
+        public void setAudience(String audience) {
+            this.audience = audience;
+        }
+    }
+
+    public int getAccessTokenTtl() {
+        return accessTokenTtl;
+    }
+
+    /**
+     * 设置访问令牌有效时间，单位为秒
+     *
+     * @param accessTokenTtl 访问令牌有效时间，不能为负数
+     */
+    public void setAccessTokenTtl(int accessTokenTtl) {
+        if (accessTokenTtl < 0) {
+            throw new IllegalArgumentException(JWT_PREFIX + ".access-token-ttl must not be negative.");
+        }
+        this.accessTokenTtl = accessTokenTtl;
+    }
+
+    public int getRefreshTokenTtl() {
+        return refreshTokenTtl;
+    }
+
+    /**
+     * 设置刷新令牌有效时间，单位为秒，必须大于等于 accessTokenDuration
+     *
+     * @param refreshTokenTtl 刷新令牌有效时间，不能为负数
+     */
+    public void setRefreshTokenTtl(int refreshTokenTtl) {
+        if (refreshTokenTtl < 0) {
+            throw new IllegalArgumentException(JWT_PREFIX + ".refresh-token-ttl must not be negative.");
+        }
+        this.refreshTokenTtl = refreshTokenTtl;
+    }
+
+    /**
+     * 设置是否允许续签令牌
+     *
+     * @param allowedRenewToken 是否允许续签
+     */
+    public void setAllowedRenewToken(boolean allowedRenewToken) {
+        this.allowedRenewToken = allowedRenewToken;
+    }
+
+    public boolean isAllowedRenewToken() {
+        return allowedRenewToken;
+    }
+
+    public boolean isCheckIpChange() {
+        return checkIpChange;
+    }
+
+    public void setCheckIpChange(boolean checkIpChange) {
+        this.checkIpChange = checkIpChange;
+    }
+
+    /**
+     * 设置证书信息
+     *
+     * @param certInfo 证书信息对象
+     */
+    public void setCertInfo(CertInfo certInfo) {
+        this.certInfo = certInfo;
+    }
+
+    public CertInfo getCertInfo() {
+        return certInfo;
+    }
+
+    /**
+     * 设置 JWT 声明信息
+     *
+     * @param claims JWT 声明信息对象
+     */
+    public void setClaims(Claims claims) {
+        this.claims = claims;
+    }
+
+    public Claims getClaims() {
+        return claims;
+    }
+}

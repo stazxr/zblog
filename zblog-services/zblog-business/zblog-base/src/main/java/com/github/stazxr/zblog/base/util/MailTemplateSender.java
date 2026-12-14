@@ -1,9 +1,9 @@
 package com.github.stazxr.zblog.base.util;
 
-import com.github.stazxr.zblog.bas.notify.mail.MailException;
-import com.github.stazxr.zblog.bas.notify.mail.MailReceiver;
-import com.github.stazxr.zblog.bas.notify.mail.MailService;
-import com.github.stazxr.zblog.bas.notify.mail.autoconfigure.properties.MailFromProperties;
+import com.github.stazxr.zblog.foundation.notify.mail.MailException;
+import com.github.stazxr.zblog.foundation.notify.mail.MailReceiver;
+import com.github.stazxr.zblog.foundation.notify.mail.MailService;
+import com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailFromProperties;
 import com.github.stazxr.zblog.base.domain.enums.MailTemplate;
 import com.github.stazxr.zblog.core.base.BaseErrorCode;
 import com.github.stazxr.zblog.util.time.DateUtils;

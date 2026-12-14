@@ -1,9 +1,9 @@
 package com.github.stazxr.zblog.content.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.github.stazxr.zblog.bas.router.ApiVersion;
-import com.github.stazxr.zblog.bas.router.Router;
-import com.github.stazxr.zblog.bas.router.RouterLevel;
+import com.github.stazxr.zblog.foundation.router.ApiVersion;
+import com.github.stazxr.zblog.foundation.router.Router;
+import com.github.stazxr.zblog.foundation.router.RouterLevel;
 import com.github.stazxr.zblog.base.domain.vo.UploadFileVo;
 import com.github.stazxr.zblog.content.domain.dto.*;
 import com.github.stazxr.zblog.content.domain.dto.query.ArticleAutoSaveQueryDto;

@@ -1,14 +1,14 @@
 package com.github.stazxr.zblog.base.service.impl;
 
-import com.github.stazxr.zblog.bas.security.core.SecurityUser;
-import com.github.stazxr.zblog.bas.security.core.UserType;
+import com.github.stazxr.zblog.foundation.security.core.SecurityUser;
+import com.github.stazxr.zblog.foundation.security.core.UserType;
 import com.github.stazxr.zblog.base.domain.entity.Permission;
 import com.github.stazxr.zblog.base.domain.enums.PermissionType;
 import com.github.stazxr.zblog.base.domain.vo.MenuMetaVo;
 import com.github.stazxr.zblog.base.domain.vo.MenuVo;
 import com.github.stazxr.zblog.base.mapper.MenuMapper;
 import com.github.stazxr.zblog.base.service.MenuService;
-import com.github.stazxr.zblog.bas.security.SecurityUtils;
+import com.github.stazxr.zblog.foundation.security.SecurityUtils;
 import com.github.stazxr.zblog.base.util.Constants;
 import com.github.stazxr.zblog.util.collection.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;

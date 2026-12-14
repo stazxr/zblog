@@ -2,8 +2,8 @@ package com.github.stazxr.zblog.base.service.impl;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.github.stazxr.zblog.bas.router.RouterExtLevel;
-import com.github.stazxr.zblog.bas.router.RouterLevel;
+import com.github.stazxr.zblog.foundation.router.RouterExtLevel;
+import com.github.stazxr.zblog.foundation.router.RouterLevel;
 import com.github.stazxr.zblog.base.domain.dto.query.InterfaceQueryDto;
 import com.github.stazxr.zblog.base.domain.vo.InterfaceVo;
 import com.github.stazxr.zblog.base.mapper.DictMapper;

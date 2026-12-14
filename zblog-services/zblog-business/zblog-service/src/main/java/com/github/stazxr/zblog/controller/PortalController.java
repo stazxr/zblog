@@ -1,9 +1,9 @@
 //package com.github.stazxr.zblog.controller;
 //
 //import com.github.stazxr.zblog.bas.idempotence.FormResubmitCheck;
-//import com.github.stazxr.zblog.bas.rest.Result;
-//import com.github.stazxr.zblog.bas.router.Router;
-//import com.github.stazxr.zblog.bas.router.RouterLevel;
+//import com.github.stazxr.zblog.rest.foundation.Result;
+//import com.github.stazxr.zblog.router.foundation.Router;
+//import com.github.stazxr.zblog.router.foundation.RouterLevel;
 //import com.github.stazxr.zblog.base.domain.bo.QqLoginParam;
 //import com.github.stazxr.zblog.core.annotation.ApiVersion;
 //import com.github.stazxr.zblog.core.base.BaseConst;

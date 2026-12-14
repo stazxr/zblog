@@ -2,7 +2,7 @@ package com.github.stazxr.zblog.base.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.github.stazxr.zblog.bas.file.model.FileInfo;
+import com.github.stazxr.zblog.foundation.file.model.FileInfo;
 import lombok.Getter;
 import lombok.Setter;
 

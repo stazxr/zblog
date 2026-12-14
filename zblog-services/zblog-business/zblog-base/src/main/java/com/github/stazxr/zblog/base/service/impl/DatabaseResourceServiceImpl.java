@@ -1,9 +1,9 @@
 package com.github.stazxr.zblog.base.service.impl;
 
-import com.github.stazxr.zblog.bas.cache.util.GlobalCache;
-import com.github.stazxr.zblog.bas.router.Resource;
-import com.github.stazxr.zblog.bas.router.RouterParser;
-import com.github.stazxr.zblog.bas.security.authz.metadata.ResourceCacheService;
+import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
+import com.github.stazxr.zblog.foundation.router.Resource;
+import com.github.stazxr.zblog.foundation.router.RouterParser;
+import com.github.stazxr.zblog.foundation.security.authz.metadata.ResourceCacheService;
 import com.github.stazxr.zblog.base.mapper.ResourceMapper;
 import com.github.stazxr.zblog.core.base.BaseConst;
 import com.github.stazxr.zblog.util.collection.ArrayUtils;

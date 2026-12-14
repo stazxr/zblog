@@ -1,7 +1,7 @@
 package com.github.stazxr.zblog.base.controller;
 
-import com.github.stazxr.zblog.bas.router.ApiVersion;
-import com.github.stazxr.zblog.bas.router.Router;
+import com.github.stazxr.zblog.foundation.router.ApiVersion;
+import com.github.stazxr.zblog.foundation.router.Router;
 import com.github.stazxr.zblog.base.config.HostMonitorSnapshot;
 import com.github.stazxr.zblog.base.domain.bo.HostData;
 import com.github.stazxr.zblog.core.base.BaseConst;

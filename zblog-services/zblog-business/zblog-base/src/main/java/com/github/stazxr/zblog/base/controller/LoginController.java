@@ -1,10 +1,10 @@
 package com.github.stazxr.zblog.base.controller;
 
-import com.github.stazxr.zblog.bas.captcha.Captcha;
-import com.github.stazxr.zblog.bas.captcha.handler.CaptchaHandler;
-import com.github.stazxr.zblog.bas.router.ApiVersion;
-import com.github.stazxr.zblog.bas.router.Router;
-import com.github.stazxr.zblog.bas.router.RouterLevel;
+import com.github.stazxr.zblog.foundation.captcha.Captcha;
+import com.github.stazxr.zblog.foundation.captcha.handler.CaptchaHandler;
+import com.github.stazxr.zblog.foundation.router.ApiVersion;
+import com.github.stazxr.zblog.foundation.router.Router;
+import com.github.stazxr.zblog.foundation.router.RouterLevel;
 import com.github.stazxr.zblog.core.base.BaseConst;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

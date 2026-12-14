@@ -1,0 +1,100 @@
+package com.github.stazxr.zblog.foundation.security.authz.metadata;
+
+import com.github.stazxr.zblog.foundation.router.Resource;
+import com.github.stazxr.zblog.foundation.router.RouterExtLevel;
+import com.github.stazxr.zblog.foundation.router.RouterLevel;
+import com.github.stazxr.zblog.foundation.security.authz.CustomSecurityMetadataSource;
+import com.github.stazxr.zblog.foundation.security.authz.DefaultRoleCode;
+import com.github.stazxr.zblog.foundation.security.service.SecurityRoleService;
+
+import java.util.*;
+
+/**
+ * SecurityResourceService 的默认实现，用于提供默认的行为，默认资源可以公开访问。
+ *
+ * <p>可在不需要资源角色管理的场景中直接使用，或在实际实现不可用时作为备用。</p>
+ *
+ * @author SunTao
+ * @since 2024-11-18
+ */
+public class SecurityResourceServiceImpl implements SecurityResourceService {
+    private final ResourceCacheService resourceCacheService;
+
+    private final SecurityRoleService securityRoleService;
+
+    public SecurityResourceServiceImpl(ResourceCacheService resourceCacheService, SecurityRoleService securityRoleService) {
+        this.resourceCacheService = resourceCacheService;
+        this.securityRoleService = securityRoleService;
+    }
+
+    /**
+     * 获取指定资源的允许访问角色集合。
+     *
+     * @param requestUri    请求的 URL 路径，表示要访问的资源地址。
+     * @param requestMethod 请求的 HTTP 方法类型（例如 GET、POST 等），
+     *                      用于标识请求的操作类型。
+     *
+     * @see CustomSecurityMetadataSource
+     *
+     * @return 角色编码集合。
+     */
+    @Override
+    public Set<String> getResourceRoles(String requestUri, String requestMethod) {
+        // 获取资源等级
+        int resourceLevel = getResourceLevel(requestUri, requestMethod);
+
+        // 获取访问资源所需要的角色
+        Set<String> roles = new HashSet<>();
+        if (RouterLevel.OPEN == resourceLevel) {
+            roles.add(DefaultRoleCode.OPEN);
+        } else if (RouterLevel.PUBLIC == resourceLevel) {
+            roles.add(DefaultRoleCode.PUBLIC);
+        } else if (RouterExtLevel.FORBIDDEN == resourceLevel) {
+            roles.add(DefaultRoleCode.FORBIDDEN);
+        } else {
+            Set<String> resourceRoles = doSelectResourceRoles(requestUri, requestMethod);
+            if (resourceRoles == null || resourceRoles.isEmpty()) {
+                roles.add(DefaultRoleCode.NONE);
+            } else {
+                roles.addAll(resourceRoles);
+            }
+        }
+        return roles;
+    }
+
+    /**
+     * 根据请求地址查询资源的访问级别
+     *
+     * @param requestUri    请求的 URL 路径
+     * @param requestMethod 请求的 HTTP 方法类型（GET, POST, etc.）
+     * @return 资源访问级别
+     */
+    @Override
+    public int getResourceLevel(String requestUri, String requestMethod) {
+        // 处理请求地址和请求方式
+        final String whLabel = "?";
+        requestUri = requestUri.contains(whLabel) ? requestUri.substring(0, requestUri.indexOf(whLabel)) : requestUri;
+        requestMethod = requestMethod.toUpperCase(Locale.ROOT);
+
+        // 查找资源信息
+        Resource resource = resourceCacheService.findResource(requestUri, requestMethod);
+        if (resource == null) {
+            // 资源未纳管，则允许默认允许资源访问
+            return RouterExtLevel.OPEN;
+        } else {
+            return resource.getResourceLevel();
+        }
+    }
+
+    /**
+     * 获取指定资源的允许访问角色集合。
+     *
+     * @param requestUri    请求的 URL 路径，表示要访问的资源地址。
+     * @param requestMethod 请求的 HTTP 方法类型（例如 GET、POST 等），
+     *                      用于标识请求的操作类型。
+     * @return 角色编码集合。
+     */
+    protected Set<String> doSelectResourceRoles(String requestUri, String requestMethod) {
+        return securityRoleService.selectResourceRoles(requestUri, requestMethod);
+    }
+}

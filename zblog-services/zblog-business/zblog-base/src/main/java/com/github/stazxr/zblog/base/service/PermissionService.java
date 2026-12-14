@@ -1,7 +1,7 @@
 package com.github.stazxr.zblog.base.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.github.stazxr.zblog.bas.router.Resource;
+import com.github.stazxr.zblog.foundation.router.Resource;
 import com.github.stazxr.zblog.base.domain.dto.PermissionDto;
 import com.github.stazxr.zblog.base.domain.dto.query.PermissionQueryDto;
 import com.github.stazxr.zblog.base.domain.entity.Permission;

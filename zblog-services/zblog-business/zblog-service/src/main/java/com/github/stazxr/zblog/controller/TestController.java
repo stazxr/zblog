@@ -1,8 +1,8 @@
 //package com.github.stazxr.zblog.controller;
 //
-//import com.github.stazxr.zblog.bas.rest.IgnoreResult;
-//import com.github.stazxr.zblog.bas.router.Router;
-//import com.github.stazxr.zblog.bas.router.RouterLevel;
+//import com.github.stazxr.zblog.rest.foundation.IgnoreResult;
+//import com.github.stazxr.zblog.router.foundation.Router;
+//import com.github.stazxr.zblog.router.foundation.RouterLevel;
 //import com.github.stazxr.zblog.core.annotation.ApiVersion;
 //import com.github.stazxr.zblog.core.base.BaseConst;
 //import com.github.stazxr.zblog.domain.entity.ArticleTag;

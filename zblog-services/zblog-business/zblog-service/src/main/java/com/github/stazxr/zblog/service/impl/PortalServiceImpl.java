@@ -4,11 +4,11 @@
 //import com.alibaba.fastjson.JSONObject;
 //import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 //import com.github.pagehelper.PageHelper;
-//import com.github.stazxr.zblog.bas.cache.util.GlobalCache;
-//import com.github.stazxr.zblog.bas.encryption.util.RsaUtils;
-//import com.github.stazxr.zblog.bas.security.jwt.JwtTokenGenerator;
-//import com.github.stazxr.zblog.bas.security.jwt.storage.JwtTokenStorage;
-//import com.github.stazxr.zblog.bas.sequence.util.SequenceUtils;
+//import com.github.stazxr.zblog.util.cache.foundation.GlobalCache;
+//import com.github.stazxr.zblog.util.encryption.foundation.RsaUtils;
+//import com.github.stazxr.zblog.jwt.security.foundation.JwtTokenGenerator;
+//import com.github.stazxr.zblog.storage.jwt.security.foundation.JwtTokenStorage;
+//import com.github.stazxr.zblog.util.sequence.foundation.SequenceUtils;
 //import com.github.stazxr.zblog.base.domain.bo.QqLoginParam;
 //import com.github.stazxr.zblog.base.domain.entity.User;
 //import com.github.stazxr.zblog.base.domain.entity.UserTokenStorage;

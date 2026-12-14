@@ -1,7 +1,7 @@
 package com.github.stazxr.zblog.content.ext.controller;
 
-import com.github.stazxr.zblog.bas.router.ApiVersion;
-import com.github.stazxr.zblog.bas.router.Router;
+import com.github.stazxr.zblog.foundation.router.ApiVersion;
+import com.github.stazxr.zblog.foundation.router.Router;
 import com.github.stazxr.zblog.content.ext.domain.dto.WebsiteConfigDto;
 import com.github.stazxr.zblog.content.ext.domain.vo.WebsiteConfigVo;
 import com.github.stazxr.zblog.content.ext.service.WebsiteConfigService;

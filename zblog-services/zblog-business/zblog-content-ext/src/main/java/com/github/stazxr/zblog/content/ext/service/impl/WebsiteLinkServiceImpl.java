@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.github.stazxr.zblog.bas.exception.ThrowUtils;
+import com.github.stazxr.zblog.foundation.exception.ThrowUtils;
 import com.github.stazxr.zblog.content.ext.converter.WebsiteLinkConverter;
 import com.github.stazxr.zblog.content.ext.domain.dto.WebsiteLinkConfigDto;
 import com.github.stazxr.zblog.content.ext.domain.dto.query.WebsiteLinkQueryDto;

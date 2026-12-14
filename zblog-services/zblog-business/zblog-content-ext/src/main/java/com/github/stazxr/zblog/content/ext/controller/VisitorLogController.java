@@ -1,8 +1,8 @@
 package com.github.stazxr.zblog.content.ext.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.github.stazxr.zblog.bas.router.ApiVersion;
-import com.github.stazxr.zblog.bas.router.Router;
+import com.github.stazxr.zblog.foundation.router.ApiVersion;
+import com.github.stazxr.zblog.foundation.router.Router;
 import com.github.stazxr.zblog.content.ext.domain.dto.query.VisitorLogQueryDto;
 import com.github.stazxr.zblog.content.ext.domain.vo.VisitorLogVo;
 import com.github.stazxr.zblog.content.ext.service.VisitorLogService;

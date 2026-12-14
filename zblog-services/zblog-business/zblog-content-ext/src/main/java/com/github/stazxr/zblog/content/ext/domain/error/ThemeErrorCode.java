@@ -1,6 +1,6 @@
 package com.github.stazxr.zblog.content.ext.domain.error;
 
-import com.github.stazxr.zblog.bas.exception.code.ErrorCode;
+import com.github.stazxr.zblog.foundation.exception.code.ErrorCode;
 
 /**
  * 主题错误码定义。

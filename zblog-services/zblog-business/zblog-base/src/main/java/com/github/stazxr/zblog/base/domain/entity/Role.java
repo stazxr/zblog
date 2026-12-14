@@ -1,7 +1,7 @@
 package com.github.stazxr.zblog.base.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
-import com.github.stazxr.zblog.bas.security.core.SecurityRole;
+import com.github.stazxr.zblog.foundation.security.core.SecurityRole;
 import com.github.stazxr.zblog.util.StringUtils;
 import lombok.Getter;
 import lombok.Setter;

@@ -1,7 +1,7 @@
 package com.github.stazxr.zblog.portal.domain.dto.query;
 
-import com.github.stazxr.zblog.bas.validation.group.Group1;
-import com.github.stazxr.zblog.bas.validation.group.Group2;
+import com.github.stazxr.zblog.foundation.validation.group.Group1;
+import com.github.stazxr.zblog.foundation.validation.group.Group2;
 import com.github.stazxr.zblog.core.base.PageParam;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;

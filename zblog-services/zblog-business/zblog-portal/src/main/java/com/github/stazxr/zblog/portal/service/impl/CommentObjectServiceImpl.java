@@ -1,6 +1,6 @@
 package com.github.stazxr.zblog.portal.service.impl;
 
-import com.github.stazxr.zblog.bas.exception.ThrowUtils;
+import com.github.stazxr.zblog.foundation.exception.ThrowUtils;
 import com.github.stazxr.zblog.content.ext.domain.enums.CommentType;
 import com.github.stazxr.zblog.portal.domain.error.PortalErrorCode;
 import com.github.stazxr.zblog.portal.service.CommentObjectService;

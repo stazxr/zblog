@@ -1,6 +1,6 @@
 package com.github.stazxr.zblog;
 
-import com.github.stazxr.zblog.bas.encryption.util.RsaUtils;
+import com.github.stazxr.zblog.foundation.encryption.util.RsaUtils;
 import org.junit.jupiter.api.Test;
 
 public class PasswordEncryptorTest {

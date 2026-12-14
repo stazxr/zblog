@@ -1,0 +1,27 @@
+# Initializers
+org.springframework.context.ApplicationContextInitializer=\
+com.github.stazxr.zblog.foundation.props.database.DatabasePropertySourceInitializer
+
+# Auto Configure
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.github.stazxr.zblog.foundation.cors.CorsFilterAutoConfiguration,\
+com.github.stazxr.zblog.foundation.thread.autoconfigure.ThreadPoolAutoConfiguration,\
+com.github.stazxr.zblog.foundation.cache.autoconfigure.RedisAutoConfiguration,\
+com.github.stazxr.zblog.foundation.cache.autoconfigure.CacheAutoConfiguration,\
+com.github.stazxr.zblog.foundation.exception.autoconfigure.ErrorCodeCheckerAutoConfiguration,\
+com.github.stazxr.zblog.foundation.exception.autoconfigure.ExceptionAutoConfiguration,\
+com.github.stazxr.zblog.foundation.i18n.autoconfigure.I18nAutoConfiguration,\
+com.github.stazxr.zblog.foundation.ratelimit.autoconfigure.RateLimitAutoConfiguration,\
+com.github.stazxr.zblog.foundation.validation.autoconfigure.ValidationAutoConfiguration,\
+com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.MailAutoConfiguration,\
+com.github.stazxr.zblog.foundation.sequence.autoconfigure.SequenceAutoConfiguration,\
+com.github.stazxr.zblog.foundation.captcha.autoconfigure.CaptchaLoadAutoConfigure,\
+com.github.stazxr.zblog.foundation.context.autoconfigure.ContextAutoConfiguration,\
+com.github.stazxr.zblog.foundation.context.autoconfigure.ContextFilterAutoConfiguration,\
+com.github.stazxr.zblog.foundation.context.autoconfigure.SpringContextAutoConfiguration,\
+com.github.stazxr.zblog.foundation.log.autoconfigure.LogAutoConfiguration,\
+com.github.stazxr.zblog.foundation.log.autoconfigure.LogContextFilterAutoConfiguration,\
+com.github.stazxr.zblog.foundation.file.autoconfigure.FileAutoConfiguration,\
+com.github.stazxr.zblog.foundation.security.autoconfigure.SecurityAutoConfiguration,\
+com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.JwtAutoConfiguration,\
+com.github.stazxr.zblog.foundation.rest.autoconfigure.RestAutoConfiguration

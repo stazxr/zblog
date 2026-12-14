@@ -2,7 +2,7 @@ package com.github.stazxr.zblog.content.ext.service.impl;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.github.stazxr.zblog.bas.exception.ThrowUtils;
+import com.github.stazxr.zblog.foundation.exception.ThrowUtils;
 import com.github.stazxr.zblog.content.ext.domain.dto.query.VisitorQueryDto;
 import com.github.stazxr.zblog.content.ext.domain.vo.VisitorVo;
 import com.github.stazxr.zblog.content.ext.mapper.VisitorMapper;

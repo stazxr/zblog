@@ -1,7 +1,7 @@
 package com.github.stazxr.zblog.core.handler;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
-import com.github.stazxr.zblog.bas.security.SecurityUtils;
+import com.github.stazxr.zblog.foundation.security.SecurityUtils;
 import com.github.stazxr.zblog.util.time.DateUtils;
 import org.apache.ibatis.reflection.MetaObject;
 import org.springframework.stereotype.Component;

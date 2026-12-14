@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.github.stazxr.zblog.audit.mapper.AuditRecordMapper;
 import com.github.stazxr.zblog.audit.model.AuditRecord;
-import com.github.stazxr.zblog.bas.exception.ThrowUtils;
+import com.github.stazxr.zblog.foundation.exception.ThrowUtils;
 import com.github.stazxr.zblog.content.ext.domain.dto.CommentAuditDto;
 import com.github.stazxr.zblog.content.ext.domain.dto.query.CommentQueryDto;
 import com.github.stazxr.zblog.content.ext.domain.entity.Comment;
