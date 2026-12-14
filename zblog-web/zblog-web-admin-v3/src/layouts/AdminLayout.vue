@@ -94,7 +94,19 @@ async function logout() {
 </template>
 
 <style>
-body { margin:0; color:#35475c; font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif }
+body { margin:0; color:#303b4b; font:14px/1.5 var(--admin-font) }
+:root { --admin-font:"Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif; --el-font-family:var(--admin-font) }
+button,input,textarea,select { font-family:inherit }
+body .search-form { --el-font-size-base:13px; --el-text-color-placeholder:#919bad }
+.search-form .el-input__inner,.search-form .el-select__wrapper { font-size:13px; font-weight:400 }
+.search-form .el-input__wrapper,.search-form .el-select__wrapper { padding-inline:12px }
+.search-form .el-button:not(.is-link),.actions .el-button { font-size:12px; font-weight:600; letter-spacing:.04em }
+.search-form .el-button + .el-button,.actions .el-button + .el-button { margin-left:6px }
+.el-pagination.el-pagination { --el-pagination-font-size:13px; font-size:13px }
+.el-pagination .el-select__wrapper,.el-pagination .el-pagination__total { font-size:13px }
+@media(max-width:760px) {
+  .search-form .el-input__inner,.search-form .el-select__wrapper { font-size:14px }
+}
 .workspace { display:flex; height:100dvh }
 .sidebar { scrollbar-color:#51647a transparent; background:#304156; color:#dae5f1; width:224px; flex:none; overflow:auto; scrollbar-width:thin }
 .workspace a { color:inherit; text-decoration:none }

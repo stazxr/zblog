@@ -6,7 +6,7 @@ import 'element-plus/es/components/select/style/css'
 import { useRoute } from 'vue-router'
 import { request } from '@/utils/request'
 import { getOptions } from '@/api/monitor'
-import { definitions,choices } from '@/components/system/definitions'
+import { filters as searchKeys,dicts as dictionaryKeys,columns,choices } from '@/views/admin/system/user/fields'
 import { MusesMessage as message } from '@/plugins/muses/message'
 defineOptions({ name:'RoleMembers' })
 const route = useRoute()
@@ -15,7 +15,7 @@ const adding = ref(false)
 const selected = ref([])
 const busy = ref(false)
 const dicts = reactive({})
-const config = definitions.user
+
 const table = computed(() => ({ rowKey:'id', onSelectionChange:rows => { selected.value = rows } }))
 function selectable(row) {
   return !adding.value || !row.roleIds?.some(id => String(id) === String(roleId))
@@ -43,7 +43,7 @@ async function submit() {
 }
 const generation = ref(0)
 onMounted(() => {
-  for (const [key,dict] of Object.entries(config.dicts)) getOptions(dict).then(rows => { dicts[key] = rows }).catch(e => message.error(e.message))
+  for (const [key,dict] of Object.entries(dictionaryKeys)) getOptions(dict).then(rows => { dicts[key] = rows }).catch(e => message.error(e.message))
 })
 </script>
 <template>
@@ -51,11 +51,11 @@ onMounted(() => {
     <h3>{{ route.query.roleName }} · {{ adding ? '选择用户' : '角色成员' }}</h3>
     <MusesList :key="generation + ':' + adding" :query="query" :table-props="table">
       <template #filters="{filters}">
-        <MusesSearchFormItem v-for="key in config.filters" :key="key">
-          <ElSelect v-if="config.dicts[key]" v-model="filters[key]" :placeholder="config.columns[key]" clearable>
+        <MusesSearchFormItem v-for="key in searchKeys" :key="key">
+          <ElSelect v-if="dictionaryKeys[key]" v-model="filters[key]" :placeholder="columns[key]" clearable>
             <ElOption v-for="item in dicts[key]" :key="item.value" :value="item.value" :label="item.name" />
           </ElSelect>
-          <ElInput v-else v-model="filters[key]" :placeholder="config.columns[key]" clearable />
+          <ElInput v-else v-model="filters[key]" :placeholder="columns[key]" clearable />
         </MusesSearchFormItem>
       </template>
       <template #actions>
@@ -63,7 +63,7 @@ onMounted(() => {
         <ElButton :type="adding ? 'primary' : 'danger'" :loading="busy" :disabled="!selected.length" @click="submit">{{ adding ? '确认添加' : '移除成员' }}</ElButton>
       </template>
       <ElTableColumn type="selection" :selectable="selectable" width="50" />
-      <ElTableColumn v-for="(label,key) in config.columns" :key="key" :prop="key" :label="label" min-width="120" show-overflow-tooltip>
+      <ElTableColumn v-for="(label,key) in columns" :key="key" :prop="key" :label="label" min-width="120" show-overflow-tooltip>
         <template #default="{row}">{{ choices[key]?.[row[key]] || row[key] }}</template>
       </ElTableColumn>
     </MusesList>

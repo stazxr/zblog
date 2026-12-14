@@ -9,7 +9,7 @@ import { getSession } from '@/api/auth'
 import { saveProfile, saveAvatar, getWechat, saveWechat } from '@/api/userCenter'
 import { useSession } from '@/stores/session'
 import { MusesMessage as message } from '@/plugins/muses/message'
-import { choices } from '@/components/system/definitions'
+import { choices } from '@/views/admin/system/user/fields'
 import AccountSecurity from './AccountSecurity.vue'
 import PersonalLogs from './PersonalLogs.vue'
 defineOptions({ name:'UserCenter' })

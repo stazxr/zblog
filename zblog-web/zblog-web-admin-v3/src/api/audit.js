@@ -1,0 +1,16 @@
+import { send } from './management'
+
+export const pageCommentList = params => send({ url:'comments/pageList', params })
+export const queryCommentDetail = params => send({ url:'comments/queryCommentDetail', params })
+export const auditComment = params => send({ url:'comments/auditComment', method:'post', data:params })
+export const deleteComment = params => send({ url:'comments/deleteComment', method:'post', data:new URLSearchParams(params) })
+export const pageBarrageMessageList = params => send({ url:'barrageMessages/pageList', params })
+export const queryBarrageMessageDetail = params => send({ url:'barrageMessages/queryBarrageMessageDetail', params })
+export const auditBarrageMessage = params => send({ url:'barrageMessages/auditBarrageMessage', method:'post', data:params })
+export const deleteBarrageMessage = params => send({ url:'barrageMessages/deleteBarrageMessage', method:'post', data:new URLSearchParams(params) })
+export const pageAutoAuditRecordList = params => send({ url:'autoAudits/pageList', params })
+export const queryAutoAuditRecordDetail = params => send({ url:'autoAudits/queryAutoAuditRecordDetail', params })
+export const pageSensitiveWordList = params => send({ url:'sensitiveWords/pageList', params })
+export const addSensitiveWord = params => send({ url:'sensitiveWords/addSensitiveWord', method:'post', data:params })
+export const editSensitiveWord = params => send({ url:'sensitiveWords/editSensitiveWord', method:'post', data:params })
+export const deleteSensitiveWord = params => send({ url:'sensitiveWords/deleteSensitiveWord', method:'post', data:new URLSearchParams(params) })

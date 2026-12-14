@@ -7,6 +7,7 @@ import { redirectToLogin } from '@/utils/request'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [{ path: '/', name: 'home', component: { render: () => null } },
+    { path:'/article/publish/success/:articleId', name:'PublishSuccess', component:() => import('@/views/admin/content/article/template/publishSuccess.vue'), meta:{ trail:['发布完成'] } },
     { path:'/user/center', name:'UserCenter', component:() => import('@/views/admin/components/userCenter/index.vue'), meta:{ trail:['个人中心'] } },
     { path:'/user/search', name:'UserSearch', component:() => import('@/views/admin/components/userSearch/index.vue'), meta:{ trail:['系统管理','角色用户'] } },
     { path: '/:pathMatch(.*)*', name: 'missing', component: { render: () => null } }]

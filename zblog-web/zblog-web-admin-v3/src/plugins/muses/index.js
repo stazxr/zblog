@@ -1,23 +1,31 @@
-import { MusesMessage } from './message'
 import { defineAsyncComponent } from 'vue'
-export { MusesMessage }
-import MusesSearchForm from './MusesSearchForm.vue'
-import MusesSearchFormItem from './MusesSearchFormItem.vue'
-import MusesPagination from './MusesPagination.vue'
-import MusesEmpty from './MusesEmpty.vue'
+import { MusesMessage } from './message'
+import MusesSearchForm from './components/search-form'
+import MusesSearchFormItem from './components/search-form-item'
+import MusesPagination from './components/pagination'
+import MusesEmpty from './components/empty'
+import { MusesMarkdownEditor, MusesMarkdownPreview } from './components/markdown-editor'
 
-export default {
+export { MusesMessage }
+
+const components = {
   MusesSearchForm,
   MusesSearchFormItem,
   MusesPagination,
   MusesEmpty,
+  MusesMarkdownEditor,
+  MusesMarkdownPreview,
+  MusesList: defineAsyncComponent(() => import('./components/list')),
+  MusesImageUpload: defineAsyncComponent(() => import('./components/image-upload')),
+  MusesImageCropUpload: defineAsyncComponent(() => import('./components/image-crop-upload'))
+}
+
+export default {
+  ...components,
   install(app) {
-    app.component('MusesImageCropUpload', defineAsyncComponent(() => import('./MusesImageCropUpload.vue')))
-    app.component('MusesList', defineAsyncComponent(() => import('./MusesList.vue')))
+    for (const [name, component] of Object.entries(components)) {
+      app.component(name, component)
+    }
     app.config.globalProperties.$musesMessage = MusesMessage
-    app.component('MusesPagination', MusesPagination)
-    app.component('MusesEmpty', MusesEmpty)
-    app.component('MusesSearchForm', MusesSearchForm)
-    app.component('MusesSearchFormItem', MusesSearchFormItem)
   }
 }

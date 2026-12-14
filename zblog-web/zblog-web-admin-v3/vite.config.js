@@ -7,7 +7,14 @@ export default defineConfig(({ mode }) => {
   const backend = { target: env.API_TARGET || 'http://localhost:8081', changeOrigin: true }
   return {
     plugins: [vue()],
-    resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+
+    // 路径别名
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url))
+      }
+    },
+
     base: mode === 'production' ? '/admin/' : '/',
     server: {
       port: 31944,
