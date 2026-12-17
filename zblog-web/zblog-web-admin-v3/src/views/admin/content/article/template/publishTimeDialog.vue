@@ -1,17 +1,8 @@
 <template>
-  <el-dialog
-    append-to-body
-    title="定时发布"
-    :model-value="visible"
-    :close-on-click-modal="false"
-    :close-on-press-escape="!confirmLoading"
-    :show-close="!confirmLoading"
-    width="min(94vw,460px)"
-    @close="handleCancel"
-  >
+  <muses-dialog title="定时发布" v-if="visible" :width="460" editing :busy="confirmLoading" @close="handleCancel">
     <div class="publish-time-dialog">
       <div class="publish-time-notice">
-        <ClockIcon style="width:16px;vertical-align:middle" />
+        <clock-icon style="width: 16px; vertical-align: middle" />
         <span>请选择发布时间，范围为当前时间后 1 小时至 30 天。</span>
       </div>
 
@@ -37,48 +28,34 @@
       </div>
 
       <div v-if="publishDate && publishTime" class="publish-time-preview">
-        <CircleCheckIcon style="width:16px;vertical-align:middle" />
+        <circle-check-icon style="width: 16px; vertical-align: middle" />
         <span>
           计划发布时间：
           <strong>{{ publishDate }} {{ publishTime }}</strong>
         </span>
       </div>
 
-      <div v-else class="publish-time-tip">
-        请选择日期和时间，时间选项以 15 分钟为间隔。
-      </div>
+      <div v-else class="publish-time-tip">请选择日期和时间，时间选项以 15 分钟为间隔。</div>
     </div>
 
-    <template #footer><div class="dialog-footer">
-      <el-button
-        :disabled="confirmLoading"
-        @click="handleCancel"
-      >
-        取消
-      </el-button>
-      <el-button
-        type="primary"
-        :loading="confirmLoading"
-        :disabled="!canConfirm"
-        @click="handleConfirm"
-      >
-        确认定时发布
-      </el-button>
-    </div></template>
-  </el-dialog>
+    <template #footer
+      ><div class="dialog-footer">
+        <el-button :disabled="confirmLoading" @click="handleCancel"> 取消 </el-button>
+        <el-button type="primary" :loading="confirmLoading" :disabled="!canConfirm" @click="handleConfirm">
+          确认定时发布
+        </el-button>
+      </div></template
+    >
+  </muses-dialog>
 </template>
 
 <script>
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElDialog, ElDatePicker, ElTimeSelect, ElButton } from 'element-plus'
+import { ElDatePicker, ElTimeSelect, ElButton } from 'element-plus'
 import { Clock as ClockIcon, CircleCheck as CircleCheckIcon } from '@element-plus/icons-vue'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/date-picker/style/css'
-import 'element-plus/es/components/time-select/style/css'
-import 'element-plus/es/components/button/style/css'
 
 export default {
-  components: { ElDialog, ElDatePicker, ElTimeSelect, ElButton, ClockIcon, CircleCheckIcon },
+  components: { ElDatePicker, ElTimeSelect, ElButton, ClockIcon, CircleCheckIcon },
 
   props: {
     visible: {
@@ -106,23 +83,11 @@ export default {
       }
 
       return {
-        disabledDate: time => {
+        disabledDate: (time) => {
           const bounds = this.getPublishBounds()
-          const date = new Date(
-            time.getFullYear(),
-            time.getMonth(),
-            time.getDate()
-          ).getTime()
-          const startDate = new Date(
-            bounds.min.getFullYear(),
-            bounds.min.getMonth(),
-            bounds.min.getDate()
-          ).getTime()
-          const endDate = new Date(
-            bounds.max.getFullYear(),
-            bounds.max.getMonth(),
-            bounds.max.getDate()
-          ).getTime()
+          const date = new Date(time.getFullYear(), time.getMonth(), time.getDate()).getTime()
+          const startDate = new Date(bounds.min.getFullYear(), bounds.min.getMonth(), bounds.min.getDate()).getTime()
+          const endDate = new Date(bounds.max.getFullYear(), bounds.max.getMonth(), bounds.max.getDate()).getTime()
 
           return date < startDate || date > endDate
         }
@@ -150,10 +115,7 @@ export default {
 
     // 是否可以确认。
     canConfirm() {
-      return !!(
-        this.publishDate && this.publishTime &&
-        this.isPublishTimeValid(this.publishDate, this.publishTime)
-      )
+      return !!(this.publishDate && this.publishTime && this.isPublishTimeValid(this.publishDate, this.publishTime))
     }
   },
   watch: {
@@ -189,11 +151,7 @@ export default {
      * 格式化日期为 YYYY-MM-DD。
      */
     formatDate(date) {
-      return [
-        date.getFullYear(),
-        this.padZero(date.getMonth() + 1),
-        this.padZero(date.getDate())
-      ].join('-')
+      return [date.getFullYear(), this.padZero(date.getMonth() + 1), this.padZero(date.getDate())].join('-')
     },
 
     /**
@@ -260,10 +218,12 @@ export default {
       const min = new Date(now.getTime() + 60 * 60 * 1000)
       const max = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000)
 
-      return selected.getTime() >= min.getTime() &&
+      return (
+        selected.getTime() >= min.getTime() &&
         selected.getTime() <= max.getTime() &&
         selected.getMinutes() % 15 === 0 &&
         selected.getSeconds() === 0
+      )
     },
 
     /**

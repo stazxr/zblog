@@ -1,16 +1,5 @@
 <template>
-  <el-dialog
-    title="文章操作记录"
-    :model-value="dialogVisible"
-    :fullscreen="isMobile"
-    :destroy-on-close="true"
-    :close-on-click-modal="true"
-    :close-on-press-escape="true"
-    :before-close="handleClose"
-    append-to-body
-    width="70%"
-    top="8vh"
-  >
+  <muses-dialog title="文章操作记录" v-if="dialogVisible" :width="940" @close="handleClose">
     <div class="operation-log-container">
       <div class="operation-log-header">
         <div class="operation-log-info">
@@ -21,7 +10,9 @@
         <el-button type="primary" :loading="tableLoading" @click="search">刷新</el-button>
       </div>
 
+      <div class="table-utilities"><muses-table-toolbar :tools="tools" @refresh="listTableData" /></div>
       <el-table
+        :size="tools.size || undefined"
         ref="articleOperationLogTable"
         v-loading="tableLoading"
         :data="tableData"
@@ -30,25 +21,32 @@
         row-key="id"
         height="calc(80vh - 260px)"
       >
-        <el-table-column prop="createTime" label="操作时间" width="165" align="center">
+        <el-table-column v-if="tools.show('操作时间')" prop="createTime" label="操作时间" width="165" align="center">
           <template v-slot="{ row }">
             {{ row.createTime }}
           </template>
         </el-table-column>
-        <el-table-column prop="operatorUserNickname" label="操作人" min-width="100" align="center" show-overflow-tooltip />
-        <el-table-column prop="operationType" label="操作类型" width="120" align="center">
+        <el-table-column
+          v-if="tools.show('操作人')"
+          prop="operatorUserNickname"
+          label="操作人"
+          min-width="100"
+          align="center"
+          show-overflow-tooltip
+        />
+        <el-table-column v-if="tools.show('操作类型')" prop="operationType" label="操作类型" width="120" align="center">
           <template v-slot="{ row }">
             <el-tag :type="getOperationTagType(row['operationType'])" size="small">
               {{ getOperationTypeName(row['operationType']) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="属性变化" min-width="190" align="center">
+        <el-table-column v-if="tools.show('属性变化')" label="属性变化" min-width="190" align="center">
           <template v-slot="{ row }">
             <div class="change-item">
               <span class="change-label">状态：</span>
               <span>{{ getStatusName(row['beforeStatus']) }}</span>
-              <RightIcon style="width:16px;vertical-align:middle" />
+              <right-icon style="width: 16px; vertical-align: middle" />
               <span class="after-value">
                 {{ getStatusName(row['afterStatus']) }}
               </span>
@@ -56,7 +54,7 @@
             <div class="change-item">
               <span class="change-label">权限：</span>
               <span>{{ getPermName(row['beforePerm']) }}</span>
-              <RightIcon style="width:16px;vertical-align:middle" />
+              <right-icon style="width: 16px; vertical-align: middle" />
               <span class="after-value">
                 {{ getPermName(row['afterPerm']) }}
               </span>
@@ -64,15 +62,27 @@
             <div class="change-item">
               <span class="change-label">类型：</span>
               <span>{{ getArticleTypeName(row['beforeType']) }}</span>
-              <RightIcon style="width:16px;vertical-align:middle" />
+              <right-icon style="width: 16px; vertical-align: middle" />
               <span class="after-value">
                 {{ getArticleTypeName(row['afterType']) }}
               </span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="remark" label="操作说明" min-width="200" show-overflow-tooltip />
-        <el-table-column prop="version" label="当前发布版本" width="100" align="center">
+        <el-table-column
+          v-if="tools.show('操作说明')"
+          prop="remark"
+          label="操作说明"
+          min-width="200"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          v-if="tools.show('当前发布版本')"
+          prop="version"
+          label="当前发布版本"
+          width="100"
+          align="center"
+        >
           <template v-slot="{ row }">
             <span v-if="row.version !== null && row.version !== undefined && row.version !== 0">
               V{{ row.version }}
@@ -95,30 +105,39 @@
       </div>
     </div>
 
-    <template #footer><span>
-      <el-button @click="handleClose()">关闭</el-button>
-    </span></template>
-  </el-dialog>
+    <template #footer
+      ><span>
+        <el-button @click="handleClose()">关闭</el-button>
+      </span></template
+    >
+  </muses-dialog>
 </template>
 
 <script>
-import * as api from '@/api/article'
+import { useTableTools } from '@/plugins/muses/components/table-toolbar'
+import api from '@/api/article'
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElDialog, ElButton, ElTable, ElTableColumn, ElTag } from 'element-plus'
+import { ElButton, ElTable, ElTableColumn, ElTag } from 'element-plus'
 import { Right as RightIcon } from '@element-plus/icons-vue'
 import { ElLoading } from 'element-plus'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/button/style/css'
-import 'element-plus/es/components/table/style/css'
-import 'element-plus/es/components/table-column/style/css'
-import 'element-plus/es/components/tag/style/css'
-import 'element-plus/es/components/loading/style/css'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
-  setup() { return { device:useDevice() } },
+  setup() {
+    return {
+      tools: useTableTools('operationLogDialog', [
+        '操作时间',
+        '操作人',
+        '操作类型',
+        '属性变化',
+        '操作说明',
+        '当前发布版本'
+      ]),
+      device: useDevice()
+    }
+  },
   directives: { loading: ElLoading.directive },
-  components: { ElDialog, ElButton, ElTable, ElTableColumn, ElTag, RightIcon },
+  components: { ElButton, ElTable, ElTableColumn, ElTag, RightIcon },
 
   props: {
     dialogVisible: {
@@ -170,21 +189,25 @@ export default {
     },
     listTableData() {
       const param = {
-        ... this.filters,
+        ...this.filters,
         page: this.page,
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      api.pageArticleOperationLogList(param).then(res => {
-        const { data } = res
-        this.total = data.total
-        this.tableData = data.records
-      }).catch(() => {
-        this.total = 0
-        this.tableData = []
-      }).finally(() => {
-        this.tableLoading = false
-      })
+      api
+        .pageArticleOperationLogList(param)
+        .then((res) => {
+          const { data } = res
+          this.total = data.total
+          this.tableData = data.records
+        })
+        .catch(() => {
+          this.total = 0
+          this.tableData = []
+        })
+        .finally(() => {
+          this.tableLoading = false
+        })
     },
     // 操作类型名称
     getOperationTypeName(type) {

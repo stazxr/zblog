@@ -1,14 +1,9 @@
-import { request } from '@/utils/request'
-import { MusesMessage } from '@/plugins/muses/message'
+import api from '@/utils/request'
 
-export async function send(config) {
-  try {
-    const data = await request(config)
-    return { data, message:'操作成功' }
-  } catch (error) {
-    MusesMessage.error(error.message)
-    throw error
+const dictApi = '/api/dict'
+
+export default {
+  queryConfListByDictKey: (params) => {
+    return api.httpRequest().get(`${dictApi}/queryConfListByDictKey`, params)
   }
 }
-
-export const queryConfListByDictKey = params => send({ url:'dict/queryConfListByDictKey', params })

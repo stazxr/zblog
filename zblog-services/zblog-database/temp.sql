@@ -205,51 +205,6 @@ KEY `idx_article_operation_sort` (`OPERATION_TYPE`, `SORT`)
 ├── 首页配置
 └── ...
 
-
-
-
-
-
-/*Table structure for table `article_column` */
-DROP TABLE IF EXISTS `article_column`;
-CREATE TABLE `article_column` (
-                                  `ID` BIGINT(64) UNSIGNED NOT NULL,
-                                  `NAME` VARCHAR(50) NOT NULL COMMENT '专栏名称',
-                                  `IMAGE_URL` VARCHAR(1000) NOT NULL DEFAULT '' COMMENT '专栏预览图',
-                                  `DESC` VARCHAR(1000) NOT NULL DEFAULT '' COMMENT '专栏描述',
-                                  `SORT` INT(11) NOT NULL DEFAULT 99999 COMMENT '排序字段',
-                                  `PAGE_SHOW` TINYINT(1) DEFAULT 0 COMMENT '是否首页展示',
-                                  `ENABLED` TINYINT(1) DEFAULT 1 COMMENT '是否启用',
-                                  `VERSION` INT(11) NOT NULL DEFAULT 1 COMMENT '乐观锁',
-                                  `CREATE_USER` VARCHAR(20) NOT NULL COMMENT '创建用户',
-                                  `CREATE_TIME` VARCHAR(20) NOT NULL COMMENT '创建时间',
-                                  `CREATE_DATE` VARCHAR(20) NOT NULL COMMENT '创建日期',
-                                  `UPDATE_USER` VARCHAR(20) NOT NULL DEFAULT '' COMMENT '更新用户',
-                                  `UPDATE_TIME` VARCHAR(20) NOT NULL DEFAULT '' COMMENT '更新时间',
-                                  PRIMARY KEY (`ID`) USING BTREE,
-                                  KEY `INDEX_KEY_NAME` (`NAME`),
-                                  KEY `INDEX_KEY_PAGE_SHOW` (`PAGE_SHOW`),
-                                  KEY `INDEX_KEY_ENABLED` (`ENABLED`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='文章专栏表';
-
-/*Table structure for table `article_column_relation` */
-DROP TABLE IF EXISTS `article_column_relation`;
-CREATE TABLE `article_column_relation` (
-                                           `ID` BIGINT(64) UNSIGNED NOT NULL,
-                                           `COLUMN_ID` BIGINT(64) NOT NULL COMMENT '专栏编号',
-                                           `ARTICLE_ID` BIGINT(64) NOT NULL COMMENT '文章编号',
-                                           `ARTICLE_TITLE` VARCHAR(100) NOT NULL COMMENT '文章标题',
-                                           `SORT` INT(11) NOT NULL DEFAULT 99999 COMMENT '排序字段',
-                                           `VERSION` INT(11) NOT NULL DEFAULT 1 COMMENT '乐观锁',
-                                           `CREATE_USER` VARCHAR(20) NOT NULL COMMENT '创建用户',
-                                           `CREATE_TIME` VARCHAR(20) NOT NULL COMMENT '创建时间',
-                                           `CREATE_DATE` VARCHAR(20) NOT NULL COMMENT '创建日期',
-                                           `UPDATE_USER` VARCHAR(20) NOT NULL DEFAULT '' COMMENT '更新用户',
-                                           `UPDATE_TIME` VARCHAR(20) NOT NULL DEFAULT '' COMMENT '更新时间',
-                                           PRIMARY KEY (`ID`) USING BTREE,
-                                           UNIQUE KEY `KEY_ARTICLE_COLUMN` (`ARTICLE_ID`, `COLUMN_ID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='文章专栏关联表';
-
 /*Table structure for table `talk` */
 DROP TABLE IF EXISTS `talk`;
 CREATE TABLE `talk` (
@@ -268,9 +223,6 @@ CREATE TABLE `talk` (
                         PRIMARY KEY (`ID`) USING BTREE,
                         KEY `INDEX_KEY_IS_TOP` (`IS_TOP`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='说说';
-
-/*Data for the table `talk` */
-INSERT INTO talk (ID, CONTENT, IMAGES, STATUS, IS_TOP, DELETED, VERSION, CREATE_USER, CREATE_TIME, CREATE_DATE, UPDATE_USER, UPDATE_TIME) VALUES (3550278505713369088, '声明：博客框架为SpringBoot2.5 + Vue2，大家有Bug和优化提议欢迎提Issue，也可以加入QQ群（760210629）进行交流。项目前端借鉴了《风、宇个人博客》和《ELADMIN》两个开源项目的内容，感谢两个项目的作者！<img src="https://suntaoblog.oss-cn-beijing.aliyuncs.com/emoji/dacall.jpg" width="24" height="24" alt="[打call]" style="margin: 0 1px; vertical-align: text-bottom">', '', 1, 1, 0, 1, 'admin', '2023-01-06 21:39:16', '2023-01-06', 'admin', '2023-01-06 22:11:01');
 
 /*Table structure for table `album` */
 DROP TABLE IF EXISTS `album`;

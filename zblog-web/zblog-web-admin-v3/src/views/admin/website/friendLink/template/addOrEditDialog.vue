@@ -1,16 +1,23 @@
 <template>
   <div>
-    <el-dialog
+    <muses-dialog
+      v-if="dialogVisible"
       :title="dialogTitle"
-      :model-value="dialogVisible"
-      :fullscreen="isMobile"
-      :close-on-click-modal="false"
-      :close-on-press-escape="true"
-      :before-close="handleClose"
-      append-to-body
-      width="600px"
+      :width="600"
+      editing
+      :busy="submitLoading"
+      :error="saveError"
+      @close="handleClose"
     >
-      <el-form ref="addOrEditForm" :inline="!isMobile" :model="formData" :rules="formRules" label-width="100px">
+      <el-form
+        class="business-form"
+        scroll-to-error
+        ref="addOrEditForm"
+        :inline="!isMobile"
+        :model="formData"
+        :rules="formRules"
+        label-width="100px"
+      >
         <el-form-item label="网站名称" prop="name">
           <el-input v-model="formData.name" :style="isMobile ? '' : 'width: 168px;'" maxlength="100" show-word-limit />
         </el-form-item>
@@ -39,7 +46,12 @@
           <el-input v-model="formData.email" :style="isMobile ? '' : 'width: 168px;'" maxlength="100" show-word-limit />
         </el-form-item>
         <el-form-item label="联系方式" prop="contact">
-          <el-input v-model="formData.contact" :style="isMobile ? '' : 'width: 168px;'" maxlength="100" show-word-limit />
+          <el-input
+            v-model="formData.contact"
+            :style="isMobile ? '' : 'width: 168px;'"
+            maxlength="100"
+            show-word-limit
+          />
         </el-form-item>
         <el-form-item label="前台展示" prop="isVisible">
           <el-select v-model="formData.isVisible" :style="isMobile ? '' : 'width: 168px;'">
@@ -67,26 +79,18 @@
           />
         </el-form-item>
       </el-form>
-      <template #footer><div class="dialog-footer">
-        <el-button link @click="cancel">取 消</el-button>
-        <el-button :loading="submitLoading" type="primary" @click="submit">确 认</el-button>
-      </div></template>
-    </el-dialog>
+      <template #footer>
+        <el-button :disabled="submitLoading" @click="cancel">取消</el-button>
+        <el-button :loading="submitLoading" type="primary" @click="submit">确认</el-button>
+      </template>
+    </muses-dialog>
   </div>
 </template>
 
 <script>
-import * as website from '@/api/website'
+import website from '@/api/website'
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElInputNumber, ElButton } from 'element-plus'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/form/style/css'
-import 'element-plus/es/components/form-item/style/css'
-import 'element-plus/es/components/input/style/css'
-import 'element-plus/es/components/select/style/css'
-import 'element-plus/es/components/option/style/css'
-import 'element-plus/es/components/input-number/style/css'
-import 'element-plus/es/components/button/style/css'
+import { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElInputNumber, ElButton } from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -94,7 +98,7 @@ export default {
     const device = useDevice()
     return { device }
   },
-  components: { ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElInputNumber, ElButton },
+  components: { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElInputNumber, ElButton },
 
   props: {
     dialogVisible: {
@@ -108,6 +112,7 @@ export default {
   },
   data() {
     return {
+      saveError: '',
       submitLoading: false,
       linkTypeList: [
         // 因开源而相遇，共同成长
@@ -144,27 +149,13 @@ export default {
         sort: 0
       },
       formRules: {
-        name: [
-          { required: true, message: '请填写网站名称', trigger: 'blur' }
-        ],
-        linkType: [
-          { required: true, message: '请选择友链类型', trigger: 'change' }
-        ],
-        url: [
-          { required: true, message: '请填写网站地址', trigger: 'blur' }
-        ],
-        isVisible: [
-          { required: true, message: '请选择是否前台展示', trigger: 'change' }
-        ],
-        allowFollow: [
-          { required: true, message: '请选择SEO配置', trigger: 'change' }
-        ],
-        checkEnabled: [
-          { required: true, message: '请选择是否开启健康监测', trigger: 'change' }
-        ],
-        sort: [
-          { required: true, message: '请填写优先级', trigger: 'blur' }
-        ]
+        name: [{ required: true, message: '请填写网站名称', trigger: 'blur' }],
+        linkType: [{ required: true, message: '请选择友链类型', trigger: 'change' }],
+        url: [{ required: true, message: '请填写网站地址', trigger: 'blur' }],
+        isVisible: [{ required: true, message: '请选择是否前台展示', trigger: 'change' }],
+        allowFollow: [{ required: true, message: '请选择SEO配置', trigger: 'change' }],
+        checkEnabled: [{ required: true, message: '请选择是否开启健康监测', trigger: 'change' }],
+        sort: [{ required: true, message: '请填写优先级', trigger: 'blur' }]
       }
     }
   },
@@ -175,6 +166,7 @@ export default {
   },
   methods: {
     initData(dataId) {
+      this.saveError = ''
       this.$nextTick(() => {
         if (dataId != null && dataId !== '') {
           this.queryDetail(dataId)
@@ -182,14 +174,19 @@ export default {
       })
     },
     queryDetail(dataId) {
-      website.queryFriendLinkDetail({ friendLinkId: dataId }).then(res => {
-        const { data } = res
-        Object.keys(this.formData).forEach(key => {
-          this.formData[key] = data[key]
+      website
+        .queryFriendLinkDetail({ friendLinkId: dataId })
+        .then((res) => {
+          const { data } = res
+          Object.keys(this.formData).forEach((key) => {
+            this.formData[key] = data[key]
+          })
         })
-      }).catch(() => {
-        setTimeout(() => { this.doClose() }, 500)
-      })
+        .catch(() => {
+          setTimeout(() => {
+            this.doClose()
+          }, 500)
+        })
     },
     doClose(result = false) {
       this.formData = {
@@ -211,34 +208,49 @@ export default {
     },
     handleClose() {
       if (!this.submitLoading) {
-        MusesMessage.confirm('确认关闭？').then(() => {
-          this.doClose()
-        }).catch(() => {})
+        MusesMessage.confirm('确认关闭？')
+          .then(() => {
+            this.doClose()
+          })
+          .catch(() => {})
       }
     },
     cancel() {
       this.handleClose()
     },
     submit() {
+      this.saveError = ''
       this.$refs.addOrEditForm.validate((valid) => {
         if (valid) {
           this.submitLoading = true
           if (this.formData.id == null || this.formData.id === '') {
             // add
-            website.addFriendLink(this.formData).then(res => {
-              MusesMessage.success(res.message)
-              this.doClose(true)
-            }).catch(() => {}).finally(() => {
-              this.submitLoading = false
-            })
+            website
+              .addFriendLink(this.formData, { silent: true })
+              .then((res) => {
+                MusesMessage.success(res.message)
+                this.doClose(true)
+              })
+              .catch((error) => {
+                this.saveError = error.message || '提交失败，请稍后重试'
+              })
+              .finally(() => {
+                this.submitLoading = false
+              })
           } else {
             // edit
-            website.editFriendLink(this.formData).then(res => {
-              MusesMessage.success(res.message)
-              this.doClose(true)
-            }).catch(() => {}).finally(() => {
-              this.submitLoading = false
-            })
+            website
+              .editFriendLink(this.formData, { silent: true })
+              .then((res) => {
+                MusesMessage.success(res.message)
+                this.doClose(true)
+              })
+              .catch((error) => {
+                this.saveError = error.message || '提交失败，请稍后重试'
+              })
+              .finally(() => {
+                this.submitLoading = false
+              })
           }
         }
       })

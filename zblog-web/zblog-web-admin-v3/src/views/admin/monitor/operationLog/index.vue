@@ -2,4 +2,4 @@
 import MonitorLogList from '@/components/MonitorLogList.vue'
 defineOptions({ name: 'OperationLog' })
 </script>
-<template><MonitorLogList /></template>
+<template><monitor-log-list /></template>

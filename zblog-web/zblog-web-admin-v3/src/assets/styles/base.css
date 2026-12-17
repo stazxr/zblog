@@ -1,0 +1,17 @@
+body {
+  margin: 0;
+  color: #303b4b;
+  font: 14px/1.5 var(--admin-font);
+}
+:root {
+  --admin-font:
+    'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', Arial,
+    sans-serif;
+  --el-font-family: var(--admin-font);
+}
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}

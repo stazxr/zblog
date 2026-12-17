@@ -1,16 +1,23 @@
 <template>
   <div>
-    <el-dialog
+    <muses-dialog
+      v-if="dialogVisible"
       :title="dialogTitle"
-      :model-value="dialogVisible"
-      :fullscreen="isMobile"
-      :close-on-click-modal="false"
-      :close-on-press-escape="true"
-      :before-close="handleClose"
-      append-to-body
-      width="600px"
+      :width="600"
+      editing
+      :busy="submitLoading"
+      :error="saveError"
+      @close="handleClose"
     >
-      <el-form ref="addOrEditForm" :inline="!isMobile" :model="formData" :rules="formRules" label-width="100px">
+      <el-form
+        class="business-form"
+        scroll-to-error
+        ref="addOrEditForm"
+        :inline="!isMobile"
+        :model="formData"
+        :rules="formRules"
+        label-width="100px"
+      >
         <el-form-item label="标签名称" prop="name">
           <el-input v-model="formData.name" :style="isMobile ? '' : 'width: 168px;'" maxlength="50" show-word-limit />
         </el-form-item>
@@ -18,13 +25,28 @@
           <el-input v-model="formData.slug" :style="isMobile ? '' : 'width: 168px;'" maxlength="100" show-word-limit />
         </el-form-item>
         <el-form-item label="SEO标题" prop="seoTitle">
-          <el-input v-model="formData.seoTitle" :style="isMobile ? '' : 'width: 450px;'" maxlength="255" show-word-limit />
+          <el-input
+            v-model="formData.seoTitle"
+            :style="isMobile ? '' : 'width: 450px;'"
+            maxlength="255"
+            show-word-limit
+          />
         </el-form-item>
         <el-form-item label="SEO关键词" prop="seoKeywords">
-          <el-input v-model="formData.seoKeywords" :style="isMobile ? '' : 'width: 450px;'" maxlength="255" show-word-limit />
+          <el-input
+            v-model="formData.seoKeywords"
+            :style="isMobile ? '' : 'width: 450px;'"
+            maxlength="255"
+            show-word-limit
+          />
         </el-form-item>
         <el-form-item label="SEO描述" prop="seoDescription">
-          <el-input v-model="formData.seoDescription" :style="isMobile ? '' : 'width: 450px;'" maxlength="500" show-word-limit />
+          <el-input
+            v-model="formData.seoDescription"
+            :style="isMobile ? '' : 'width: 450px;'"
+            maxlength="500"
+            show-word-limit
+          />
         </el-form-item>
         <el-form-item label="收录状态" prop="seoSearch">
           <el-select v-model="formData.seoSearch" placeholder="SEO收录状态" :style="isMobile ? '' : 'width: 168px;'">
@@ -37,30 +59,25 @@
           </el-select>
         </el-form-item>
       </el-form>
-      <template #footer><div class="dialog-footer">
-        <el-button link @click="cancel">取 消</el-button>
-        <el-button :loading="submitLoading" type="primary" @click="submit">确 认</el-button>
-      </div></template>
-    </el-dialog>
+      <template #footer>
+        <el-button :disabled="submitLoading" @click="cancel">取消</el-button>
+        <el-button :loading="submitLoading" type="primary" @click="submit">确认</el-button>
+      </template>
+    </muses-dialog>
   </div>
 </template>
 
 <script>
-import * as api from '@/api/content'
+import api from '@/api/content'
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton } from 'element-plus'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/form/style/css'
-import 'element-plus/es/components/form-item/style/css'
-import 'element-plus/es/components/input/style/css'
-import 'element-plus/es/components/select/style/css'
-import 'element-plus/es/components/option/style/css'
-import 'element-plus/es/components/button/style/css'
+import { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton } from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
-  setup() { return { device:useDevice() } },
-  components: { ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton },
+  setup() {
+    return { device: useDevice() }
+  },
+  components: { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton },
 
   props: {
     dialogVisible: {
@@ -74,6 +91,7 @@ export default {
   },
   data() {
     return {
+      saveError: '',
       submitLoading: false,
       seoSearchEnums: [
         { name: '开启', value: true },
@@ -94,18 +112,10 @@ export default {
         enabled: true
       },
       formRules: {
-        name: [
-          { required: true, message: '请输入标签名称', trigger: 'blur' }
-        ],
-        slug: [
-          { required: true, message: '请输入标签路径标识', trigger: 'blur' }
-        ],
-        seoSearch: [
-          { required: true, message: '请选择SEO收录配置', trigger: 'change' }
-        ],
-        enabled: [
-          { required: true, message: '请选择标签状态', trigger: 'change' }
-        ]
+        name: [{ required: true, message: '请输入标签名称', trigger: 'blur' }],
+        slug: [{ required: true, message: '请输入标签路径标识', trigger: 'blur' }],
+        seoSearch: [{ required: true, message: '请选择SEO收录配置', trigger: 'change' }],
+        enabled: [{ required: true, message: '请选择标签状态', trigger: 'change' }]
       }
     }
   },
@@ -116,6 +126,7 @@ export default {
   },
   methods: {
     initData(dataId) {
+      this.saveError = ''
       this.$nextTick(() => {
         if (dataId != null && dataId !== '') {
           this.queryDetail(dataId)
@@ -123,14 +134,19 @@ export default {
       })
     },
     queryDetail(dataId) {
-      api.queryTagDetail({ tagId: dataId }).then(res => {
-        const { data } = res
-        Object.keys(this.formData).forEach(key => {
-          this.formData[key] = data[key]
+      api
+        .queryTagDetail({ tagId: dataId })
+        .then((res) => {
+          const { data } = res
+          Object.keys(this.formData).forEach((key) => {
+            this.formData[key] = data[key]
+          })
         })
-      }).catch(() => {
-        setTimeout(() => { this.doClose() }, 500)
-      })
+        .catch(() => {
+          setTimeout(() => {
+            this.doClose()
+          }, 500)
+        })
     },
     doClose(result = false) {
       this.formData = {
@@ -148,34 +164,49 @@ export default {
     },
     handleClose() {
       if (!this.submitLoading) {
-        MusesMessage.confirm('确认关闭？').then(() => {
-          this.doClose()
-        }).catch(() => {})
+        MusesMessage.confirm('确认关闭？')
+          .then(() => {
+            this.doClose()
+          })
+          .catch(() => {})
       }
     },
     cancel() {
       this.handleClose()
     },
     submit() {
+      this.saveError = ''
       this.$refs.addOrEditForm.validate((valid) => {
         if (valid) {
           this.submitLoading = true
           if (this.formData.id == null || this.formData.id === '') {
             // add
-            api.addTag(this.formData).then(res => {
-              MusesMessage.success(res.message)
-              this.doClose(true)
-            }).catch(() => {}).finally(() => {
-              this.submitLoading = false
-            })
+            api
+              .addTag(this.formData, { silent: true })
+              .then((res) => {
+                MusesMessage.success(res.message)
+                this.doClose(true)
+              })
+              .catch((error) => {
+                this.saveError = error.message || '提交失败，请稍后重试'
+              })
+              .finally(() => {
+                this.submitLoading = false
+              })
           } else {
             // edit
-            api.editTag(this.formData).then(res => {
-              MusesMessage.success(res.message)
-              this.doClose(true)
-            }).catch(() => {}).finally(() => {
-              this.submitLoading = false
-            })
+            api
+              .editTag(this.formData, { silent: true })
+              .then((res) => {
+                MusesMessage.success(res.message)
+                this.doClose(true)
+              })
+              .catch((error) => {
+                this.saveError = error.message || '提交失败，请稍后重试'
+              })
+              .finally(() => {
+                this.submitLoading = false
+              })
           }
         }
       })
@@ -184,6 +215,4 @@ export default {
 }
 </script>
 
-<style rel="stylesheet/scss" lang="scss" scoped>
-
-</style>
+<style rel="stylesheet/scss" lang="scss" scoped></style>

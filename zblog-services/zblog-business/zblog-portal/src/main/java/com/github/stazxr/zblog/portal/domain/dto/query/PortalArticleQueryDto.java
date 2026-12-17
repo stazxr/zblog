@@ -35,4 +35,6 @@ public class PortalArticleQueryDto extends PageParam {
      */
     @ApiModelProperty("标签id")
     private Long tagId;
+
+    private java.util.List<Long> featuredIds;
 }

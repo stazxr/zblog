@@ -1,29 +1,31 @@
 <template>
   <div>
-    <el-dialog
+    <muses-dialog
+      v-if="dialogVisible"
       :title="dialogTitle"
-      :model-value="dialogVisible"
-      :fullscreen="isMobile"
-      :close-on-click-modal="false"
-      :close-on-press-escape="true"
-      :before-close="handleClose"
-      append-to-body
-      width="600px"
+      :width="600"
+      editing
+      :busy="submitLoading"
+      :error="saveError"
+      @close="handleClose"
     >
-      <el-form ref="addOrEditForm" :inline="!isMobile" :model="formData" :rules="formRules" label-width="100px">
+      <el-form
+        class="business-form"
+        scroll-to-error
+        ref="addOrEditForm"
+        :label-position="isMobile ? 'top' : 'right'"
+        :model="formData"
+        :rules="formRules"
+        label-width="100px"
+      >
         <el-form-item label="分类名称" prop="name">
-          <el-input v-model="formData.name" :style="isMobile ? '' : 'width: 168px;'" maxlength="50" show-word-limit />
+          <el-input v-model="formData.name" maxlength="50" show-word-limit />
         </el-form-item>
         <el-form-item label="路径标识" prop="slug">
-          <el-input v-model="formData.slug" :style="isMobile ? '' : 'width: 168px;'" maxlength="100" show-word-limit />
+          <el-input v-model="formData.slug" maxlength="100" show-word-limit />
         </el-form-item>
         <el-form-item label="上级分类" prop="pid">
-          <el-select
-            v-model="formData.pid"
-            :style="isMobile ? '' : 'width: 450px;'"
-            placeholder="上级分类"
-            :disabled="isEditTopLevel"
-          >
+          <el-select v-model="formData.pid" placeholder="上级分类" :disabled="isEditTopLevel">
             <el-option label="无（一级分类）" :value="0" :disabled="isEditSecondLevel" />
             <el-option
               v-for="item in firstCategoryList"
@@ -35,26 +37,26 @@
           </el-select>
         </el-form-item>
         <el-form-item label="SEO标题" prop="seoTitle">
-          <el-input v-model="formData.seoTitle" :style="isMobile ? '' : 'width: 450px;'" maxlength="255" show-word-limit />
+          <el-input v-model="formData.seoTitle" maxlength="255" show-word-limit />
         </el-form-item>
         <el-form-item label="SEO关键词" prop="seoKeywords">
-          <el-input v-model="formData.seoKeywords" :style="isMobile ? '' : 'width: 450px;'" maxlength="255" show-word-limit />
+          <el-input v-model="formData.seoKeywords" maxlength="255" show-word-limit />
         </el-form-item>
         <el-form-item label="SEO描述" prop="seoDescription">
-          <el-input v-model="formData.seoDescription" :style="isMobile ? '' : 'width: 450px;'" maxlength="500" show-word-limit />
+          <el-input v-model="formData.seoDescription" maxlength="500" show-word-limit />
         </el-form-item>
         <el-form-item label="收录状态" prop="seoSearch">
-          <el-select v-model="formData.seoSearch" placeholder="SEO收录状态" :style="isMobile ? '' : 'width: 168px;'">
+          <el-select v-model="formData.seoSearch" placeholder="SEO收录状态">
             <el-option v-for="item in seoSearchEnums" :key="item.value" :label="item.name" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="前台显示" prop="visible">
-          <el-select v-model="formData.visible" placeholder="显示状态" :style="isMobile ? '' : 'width: 168px;'">
+          <el-select v-model="formData.visible" placeholder="显示状态">
             <el-option v-for="item in visibleEnums" :key="item.value" :label="item.name" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="分类状态" prop="enabled">
-          <el-select v-model="formData.enabled" placeholder="分类状态" :style="isMobile ? '' : 'width: 168px;'">
+          <el-select v-model="formData.enabled" placeholder="分类状态">
             <el-option v-for="item in enabledEnums" :key="item.value" :label="item.name" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -65,48 +67,39 @@
             :max="99999"
             step-strictly
             controls-position="right"
-            :style="isMobile ? '' : 'width: 168px;'"
           />
         </el-form-item>
         <el-form-item label="分类描述" prop="description">
-          <el-input
-            v-model="formData.description"
-            type="textarea"
-            :rows="4"
-            maxlength="1000"
-            show-word-limit
-            :style="isMobile ? '' : 'width: 450px;'"
-          />
+          <el-input v-model="formData.description" type="textarea" :rows="4" maxlength="1000" show-word-limit />
         </el-form-item>
         <el-form-item label="分类略缩图" prop="imageUrl">
-          <MusesImageUpload v-model="formData.imageUrl" accept="image/png,image/jpeg" @on-success="handleSuccess" @on-remove="removeImg" />
+          <muses-image-upload
+            v-model="formData.imageUrl"
+            accept="image/png,image/jpeg"
+            @on-success="handleSuccess"
+            @on-remove="removeImg"
+          />
         </el-form-item>
       </el-form>
-      <template #footer><div class="dialog-footer">
-        <el-button link @click="cancel">取 消</el-button>
-        <el-button :loading="submitLoading" type="primary" @click="submit">确 认</el-button>
-      </div></template>
-    </el-dialog>
+      <template #footer>
+        <el-button :disabled="submitLoading" @click="cancel">取消</el-button>
+        <el-button :loading="submitLoading" type="primary" @click="submit">确认</el-button>
+      </template>
+    </muses-dialog>
   </div>
 </template>
 
 <script>
-import * as api from '@/api/content'
+import api from '@/api/content'
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElInputNumber, ElButton } from 'element-plus'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/form/style/css'
-import 'element-plus/es/components/form-item/style/css'
-import 'element-plus/es/components/input/style/css'
-import 'element-plus/es/components/select/style/css'
-import 'element-plus/es/components/option/style/css'
-import 'element-plus/es/components/input-number/style/css'
-import 'element-plus/es/components/button/style/css'
+import { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElInputNumber, ElButton } from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
-  setup() { return { device:useDevice() } },
-  components: { ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElInputNumber, ElButton },
+  setup() {
+    return { device: useDevice() }
+  },
+  components: { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElInputNumber, ElButton },
 
   props: {
     dialogVisible: {
@@ -121,6 +114,7 @@ export default {
   data() {
     return {
       firstCategoryList: [],
+      saveError: '',
       submitLoading: false,
       visibleEnums: [
         { name: '展示', value: true },
@@ -157,27 +151,13 @@ export default {
         sort: 99999
       },
       formRules: {
-        name: [
-          { required: true, message: '请输入分类名称', trigger: 'blur' }
-        ],
-        slug: [
-          { required: true, message: '请输入分类路径标识', trigger: 'blur' }
-        ],
-        pid: [
-          { required: true, message: '请选择上级分类', trigger: 'change' }
-        ],
-        seoSearch: [
-          { required: true, message: '请选择SEO收录配置', trigger: 'change' }
-        ],
-        visible: [
-          { required: true, message: '请选择是否前台显示', trigger: 'change' }
-        ],
-        enabled: [
-          { required: true, message: '请选择分类状态', trigger: 'change' }
-        ],
-        sort: [
-          { required: true, message: '请输入分类排序', trigger: 'blur' }
-        ]
+        name: [{ required: true, message: '请输入分类名称', trigger: 'blur' }],
+        slug: [{ required: true, message: '请输入分类路径标识', trigger: 'blur' }],
+        pid: [{ required: true, message: '请选择上级分类', trigger: 'change' }],
+        seoSearch: [{ required: true, message: '请选择SEO收录配置', trigger: 'change' }],
+        visible: [{ required: true, message: '请选择是否前台显示', trigger: 'change' }],
+        enabled: [{ required: true, message: '请选择分类状态', trigger: 'change' }],
+        sort: [{ required: true, message: '请输入分类排序', trigger: 'blur' }]
       }
     }
   },
@@ -197,6 +177,7 @@ export default {
   },
   methods: {
     initData(dataId) {
+      this.saveError = ''
       this.getFirstCategoryList()
       this.$nextTick(() => {
         if (dataId != null && dataId !== '') {
@@ -206,23 +187,31 @@ export default {
     },
     getFirstCategoryList() {
       this.firstCategoryList = []
-      api.queryFirstCategoryList().then(res => {
-        this.firstCategoryList = res.data || []
-      }).catch(() => {
-        this.formData.pid = null
-        this.firstCategoryList = []
-      })
+      api
+        .queryFirstCategoryList()
+        .then((res) => {
+          this.firstCategoryList = res.data || []
+        })
+        .catch(() => {
+          this.formData.pid = null
+          this.firstCategoryList = []
+        })
     },
     queryDetail(dataId) {
-      api.queryCategoryDetail({ categoryId: dataId }).then(res => {
-        const { data } = res
-        this.originalPid = data.pid
-        Object.keys(this.formData).forEach(key => {
-          this.formData[key] = data[key]
+      api
+        .queryCategoryDetail({ categoryId: dataId })
+        .then((res) => {
+          const { data } = res
+          this.originalPid = data.pid
+          Object.keys(this.formData).forEach((key) => {
+            this.formData[key] = data[key]
+          })
         })
-      }).catch(() => {
-        setTimeout(() => { this.doClose() }, 500)
-      })
+        .catch(() => {
+          setTimeout(() => {
+            this.doClose()
+          }, 500)
+        })
     },
     handleSuccess(file) {
       this.formData.imageId = file.fileId
@@ -257,34 +246,49 @@ export default {
     },
     handleClose() {
       if (!this.submitLoading) {
-        MusesMessage.confirm('确认关闭？').then(() => {
-          this.doClose()
-        }).catch(() => {})
+        MusesMessage.confirm('确认关闭？')
+          .then(() => {
+            this.doClose()
+          })
+          .catch(() => {})
       }
     },
     cancel() {
       this.handleClose()
     },
     submit() {
+      this.saveError = ''
       this.$refs.addOrEditForm.validate((valid) => {
         if (valid) {
           this.submitLoading = true
           if (this.formData.id == null || this.formData.id === '') {
             // add
-            api.addCategory(this.formData).then(res => {
-              MusesMessage.success(res.message)
-              this.doClose(true)
-            }).catch(() => {}).finally(() => {
-              this.submitLoading = false
-            })
+            api
+              .addCategory(this.formData, { silent: true })
+              .then((res) => {
+                MusesMessage.success(res.message)
+                this.doClose(true)
+              })
+              .catch((error) => {
+                this.saveError = error.message || '提交失败，请稍后重试'
+              })
+              .finally(() => {
+                this.submitLoading = false
+              })
           } else {
             // edit
-            api.editCategory(this.formData).then(res => {
-              MusesMessage.success(res.message)
-              this.doClose(true)
-            }).catch(() => {}).finally(() => {
-              this.submitLoading = false
-            })
+            api
+              .editCategory(this.formData, { silent: true })
+              .then((res) => {
+                MusesMessage.success(res.message)
+                this.doClose(true)
+              })
+              .catch((error) => {
+                this.saveError = error.message || '提交失败，请稍后重试'
+              })
+              .finally(() => {
+                this.submitLoading = false
+              })
           }
         }
       })
@@ -296,5 +300,14 @@ export default {
 <style rel="stylesheet/scss" lang="scss" scoped>
 :deep(.el-input-number .el-input__inner) {
   text-align: left;
+}
+.business-form :deep(.el-form-item__content) {
+  min-width: 0;
+}
+.business-form :deep(.el-input-number) {
+  max-width: 100%;
+}
+.business-form :deep(.el-textarea) {
+  width: 100%;
 }
 </style>

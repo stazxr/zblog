@@ -1,43 +1,155 @@
-import settings from '@/settings'
 import axios from 'axios'
-import JSONbig from 'json-bigint'
+import JsonBig from 'json-bigint'
+import settings from '@/settings'
+import { MusesMessage } from '@/plugins/muses/message'
 
-const json = JSONbig({ storeAsString: true })
-const client = axios.create({
-  baseURL: '/api/', timeout: 15000, withCredentials: true,
-  headers: { 'x-client-type': /mobile|android|iphone|ipad|phone/i.test(navigator.userAgent) ? '01' : '02' },
-  transformResponse: [value => typeof value === 'string' && value ? json.parse(value) : value]
-})
-let renewal
-export async function request(config, retry = true) {
+const SUCCESS_CODE = '000000000'
+const TIMEOUT_MESSAGE = '请求超时，请稍后重试'
+const STATUS_MESSAGES = {
+  400: '请求参数错误',
+  401: '登录状态已失效，请重新登录',
+  403: '没有访问权限，请联系管理员',
+  404: '请求的资源不存在',
+  408: TIMEOUT_MESSAGE,
+  429: '操作过于频繁，请稍后再试',
+  500: '服务器内部错误，请联系管理员',
+  502: '网关异常，请稍后再试',
+  503: '系统繁忙，请稍后再试',
+  504: '服务器响应超时，请稍后重试'
+}
+
+const json = JsonBig({ storeAsString: true, protoAction: 'error', constructorAction: 'error' })
+
+// 在 Axios 默认 JSON 解析之前保留长整型编号，非 JSON 错误页交给状态码处理。
+function parseBody(value) {
+  if (typeof value !== 'string' || !/^\s*[[{]/.test(value)) return value
   try {
-    const { data } = await client.request(config)
-    if (data instanceof Blob) {
-      if (/json/i.test(data.type)) throw new Error(json.parse(await data.text()).message || '导出失败')
-      return data
+    return json.parse(value)
+  } catch {
+    return value
+  }
+}
+
+const client = axios.create({
+  timeout: settings.timeout,
+  withCredentials: true,
+  responseType: 'json',
+  transformResponse: [parseBody]
+})
+
+let sessionVersion = 0
+let renewal = null
+let redirecting = false
+
+client.interceptors.request.use((config) => {
+  config.headers['x-client-type'] = /mobile|android|iphone|ipad|phone/i.test(navigator.userAgent) ? '01' : '02'
+  config.sessionVersion = sessionVersion
+  return config
+})
+
+export function redirectToLogin(path = '') {
+  if (redirecting) return false
+  const url = new URL(settings.loginUrl, location.origin)
+  url.pathname = url.pathname.replace(/\/?$/, '/') + path
+  url.searchParams.set('app', 'admin')
+  redirecting = true
+  location.replace(url)
+  return false
+}
+
+async function renewSession() {
+  const result = await client.post('/api/auth/refresh', null, { skipRenewal: true })
+  if (result.data !== true) throw new Error(STATUS_MESSAGES[401])
+  sessionVersion++
+}
+
+async function handle401(error) {
+  const { config, response } = error
+  const type = response.data?.type
+  if (config.skipRenewal || type === 'ST000001') throw error
+  if (type === 'ST000002') {
+    redirectToLogin()
+    throw error
+  }
+  if (type !== 'ST000003') throw error
+  if (config.retried || redirecting) {
+    redirectToLogin()
+    throw error
+  }
+
+  // 同一轮过期只续签一次。迟到的旧会话响应直接重试，最多一次。
+  if (config.sessionVersion === sessionVersion) {
+    renewal ??= renewSession().finally(() => {
+      renewal = null
+    })
+    try {
+      await renewal
+    } catch (cause) {
+      redirectToLogin()
+      throw cause
     }
-    if (data?.code !== '000000000') throw new Error(data?.message || '请求失败')
-    return data.data
+  }
+  return client({ ...config, retried: true })
+}
+
+async function decodeDownload(data) {
+  return data instanceof Blob && /json/i.test(data.type) ? parseBody(await data.text()) : data
+}
+
+async function handleResponse(response) {
+  const { config, status } = response
+  const data = await decodeDownload(response.data)
+  if (status === 204 || status === 205) return null
+  if (data instanceof Blob || (config.responseType !== 'json' && config.responseType !== 'blob')) return data
+  if (config.responseType === 'json' && data?.code === SUCCESS_CODE) return data
+  const fallback = config.responseType === 'blob' ? '导出失败' : '请求失败'
+  const error = new Error(data?.message || fallback)
+  error.code = data?.code
+  error.type = data?.type
+  error.response = response
+  throw error
+}
+
+async function handleError(error) {
+  if (axios.isCancel(error)) throw error
+  const { response } = error
+  if (response) {
+    response.data = await decodeDownload(response.data)
+    error.message = response.data?.message || STATUS_MESSAGES[response.status] || '服务异常，请稍后再试'
+    if (response.status === 401) return handle401(error)
+  } else if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+    error.message = TIMEOUT_MESSAGE
+  } else if (error.request) {
+    error.message = navigator.onLine ? '暂时无法连接服务器，请稍后再试' : '网络连接异常，请检查网络后重试'
+  }
+  throw error
+}
+
+client.interceptors.response.use(handleResponse, handleError)
+
+// 完整业务响应由旧版迁移页面使用。提示放在重试链外，避免重复弹出。
+async function send({ dataOnly, silent, ...config }) {
+  try {
+    const result = await client(config)
+    return dataOnly && result?.code === SUCCESS_CODE ? result.data : result
   } catch (error) {
-    if (error.response?.data instanceof Blob && /json/i.test(error.response.data.type)) {
-      error.response.data = json.parse(await error.response.data.text())
-    }
-    if (error.response?.status !== 401) throw error
-    if (error.response.data?.type === 'ST000003' && retry) {
-      renewal ??= client.post('auth/refresh').then(({ data }) =>
-        data.code === '000000000' && data.data === true).finally(() => { renewal = null })
-      if (await renewal) return request(config, false)
-    }
-    if (error.response.data?.type !== 'ST000001') redirectToLogin()
+    if (!silent && !axios.isCancel(error) && !redirecting) MusesMessage.error(error.message)
     throw error
   }
 }
 
-export function redirectToLogin(path = '') {
-  const base = settings.loginUrl
-  const url = new URL(base, location.origin)
-  url.pathname = url.pathname.replace(/\/?$/, '/') + path
-  url.searchParams.set('app', 'admin')
-  location.replace(url)
-  return false
+export function get(url, params, options = {}) {
+  return send({ ...options, url, method: 'get', params })
+}
+
+export function post(url, data, options = {}) {
+  // 交由 Axios 区分 JSON、URLSearchParams 和带 boundary 的 FormData。
+  return send({ ...options, url, method: 'post', data })
+}
+
+const methods = { get, post }
+export default {
+  httpRequest() {
+    return methods
+  }
 }

@@ -2,7 +2,7 @@
   <div>
     <el-drawer title="封面上传" :model-value="dialogVisible" destroy-on-close :before-close="handleClose" size="60%">
       <div class="demo-drawer__content">
-        <div style="margin: 10px 50px;">
+        <div style="margin: 10px 50px">
           <el-upload
             ref="upload"
             name="file"
@@ -20,13 +20,13 @@
             :on-error="handleError"
             :on-success="handleSuccess"
           >
-            <img v-if="imageUrl" :src="imageUrl" alt="" class="avatar">
+            <img v-if="imageUrl" :src="imageUrl" alt="" class="avatar" />
             <span v-else>＋</span>
           </el-upload>
         </div>
         <div class="demo-drawer__footer">
           <el-col :span="6" :offset="18">
-            <el-button @click="cancel">取 消</el-button>
+            <el-button @click="cancel">取消</el-button>
             <el-button type="primary" @click="submit">确定</el-button>
           </el-col>
         </div>
@@ -34,20 +34,15 @@
     </el-drawer>
 
     <el-dialog title="预览" v-model="previewDialogVisible">
-      <img width="100%" :src="previewDialogImageUrl" alt="">
+      <img width="100%" :src="previewDialogImageUrl" alt="" />
     </el-dialog>
   </div>
 </template>
 
 <script>
-import * as api from '@/api/article'
+import api from '@/api/article'
 import { MusesMessage } from '@/plugins/muses/message'
 import { ElDrawer, ElUpload, ElCol, ElButton, ElDialog } from 'element-plus'
-import 'element-plus/es/components/drawer/style/css'
-import 'element-plus/es/components/upload/style/css'
-import 'element-plus/es/components/col/style/css'
-import 'element-plus/es/components/button/style/css'
-import 'element-plus/es/components/dialog/style/css'
 
 import * as imageConversion from 'image-conversion'
 export default {
@@ -88,11 +83,7 @@ export default {
     accept: {
       type: Array,
       default() {
-        return [
-          'image/jpeg',
-          'image/png',
-          'image/webp'
-        ]
+        return ['image/jpeg', 'image/png', 'image/webp']
       }
     }
   },
@@ -132,15 +123,19 @@ export default {
       this.replaceIndex = null
     },
     handleClose() {
-      MusesMessage.confirm('确认关闭？').then(() => {
-        this.doClose(false)
-      }).catch(() => {})
+      MusesMessage.confirm('确认关闭？')
+        .then(() => {
+          this.doClose(false)
+        })
+        .catch(() => {})
     },
     cancel() {
       this.handleClose()
     },
     handleExceed(files, fileList) {
-      MusesMessage.warning(`当前限制选择 ${this.limit} 个文件，本次选择了 ${files.length} 个文件，共选择了 ${files.length + fileList.length} 个文件`)
+      MusesMessage.warning(
+        `当前限制选择 ${this.limit} 个文件，本次选择了 ${files.length} 个文件，共选择了 ${files.length + fileList.length} 个文件`
+      )
     },
     handleRemove(file) {
       if (file && file.status === 'success' && file.response && file.response.code === '000000000') {
@@ -167,7 +162,7 @@ export default {
         return file
       }
 
-      return imageConversion.compressAccurately(file, this.limitSize).then(blob => {
+      return imageConversion.compressAccurately(file, this.limitSize).then((blob) => {
         return new File([blob], file.name, { type: file.type })
       })
     },
@@ -233,7 +228,7 @@ export default {
   overflow: hidden;
 }
 .avatar-uploader .el-upload:hover {
-  border-color: #409EFF;
+  border-color: #409eff;
 }
 .avatar-uploader-icon {
   font-size: 28px;

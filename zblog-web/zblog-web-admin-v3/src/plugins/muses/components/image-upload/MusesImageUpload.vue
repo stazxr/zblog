@@ -4,10 +4,10 @@ import { ElButton } from 'element-plus'
 import { uploadImage } from '../../utils/uploadImage'
 import { MusesMessage } from '../../message'
 const props = defineProps({
-  modelValue:String,
-  accept:{ type:String, default:'image/png,image/jpeg,image/webp,image/gif' }
+  modelValue: String,
+  accept: { type: String, default: 'image/png,image/jpeg,image/webp,image/gif' }
 })
-const emit = defineEmits(['update:modelValue','on-success','on-remove','on-error','on-start'])
+const emit = defineEmits(['update:modelValue', 'on-success', 'on-remove', 'on-error', 'on-start'])
 const input = ref()
 const busy = ref(false)
 async function upload(event) {
@@ -19,20 +19,37 @@ async function upload(event) {
   emit('on-start')
   try {
     const result = await uploadImage(file)
-    emit('update:modelValue',result.fileAccessUrl)
-    emit('on-success',result)
+    emit('update:modelValue', result.fileAccessUrl)
+    emit('on-success', result)
   } catch (e) {
     MusesMessage.error(e.message)
-    emit('on-error',e)
-  } finally { busy.value = false }
+    emit('on-error', e)
+  } finally {
+    busy.value = false
+  }
 }
 </script>
 <template>
   <div>
-    <input ref="input" type="file" hidden :accept="accept" @change="upload">
-    <img v-if="modelValue" :src="modelValue" alt="封面预览">
-    <ElButton :loading="busy" @click="input.click()">选择图片</ElButton>
-    <ElButton v-if="modelValue" :disabled="busy" @click="emit('update:modelValue',null); emit('on-remove')">移除</ElButton>
+    <input ref="input" type="file" hidden :accept="accept" @change="upload" />
+    <img v-if="modelValue" :src="modelValue" alt="封面预览" />
+    <el-button :loading="busy" @click="input.click()">选择图片</el-button>
+    <el-button
+      v-if="modelValue"
+      :disabled="busy"
+      @click="
+        emit('update:modelValue', null)
+        emit('on-remove')
+      "
+      >移除</el-button
+    >
   </div>
 </template>
-<style scoped>img { display:block; max-width:100%; max-height:180px; margin-bottom:8px }</style>
+<style scoped>
+img {
+  display: block;
+  max-width: 100%;
+  max-height: 180px;
+  margin-bottom: 8px;
+}
+</style>

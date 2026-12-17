@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.github.stazxr.zblog.base.mapper.MenuMapper">
     <select id="selectAllMenu" resultType="com.github.stazxr.zblog.base.domain.entity.Permission">
-        SELECT * FROM permission WHERE DELETED = 0 AND PERM_TYPE != 3 ORDER BY SORT, PERM_NAME
+        SELECT * FROM permission WHERE DELETED = 0 AND ENABLED = 1 AND PERM_TYPE != 3 ORDER BY SORT, PERM_NAME
     </select>
 
     <select id="selectMenuByUserId" resultType="com.github.stazxr.zblog.base.domain.entity.Permission">

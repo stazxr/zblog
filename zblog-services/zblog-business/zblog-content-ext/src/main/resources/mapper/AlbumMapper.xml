@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.content.ext.mapper.AlbumMapper">
+    <resultMap id="detail" type="com.github.stazxr.zblog.content.ext.domain.vo.AlbumVo">
+        <id column="ID" property="id"/>
+        <result column="NAME" property="name"/>
+        <result column="DESCRIPTION" property="description"/>
+        <result column="COVER_ID" property="coverId"/>
+        <result column="VISIBILITY" property="visibility"/>
+        <result column="CREATED" property="created"/>
+        <result column="UPDATED" property="updated"/>
+        <collection property="photos" ofType="com.github.stazxr.zblog.content.ext.domain.vo.AlbumPhotoVo" notNullColumn="ITEM_ID">
+            <id column="ITEM_ID" property="id"/>
+            <result column="ITEM_NAME" property="name"/>
+            <result column="ITEM_URL" property="url"/>
+            <result column="DELETED" property="deleted"/>
+            <result column="PHOTO_CREATED" property="created"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectAlbumList" resultMap="detail">
+        SELECT a.ID, a.NAME, a.DESCRIPTION, a.COVER_ID,
+               CASE a.VISIBILITY WHEN 1 THEN '公开' WHEN 2 THEN '私密' ELSE '草稿' END AS VISIBILITY,
+               UNIX_TIMESTAMP(a.CREATE_TIME) * 1000 AS CREATED, a.MODIFIED AS UPDATED,
+               b.ID AS ITEM_ID, b.NAME AS ITEM_NAME, CONCAT('/api/journal/image?id=', b.IMAGE_ID) AS ITEM_URL,
+               b.DELETED, UNIX_TIMESTAMP(b.CREATE_TIME) * 1000 AS PHOTO_CREATED
+        FROM album a
+        LEFT JOIN album_photo b ON b.ALBUM_ID = a.ID
+        <if test="owner == null">AND b.DELETED = 0</if>
+        <choose>
+            <when test="owner != null">WHERE a.CREATE_USER = #{owner}</when>
+            <otherwise>WHERE a.VISIBILITY = 1</otherwise>
+        </choose>
+        ORDER BY a.MODIFIED DESC, a.ID DESC, b.SORT, b.ID DESC
+    </select>
+
+    <insert id="insertAlbum">
+        INSERT INTO album (ID, NAME, DESCRIPTION, VISIBILITY, MODIFIED, CREATE_USER, CREATE_TIME)
+        VALUES (#{id}, #{name}, #{description}, #{visibility}, #{modified}, #{createUser}, #{createTime})
+    </insert>
+
+    <update id="updateAlbum">
+        UPDATE album SET NAME = #{item.name}, DESCRIPTION = #{item.description},
+            VISIBILITY = #{item.visibility}, MODIFIED = GREATEST(MODIFIED + 1, #{item.modified}),
+            VERSION = VERSION + 1, UPDATE_USER = #{owner}, UPDATE_TIME = DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s')
+        WHERE ID = #{item.id} AND CREATE_USER = #{owner} AND MODIFIED = #{updated}
+    </update>
+
+    <delete id="deleteAlbum">
+        DELETE FROM album WHERE ID = #{id} AND CREATE_USER = #{owner}
+    </delete>
+
+    <select id="lockAlbum" resultType="com.github.stazxr.zblog.content.ext.domain.entity.Album">
+        SELECT ID, COVER_ID AS coverId FROM album WHERE ID = #{id} AND CREATE_USER = #{owner} FOR UPDATE
+    </select>
+
+    <update id="updateCover">
+        UPDATE album SET COVER_ID = #{coverId}, MODIFIED = GREATEST(MODIFIED + 1, #{now}),
+            VERSION = VERSION + 1, UPDATE_USER = #{owner}, UPDATE_TIME = DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s')
+        WHERE ID = #{id} AND CREATE_USER = #{owner}
+    </update>
+</mapper>

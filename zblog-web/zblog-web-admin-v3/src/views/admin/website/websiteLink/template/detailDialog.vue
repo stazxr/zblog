@@ -1,109 +1,55 @@
-<template>
-  <div>
-    <el-dialog
-      title="网站链接详情"
-      :model-value="dialogVisible"
-      :fullscreen="device === 'mobile'"
-      :destroy-on-close="true"
-      :close-on-click-modal="true"
-      :close-on-press-escape="true"
-      :before-close="handleClose"
-      append-to-body
-      width="600px"
-    >
-      <el-descriptions direction="vertical" :column="4" border>
-        <!-- 1 -->
-        <el-descriptions-item label="链接名称" :span="2"> {{ dataInfo.linkName }} </el-descriptions-item>
-        <el-descriptions-item label="链接类型" :span="2"> {{ dataInfo.linkType }} </el-descriptions-item>
-        <!-- 2 -->
-        <el-descriptions-item label="链接状态" :span="2">
-          <el-tag v-if="dataInfo.enabled === 'true'" type="success">正常</el-tag>
-          <el-tag v-else-if="dataInfo.enabled === 'false'" type="danger">禁用</el-tag>
-          <span v-else> - </span>
-        </el-descriptions-item>
-        <el-descriptions-item label="链接排序" :span="2"> {{ dataInfo.sort }} </el-descriptions-item>
-        <!-- 3 -->
-        <el-descriptions-item label="链接地址" :span="4"> {{ dataInfo.linkUrl }} </el-descriptions-item>
-        <!-- 4 -->
-        <el-descriptions-item label="创建时间" :span="2"> {{ dataInfo.createTime }} </el-descriptions-item>
-        <el-descriptions-item label="修改时间" :span="2"> {{ dataInfo.updateTime }} </el-descriptions-item>
-      </el-descriptions>
-    </el-dialog>
-  </div>
-</template>
+<script setup>
+import { ref } from 'vue'
+import { ElButton, ElTag } from 'element-plus'
+import MusesDialog from '@/plugins/muses/components/dialog'
+import MusesDescriptions from '@/plugins/muses/components/descriptions'
+import { auditGroup } from '@/views/admin/system/audit'
+import website from '@/api/website'
 
-<script>
-import * as website from '@/api/website'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElDialog, ElDescriptions, ElDescriptionsItem, ElTag } from 'element-plus'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/descriptions/style/css'
-import 'element-plus/es/components/descriptions-item/style/css'
-import 'element-plus/es/components/tag/style/css'
-import { useDevice } from '@/utils/useDevice'
-
-export default {
-  setup() {
-    const device = useDevice()
-    return { device }
+defineProps({ dialogVisible: Boolean })
+const emit = defineEmits(['showDetailDone'])
+const detail = ref({})
+const groups = [
+  {
+    title: '网站链接信息',
+    fields: [
+      { key: 'linkName', label: '链接名称' },
+      { key: 'linkType', label: '链接类型' },
+      { key: 'enabled', label: '链接状态' },
+      { key: 'sort', label: '链接排序' },
+      { key: 'linkUrl', label: '链接地址', full: true, copyable: true }
+    ]
   },
-  components: { ElDialog, ElDescriptions, ElDescriptionsItem, ElTag },
-
-  props: {
-    dialogVisible: {
-      type: Boolean,
-      default: false
-    }
-  },
-  data() {
-    return {
-      dataInfo: {
-        linkName: null,
-        linkType: null,
-        linkUrl: null,
-        sort: null,
-        enabled: null,
-        createTime: null,
-        updateTime: null
-      }
-    }
-  },
-  computed: {
-
-  },
-  methods: {
-    initData(dataId) {
-      this.$nextTick(() => {
-        this.queryDetail(dataId)
-      })
-    },
-    queryDetail(dataId) {
-      website.queryWebsiteLinkDetail({ websiteLinkId: dataId }).then(res => {
-        const { data } = res
-        Object.keys(this.dataInfo).forEach(key => {
-          this.dataInfo[key] = data[key] == null || data[key] === '' ? '-' : data[key].toString()
-        })
-      }).catch(() => {
-        Object.keys(this.dataInfo).forEach(key => {
-          this.dataInfo[key] = '-'
-        })
-      })
-    },
-    doClose() {
-      Object.keys(this.dataInfo).forEach(key => {
-        this.dataInfo[key] = ''
-      })
-      this.$emit('showDetailDone')
-    },
-    handleClose() {
-      MusesMessage.confirm('确认关闭？').then(() => {
-        this.doClose()
-      }).catch(() => {})
-    }
+  auditGroup
+]
+let sequence = 0
+async function initData(dataId) {
+  const current = ++sequence
+  detail.value = {}
+  try {
+    const { data } = await website.queryWebsiteLinkDetail({ websiteLinkId: dataId })
+    if (current === sequence) detail.value = { ...data, id: data.id ?? dataId }
+  } catch {
+    if (current === sequence) emit('showDetailDone')
   }
 }
+defineExpose({ initData })
+function format(key, value) {
+  if (value == null || value === '') return '—'
+  if (key === 'seoSearch') return String(value) === 'true' ? '开启' : '关闭'
+  return value
+}
 </script>
-
-<style scoped>
-
-</style>
+<template>
+  <muses-dialog v-if="dialogVisible" title="网站链接详情" @close="emit('showDetailDone')">
+    <muses-descriptions :data="detail" :groups="groups" :format="format">
+      <template #enabled="{ value }">
+        <el-tag v-if="value != null" :type="String(value) === 'true' ? 'success' : 'danger'">
+          {{ String(value) === 'true' ? '正常' : '禁用' }}
+        </el-tag>
+        <span v-else>—</span>
+      </template>
+    </muses-descriptions>
+    <template #footer><el-button @click="emit('showDetailDone')">关闭</el-button></template>
+  </muses-dialog>
+</template>

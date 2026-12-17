@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.content.mapper.ColumnMapper">
+    <sql id="columnFields">
+        c.ID, c.NAME, c.SLUG, c.DESCRIPTION, c.ENABLED, c.SORT,
+        c.CREATE_USER, c.CREATE_TIME, c.UPDATE_USER, c.UPDATE_TIME
+    </sql>
+
+    <select id="selectColumnList" resultType="com.github.stazxr.zblog.content.domain.vo.ColumnVo">
+        SELECT
+            <include refid="columnFields" />,
+            (SELECT COUNT(*) FROM article_column_relation r WHERE r.COLUMN_ID = c.ID) AS articleCount
+        FROM `column` c
+        <where>
+            <if test="query.name != null and query.name != ''">
+                AND LOCATE(#{query.name}, c.NAME) > 0
+            </if>
+            <if test="query.slug != null and query.slug != ''">
+                AND LOCATE(#{query.slug}, c.SLUG) > 0
+            </if>
+            <if test="query.enabled != null">
+                AND c.ENABLED = #{query.enabled}
+            </if>
+        </where>
+        ORDER BY c.SORT, c.ID
+    </select>
+
+    <select id="selectColumnDetail" resultType="com.github.stazxr.zblog.content.domain.vo.ColumnVo">
+        SELECT
+            <include refid="columnFields" />,
+            (SELECT u.USERNAME FROM user u WHERE u.ID = c.CREATE_USER) AS CREATE_USERNAME,
+            (SELECT u.USERNAME FROM user u WHERE u.ID = c.UPDATE_USER) AS UPDATE_USERNAME
+        FROM `column` c
+        WHERE c.ID = #{columnId}
+    </select>
+
+    <select id="existsColumnName" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM `column` WHERE NAME = #{name}
+            <if test="id != null">
+                AND ID != #{id}
+            </if>
+        )
+    </select>
+
+    <select id="existsColumnSlug" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM `column` WHERE SLUG = #{slug}
+            <if test="id != null">
+                AND ID != #{id}
+            </if>
+        )
+    </select>
+</mapper>

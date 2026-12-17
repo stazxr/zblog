@@ -45,6 +45,7 @@ import java.util.concurrent.TimeUnit;
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
+    private final com.github.stazxr.zblog.base.operations.PolicyService policies;
     private static final Logger log = LoggerFactory.getLogger(AuthServiceImpl.class);
 
     private final MenuService menuService;
@@ -84,6 +85,7 @@ public class AuthServiceImpl implements AuthService {
         // 查询用户菜单列表
         List<MenuVo> menus = menuService.queryUserMenuTree();
         loginUser.setMenus(menus);
+        loginUser.setAdminConfig(policies.read("admin"));
         return loginUser;
     }
 
@@ -169,7 +171,7 @@ public class AuthServiceImpl implements AuthService {
 
     private String getRefreshToken(HttpServletRequest request) {
         Cookie[] cookies = request.getCookies();
-        if (cookies != null && cookies.length > 0) {
+        if (cookies != null) {
             for (Cookie cookie : cookies) {
                 String name = cookie.getName();
                 String value = cookie.getValue();

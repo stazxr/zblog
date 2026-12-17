@@ -1,19 +1,31 @@
 <template>
   <div>
-    <el-dialog
+    <muses-dialog
+      v-if="dialogVisible"
       :title="dialogTitle"
-      :model-value="dialogVisible"
-      :fullscreen="isMobile"
-      :close-on-click-modal="false"
-      :close-on-press-escape="true"
-      :before-close="handleClose"
-      append-to-body
-      width="520px"
+      :width="520"
+      editing
+      :busy="submitLoading"
+      :error="saveError"
+      @close="handleClose"
     >
-      <el-form ref="addOrEditForm" :inline="!isMobile" :model="formData" :rules="formRules" label-width="80px">
+      <el-form
+        class="business-form"
+        scroll-to-error
+        ref="addOrEditForm"
+        :inline="!isMobile"
+        :model="formData"
+        :rules="formRules"
+        label-width="80px"
+      >
         <el-form-item label="页面名称" prop="pageId">
           <el-select v-model="formData.pageId" :style="isMobile ? '' : 'width: 360px;'" placeholder="请选择页面">
-            <el-option v-for="item in pageList" :key="item.id" :label="item.pageName + '（' + item.pageLabel + '）'" :value="item.id" />
+            <el-option
+              v-for="item in pageList"
+              :key="item.id"
+              :label="item.pageName + '（' + item.pageLabel + '）'"
+              :value="item.id"
+            />
           </el-select>
         </el-form-item>
         <el-form-item label="页面封面" prop="pageCover">
@@ -24,24 +36,18 @@
           />
         </el-form-item>
       </el-form>
-      <template #footer><div class="dialog-footer">
-        <el-button link @click="cancel">取 消</el-button>
-        <el-button :loading="submitLoading" type="primary" @click="submit">确 认</el-button>
-      </div></template>
-    </el-dialog>
+      <template #footer>
+        <el-button :disabled="submitLoading" @click="cancel">取消</el-button>
+        <el-button :loading="submitLoading" type="primary" @click="submit">确认</el-button>
+      </template>
+    </muses-dialog>
   </div>
 </template>
 
 <script>
-import * as website from '@/api/website'
+import website from '@/api/website'
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElDialog, ElForm, ElFormItem, ElSelect, ElOption, ElButton } from 'element-plus'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/form/style/css'
-import 'element-plus/es/components/form-item/style/css'
-import 'element-plus/es/components/select/style/css'
-import 'element-plus/es/components/option/style/css'
-import 'element-plus/es/components/button/style/css'
+import { ElForm, ElFormItem, ElSelect, ElOption, ElButton } from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -49,7 +55,7 @@ export default {
     const device = useDevice()
     return { device }
   },
-  components: { ElDialog, ElForm, ElFormItem, ElSelect, ElOption, ElButton },
+  components: { ElForm, ElFormItem, ElSelect, ElOption, ElButton },
 
   props: {
     dialogVisible: {
@@ -63,6 +69,7 @@ export default {
   },
   data() {
     return {
+      saveError: '',
       submitLoading: false,
       pageList: [],
       formData: {
@@ -73,12 +80,8 @@ export default {
         pageCoverId: null
       },
       formRules: {
-        pageId: [
-          { required: true, message: '请选择页面', trigger: 'change' }
-        ],
-        pageCover: [
-          { required: true, message: '请上传页面封面', trigger: 'blur' }
-        ]
+        pageId: [{ required: true, message: '请选择页面', trigger: 'change' }],
+        pageCover: [{ required: true, message: '请上传页面封面', trigger: 'blur' }]
       }
     }
   },
@@ -89,6 +92,7 @@ export default {
   },
   methods: {
     initData(themeId, dataId) {
+      this.saveError = ''
       this.formData.themeId = themeId
       if (dataId != null && dataId !== '') {
         this.$nextTick(() => {
@@ -107,53 +111,74 @@ export default {
     },
     getThemePageDetail(dataId) {
       if (dataId != null && dataId !== '') {
-        website.queryThemePageDetail({ themePageId: dataId }).then(res => {
-          const { data } = res
-          Object.keys(this.formData).forEach(key => {
-            this.formData[key] = data[key]
+        website
+          .queryThemePageDetail({ themePageId: dataId })
+          .then((res) => {
+            const { data } = res
+            Object.keys(this.formData).forEach((key) => {
+              this.formData[key] = data[key]
+            })
           })
-        }).catch(() => {
-          this.doClose()
-        })
+          .catch(() => {
+            this.doClose()
+          })
       }
     },
     loadPageList() {
-      website.pageList().then(res => {
-        const { data } = res
-        this.pageList = data
-      }).catch(() => {
-        this.pageList = []
-      })
+      website
+        .pageList()
+        .then((res) => {
+          const { data } = res
+          this.pageList = data
+        })
+        .catch(() => {
+          this.pageList = []
+        })
     },
     submit() {
+      this.saveError = ''
       this.$refs.addOrEditForm.validate((valid) => {
         if (valid) {
           this.submitLoading = true
           if (this.formData.id == null || this.formData.id === '') {
             // add
-            website.addThemePage(this.formData).then(res => {
-              MusesMessage.success(res.message)
-              this.doClose(true)
-            }).catch(() => {}).finally(() => {
-              this.submitLoading = false
-            })
+            website
+              .addThemePage(this.formData, { silent: true })
+              .then((res) => {
+                MusesMessage.success(res.message)
+                this.doClose(true)
+              })
+              .catch((error) => {
+                this.saveError = error.message || '提交失败，请稍后重试'
+              })
+              .finally(() => {
+                this.submitLoading = false
+              })
           } else {
             // edit
-            website.editThemePage(this.formData).then(res => {
-              MusesMessage.success(res.message)
-              this.doClose(true)
-            }).catch(() => {}).finally(() => {
-              this.submitLoading = false
-            })
+            website
+              .editThemePage(this.formData, { silent: true })
+              .then((res) => {
+                MusesMessage.success(res.message)
+                this.doClose(true)
+              })
+              .catch((error) => {
+                this.saveError = error.message || '提交失败，请稍后重试'
+              })
+              .finally(() => {
+                this.submitLoading = false
+              })
           }
         }
       })
     },
     handleClose() {
       if (!this.submitLoading) {
-        MusesMessage.confirm('确认关闭？').then(() => {
-          this.doClose()
-        }).catch(() => {})
+        MusesMessage.confirm('确认关闭？')
+          .then(() => {
+            this.doClose()
+          })
+          .catch(() => {})
       }
     },
     cancel() {
@@ -175,6 +200,4 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
-
-</style>
+<style lang="scss" scoped></style>

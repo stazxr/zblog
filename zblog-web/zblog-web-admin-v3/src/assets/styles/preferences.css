@@ -1,0 +1,328 @@
+html:root {
+  --el-color-primary: var(--accent);
+  --admin-tint: color-mix(in srgb, var(--accent) 10%, var(--el-bg-color));
+  --admin-active: var(--accent);
+  --el-color-primary-light-3: color-mix(in srgb, var(--accent), var(--el-bg-color) 30%);
+  --el-color-primary-light-5: color-mix(in srgb, var(--accent), var(--el-bg-color) 50%);
+  --el-color-primary-light-7: color-mix(in srgb, var(--accent), var(--el-bg-color) 70%);
+  --el-color-primary-light-8: color-mix(in srgb, var(--accent), var(--el-bg-color) 80%);
+  --el-color-primary-light-9: color-mix(in srgb, var(--accent), var(--el-bg-color) 90%);
+  --el-color-primary-dark-2: color-mix(in srgb, var(--accent), black 20%);
+}
+html.dark {
+  color-scheme: dark;
+  --accent-muted: color-mix(in srgb, var(--accent) 38%, #65717e);
+  --admin-active: color-mix(in srgb, var(--accent) 25%, #d0d8df);
+  --admin-tint: color-mix(in srgb, var(--accent) 13%, #373e47);
+  --el-bg-color-page: #252a30;
+  --el-bg-color: #2e343b;
+  --el-bg-color-overlay: #363d45;
+  --el-fill-color-blank: var(--el-bg-color);
+  --el-fill-color: #414851;
+  --el-fill-color-light: #373e46;
+  --el-fill-color-lighter: #333940;
+  --el-fill-color-extra-light: #30363e;
+  --el-fill-color-dark: #454d56;
+  --el-border-color: #535e69;
+  --el-border-color-light: #48515b;
+  --el-border-color-lighter: #414952;
+  --el-border-color-extra-light: #3a424a;
+  --el-text-color-primary: #dce1e7;
+  --el-text-color-regular: #c9d0d8;
+  --el-text-color-secondary: #aeb8c3;
+  --el-text-color-placeholder: #9da9b6;
+  --el-text-color-disabled: #88939e;
+  --el-mask-color: rgb(18 21 25 / 42%);
+  scrollbar-color: #58616b transparent;
+}
+html.dark:root {
+  --el-color-primary: var(--admin-active);
+  --el-color-primary-light-3: color-mix(in srgb, var(--admin-active) 80%, #596675);
+  --el-color-primary-light-5: var(--accent-muted);
+  --el-color-primary-light-7: color-mix(in srgb, var(--accent-muted), var(--el-bg-color));
+  --el-color-primary-light-8: var(--admin-tint);
+  --el-color-primary-light-9: var(--admin-tint);
+  --el-color-primary-dark-2: var(--accent-muted);
+  --el-color-success: #92b9a4;
+  --el-color-danger: #dfa1a2;
+  --el-color-warning: #d5b88a;
+  --el-color-info: #acb6c1;
+}
+html .workspace {
+  --admin-accent: var(--accent);
+}
+html .workspace .tabs :is(div.active, div:hover),
+html .topbar .tools button:hover,
+html .workspace .list-tools .el-button:hover,
+html .workspace .el-pagination .el-pager li.is-active {
+  color: var(--admin-active);
+  background: var(--admin-tint);
+  border-color: var(--el-color-primary-light-7);
+}
+html .workspace .muses-list {
+  --el-color-primary-light-9: var(--admin-tint);
+}
+html .preferences .el-drawer__header {
+  margin: 0;
+  border-bottom: 1px solid var(--el-border-color-light);
+  padding: 20px;
+  color: var(--el-text-color-primary);
+}
+html .preferences .el-drawer__footer {
+  border-top: 1px solid var(--el-border-color-light);
+  padding: 16px 20px max(16px, env(safe-area-inset-bottom));
+}
+.topbar strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar .tools {
+  flex-shrink: 0;
+}
+.dark body,
+.dark .workspace {
+  background: var(--el-bg-color-page);
+  color: var(--el-text-color-regular);
+  --admin-accent: var(--admin-active);
+  --admin-surface: var(--el-bg-color-page);
+  --admin-line: var(--el-border-color-light);
+}
+html.dark
+  .workspace
+  :is(.topbar, .tab-row, .more, .admin-footer, .muses-list, .site-list, .monitor-list, .app-container),
+html.dark .tab-popup,
+html.dark .tab-popup button,
+html.dark .muses-dialog .el-dialog__footer {
+  background: var(--el-bg-color);
+  color: var(--el-text-color-regular);
+  border-color: var(--el-border-color-light);
+}
+html.dark
+  .workspace
+  :is(
+    .tabs div:not(.active):not(:hover),
+    .tools,
+    .crumb,
+    .load-error,
+    .load-error strong,
+    .list-tools .el-button:not(:hover)
+  ),
+html.dark .tab-popup button:disabled {
+  color: var(--el-text-color-secondary);
+}
+html.dark .tab-popup button:enabled:hover {
+  background: var(--admin-tint);
+}
+html.dark body .workspace .el-table {
+  --el-table-header-bg-color: var(--el-fill-color-light);
+  --el-table-header-text-color: var(--el-text-color-regular);
+  --el-table-text-color: var(--el-text-color-regular);
+  --el-table-border-color: var(--el-border-color-lighter);
+  --el-table-current-row-bg-color: var(--admin-tint);
+  --el-table-row-hover-bg-color: #393f47;
+}
+html.dark body .workspace .el-table th,
+html.dark .muses-dialog :is(.el-dialog__title, .el-form-item__label) {
+  color: var(--el-text-color-regular);
+}
+html.dark :is(.el-dialog, .el-message-box, .el-drawer, .el-popover, .el-select-dropdown) {
+  color: var(--el-text-color-regular);
+}
+html.dark .muses-dialog :is(.el-dialog__header, .el-dialog__footer) {
+  border-color: var(--el-border-color-light);
+}
+html.dark
+  :is(
+    .el-pager li.is-active,
+    .el-select-dropdown__item.is-selected,
+    .el-button.is-link.el-button--primary,
+    .el-tabs__item.is-active
+  ) {
+  color: var(--admin-active);
+}
+
+/* 深色控件与内容区共用灰阶，强调色仅用于动作和选中状态。 */
+html.dark .workspace .muses-list {
+  --el-color-primary: var(--admin-active);
+}
+html.dark .sidebar {
+  background: #292f36;
+  color: #c3ccd4;
+}
+html.dark .sidebar .nested {
+  background: #252b32;
+}
+html.dark .sidebar .deep {
+  background: #23292f;
+}
+html.dark .sidebar :is(button:hover, a:hover, button[aria-expanded='true']) {
+  background: #333a42;
+  color: var(--el-text-color-primary);
+}
+html.dark .sidebar a.router-link-active:not(.brand) {
+  background: var(--admin-tint);
+  color: var(--el-text-color-primary);
+  box-shadow: inset 3px 0 var(--admin-active);
+}
+html.dark .sidebar :is(svg, img),
+html.dark .dashboard .metric svg {
+  filter: saturate(0.58);
+}
+html.dark .workspace :is(.tabs, main, .sidebar) {
+  scrollbar-width: thin;
+  scrollbar-color: #59636d transparent;
+}
+html.dark
+  :is(
+    .el-input__wrapper,
+    .el-textarea__inner,
+    .el-select__wrapper,
+    .el-input__count-inner,
+    .el-textarea .el-input__count
+  ) {
+  background-color: #292f36;
+}
+html.dark
+  .el-button:not(.is-link, .is-text, .is-plain, .is-disabled):is(
+    .el-button--primary,
+    .el-button--danger,
+    .el-button--success,
+    .el-button--warning
+  ) {
+  --action: var(--accent-muted);
+  --el-button-text-color: #f1f3f5;
+  --el-button-bg-color: var(--action);
+  --el-button-border-color: var(--action);
+  --el-button-hover-bg-color: color-mix(in srgb, var(--action) 88%, white);
+  --el-button-hover-border-color: var(--el-button-hover-bg-color);
+  --el-button-active-bg-color: color-mix(in srgb, var(--action) 90%, black);
+  --el-button-active-border-color: var(--el-button-active-bg-color);
+}
+html.dark body .el-button.el-button--danger:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text) {
+  --action: #934f56;
+}
+html.dark body .el-button.el-button--success:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text) {
+  --action: #436c5e;
+}
+html.dark body .el-button.el-button--warning:not(.is-disabled):not(.is-plain):not(.is-link):not(.is-text) {
+  --action: #83613c;
+}
+html.dark .el-segmented {
+  --el-segmented-item-selected-bg-color: var(--accent-muted);
+  --el-segmented-item-selected-color: #f1f3f5;
+}
+html.dark .el-switch {
+  --el-switch-on-color: var(--accent-muted);
+}
+html.dark .el-tag {
+  --el-tag-text-color: var(--admin-active);
+  --el-tag-bg-color: var(--admin-tint);
+  --el-tag-border-color: transparent;
+}
+html.dark .el-tag--success {
+  --el-tag-text-color: #a3c9b5;
+  --el-tag-bg-color: #334941;
+}
+html.dark .el-tag--warning {
+  --el-tag-text-color: #e0c39c;
+  --el-tag-bg-color: #4b4236;
+}
+html.dark .el-tag--danger {
+  --el-tag-text-color: #e1abad;
+  --el-tag-bg-color: #50393f;
+}
+html.dark .el-tag--info {
+  --el-tag-text-color: #c2cad3;
+  --el-tag-bg-color: #404750;
+}
+html.dark .el-tag {
+  color: var(--el-tag-text-color);
+}
+
+html.dark .el-dialog.muses-dialog,
+html.dark .el-message-box.muses-confirm {
+  background: var(--el-bg-color-overlay);
+  color: var(--el-text-color-regular);
+  box-shadow: 0 14px 44px #0e11153b;
+}
+html.dark .el-overlay:has(.muses-dialog, .muses-confirm) {
+  background: rgb(16 20 24 / 36%);
+}
+html.dark .muses-confirm .el-message-box__title,
+html.dark .muses-descriptions summary {
+  color: var(--el-text-color-primary);
+}
+html.dark .muses-confirm .el-message-box__content,
+html.dark .muses-descriptions .el-descriptions__content.is-bordered-content {
+  color: var(--el-text-color-regular);
+}
+html.dark .muses-descriptions summary::marker {
+  color: var(--admin-active);
+}
+html.dark .el-descriptions .el-descriptions__label.is-bordered-label {
+  background: #3c444e;
+  color: #c4ced9;
+}
+html.dark .muses-delete .el-message-box__status,
+html.dark .muses-dialog .save-error {
+  background: #50393f;
+  color: #efb5b8;
+}
+html.dark .upload-tile,
+html.dark .article-outline {
+  background: var(--el-fill-color-light);
+  border-color: var(--el-border-color);
+  color: var(--el-text-color-secondary);
+}
+html.dark .workspace .card {
+  background: var(--el-bg-color);
+  border-color: var(--admin-line);
+}
+html.dark .workspace .card :is(h2, h3, li, div, p) {
+  border-color: var(--admin-line);
+}
+html.dark .el-image-viewer__btn {
+  background: #353d47;
+  color: #dce1e7;
+}
+
+html.dark .sidebar .brand {
+  background: transparent;
+  box-shadow: none;
+}
+html.dark .upload-tile:is(:hover, :focus-visible) {
+  background: var(--admin-tint);
+  color: var(--admin-active);
+  border-color: var(--admin-active);
+}
+html.dark .md-editor {
+  --md-bk-color: var(--el-bg-color);
+  --md-bk-color-outstand: var(--el-fill-color-light);
+  --md-bk-hover-color: var(--admin-tint);
+  --md-color: var(--el-text-color-regular);
+  --md-hover-color: var(--admin-active);
+  --md-border-color: var(--el-border-color-light);
+  --md-border-hover-color: var(--el-border-color);
+  --md-border-active-color: var(--admin-active);
+  --md-scrollbar-bg-color: transparent;
+  --md-scrollbar-thumb-color: #59636d;
+}
+html.dark .md-editor .cm-editor {
+  background: var(--md-bk-color);
+  color: var(--md-color);
+}
+
+html.dark .workspace .head-nav-tabs :is(.article-status, .nav-link) {
+  color: var(--el-text-color-secondary);
+}
+html.dark .workspace .head-nav-tabs .nav-link:is(.active, :hover) {
+  color: var(--admin-active);
+}
+html.dark .workspace .head-nav-tabs .nav-link.active {
+  box-shadow: inset 0 -2px var(--admin-active);
+  font-weight: 600;
+}
+html.dark .el-empty__image {
+  filter: saturate(0.65) brightness(0.84);
+}

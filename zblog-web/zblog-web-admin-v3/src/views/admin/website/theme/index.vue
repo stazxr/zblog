@@ -2,103 +2,179 @@
   <div class="app-container site-list">
     <div class="head-container">
       <div class="search-opts">
-        <muses-search-form ref="searchForm" :model="filters" label-position="right" label-width="0" :offset="0" :item-width="140">
+        <muses-search-form
+          ref="searchForm"
+          :model="filters"
+          label-position="right"
+          label-width="0"
+          :offset="0"
+          :item-width="140"
+        >
           <muses-search-form-item label="" prop="search-themeName">
-            <el-input id="search-themeName" v-model="filters.themeName" clearable placeholder="主题名称" @keyup.enter="search" />
+            <el-input
+              id="search-themeName"
+              v-model="filters.themeName"
+              clearable
+              placeholder="主题名称"
+              @keyup.enter="search"
+            />
           </muses-search-form-item>
           <muses-search-form-item label="" prop="search-ownerName">
-            <el-input id="search-ownerName" v-model="filters.ownerName" clearable placeholder="作者（用户名）" @keyup.enter="search" />
+            <el-input
+              id="search-ownerName"
+              v-model="filters.ownerName"
+              clearable
+              placeholder="作者（用户名）"
+              @keyup.enter="search"
+            />
           </muses-search-form-item>
           <muses-search-form-item label="" prop="search-themeType">
-            <el-select id="search-themeType" v-model="filters.themeType" placeholder="主题类型" clearable @change="search">
+            <el-select
+              id="search-themeType"
+              v-model="filters.themeType"
+              placeholder="主题类型"
+              clearable
+              @change="search"
+            >
               <el-option v-for="item in themeTypeList" :key="item.value" :label="item.name" :value="item.value" />
             </el-select>
           </muses-search-form-item>
           <muses-search-form-item label="" prop="search-ownerType">
-            <el-select id="search-ownerType" v-model="filters.ownerType" placeholder="归属类型" clearable @change="search">
+            <el-select
+              id="search-ownerType"
+              v-model="filters.ownerType"
+              placeholder="归属类型"
+              clearable
+              @change="search"
+            >
               <el-option v-for="item in themeOwnerTypeList" :key="item.value" :label="item.name" :value="item.value" />
             </el-select>
           </muses-search-form-item>
           <muses-search-form-item label="" prop="search-isDefault">
-            <el-select id="search-isDefault" v-model="filters.isDefault" placeholder="系统主题状态" clearable @change="search">
-              <el-option v-for="item in themeSystemStatusList" :key="item.value" :label="item.name" :value="item.value" />
+            <el-select
+              id="search-isDefault"
+              v-model="filters.isDefault"
+              placeholder="系统主题状态"
+              clearable
+              @change="search"
+            >
+              <el-option
+                v-for="item in themeSystemStatusList"
+                :key="item.value"
+                :label="item.name"
+                :value="item.value"
+              />
             </el-select>
           </muses-search-form-item>
           <muses-search-form-item label="" prop="search-isActive">
-            <el-select id="search-isActive" v-model="filters.isActive" placeholder="用户主题状态" clearable @change="search">
+            <el-select
+              id="search-isActive"
+              v-model="filters.isActive"
+              placeholder="用户主题状态"
+              clearable
+              @change="search"
+            >
               <el-option v-for="item in themeUserStatusList" :key="item.value" :label="item.name" :value="item.value" />
             </el-select>
           </muses-search-form-item>
           <muses-search-form-item btn btn-open-name="" btn-close-name="">
-            <el-button type="success" @click="search()">查 询</el-button>
-            <el-button type="warning" @click="resetSearch()">重 置</el-button>
+            <el-button @click="search()" type="primary">查询</el-button>
+            <el-button @click="resetSearch()">重置</el-button>
           </muses-search-form-item>
         </muses-search-form>
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <el-button v-if="checkPerm('THEMA001')" type="success" @click="addPage">新增</el-button>
-          <el-button v-if="checkPerm('THEMQ002')" :disabled="!row" type="info" @click="showDetail">详情</el-button>
-          <el-button v-if="checkPerm('THEMU001')" :disabled="!row" type="primary" @click="editPage">编辑</el-button>
+          <el-button v-if="checkPerm('THEMA001')" @click="addPage" type="primary" :icon="btnPlus">新增</el-button>
+          <el-button v-if="checkPerm('THEMQ002')" :disabled="!row" @click="showDetail" :icon="btnView">详情</el-button>
+          <el-button v-if="checkPerm('THEMU001')" :disabled="!row" @click="editPage" plain :icon="btnEdit"
+            >编辑</el-button
+          >
           <el-dropdown trigger="click" :disabled="!row" @command="handleEditCommand">
             <el-button type="info" :disabled="!row">更多 ▾</el-button>
-            <template #dropdown><el-dropdown-menu>
-              <el-dropdown-item v-if="canActiveTheme" command="activeTheme">激活主题</el-dropdown-item>
-              <el-dropdown-item v-if="canInactiveTheme" command="inactiveTheme">取消激活</el-dropdown-item>
-              <el-dropdown-item v-if="canUpgradeTheme" command="upgradeTheme">转为系统主题</el-dropdown-item>
-              <el-dropdown-item v-if="canSetDefault" command="defaultTheme">设为默认</el-dropdown-item>
-              <el-dropdown-item v-if="canCancelDefault" command="cancelDefaultTheme">取消默认</el-dropdown-item>
-              <el-dropdown-item v-if="hasPerm('THEMQ003')" divided command="showPageConfig">页面预览</el-dropdown-item>
-              <el-dropdown-item v-if="hasPerm('THEMQ003')" command="editPageConfig">页面配置</el-dropdown-item>
-              <el-dropdown-item v-if="hasPerm('THEMD001')" divided command="delete">删除</el-dropdown-item>
-            </el-dropdown-menu></template>
+            <template #dropdown
+              ><el-dropdown-menu>
+                <el-dropdown-item v-if="canActiveTheme" command="activeTheme">激活主题</el-dropdown-item>
+                <el-dropdown-item v-if="canInactiveTheme" command="inactiveTheme">取消激活</el-dropdown-item>
+                <el-dropdown-item v-if="canUpgradeTheme" command="upgradeTheme">转为系统主题</el-dropdown-item>
+                <el-dropdown-item v-if="canSetDefault" command="defaultTheme">设为默认</el-dropdown-item>
+                <el-dropdown-item v-if="canCancelDefault" command="cancelDefaultTheme">取消默认</el-dropdown-item>
+                <el-dropdown-item v-if="hasPerm('THEMQ003')" divided command="showPageConfig"
+                  >页面预览</el-dropdown-item
+                >
+                <el-dropdown-item v-if="hasPerm('THEMQ003')" command="editPageConfig">页面配置</el-dropdown-item>
+                <el-dropdown-item v-if="hasPerm('THEMD001')" divided command="delete">删除</el-dropdown-item>
+              </el-dropdown-menu></template
+            >
           </el-dropdown>
+          <muses-table-toolbar :tools="tools" @refresh="listTableData" />
         </span>
       </div>
     </div>
     <div class="components-container">
       <el-table
+        :size="tools.size || undefined"
         ref="themeTable"
         v-loading="tableLoading"
         :data="tableData"
-        :header-cell-style="{background:'#FAFAFA'}"
         highlight-current-row
         row-key="id"
-        border
         @current-change="handleCurrentChange"
       >
-        <el-table-column label="预览图" align="center" width="220">
+        <el-table-column v-if="tools.show('预览图')" label="预览图" align="center" width="220">
           <template v-slot="scope">
             <el-image
               :class="['theme-cover', scope.row.themeType === 'MOBILE' ? 'mobile-cover' : 'pc-cover']"
               :src="scope.row['previewCover']"
+              preview-teleported
               :preview-src-list="getPreviewList(scope.row)"
               fit="contain"
             >
-              <template #error><div class="image-slot">
-                <span v-if="scope.row.previewCover === null">未配置</span>
-                <span v-else>加载失败</span>
-              </div></template>
+              <template #error
+                ><div class="image-slot">
+                  <span v-if="scope.row.previewCover === null">未配置</span>
+                  <span v-else>加载失败</span>
+                </div></template
+              >
             </el-image>
           </template>
         </el-table-column>
-        <el-table-column :show-overflow-tooltip="true" prop="themeName" label="主题名称" align="center" />
-        <el-table-column label="主题类型" align="center" width="100px">
+        <el-table-column
+          v-if="tools.show('主题名称')"
+          :show-overflow-tooltip="true"
+          prop="themeName"
+          label="主题名称"
+          align="center"
+        />
+        <el-table-column v-if="tools.show('主题类型')" label="主题类型" align="center" width="100px">
           <template v-slot="scope">
             <el-tag v-if="scope.row.themeType === 'MOBILE'" type="primary">移动端</el-tag>
             <el-tag v-else-if="scope.row.themeType === 'PC'" type="primary">电脑端</el-tag>
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column label="主题归属" align="center" width="100px">
+        <el-table-column v-if="tools.show('主题归属')" label="主题归属" align="center" width="100px">
           <template v-slot="scope">
             <el-tag v-if="scope.row.ownerType === 'SYSTEM'" type="primary">系统主题</el-tag>
             <el-tag v-else-if="scope.row.ownerType === 'USER'" type="primary">用户主题</el-tag>
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column :show-overflow-tooltip="true" prop="ownerName" label="所属用户" align="center" width="120px" />
-        <el-table-column :show-overflow-tooltip="true" label="状态" align="center" width="100px">
+        <el-table-column
+          v-if="tools.show('所属用户')"
+          :show-overflow-tooltip="true"
+          prop="ownerName"
+          label="所属用户"
+          align="center"
+          width="120px"
+        />
+        <el-table-column
+          v-if="tools.show('状态')"
+          :show-overflow-tooltip="true"
+          label="状态"
+          align="center"
+          width="100px"
+        >
           <template v-slot="scope">
             <span v-if="scope.row.ownerType === 'SYSTEM'">
               <el-tag v-if="scope.row.isDefault === true" type="success">默认主题</el-tag>
@@ -111,10 +187,18 @@
             <span v-else>-</span>
           </template>
         </el-table-column>
-        <el-table-column :show-overflow-tooltip="true" prop="description" label="主题描述" align="center" width="160px" />
-        <template #empty><div>
-          <muses-empty :image="nodataImg" description=" " />
-        </div></template>
+        <el-table-column
+          v-if="tools.show('主题描述')"
+          :show-overflow-tooltip="true"
+          prop="description"
+          label="主题描述"
+          align="center"
+          width="160px"
+        />
+        <template #empty
+          ><div>
+            <muses-empty :image="nodataImg" description=" " /></div
+        ></template>
       </el-table>
       <div class="pagination-container">
         <muses-pagination
@@ -130,13 +214,9 @@
     </div>
 
     <!-- 详情 -->
-    <detailDialog
-      ref="detailDialogRef"
-      :dialog-visible="detailDialogVisible"
-      @showDetailDone="showDetailDone"
-    />
+    <detail-dialog ref="detailDialogRef" :dialog-visible="detailDialogVisible" @showDetailDone="showDetailDone" />
     <!-- 新增 / 编辑 -->
-    <addOrEditDialog
+    <add-or-edit-dialog
       ref="addOrEditDialogRef"
       :dialog-title="addOrEditDialogTitle"
       :dialog-visible="addOrEditDialogVisible"
@@ -146,23 +226,24 @@
 </template>
 
 <script>
-import '@/assets/site-list.css'
-import * as website from '@/api/website'
+import { Plus as btnPlus, View as btnView, Edit as btnEdit } from '@element-plus/icons-vue'
+import { useTableTools } from '@/plugins/muses/components/table-toolbar'
+import website from '@/api/website'
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElInput, ElSelect, ElOption, ElButton, ElDropdown, ElDropdownMenu, ElDropdownItem, ElTable, ElTableColumn, ElImage, ElTag } from 'element-plus'
+import {
+  ElInput,
+  ElSelect,
+  ElOption,
+  ElButton,
+  ElDropdown,
+  ElDropdownMenu,
+  ElDropdownItem,
+  ElTable,
+  ElTableColumn,
+  ElImage,
+  ElTag
+} from 'element-plus'
 import { ElLoading } from 'element-plus'
-import 'element-plus/es/components/input/style/css'
-import 'element-plus/es/components/select/style/css'
-import 'element-plus/es/components/option/style/css'
-import 'element-plus/es/components/button/style/css'
-import 'element-plus/es/components/dropdown/style/css'
-import 'element-plus/es/components/dropdown-menu/style/css'
-import 'element-plus/es/components/dropdown-item/style/css'
-import 'element-plus/es/components/table/style/css'
-import 'element-plus/es/components/table-column/style/css'
-import 'element-plus/es/components/image/style/css'
-import 'element-plus/es/components/tag/style/css'
-import 'element-plus/es/components/loading/style/css'
 import { usePermission } from '@/utils/usePermission'
 
 import nodataImg from '@/assets/images/nodata.png'
@@ -172,14 +253,38 @@ import { useSession } from '@/stores/session'
 export default {
   setup() {
     const can = usePermission()
-    const checkPerm = value => Array.isArray(value) ? value.some(can) : can(value)
-    return { checkPerm }
+    const checkPerm = (value) => (Array.isArray(value) ? value.some(can) : can(value))
+    return {
+      btnPlus,
+      btnView,
+      btnEdit,
+      tools: useTableTools('website-theme', [
+        '预览图',
+        '主题名称',
+        '主题类型',
+        '主题归属',
+        '所属用户',
+        '状态',
+        '主题描述'
+      ]),
+      checkPerm
+    }
   },
   directives: { loading: ElLoading.directive },
 
   name: 'SiteTheme',
   components: {
-    ElInput, ElSelect, ElOption, ElButton, ElDropdown, ElDropdownMenu, ElDropdownItem, ElTable, ElTableColumn, ElImage, ElTag,
+    ElInput,
+    ElSelect,
+    ElOption,
+    ElButton,
+    ElDropdown,
+    ElDropdownMenu,
+    ElDropdownItem,
+    ElTable,
+    ElTableColumn,
+    ElImage,
+    ElTag,
     detailDialog,
     addOrEditDialog
   },
@@ -210,37 +315,35 @@ export default {
     }
   },
   computed: {
-    user() { return useSession().user },
+    user() {
+      return useSession().user
+    },
     canActiveTheme() {
-      return this.hasPerm('THEMU002') &&
+      return (
+        this.hasPerm('THEMU002') &&
         this.row &&
         this.row.ownerType === 'USER' &&
         this.row.ownerId === this.user.id &&
         !this.row.isActive
+      )
     },
     canInactiveTheme() {
-      return this.hasPerm('THEMU002') &&
+      return (
+        this.hasPerm('THEMU002') &&
         this.row &&
         this.row.ownerType === 'USER' &&
         this.row.ownerId === this.user.id &&
         this.row.isActive
+      )
     },
     canUpgradeTheme() {
-      return this.hasPerm('THEMU004') &&
-        this.row &&
-        this.row.ownerType === 'USER'
+      return this.hasPerm('THEMU004') && this.row && this.row.ownerType === 'USER'
     },
     canSetDefault() {
-      return this.hasPerm('THEMU003') &&
-        this.row &&
-        this.row.ownerType === 'SYSTEM' &&
-        !this.row.isDefault
+      return this.hasPerm('THEMU003') && this.row && this.row.ownerType === 'SYSTEM' && !this.row.isDefault
     },
     canCancelDefault() {
-      return this.hasPerm('THEMU003') &&
-        this.row &&
-        this.row.ownerType === 'SYSTEM' &&
-        this.row.isDefault
+      return this.hasPerm('THEMU003') && this.row && this.row.ownerType === 'SYSTEM' && this.row.isDefault
     }
   },
   mounted() {
@@ -258,36 +361,48 @@ export default {
       this.row = row
     },
     loadThemeTypeList() {
-      website.queryConfListByDictKey({ dictKey: 'THEME_TYPE_CONFIG' }).then(res => {
-        const { data } = res
-        this.themeTypeList = data
-      }).catch(() => {
-        this.themeTypeList = []
-      })
+      website
+        .queryConfListByDictKey({ dictKey: 'THEME_TYPE_CONFIG' })
+        .then((res) => {
+          const { data } = res
+          this.themeTypeList = data
+        })
+        .catch(() => {
+          this.themeTypeList = []
+        })
     },
     loadThemeOwnerTypeList() {
-      website.queryConfListByDictKey({ dictKey: 'THEME_OWNER_TYPE_CONFIG' }).then(res => {
-        const { data } = res
-        this.themeOwnerTypeList = data
-      }).catch(() => {
-        this.themeOwnerTypeList = []
-      })
+      website
+        .queryConfListByDictKey({ dictKey: 'THEME_OWNER_TYPE_CONFIG' })
+        .then((res) => {
+          const { data } = res
+          this.themeOwnerTypeList = data
+        })
+        .catch(() => {
+          this.themeOwnerTypeList = []
+        })
     },
     loadThemeSystemStatusList() {
-      website.queryConfListByDictKey({ dictKey: 'THEME_SYSTEM_STATUS_CONFIG' }).then(res => {
-        const { data } = res
-        this.themeSystemStatusList = data
-      }).catch(() => {
-        this.themeSystemStatusList = []
-      })
+      website
+        .queryConfListByDictKey({ dictKey: 'THEME_SYSTEM_STATUS_CONFIG' })
+        .then((res) => {
+          const { data } = res
+          this.themeSystemStatusList = data
+        })
+        .catch(() => {
+          this.themeSystemStatusList = []
+        })
     },
     loadThemeUserStatusList() {
-      website.queryConfListByDictKey({ dictKey: 'THEME_USER_STATUS_CONFIG' }).then(res => {
-        const { data } = res
-        this.themeUserStatusList = data
-      }).catch(() => {
-        this.themeUserStatusList = []
-      })
+      website
+        .queryConfListByDictKey({ dictKey: 'THEME_USER_STATUS_CONFIG' })
+        .then((res) => {
+          const { data } = res
+          this.themeUserStatusList = data
+        })
+        .catch(() => {
+          this.themeUserStatusList = []
+        })
     },
     handleEditCommand(command) {
       switch (command) {
@@ -323,7 +438,9 @@ export default {
       this.listTableData()
     },
     resetSearch() {
-      Object.keys(this.filters).forEach(key => { this.filters[key] = null })
+      Object.keys(this.filters).forEach((key) => {
+        this.filters[key] = null
+      })
       this.page = 1
       this.listTableData()
     },
@@ -338,23 +455,27 @@ export default {
     },
     listTableData() {
       const param = {
-        ... this.filters,
+        ...this.filters,
         page: this.page,
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      website.pageThemeList(param).then(res => {
-        const { data } = res
-        this.total = data.total
-        this.tableData = data.records
-      }).catch(() => {
-        this.total = 0
-        this.tableData = []
-      }).finally(() => {
-        this.tableLoading = false
-        this.row = null
-        this.$refs.themeTable?.setCurrentRow()
-      })
+      website
+        .pageThemeList(param)
+        .then((res) => {
+          const { data } = res
+          this.total = data.total
+          this.tableData = data.records
+        })
+        .catch(() => {
+          this.total = 0
+          this.tableData = []
+        })
+        .finally(() => {
+          this.tableLoading = false
+          this.row = null
+          this.$refs.themeTable?.setCurrentRow()
+        })
     },
     getPreviewList(row) {
       if (row['previewCover'] && row['previewCover'] !== '') {
@@ -423,13 +544,15 @@ export default {
         confirmButtonText: action,
         cancelButtonText: '取消',
         type: 'warning'
-      }).then(() => {
-        const param = { themeId: this.row.id, status: isActive }
-        return website.editUserThemeStatus(param).then(res => {
-          MusesMessage.success(res.message)
-          this.listTableData()
+      })
+        .then(() => {
+          const param = { themeId: this.row.id, status: isActive }
+          return website.editUserThemeStatus(param).then((res) => {
+            MusesMessage.success(res.message)
+            this.listTableData()
+          })
         })
-      }).catch(() => {})
+        .catch(() => {})
     },
     // 升级用户主题为系统主题
     upgradeTheme() {
@@ -445,12 +568,14 @@ export default {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
-      }).then(() => {
-        return website.upgradeTheme({ themeId: this.row.id }).then(res => {
-          MusesMessage.success(res.message)
-          this.listTableData()
+      })
+        .then(() => {
+          return website.upgradeTheme({ themeId: this.row.id }).then((res) => {
+            MusesMessage.success(res.message)
+            this.listTableData()
+          })
         })
-      }).catch(() => {})
+        .catch(() => {})
     },
     // 设置系统主题状态
     setDefault() {
@@ -473,13 +598,15 @@ export default {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
-      }).then(() => {
-        const param = { themeId: this.row.id, status: isDefault }
-        return website.editSystemThemeStatus(param).then(res => {
-          MusesMessage.success(res.message)
-          this.listTableData()
+      })
+        .then(() => {
+          const param = { themeId: this.row.id, status: isDefault }
+          return website.editSystemThemeStatus(param).then((res) => {
+            MusesMessage.success(res.message)
+            this.listTableData()
+          })
         })
-      }).catch(() => {})
+        .catch(() => {})
     },
     // 查看页面配置
     showPageConfig() {
@@ -505,16 +632,18 @@ export default {
         MusesMessage.error('请选择要删除的主题')
         return
       }
-      MusesMessage.confirm('此操作将永久删除主题【' + this.row.themeName + '】, 是否继续?', '提示', {
+      MusesMessage.confirmDelete('此操作将永久删除主题【' + this.row.themeName + '】, 是否继续?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
-      }).then(() => {
-        return website.deleteTheme({ themeId: this.row.id }).then(res => {
-          MusesMessage.success(res.message)
-          this.listTableData()
+      })
+        .then(() => {
+          return website.deleteTheme({ themeId: this.row.id }).then((res) => {
+            MusesMessage.success(res.message)
+            this.listTableData()
+          })
         })
-      }).catch(() => {})
+        .catch(() => {})
     }
   }
 }
@@ -538,13 +667,14 @@ export default {
 :deep(img) {
   object-fit: contain;
 }
-:deep(.image-slot) , .demo-image__placeholder .image-slot {
+:deep(.image-slot),
+.demo-image__placeholder .image-slot {
   display: flex;
   justify-content: center;
   align-items: center;
   width: 100%;
   height: 100%;
-  background: #f5f7fa;
+  background: var(--el-fill-color-light);
   color: #909399;
   font-size: 14px;
 }

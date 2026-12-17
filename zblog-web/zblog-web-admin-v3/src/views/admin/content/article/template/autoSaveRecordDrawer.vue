@@ -1,8 +1,15 @@
 <template>
   <div>
-    <el-drawer :model-value="dialogVisible" title="内容修改记录（系统每60秒自动保存）" destroy-on-close :before-close="handleClose" size="50%" @closed="doClose">
+    <el-drawer
+      :model-value="dialogVisible"
+      title="内容修改记录（系统每60秒自动保存）"
+      destroy-on-close
+      :before-close="handleClose"
+      size="50%"
+      @closed="doClose"
+    >
       <div class="demo-drawer__content">
-        <el-table v-loading="tableLoading" :data="tableData" border style="width: 90%;margin: 0 5%">
+        <el-table v-loading="tableLoading" :data="tableData" border style="width: 90%; margin: 0 5%">
           <el-table-column :show-overflow-tooltip="true" prop="id" label="记录编码" align="center" />
           <el-table-column :show-overflow-tooltip="true" prop="wordCount" label="字数" align="center" />
           <el-table-column :show-overflow-tooltip="true" prop="saveTime" label="保存时间" align="center" />
@@ -14,16 +21,17 @@
               </el-button-group>
             </template>
           </el-table-column>
-          <template #empty><div>
-            <muses-empty />
-          </div></template>
+          <template #empty
+            ><div>
+              <muses-empty /></div
+          ></template>
         </el-table>
-        <div style="width: 90%;margin: 0 5%">
+        <div style="width: 90%; margin: 0 5%">
           <muses-pagination
             :total="total"
             :current-page="page"
             :hide-on-single-page="true"
-            style="margin-top: 8px;"
+            style="margin-top: 8px"
             layout="total, prev, pager, next, sizes"
             @size-change="sizeChange"
             @current-change="pageChange"
@@ -35,7 +43,7 @@
       </div>
     </el-drawer>
 
-    <previewDialog
+    <preview-dialog
       ref="previewArticleRef"
       :dialog-visible="previewDialogVisible"
       @previewDone="closePreviewArticleDialog"
@@ -44,23 +52,21 @@
 </template>
 
 <script>
-import * as api from '@/api/article'
+import api from '@/api/article'
 import { MusesMessage } from '@/plugins/muses/message'
 import { ElDrawer, ElTable, ElTableColumn, ElButtonGroup, ElButton } from 'element-plus'
 import { ElLoading } from 'element-plus'
-import 'element-plus/es/components/drawer/style/css'
-import 'element-plus/es/components/table/style/css'
-import 'element-plus/es/components/table-column/style/css'
-import 'element-plus/es/components/button-group/style/css'
-import 'element-plus/es/components/button/style/css'
-import 'element-plus/es/components/loading/style/css'
 
 import previewDialog from '@/views/admin/content/article/template/previewDialog.vue'
 export default {
   directives: { loading: ElLoading.directive },
 
   components: {
-    ElDrawer, ElTable, ElTableColumn, ElButtonGroup, ElButton,
+    ElDrawer,
+    ElTable,
+    ElTableColumn,
+    ElButtonGroup,
+    ElButton,
     previewDialog
   },
   props: {
@@ -93,15 +99,19 @@ export default {
           pageSize: this.pageSize
         }
         this.tableLoading = true
-        api.queryAutoSaveArticleContentByPage(param).then(({ data }) => {
-          this.tableData = data.records
-          this.total = data.total
-        }).catch(() => {
-          this.total = 0
-          this.tableData = []
-        }).finally(() => {
-          this.tableLoading = false
-        })
+        api
+          .queryAutoSaveArticleContentByPage(param)
+          .then(({ data }) => {
+            this.tableData = data.records
+            this.total = data.total
+          })
+          .catch(() => {
+            this.total = 0
+            this.tableData = []
+          })
+          .finally(() => {
+            this.tableLoading = false
+          })
       }
     },
     doClose(recordId) {

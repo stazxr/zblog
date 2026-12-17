@@ -11,8 +11,8 @@ export const columns = {
 
 export const choices = {
   dictType: {
-    '1': '组',
-    '2': '项'
+    1: '组',
+    2: '项'
   },
   enabled: {
     true: '启用',
@@ -20,7 +20,5 @@ export const choices = {
   }
 }
 
-export const filters = [
-  'dictName'
-]
+export const filters = ['dictName']
 export const dicts = {}

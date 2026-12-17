@@ -1,6 +1,19 @@
-import { send } from './management'
+import api from '@/utils/request'
 
-export const pageVisitorList = params => send({ url:'visitor/pageList', params })
-export const queryVisitorDetail = params => send({ url:'visitor/queryVisitorDetail', params })
-export const pageVisitorLogList = params => send({ url:'visitorLog/pageList', params })
-export const queryVisitorLogDetail = params => send({ url:'visitorLog/queryVisitorLogDetail', params })
+const visitorApi = '/api/visitor'
+const visitorLogApi = '/api/visitorLog'
+
+export default {
+  pageVisitorList: (params) => {
+    return api.httpRequest().get(`${visitorApi}/pageList`, params)
+  },
+  queryVisitorDetail: (params) => {
+    return api.httpRequest().get(`${visitorApi}/queryVisitorDetail`, params)
+  },
+  pageVisitorLogList: (params) => {
+    return api.httpRequest().get(`${visitorLogApi}/pageList`, params)
+  },
+  queryVisitorLogDetail: (params) => {
+    return api.httpRequest().get(`${visitorLogApi}/queryVisitorLogDetail`, params)
+  }
+}

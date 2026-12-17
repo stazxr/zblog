@@ -1,20 +1,10 @@
 <template>
   <div>
-    <el-dialog
-      title="弹幕详情"
-      :model-value="dialogVisible"
-      :fullscreen="device === 'mobile'"
-      :destroy-on-close="true"
-      :close-on-click-modal="true"
-      :close-on-press-escape="true"
-      :before-close="handleClose"
-      append-to-body
-      width="520px"
-    >
-      <el-descriptions direction="vertical" :column="4" border>
+    <muses-dialog v-if="dialogVisible" title="弹幕详情" :width="760" @close="doClose()">
+      <el-descriptions :column="device === 'mobile' ? 1 : 2" border>
         <!-- 1 -->
-        <el-descriptions-item label="弹幕序列" :span="2"> {{ dataInfo.id }} </el-descriptions-item>
-        <el-descriptions-item label="审核状态" :span="2">
+        <el-descriptions-item label="弹幕序列"> {{ dataInfo.id }} </el-descriptions-item>
+        <el-descriptions-item label="审核状态">
           <el-tag v-if="dataInfo.auditStatus === '0'" type="primary">待审批</el-tag>
           <el-tag v-else-if="dataInfo.auditStatus === '1'" type="success">审批通过</el-tag>
           <el-tag v-else-if="dataInfo.auditStatus === '2'" type="danger">审批拒绝</el-tag>
@@ -22,64 +12,67 @@
           <span v-else>-</span>
         </el-descriptions-item>
         <!-- 2 -->
-        <el-descriptions-item label="来源IP" :span="2"> {{ dataInfo.ip }} </el-descriptions-item>
-        <el-descriptions-item label="IP归属" :span="2"> {{ dataInfo.ipRegion }} </el-descriptions-item>
+        <el-descriptions-item label="来源IP"> {{ dataInfo.ip }} </el-descriptions-item>
+        <el-descriptions-item label="IP归属"> {{ dataInfo.ipRegion }} </el-descriptions-item>
         <!-- 3 -->
-        <el-descriptions-item label="创建用户" :span="2">
+        <el-descriptions-item label="创建用户">
           <div class="user-info">
             <el-avatar :size="28" :src="dataInfo.avatar" />
             <span>{{ dataInfo.nickname }}</span>
           </div>
         </el-descriptions-item>
-        <el-descriptions-item label="创建时间" :span="2"> {{ dataInfo.createTime }} </el-descriptions-item>
+        <el-descriptions-item label="创建时间"> {{ dataInfo.createTime }} </el-descriptions-item>
         <!-- 4 -->
-        <el-descriptions-item label="弹幕内容" :span="4">
+        <el-descriptions-item label="弹幕内容" :span="2">
           <span class="barrage-content" :style="{ color: dataInfo.color }">{{ dataInfo.content }}</span>
         </el-descriptions-item>
         <!-- 5 -->
-        <el-descriptions-item label="审核结果" :span="4"> {{ dataInfo.auditReason }} </el-descriptions-item>
+        <el-descriptions-item label="审核结果" :span="2"> {{ dataInfo.auditReason }} </el-descriptions-item>
         <!-- 6 -->
-        <el-descriptions-item label="审核用户" :span="2"> {{ dataInfo.auditUsername }} </el-descriptions-item>
-        <el-descriptions-item label="审核时间" :span="2"> {{ dataInfo.auditTime }} </el-descriptions-item>
+        <el-descriptions-item label="审核用户"> {{ dataInfo.auditUsername }} </el-descriptions-item>
+        <el-descriptions-item label="审核时间"> {{ dataInfo.auditTime }} </el-descriptions-item>
         <!-- 7 -->
-        <el-descriptions-item label="访客ID" :span="4"> {{ dataInfo.visitorId }} </el-descriptions-item>
+        <el-descriptions-item label="访客ID" :span="2"> {{ dataInfo.visitorId }} </el-descriptions-item>
         <!-- 8 -->
-        <el-descriptions-item label="设备ID" :span="4"> {{ dataInfo.deviceId }} </el-descriptions-item>
+        <el-descriptions-item label="设备ID" :span="2"> {{ dataInfo.deviceId }} </el-descriptions-item>
         <!-- 9 -->
-        <el-descriptions-item label="访问代理" :span="4"> {{ dataInfo.userAgent }} </el-descriptions-item>
+        <el-descriptions-item label="访问代理" :span="2"> {{ dataInfo.userAgent }} </el-descriptions-item>
       </el-descriptions>
 
       <template v-if="dataInfo.auditRecord">
         <el-divider content-position="left">自动审核报告</el-divider>
-        <el-descriptions v-if="dataInfo.auditRecord" direction="vertical" :column="4" border>
-          <el-descriptions-item label="审核决策" :span="2">
+        <el-descriptions v-if="dataInfo.auditRecord" :column="device === 'mobile' ? 1 : 2" border>
+          <el-descriptions-item label="审核决策">
             <el-tag v-if="dataInfo.auditRecord['decision'] === 'MODIFY'" type="primary">MODIFY</el-tag>
             <el-tag v-else-if="dataInfo.auditRecord['decision'] === 'PASS'" type="success">PASS</el-tag>
             <el-tag v-else-if="dataInfo.auditRecord['decision'] === 'REJECT'" type="danger">REJECT</el-tag>
             <el-tag v-else-if="dataInfo.auditRecord['decision'] === 'MANUAL'" type="warning">MANUAL</el-tag>
             <span v-else>-</span>
           </el-descriptions-item>
-          <el-descriptions-item label="审核耗时" :span="2">
-            {{ dataInfo.auditRecord['costMs'] }} ms
-          </el-descriptions-item>
+          <el-descriptions-item label="审核耗时"> {{ dataInfo.auditRecord['costMs'] }} ms </el-descriptions-item>
           <!-- 原始内容 -->
-          <el-descriptions-item label="原始内容" :span="4">
+          <el-descriptions-item label="原始内容" :span="2">
             <div class="audit-box">{{ dataInfo.auditRecord['originalContent'] }}</div>
           </el-descriptions-item>
           <!-- 最终内容 -->
-          <el-descriptions-item label="最终内容" :span="4">
+          <el-descriptions-item label="最终内容" :span="2">
             <div class="audit-box">{{ dataInfo.auditRecord['finalContent'] }}</div>
           </el-descriptions-item>
           <!-- 命中词 -->
-          <el-descriptions-item label="命中关键词" :span="4">
+          <el-descriptions-item label="命中关键词" :span="2">
             <template v-if="dataInfo.auditRecord['hitWords'] && dataInfo.auditRecord['hitWords'].length">
-              <el-tag v-for="(item, index) in dataInfo.auditRecord['hitWords']" :key="index" type="danger" class="hit-word">
+              <el-tag
+                v-for="(item, index) in dataInfo.auditRecord['hitWords']"
+                :key="index"
+                type="danger"
+                class="hit-word"
+              >
                 {{ item }}
               </el-tag>
             </template>
             <span v-else> - </span>
           </el-descriptions-item>
-          <el-descriptions-item label="备注" :span="4">
+          <el-descriptions-item label="备注" :span="2">
             {{ dataInfo.auditRecord.reason }}
           </el-descriptions-item>
         </el-descriptions>
@@ -93,40 +86,48 @@
                 <span>{{ index + 1 }}. {{ trace['processor'] }}</span>
                 <el-tag>{{ trace['status'] }}</el-tag>
               </div>
-              <div class="trace-item">
-                耗时：{{ trace['costMs'] }} ms
-              </div>
-              <div class="trace-item">
-                敏感词：{{ trace['hitWords'] }}
-              </div>
-              <div class="trace-item">
-                备注：{{ trace['reason'] }}
-              </div>
+              <div class="trace-item">耗时：{{ trace['costMs'] }} ms</div>
+              <div class="trace-item">敏感词：{{ trace['hitWords'] }}</div>
+              <div class="trace-item">备注：{{ trace['reason'] }}</div>
             </el-card>
           </el-collapse-item>
         </el-collapse>
       </template>
-    </el-dialog>
+      <template #footer><el-button @click="doClose()">关闭</el-button></template>
+    </muses-dialog>
   </div>
 </template>
 
 <script>
-import * as api from '@/api/audit'
-import { ElDialog, ElDescriptions, ElDescriptionsItem, ElTag, ElAvatar, ElDivider, ElCollapse, ElCollapseItem, ElCard } from 'element-plus'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/descriptions/style/css'
-import 'element-plus/es/components/descriptions-item/style/css'
-import 'element-plus/es/components/tag/style/css'
-import 'element-plus/es/components/avatar/style/css'
-import 'element-plus/es/components/divider/style/css'
-import 'element-plus/es/components/collapse/style/css'
-import 'element-plus/es/components/collapse-item/style/css'
-import 'element-plus/es/components/card/style/css'
+import api from '@/api/audit'
+import {
+  ElButton,
+  ElDescriptions,
+  ElDescriptionsItem,
+  ElTag,
+  ElAvatar,
+  ElDivider,
+  ElCollapse,
+  ElCollapseItem,
+  ElCard
+} from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
-  setup() { return { device:useDevice() } },
-  components: { ElDialog, ElDescriptions, ElDescriptionsItem, ElTag, ElAvatar, ElDivider, ElCollapse, ElCollapseItem, ElCard },
+  setup() {
+    return { device: useDevice() }
+  },
+  components: {
+    ElButton,
+    ElDescriptions,
+    ElDescriptionsItem,
+    ElTag,
+    ElAvatar,
+    ElDivider,
+    ElCollapse,
+    ElCollapseItem,
+    ElCard
+  },
 
   props: {
     dialogVisible: {
@@ -157,7 +158,6 @@ export default {
     }
   },
   computed: {
-
     auditTraces() {
       if (!this.dataInfo.auditRecord) {
         return []
@@ -172,24 +172,27 @@ export default {
       })
     },
     queryDetail(dataId) {
-      api.queryBarrageMessageDetail({ barrageMessageId: dataId }).then(res => {
-        const { data } = res
-        Object.keys(this.dataInfo).forEach(key => {
-          if (key === 'auditRecord') {
-            this.dataInfo.auditRecord = data.auditRecord
-          } else {
-            this.dataInfo[key] = data[key] == null || data[key] === '' ? '-' : data[key].toString()
-          }
+      api
+        .queryBarrageMessageDetail({ barrageMessageId: dataId })
+        .then((res) => {
+          const { data } = res
+          Object.keys(this.dataInfo).forEach((key) => {
+            if (key === 'auditRecord') {
+              this.dataInfo.auditRecord = data.auditRecord
+            } else {
+              this.dataInfo[key] = data[key] == null || data[key] === '' ? '-' : data[key].toString()
+            }
+          })
         })
-      }).catch(() => {
-        this.doClose()
-      })
+        .catch(() => {
+          this.doClose()
+        })
     },
     handleClose() {
       this.doClose()
     },
     doClose() {
-      Object.keys(this.dataInfo).forEach(key => {
+      Object.keys(this.dataInfo).forEach((key) => {
         this.dataInfo[key] = ''
       })
       this.dataInfo.auditRecord = null

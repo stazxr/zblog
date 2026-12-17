@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.content.ext.mapper.ContentImageMapper">
+    <insert id="insertImage">
+        INSERT INTO content_image (ID, MIME, CONTENT, CREATE_USER, CREATE_TIME)
+        VALUES (#{id}, #{mime}, #{content}, #{createUser}, DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s'))
+    </insert>
+
+    <select id="lockImage" resultType="long">
+        SELECT ID FROM content_image WHERE ID = #{id} AND CREATE_USER = #{owner} FOR UPDATE
+    </select>
+
+    <select id="selectImage" resultType="com.github.stazxr.zblog.content.ext.domain.entity.ContentImage">
+        SELECT i.MIME, i.CONTENT FROM content_image i WHERE i.ID = #{id} AND (
+            i.CREATE_USER = #{owner} OR EXISTS (
+                SELECT 1 FROM essay_image r JOIN essay e ON e.ID = r.ESSAY_ID
+                WHERE r.IMAGE_ID = i.ID AND e.VISIBILITY = 1
+            ) OR EXISTS (
+                SELECT 1 FROM album_photo p JOIN album a ON a.ID = p.ALBUM_ID
+                WHERE p.IMAGE_ID = i.ID AND p.DELETED = 0 AND a.VISIBILITY = 1
+            )
+        )
+    </select>
+
+    <delete id="deleteUnreferenced">
+        DELETE FROM content_image WHERE ID = #{id} AND CREATE_USER = #{owner}
+          AND NOT EXISTS (SELECT 1 FROM album_photo WHERE IMAGE_ID = #{id})
+          AND NOT EXISTS (SELECT 1 FROM essay_image WHERE IMAGE_ID = #{id})
+    </delete>
+</mapper>

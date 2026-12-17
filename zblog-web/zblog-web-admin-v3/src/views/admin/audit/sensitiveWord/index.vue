@@ -2,7 +2,14 @@
   <div class="app-container site-list">
     <div class="head-container">
       <div class="search-opts">
-        <muses-search-form ref="searchForm" :model="filters" label-position="right" label-width="0" :offset="0" :item-width="140">
+        <muses-search-form
+          ref="searchForm"
+          :model="filters"
+          label-position="right"
+          label-width="0"
+          :offset="0"
+          :item-width="140"
+        >
           <muses-search-form-item label="" prop="search-word">
             <el-input id="search-word" v-model="filters.word" clearable placeholder="敏感词" @keyup.enter="search" />
           </muses-search-form-item>
@@ -12,33 +19,63 @@
             </el-select>
           </muses-search-form-item>
           <muses-search-form-item btn btn-open-name="" btn-close-name="">
-            <el-button type="success" @click="search()">查 询</el-button>
-            <el-button type="warning" @click="resetSearch()">重 置</el-button>
+            <el-button @click="search()" type="primary">查询</el-button>
+            <el-button @click="resetSearch()">重置</el-button>
           </muses-search-form-item>
         </muses-search-form>
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <el-button v-if="checkPerm('SEWDA001')" type="success" @click="addSensitiveWord">新增</el-button>
-          <el-button v-if="checkPerm('SEWDU001')" :disabled="row === null" type="primary" @click="editSensitiveWord">编辑</el-button>
-          <el-button v-if="checkPerm('SEWDD001')" :disabled="row === null" type="danger" @click="deleteSensitiveWord">删除</el-button>
+          <el-button v-if="checkPerm('SEWDA001')" @click="addSensitiveWord" type="primary" :icon="btnPlus"
+            >新增</el-button
+          >
+          <el-button
+            v-if="checkPerm('SEWDU001')"
+            :disabled="row === null"
+            @click="editSensitiveWord"
+            plain
+            :icon="btnEdit"
+            >编辑</el-button
+          >
+          <el-button
+            v-if="checkPerm('SEWDD001')"
+            :disabled="row === null"
+            @click="deleteSensitiveWord"
+            type="danger"
+            plain
+            :icon="btnDelete"
+            >删除</el-button
+          >
+          <muses-table-toolbar :tools="tools" @refresh="listTableData" />
         </span>
       </div>
     </div>
     <div class="components-container">
       <el-table
+        :size="tools.size || undefined"
         ref="sensitiveWordTable"
         v-loading="tableLoading"
         :data="tableData"
-        :header-cell-style="{background:'#FAFAFA'}"
         highlight-current-row
         row-key="id"
-        border
         @current-change="handleCurrentChange"
       >
-        <el-table-column :show-overflow-tooltip="true" prop="word" label="敏感词" align="center" />
-        <el-table-column :show-overflow-tooltip="true" prop="type" label="敏感词类型" align="center" width="180px" />
-        <el-table-column label="风险等级" align="center" width="120px">
+        <el-table-column
+          v-if="tools.show('敏感词')"
+          :show-overflow-tooltip="true"
+          prop="word"
+          label="敏感词"
+          align="center"
+        />
+        <el-table-column
+          v-if="tools.show('敏感词类型')"
+          :show-overflow-tooltip="true"
+          prop="type"
+          label="敏感词类型"
+          align="center"
+          width="180px"
+        />
+        <el-table-column v-if="tools.show('风险等级')" label="风险等级" align="center" width="120px">
           <template v-slot="scope">
             <el-tag v-if="scope.row.level === 1">低</el-tag>
             <el-tag v-if="scope.row.level === 2">中</el-tag>
@@ -46,21 +83,56 @@
             <span v-else />
           </template>
         </el-table-column>
-        <el-table-column label="敏感词状态" align="center" width="120px">
+        <el-table-column v-if="tools.show('敏感词状态')" label="敏感词状态" align="center" width="120px">
           <template v-slot="scope">
             <el-tag v-if="scope.row.status === 0">启用</el-tag>
             <el-tag v-if="scope.row.status === 1">禁用</el-tag>
             <span v-else />
           </template>
         </el-table-column>
-        <el-table-column :show-overflow-tooltip="true" prop="remark" label="备注" align="center" />
-        <el-table-column :show-overflow-tooltip="true" prop="createUsername" label="创建用户" align="center" width="120px" />
-        <el-table-column :show-overflow-tooltip="true" prop="createTime" label="创建时间" align="center" width="160px" />
-        <el-table-column :show-overflow-tooltip="true" prop="updateUsername" label="更新用户" align="center" width="120px" />
-        <el-table-column :show-overflow-tooltip="true" prop="updateTime" label="更新时间" align="center" width="160px" />
-        <template #empty><div>
-          <muses-empty />
-        </div></template>
+        <el-table-column
+          v-if="tools.show('备注')"
+          :show-overflow-tooltip="true"
+          prop="remark"
+          label="备注"
+          align="center"
+        />
+        <el-table-column
+          v-if="tools.show('创建用户')"
+          :show-overflow-tooltip="true"
+          prop="createUsername"
+          label="创建用户"
+          align="center"
+          width="120px"
+        />
+        <el-table-column
+          v-if="tools.show('创建时间')"
+          :show-overflow-tooltip="true"
+          prop="createTime"
+          label="创建时间"
+          align="center"
+          width="160px"
+        />
+        <el-table-column
+          v-if="tools.show('更新用户')"
+          :show-overflow-tooltip="true"
+          prop="updateUsername"
+          label="更新用户"
+          align="center"
+          width="120px"
+        />
+        <el-table-column
+          v-if="tools.show('更新时间')"
+          :show-overflow-tooltip="true"
+          prop="updateTime"
+          label="更新时间"
+          align="center"
+          width="160px"
+        />
+        <template #empty
+          ><div>
+            <muses-empty /></div
+        ></template>
       </el-table>
       <div class="pagination-container">
         <muses-pagination
@@ -76,7 +148,7 @@
     </div>
 
     <!-- 新增 / 编辑 -->
-    <addOrEditDialog
+    <add-or-edit-dialog
       ref="addOrEditDialogRef"
       :dialog-title="addOrEditDialogTitle"
       :dialog-visible="addOrEditDialogVisible"
@@ -86,30 +158,48 @@
 </template>
 
 <script>
-import * as api from '@/api/audit'
-import '@/assets/site-list.css'
-import { queryConfListByDictKey } from '@/api/management'
+import { Plus as btnPlus, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
+import { useTableTools } from '@/plugins/muses/components/table-toolbar'
+import api from '@/api/audit'
+import managementApi from '@/api/management'
+const { queryConfListByDictKey } = managementApi
 import { MusesMessage } from '@/plugins/muses/message'
 import { ElInput, ElSelect, ElOption, ElButton, ElTable, ElTableColumn, ElTag } from 'element-plus'
 import { ElLoading } from 'element-plus'
-import 'element-plus/es/components/input/style/css'
-import 'element-plus/es/components/select/style/css'
-import 'element-plus/es/components/option/style/css'
-import 'element-plus/es/components/button/style/css'
-import 'element-plus/es/components/table/style/css'
-import 'element-plus/es/components/table-column/style/css'
-import 'element-plus/es/components/tag/style/css'
-import 'element-plus/es/components/loading/style/css'
 import { usePermission } from '@/utils/usePermission'
 
 import addOrEditDialog from '@/views/admin/audit/sensitiveWord/template/addOrEditDialog.vue'
 export default {
-  setup() { return { checkPerm:usePermission() } },
+  setup() {
+    return {
+      btnPlus,
+      btnEdit,
+      btnDelete,
+      tools: useTableTools('audit-sensitiveWord', [
+        '敏感词',
+        '敏感词类型',
+        '风险等级',
+        '敏感词状态',
+        '备注',
+        '创建用户',
+        '创建时间',
+        '更新用户',
+        '更新时间'
+      ]),
+      checkPerm: usePermission()
+    }
+  },
   directives: { loading: ElLoading.directive },
 
   name: 'SensitiveWordManagement',
   components: {
-    ElInput, ElSelect, ElOption, ElButton, ElTable, ElTableColumn, ElTag,
+    ElInput,
+    ElSelect,
+    ElOption,
+    ElButton,
+    ElTable,
+    ElTableColumn,
+    ElTag,
     addOrEditDialog
   },
   data() {
@@ -141,12 +231,14 @@ export default {
       this.row = row
     },
     loadStatusList() {
-      queryConfListByDictKey({ dictKey: 'SENSITIVE_WORD_STATUS_CONFIG' }).then(res => {
-        const { data } = res
-        this.statusList = data
-      }).catch(() => {
-        this.statusList = []
-      })
+      queryConfListByDictKey({ dictKey: 'SENSITIVE_WORD_STATUS_CONFIG' })
+        .then((res) => {
+          const { data } = res
+          this.statusList = data
+        })
+        .catch(() => {
+          this.statusList = []
+        })
     },
     // 查询
     search() {
@@ -154,7 +246,9 @@ export default {
       this.listTableData()
     },
     resetSearch() {
-      Object.keys(this.filters).forEach(key => { this.filters[key] = null })
+      Object.keys(this.filters).forEach((key) => {
+        this.filters[key] = null
+      })
       this.page = 1
       this.listTableData()
     },
@@ -169,23 +263,27 @@ export default {
     },
     listTableData() {
       const param = {
-        ... this.filters,
+        ...this.filters,
         page: this.page,
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      api.pageSensitiveWordList(param).then(res => {
-        const { data } = res
-        this.total = data.total
-        this.tableData = data.records
-      }).catch(() => {
-        this.total = 0
-        this.tableData = []
-      }).finally(() => {
-        this.tableLoading = false
-        this.row = null
-        this.$refs.sensitiveWordTable?.setCurrentRow()
-      })
+      api
+        .pageSensitiveWordList(param)
+        .then((res) => {
+          const { data } = res
+          this.total = data.total
+          this.tableData = data.records
+        })
+        .catch(() => {
+          this.total = 0
+          this.tableData = []
+        })
+        .finally(() => {
+          this.tableLoading = false
+          this.row = null
+          this.$refs.sensitiveWordTable?.setCurrentRow()
+        })
     },
     // 新增与编辑
     addSensitiveWord() {
@@ -215,21 +313,21 @@ export default {
         MusesMessage.error('请选择要删除的敏感词')
         return
       }
-      MusesMessage.confirm('此操作将永久删除敏感词【' + this.row.word + '】, 是否继续?', '提示', {
+      MusesMessage.confirmDelete('此操作将永久删除敏感词【' + this.row.word + '】, 是否继续?', '提示', {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning'
-      }).then(() => {
-        return api.deleteSensitiveWord({ sensitiveWordId: this.row.id }).then(res => {
-          MusesMessage.success(res.message)
-          this.listTableData()
+      })
+        .then(() => {
+          return api.deleteSensitiveWord({ sensitiveWordId: this.row.id }).then((res) => {
+            MusesMessage.success(res.message)
+            this.listTableData()
+          })
         })
-      }).catch(() => {})
+        .catch(() => {})
     }
   }
 }
 </script>
 
-<style scoped>
-
-</style>
+<style scoped></style>

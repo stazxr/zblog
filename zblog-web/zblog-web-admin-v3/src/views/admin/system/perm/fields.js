@@ -14,16 +14,16 @@ export const columns = {
 
 export const choices = {
   permType: {
-    '1': '目录',
-    '2': '菜单',
-    '3': '按钮',
-    '4': '外链'
+    1: '目录',
+    2: '菜单',
+    3: '按钮',
+    4: '外链'
   },
   permLevel: {
-    '1': '公开',
-    '2': '认证',
-    '4': '授权',
-    '8': '禁止'
+    1: '公开',
+    2: '认证',
+    4: '授权',
+    8: '禁止'
   },
   hidden: {
     true: '隐藏',
@@ -39,11 +39,7 @@ export const choices = {
   }
 }
 
-export const filters = [
-  'blurry',
-  'enabled',
-  'onlyShowMenu'
-]
+export const filters = ['blurry', 'enabled', 'onlyShowMenu']
 export const dicts = {
   enabled: 'COMMON_ENABLED_CONFIG',
   onlyShowMenu: 'IS_ONLY_SHOW_MENU_CONFIG'

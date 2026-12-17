@@ -1,0 +1,28 @@
+# 文本文件统一使用 LF
+* text=auto eol=lf
+
+# Windows 批处理文件
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 图片资源
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.avif binary
+
+# 字体资源
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+
+# 其他二进制资源
+*.zip binary
+*.pdf binary
+*.mp3 binary
+*.mp4 binary

@@ -16,11 +16,7 @@ export const choices = {
   }
 }
 
-export const filters = [
-  'roleName',
-  'roleCode',
-  'enabled'
-]
+export const filters = ['roleName', 'roleCode', 'enabled']
 export const dicts = {
   enabled: 'COMMON_ENABLED_CONFIG'
 }

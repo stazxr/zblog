@@ -39,4 +39,6 @@ public class LoginUser implements Serializable {
      */
     @ApiModelProperty("用户菜单列表")
     private List<MenuVo> menus;
+
+    private com.fasterxml.jackson.databind.node.ObjectNode adminConfig;
 }

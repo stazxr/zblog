@@ -22,39 +22,26 @@
         </div>
 
         <div v-if="isPendingReview" class="review-tips">
-          <InfoFilledIcon style="width:16px;vertical-align:middle" />
-          <span>
-            文章审核通过后才会正式对外展示，你可以在文章管理中查看审核进度。
-          </span>
+          <info-filled-icon style="width: 16px; vertical-align: middle" />
+          <span> 文章审核通过后才会正式对外展示，你可以在文章管理中查看审核进度。 </span>
         </div>
 
         <div class="result-actions">
-          <el-button
-            v-if="articleId"
-            type="primary"
-           
-            @click="openPreviewArticleDialog"
-          >
+          <el-button v-if="articleId" type="primary" @click="openPreviewArticleDialog">
             {{ isPublished ? '查看文章' : '预览文章' }}
           </el-button>
 
-          <el-button v-if="articleId" @click="reEdit">
-            重新编辑
-          </el-button>
+          <el-button v-if="articleId" @click="reEdit"> 重新编辑 </el-button>
 
-          <el-button v-if="articleId" @click="copyLink">
-            {{ isPublished ? '复制文章链接' : '复制预览链接' }}
-          </el-button>
+          <el-button v-if="articleId && isPublished" @click="copyLink"> 复制文章链接 </el-button>
 
-          <el-button type="success" plain @click="addMore">
-            再写一篇
-          </el-button>
+          <el-button type="success" plain @click="addMore"> 再写一篇 </el-button>
         </div>
 
         <div class="back-link">
           <el-link type="primary" underline="never" @click="goArticlePage">
             返回文章管理
-            <ArrowRightIcon style="width:16px;vertical-align:middle" />
+            <arrow-right-icon style="width: 16px; vertical-align: middle" />
           </el-link>
         </div>
       </div>
@@ -70,12 +57,10 @@
 </template>
 
 <script>
+import { articleUrl as portalArticleUrl } from '@/utils/portal'
 import { MusesMessage } from '@/plugins/muses/message'
 import { ElPageHeader, ElButton, ElLink } from 'element-plus'
 import { InfoFilled as InfoFilledIcon, ArrowRight as ArrowRightIcon } from '@element-plus/icons-vue'
-import 'element-plus/es/components/page-header/style/css'
-import 'element-plus/es/components/button/style/css'
-import 'element-plus/es/components/link/style/css'
 
 import previewDialog from '@/views/admin/content/article/template/previewDialog.vue'
 
@@ -85,9 +70,12 @@ const ARTICLE_STATUS = {
 }
 
 export default {
-
   components: {
-    ElPageHeader, ElButton, ElLink, InfoFilledIcon, ArrowRightIcon,
+    ElPageHeader,
+    ElButton,
+    ElLink,
+    InfoFilledIcon,
+    ArrowRightIcon,
     previewDialog
   },
   data() {
@@ -175,10 +163,7 @@ export default {
     // 返回文章管理页面
     goArticlePage() {
       this.$router.push({
-        name: 'MyArticle',
-        query: {
-          refresh: 't'
-        }
+        name: 'MyArticle'
       })
     },
 
@@ -204,7 +189,7 @@ export default {
         return
       }
 
-      this.$router.push({ name: 'AddOrEditArticle', query: { articleId: this.articleId }})
+      this.$router.push({ name: 'AddOrEditArticle', query: { articleId: this.articleId } })
     },
 
     // 新建文章
@@ -220,15 +205,11 @@ export default {
       }
 
       if (!this.isPublished) {
-        MusesMessage.info(
-          '文章尚未正式发布，暂不提供公开访问链接。你可以通过文章预览查看内容。'
-        )
+        MusesMessage.info('文章尚未正式发布，暂不提供公开访问链接。你可以通过文章预览查看内容。')
         return
       }
 
-      // TODO
-      const baseUrl = (import.meta.env.VITE_PORTAL_URL || (import.meta.env.DEV ? 'http://localhost:31943' : location.origin))
-      const articleUrl = baseUrl.replace(/\/+$/, '') + '/articles/' + encodeURIComponent(this.articleId)
+      const articleUrl = portalArticleUrl(this.articleId)
 
       try {
         if (navigator.clipboard && window.isSecureContext) {
@@ -286,8 +267,8 @@ export default {
   min-height: 480px;
   margin: 24px auto;
   padding: 56px 48px 40px;
-  background: #fff;
-  border: 1px solid #ebeef5;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.035);
   text-align: center;
@@ -315,13 +296,13 @@ export default {
 }
 
 .result-icon-default {
-  color: #409eff;
-  background: #ecf5ff;
+  color: var(--admin-active);
+  background: var(--admin-tint);
 }
 
 .result-title {
   margin-bottom: 14px;
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-size: 24px;
   font-weight: 600;
   line-height: 1.5;
@@ -330,7 +311,7 @@ export default {
 .result-description {
   max-width: 560px;
   margin: 0 auto;
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-size: 14px;
   line-height: 1.9;
 }
@@ -340,18 +321,18 @@ export default {
   align-items: center;
   margin-top: 24px;
   padding: 8px 16px;
-  background: #f5f7fa;
+  background: var(--el-fill-color-light);
   border-radius: 6px;
   font-size: 13px;
 }
 
 .article-info-label {
   margin-right: 12px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
 }
 
 .article-info-value {
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-weight: 500;
 }
 

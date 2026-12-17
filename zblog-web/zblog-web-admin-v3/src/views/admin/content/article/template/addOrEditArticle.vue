@@ -14,7 +14,7 @@
 
           <!-- 标题 -->
           <div class="editor-title">
-            <input v-model.trim="formData.title" placeholder="请输入文章标题" maxlength="150">
+            <input v-model.trim="formData.title" placeholder="请输入文章标题" maxlength="150" />
           </div>
 
           <!-- Slug -->
@@ -26,20 +26,14 @@
               placeholder="用于生成文章 URL，例如 spring-boot-start"
               maxlength="150"
             />
-            <el-button
-              v-if="!isPublished"
-              link
-              :disabled="!formData.title"
-              @click="generateSlug"
-            >
-              自动生成
-            </el-button>
+            <el-button v-if="!isPublished" link :disabled="!formData.title" @click="generateSlug"> 自动生成 </el-button>
           </div>
 
           <!-- Markdown 编辑器 -->
           <div class="editor-text-area">
             <muses-markdown-editor
               ref="markdownEditor"
+              :title="formData.title"
               v-model="formData.contentMd"
               :height="650"
               :upload-image="uploadImage"
@@ -52,12 +46,10 @@
           <div class="editor-content-opt">
             <div class="editor-content-opt-left">
               <span v-if="showSaveTimeStatus" class="save-draft-span">
-                <CircleCheckIcon style="width:16px;vertical-align:middle" />
+                <circle-check-icon style="width: 16px; vertical-align: middle" />
                 已保存 {{ saveTime }}
               </span>
-              <span class="editor-word-count">
-                共 {{ totalCount }} 字
-              </span>
+              <span class="editor-word-count"> 共 {{ totalCount }} 字 </span>
             </div>
             <div class="editor-content-opt-right">
               <el-dropdown
@@ -68,10 +60,12 @@
                 @command="handleSaveCommand"
               >
                 保存
-                <template #dropdown><el-dropdown-menu>
-                  <el-dropdown-item v-if="checkPerm('ARTIU003')" command="timing">定时发布</el-dropdown-item>
-                  <el-dropdown-item command="history">临时记录</el-dropdown-item>
-                </el-dropdown-menu></template>
+                <template #dropdown
+                  ><el-dropdown-menu>
+                    <el-dropdown-item v-if="checkPerm('ARTIU003')" command="timing">定时发布</el-dropdown-item>
+                    <el-dropdown-item command="history">临时记录</el-dropdown-item>
+                  </el-dropdown-menu></template
+                >
               </el-dropdown>
               <el-button
                 type="primary"
@@ -91,55 +85,74 @@
             <!-- 封面 -->
             <el-form-item label="文章封面：" prop="coverImageType">
               <el-radio-group v-model="formData.coverImageType">
-                <el-radio v-for="item in coverImageTypeEnums" :key="item.value" :value="item.value" :disabled="item.disabled">
+                <el-radio
+                  v-for="item in coverImageTypeEnums"
+                  :key="item.value"
+                  :value="item.value"
+                  :disabled="item.disabled"
+                >
                   {{ item.name }}
                 </el-radio>
               </el-radio-group>
 
               <!-- 默认封面 -->
-              <div v-if="formData.coverImageType === 1" class="form-tip">
-                使用网站配置的默认封面
-              </div>
+              <div v-if="formData.coverImageType === 1" class="form-tip">使用网站配置的默认封面</div>
 
               <!-- 单封面 -->
               <template v-if="formData.coverImageType === 2">
                 <div class="cover-img-box-flex">
-                  <div v-if="formData.coverImages.length < maxUploadLimit" class="cover-img-box" @click="uploadCoverImg">
+                  <div
+                    v-if="formData.coverImages.length < maxUploadLimit"
+                    class="cover-img-box"
+                    @click="uploadCoverImg"
+                  >
                     <div class="cover-img">
                       <div class="cover-img-hover">
-                        <img :src="addArticleImageIcon" alt="" class="cover-img-add-icon">
+                        <img :src="addArticleImageIcon" alt="" class="cover-img-add-icon" />
                       </div>
                     </div>
                   </div>
                   <div v-else class="cover-img-box">
                     <div class="cover-img">
                       <div class="cover-img-over" @mouseenter="showCoverImgIcon(0)" @mouseleave="hideCoverImgIcon(0)">
-                        <img :src="formData.coverImages[0]['fileAccessUrl']" alt="" class="cover-img-img-icon">
+                        <img :src="formData.coverImages[0]['fileAccessUrl']" alt="" class="cover-img-img-icon" />
                         <span class="cover-img-close-icon" @click="removeCoverImg(formData.coverImages[0], 0)">×</span>
-                        <span class="cover-img-replace-icon" @click="replaceCoverImg(formData.coverImages[0], 0)">替换</span>
+                        <span class="cover-img-replace-icon" @click="replaceCoverImg(formData.coverImages[0], 0)"
+                          >替换</span
+                        >
                       </div>
                     </div>
                   </div>
                 </div>
-                <div class="form-tip">
-                  支持 JPG、JPEG、PNG、WebP，单张最大 5MB，建议尺寸 16:9
-                </div>
+                <div class="form-tip">支持 JPG、JPEG、PNG、WebP，单张最大 5MB，建议尺寸 16:9</div>
               </template>
 
               <!-- 多封面 -->
               <template v-if="formData.coverImageType === 3">
                 <div class="cover-img-box-flex cover-img-box-more">
-                  <div v-if="formData.coverImages.length < maxUploadLimit" class="cover-img-box" @click="uploadCoverImg">
+                  <div
+                    v-if="formData.coverImages.length < maxUploadLimit"
+                    class="cover-img-box"
+                    @click="uploadCoverImg"
+                  >
                     <div class="cover-img">
                       <div class="cover-img-hover">
-                        <img :src="addArticleImageIcon" alt="" class="cover-img-add-icon">
+                        <img :src="addArticleImageIcon" alt="" class="cover-img-add-icon" />
                       </div>
                     </div>
                   </div>
-                  <div v-for="(articleImage, index) in formData.coverImages" :key="articleImage.fileId" class="cover-img-box">
+                  <div
+                    v-for="(articleImage, index) in formData.coverImages"
+                    :key="articleImage.fileId"
+                    class="cover-img-box"
+                  >
                     <div class="cover-img">
-                      <div class="cover-img-over" @mouseenter="showCoverImgIcon(index)" @mouseleave="hideCoverImgIcon(index)">
-                        <img :src="articleImage['fileAccessUrl']" alt="" class="cover-img-img-icon">
+                      <div
+                        class="cover-img-over"
+                        @mouseenter="showCoverImgIcon(index)"
+                        @mouseleave="hideCoverImgIcon(index)"
+                      >
+                        <img :src="articleImage['fileAccessUrl']" alt="" class="cover-img-img-icon" />
                         <span class="cover-img-close-icon" @click="removeCoverImg(articleImage, index)">×</span>
                         <span class="cover-img-replace-icon" @click="replaceCoverImg(articleImage, index)">替换</span>
                       </div>
@@ -152,14 +165,10 @@
               </template>
 
               <!-- 标题生成 -->
-              <div v-if="formData.coverImageType === 4" class="form-tip">
-                根据文章标题自动生成封面
-              </div>
+              <div v-if="formData.coverImageType === 4" class="form-tip">根据文章标题自动生成封面</div>
 
               <!-- 无封面 -->
-              <div v-if="formData.coverImageType === 5" class="form-tip">
-                不使用文章封面
-              </div>
+              <div v-if="formData.coverImageType === 5" class="form-tip">不使用文章封面</div>
             </el-form-item>
 
             <!-- 摘要 -->
@@ -197,19 +206,34 @@
             <!-- 转载信息 -->
             <template v-if="formData.articleType !== 1">
               <el-form-item label="来源名称：" prop="sourceName">
-                <el-input v-model.trim="formData.sourceName" maxlength="100" placeholder="例如：掘金、公众号、个人博客" />
+                <el-input
+                  v-model.trim="formData.sourceName"
+                  maxlength="100"
+                  placeholder="例如：掘金、公众号、个人博客"
+                />
               </el-form-item>
               <el-form-item label="原作者：" prop="sourceAuthor">
                 <el-input v-model.trim="formData.sourceAuthor" maxlength="100" placeholder="请输入原作者" />
               </el-form-item>
               <el-form-item label="原文地址：" prop="sourceUrl">
-                <el-input v-model.trim="formData.sourceUrl" maxlength="1000" show-word-limit placeholder="请输入原文地址" />
+                <el-input
+                  v-model.trim="formData.sourceUrl"
+                  maxlength="1000"
+                  show-word-limit
+                  placeholder="请输入原文地址"
+                />
               </el-form-item>
             </template>
 
             <!-- 分类 -->
             <el-form-item label="文章分类：" prop="categoryId">
-              <el-select v-model="formData.categoryId" placeholder="请选择文章分类" clearable filterable style="width: 400px">
+              <el-select
+                v-model="formData.categoryId"
+                placeholder="请选择文章分类"
+                clearable
+                filterable
+                style="width: 400px"
+              >
                 <el-option-group v-for="group in articleCategoryTree" :key="group.id" :label="group.name">
                   <el-option
                     v-for="item in group.children"
@@ -240,21 +264,26 @@
                 <el-option v-for="item in tagList" :key="item.id" :value="item.id" :label="item.name" />
               </el-select>
 
-              <span class="form-tip-inline">
-                输入文字搜索，按回车可添加自定义标签
-              </span>
+              <span class="form-tip-inline"> 输入文字搜索，按回车可添加自定义标签 </span>
             </el-form-item>
 
             <!-- 高级配置：文章访问权限 -->
             <el-card class="article-config-card access-config-card" shadow="never">
-              <template #header><div class="config-card-header">
-                <div class="config-card-title">高级配置</div>
-                <div class="config-card-description">设置文章的访问范围及访问条件</div>
-              </div></template>
+              <template #header
+                ><div class="config-card-header">
+                  <div class="config-card-title">高级配置</div>
+                  <div class="config-card-description">设置文章的访问范围及访问条件</div>
+                </div></template
+              >
 
               <el-form-item label="访问权限：" prop="articlePerm">
                 <el-radio-group v-model="formData.articlePerm">
-                  <el-radio v-for="item in articlePermEnums" :key="item.value" :value="item.value" :disabled="item.disabled">
+                  <el-radio
+                    v-for="item in articlePermEnums"
+                    :key="item.value"
+                    :value="item.value"
+                    :disabled="item.disabled"
+                  >
                     {{ item.name }}
                   </el-radio>
                 </el-radio-group>
@@ -263,10 +292,12 @@
 
             <!-- SEO 配置 -->
             <el-card class="article-config-card seo-config-card" shadow="never">
-              <template #header><div class="config-card-header">
-                <div class="config-card-title">SEO 配置</div>
-                <div class="config-card-description">设置搜索引擎使用的标题、关键词和描述</div>
-              </div></template>
+              <template #header
+                ><div class="config-card-header">
+                  <div class="config-card-title">SEO 配置</div>
+                  <div class="config-card-description">设置搜索引擎使用的标题、关键词和描述</div>
+                </div></template
+              >
 
               <el-form-item label="SEO 标题：">
                 <el-input
@@ -302,7 +333,7 @@
     </div>
 
     <!-- 封面上传 -->
-    <uploadImgDialog
+    <upload-img-dialog
       ref="uploadImgDialogRef"
       :dialog-visible="uploadImgDialogVisible"
       :limit="maxUploadLimit"
@@ -310,7 +341,7 @@
     />
 
     <!-- 自动保存记录 -->
-    <autoSaveRecordDrawer
+    <auto-save-record-drawer
       ref="autoSaveRecordDrawerRef"
       :dialog-visible="autoSaveRecordDrawerVisible"
       @chooseRecordDone="regainAutoSaveContent"
@@ -328,39 +359,56 @@
 
 <script>
 import { renderArticle } from '@/plugins/muses/components/markdown-editor/markdown'
-import * as api from '@/api/article'
+import api from '@/api/article'
 import { generateSlug } from '@/utils/slug'
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElInput, ElButton, ElDropdown, ElDropdownMenu, ElDropdownItem, ElForm, ElFormItem, ElRadioGroup, ElRadio, ElSelect, ElOptionGroup, ElOption, ElCard } from 'element-plus'
+import {
+  ElInput,
+  ElButton,
+  ElDropdown,
+  ElDropdownMenu,
+  ElDropdownItem,
+  ElForm,
+  ElFormItem,
+  ElRadioGroup,
+  ElRadio,
+  ElSelect,
+  ElOptionGroup,
+  ElOption,
+  ElCard
+} from 'element-plus'
 import { CircleCheck as CircleCheckIcon } from '@element-plus/icons-vue'
 import { ElLoading } from 'element-plus'
-import 'element-plus/es/components/input/style/css'
-import 'element-plus/es/components/button/style/css'
-import 'element-plus/es/components/dropdown/style/css'
-import 'element-plus/es/components/dropdown-menu/style/css'
-import 'element-plus/es/components/dropdown-item/style/css'
-import 'element-plus/es/components/form/style/css'
-import 'element-plus/es/components/form-item/style/css'
-import 'element-plus/es/components/radio-group/style/css'
-import 'element-plus/es/components/radio/style/css'
-import 'element-plus/es/components/select/style/css'
-import 'element-plus/es/components/option-group/style/css'
-import 'element-plus/es/components/option/style/css'
-import 'element-plus/es/components/card/style/css'
-import 'element-plus/es/components/loading/style/css'
 import { usePermission } from '@/utils/usePermission'
 
 import addArticleImageIcon from '@/assets/images/add-article-image-icon.png'
 import uploadImgDialog from '@/views/admin/content/article/template/uploadImgDialog.vue'
 import publishTimeDialog from '@/views/admin/content/article/template/publishTimeDialog.vue'
 import autoSaveRecordDrawer from '@/views/admin/content/article/template/autoSaveRecordDrawer.vue'
+import { usePageChanges } from '@/router/pageChanges'
+import { listChanges } from '@/stores/listChanges'
 export default {
-  setup() { return { checkPerm:usePermission() } },
+  setup() {
+    return { checkPerm: usePermission() }
+  },
   directives: { loading: ElLoading.directive },
 
   name: 'AddOrEditArticle',
   components: {
-    ElInput, ElButton, ElDropdown, ElDropdownMenu, ElDropdownItem, ElForm, ElFormItem, ElRadioGroup, ElRadio, ElSelect, ElOptionGroup, ElOption, ElCard, CircleCheckIcon,
+    ElInput,
+    ElButton,
+    ElDropdown,
+    ElDropdownMenu,
+    ElDropdownItem,
+    ElForm,
+    ElFormItem,
+    ElRadioGroup,
+    ElRadio,
+    ElSelect,
+    ElOptionGroup,
+    ElOption,
+    ElCard,
+    CircleCheckIcon,
     uploadImgDialog,
     publishTimeDialog,
     autoSaveRecordDrawer
@@ -368,19 +416,22 @@ export default {
   data() {
     return {
       addArticleImageIcon: addArticleImageIcon, // 添加封面图标
-      coverImageTypeEnums: [ // 封面类型
+      coverImageTypeEnums: [
+        // 封面类型
         { name: '默认封面', value: 1 },
         { name: '单封面', value: 2 },
         { name: '多封面', value: 3 },
         { name: '标题生成', value: 4 },
         { name: '无封面', value: 5 }
       ],
-      articleTypeEnums: [ // 文章类型
+      articleTypeEnums: [
+        // 文章类型
         { name: '原创', value: 1 },
         { name: '转载', value: 2 },
         { name: '翻译', value: 3 }
       ],
-      articlePermEnums: [ // 文章访问权限
+      articlePermEnums: [
+        // 文章访问权限
         { name: '公开', value: 1 },
         { name: '登录可见', value: 2 },
         { name: '仅作者可见', value: 3 },
@@ -389,7 +440,8 @@ export default {
         { name: '付费阅读', value: 6, disabled: true },
         { name: '指定用户可见', value: 7, disabled: true }
       ],
-      commentEnums: [ // 评论设置
+      commentEnums: [
+        // 评论设置
         { name: '开启', value: true },
         { name: '关闭', value: false }
       ],
@@ -404,7 +456,8 @@ export default {
       draftLoading: false, // 是否正在保存草稿
       submitLoading: false, // 是否正在发布文章
       autoSubmitLoading: false, // 是否正在自动发布文章
-      callActivated: false, // 是否已经完成页面初始化（首次进入页面不调用 activated）
+      savedForm: '',
+      published: false,
       publishTimeChooseDialogVisible: false, // 定时发布事件选择模态框是否显示
 
       saveTime: '', // 文章保存时间
@@ -443,27 +496,13 @@ export default {
         version: 0 // 发布版本
       },
       formRules: {
-        summary: [
-          { required: true, message: '请填写文章摘要', trigger: 'blur' }
-        ],
-        categoryId: [
-          { required: true, message: '请选择文章分类', trigger: 'change' }
-        ],
-        coverImageType: [
-          { required: true, message: '请选择封面类型', trigger: 'change' }
-        ],
-        articleType: [
-          { required: true, message: '请选择文章类型', trigger: 'change' }
-        ],
-        articlePerm: [
-          { required: true, message: '请选择文章访问权限', trigger: 'change' }
-        ],
-        commentFlag: [
-          { required: true, message: '请选择评论设置', trigger: 'change' }
-        ],
-        sourceUrl: [
-          { required: true, message: '请填写原文地址', trigger: 'blur' }
-        ]
+        summary: [{ required: true, message: '请填写文章摘要', trigger: 'blur' }],
+        categoryId: [{ required: true, message: '请选择文章分类', trigger: 'change' }],
+        coverImageType: [{ required: true, message: '请选择封面类型', trigger: 'change' }],
+        articleType: [{ required: true, message: '请选择文章类型', trigger: 'change' }],
+        articlePerm: [{ required: true, message: '请选择文章访问权限', trigger: 'change' }],
+        commentFlag: [{ required: true, message: '请选择评论设置', trigger: 'change' }],
+        sourceUrl: [{ required: true, message: '请填写原文地址', trigger: 'blur' }]
       }
     }
   },
@@ -480,9 +519,12 @@ export default {
   },
 
   watch: {
-    'formData.contentMd'() { this.updateTotalCount() }
+    'formData.contentMd'() {
+      this.updateTotalCount()
+    }
   },
   created() {
+    usePageChanges(() => this.hasChanges())
     // 查询分类列表
     this.getArticleCategoryTree()
     // 查询标签列表
@@ -498,10 +540,19 @@ export default {
     } else {
       this.initArticle()
     }
-    // 标记 callActivated 为 true
-    this.$nextTick(() => {
-      this.callActivated = true
-    })
+  },
+  activated() {
+    if (this.published) {
+      this.published = false
+      const id = this.$route.query.articleId
+      if (id) this.queryArticleDetail(id)
+      else this.initArticle()
+    }
+    this.startAutoSaveEvent()
+  },
+  deactivated() {
+    this.stopAutoSaveEvent()
+    if (this.hasChanges()) this.autoSaveArticleContent()
   },
   mounted() {
     this.$nextTick(() => {
@@ -518,9 +569,10 @@ export default {
     this.removeBeforeunloadEventListener()
   },
 
-
-
   methods: {
+    hasChanges() {
+      return !!this.savedForm && JSON.stringify(this.formData) !== this.savedForm
+    },
     // 新增 beforeunload 监听
     addBeforeunloadEventListener() {
       window.addEventListener('beforeunload', this.beforeUnloadHandler, false)
@@ -531,7 +583,8 @@ export default {
     },
     // 浏览器关闭处理器
     beforeUnloadHandler(event) {
-      if (!this.formData.contentMd || this.formData.contentMd === this.lastAutoSaveContent) return
+      if (!this.hasChanges()) return
+      event.preventDefault()
       this.autoSaveArticleContent()
       event.returnValue = ''
     },
@@ -547,26 +600,32 @@ export default {
 
     // 获取文章分类列表
     getArticleCategoryTree() {
-      api.queryPublicCategoryTree().then(({ data }) => {
-        if (Array.isArray(data) && data.length > 0) {
-          this.articleCategoryTree = data
-        } else {
+      api
+        .queryPublicCategoryTree()
+        .then(({ data }) => {
+          if (Array.isArray(data) && data.length > 0) {
+            this.articleCategoryTree = data
+          } else {
+            this.articleCategoryTree = []
+            MusesMessage.warning('文章分类列表为空，请先维护文章分类信息')
+          }
+        })
+        .catch(() => {
           this.articleCategoryTree = []
-          MusesMessage.warning('文章分类列表为空，请先维护文章分类信息')
-        }
-      }).catch(() => {
-        this.articleCategoryTree = []
-      })
+        })
     },
     // 获取文章标签
     getArticleTagList() {
-      api.queryPublicTagList().then(({ data }) => {
-        this.tagList = data || []
-        this.fullTagList = data || []
-      }).catch(() => {
-        this.tagList = []
-        this.fullTagList = []
-      })
+      api
+        .queryPublicTagList()
+        .then(({ data }) => {
+          this.tagList = data || []
+          this.fullTagList = data || []
+        })
+        .catch(() => {
+          this.tagList = []
+          this.fullTagList = []
+        })
     },
     // 标签搜索
     customTagSearchWithoutCase(query) {
@@ -579,46 +638,55 @@ export default {
       setTimeout(() => {
         this.tagSearchLoading = false
         const keyword = query.toLowerCase()
-        this.tagList = this.fullTagList.filter(item => {
-          return (
-            item.name && item.name.toLowerCase().indexOf(keyword) > -1
-          )
+        this.tagList = this.fullTagList.filter((item) => {
+          return item.name && item.name.toLowerCase().indexOf(keyword) > -1
         })
       }, 200)
     },
 
     // 初始化文章信息
     initArticle() {
-      api.initArticle().then(({ data }) => {
-        this.formData = this.normalizeArticleData(data)
-        this.lastAutoSaveContent = this.formData.contentMd || ''
-        this.updateTotalCount()
-      }).catch(() => {}).finally(() => {
-        this.pageLoading = false
-      })
+      api
+        .initArticle()
+        .then(({ data }) => {
+          this.formData = this.normalizeArticleData(data)
+          this.savedForm = JSON.stringify(this.formData)
+          this.lastAutoSaveContent = this.formData.contentMd || ''
+          this.updateTotalCount()
+        })
+        .catch(() => {})
+        .finally(() => {
+          this.pageLoading = false
+        })
     },
     // 查询文章详情
     queryArticleDetail(articleId) {
       this.pageLoading = true
-      api.queryMyArticleDetail({ articleId }).then(({ data }) => {
-        if (!data) {
-          MusesMessage.error('文章不存在')
-          return
-        }
+      api
+        .queryMyArticleDetail({ articleId })
+        .then(({ data }) => {
+          if (!data) {
+            MusesMessage.error('文章不存在')
+            return
+          }
 
-        if (data.deleteFlag != null && data.deleteFlag !== 0) {
-          MusesMessage.error('文章处于回收站中，不允许编辑，请先恢复文章')
-          return
-        }
+          if (data.deleteFlag != null && data.deleteFlag !== 0) {
+            MusesMessage.error('文章处于回收站中，不允许编辑，请先恢复文章')
+            return
+          }
 
-        this.formData = this.normalizeArticleData(data)
-        this.lastAutoSaveContent = this.formData.contentMd || ''
-        this.updateTotalCount()
-      }).catch(() => {
-        MusesMessage.error('加载文章信息失败，请刷新浏览器再试！')
-      }).catch(() => {}).finally(() => {
-        this.pageLoading = false
-      })
+          this.formData = this.normalizeArticleData(data)
+          this.savedForm = JSON.stringify(this.formData)
+          this.lastAutoSaveContent = this.formData.contentMd || ''
+          this.updateTotalCount()
+        })
+        .catch(() => {
+          MusesMessage.error('加载文章信息失败，请刷新浏览器再试！')
+        })
+        .catch(() => {})
+        .finally(() => {
+          this.pageLoading = false
+        })
     },
     // 将后端返回的数据转换成页面模型
     normalizeArticleData(data) {
@@ -699,15 +767,19 @@ export default {
       }
 
       this.isAutoSaving = true
-      api.autoSaveArticleContent(param).then(({ data }) => {
-        if (data != null) {
-          this.lastAutoSaveContent = param.content
-          this.saveTime = data
-          this.showSaveTimeStatus = true
-        }
-      }).catch(() => {}).finally(() => {
-        this.isAutoSaving = false
-      })
+      api
+        .autoSaveArticleContent(param)
+        .then(({ data }) => {
+          if (data != null) {
+            this.lastAutoSaveContent = param.content
+            this.saveTime = data
+            this.showSaveTimeStatus = true
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          this.isAutoSaving = false
+        })
     },
     // 显示自动保存记录
     showAutoSaveRecord() {
@@ -726,45 +798,51 @@ export default {
       }
 
       this.doAutoSaveArticleContent()
-      api.queryAutoSaveArticleContentById({ recordId }).then(({ data }) => {
-        if (!data) {
+      api
+        .queryAutoSaveArticleContentById({ recordId })
+        .then(({ data }) => {
+          if (!data) {
+            MusesMessage.error('内容恢复失败')
+            return
+          }
+
+          const articleId = data.articleId
+          if (String(articleId) !== String(this.formData.id)) {
+            MusesMessage.error('内容版本与当前文章不匹配')
+            return
+          }
+          this.formData.title = data.title || this.formData.title
+          this.formData.slug = data.slug || this.formData.slug
+          this.formData.summary = data.summary || this.formData.summary
+
+          const content = data.content || ''
+          this.formData.contentMd = content
+          this.lastAutoSaveContent = content
+          this.updateTotalCount()
+          MusesMessage.success('内容恢复成功')
+        })
+        .catch(() => {
           MusesMessage.error('内容恢复失败')
-          return
-        }
-
-        const articleId = data.articleId
-        if (String(articleId) !== String(this.formData.id)) {
-          MusesMessage.error('内容版本与当前文章不匹配')
-          return
-        }
-        this.formData.title = data.title || this.formData.title
-        this.formData.slug = data.slug || this.formData.slug
-        this.formData.summary = data.summary || this.formData.summary
-
-        const content = data.content || ''
-        this.formData.contentMd = content
-        this.lastAutoSaveContent = content
-        this.updateTotalCount()
-        MusesMessage.success('内容恢复成功')
-      }).catch(() => {
-        MusesMessage.error('内容恢复失败')
-      })
+        })
     },
 
     // 查询最近草稿
     queryRecentDraft() {
-      api.queryLastArticleDraft().then(({ data }) => {
-        if (!data) {
-          this.clearRecentDraft()
-          return
-        }
+      api
+        .queryLastArticleDraft()
+        .then(({ data }) => {
+          if (!data) {
+            this.clearRecentDraft()
+            return
+          }
 
-        this.recentDraft.id = data.id
-        this.recentDraft.title = data.title || '未命名文章'
-        this.showRecentDraftFlag = true
-      }).catch(() => {
-        this.clearRecentDraft()
-      })
+          this.recentDraft.id = data.id
+          this.recentDraft.title = data.title || '未命名文章'
+          this.showRecentDraftFlag = true
+        })
+        .catch(() => {
+          this.clearRecentDraft()
+        })
     },
     // 清除最近草稿提示
     clearRecentDraft() {
@@ -792,7 +870,7 @@ export default {
     },
     // 打开更多草稿列表
     openMoreDraftPage() {
-      this.$router.push({ name: 'MyArticle', query: { _ts: '1' }})
+      this.$router.push({ name: 'MyArticle', query: { _ts: '1' } })
     },
     // 保存草稿
     saveDraft() {
@@ -800,17 +878,24 @@ export default {
       this.updateTotalCount()
       const param = this.buildCommonSubmitData()
       this.draftLoading = true
-      api.saveArticle(param).then(res => {
-        MusesMessage.success(res.message)
-        this.lastAutoSaveContent = param.contentMd
-        this.saveTime = this.getCurrentTimeText()
-        this.showSaveTimeStatus = true
-      }).catch(() => {
-        this.saveTime = ''
-        this.showSaveTimeStatus = false
-      }).finally(() => {
-        this.draftLoading = false
-      })
+      const snapshot = JSON.stringify(this.formData)
+      api
+        .saveArticle(param)
+        .then((res) => {
+          MusesMessage.success(res.message)
+          listChanges.articles++
+          this.savedForm = snapshot
+          this.lastAutoSaveContent = param.contentMd
+          this.saveTime = this.getCurrentTimeText()
+          this.showSaveTimeStatus = true
+        })
+        .catch(() => {
+          this.saveTime = ''
+          this.showSaveTimeStatus = false
+        })
+        .finally(() => {
+          this.draftLoading = false
+        })
     },
 
     // 构造文章提交参数
@@ -875,13 +960,16 @@ export default {
     },
     // 删除封面
     removeCoverImg(file, index) {
-      MusesMessage.confirm(`确定移除该封面吗？`).then(() => {
-        const param = { fileId: file.fileId }
-        return api.deleteFile(param)
-      }).then(res => {
-        this.formData.coverImages.splice(index, 1)
-        MusesMessage.success(res.message || '删除成功')
-      }).catch(() => {})
+      MusesMessage.confirm(`确定移除该封面吗？`)
+        .then(() => {
+          const param = { fileId: file.fileId }
+          return api.deleteFile(param)
+        })
+        .then((res) => {
+          this.formData.coverImages.splice(index, 1)
+          MusesMessage.success(res.message || '删除成功')
+        })
+        .catch(() => {})
     },
     // 打开封面上传窗口
     uploadCoverImg() {
@@ -905,7 +993,7 @@ export default {
         this.formData.coverImages[index] = list[0]
         return
       }
-      list.forEach(file => {
+      list.forEach((file) => {
         this.formData.coverImages.push(file)
       })
       if (this.formData.coverImages.length > this.maxUploadLimit) {
@@ -962,7 +1050,7 @@ export default {
       formData.append('file', file)
       formData.append('articleId', this.formData.id)
       formData.append('type', type)
-      return api.uploadFile(formData).then(res => {
+      return api.uploadFile(formData).then((res) => {
         const fileData = res && res.data
         return {
           id: fileData.fileId,
@@ -982,7 +1070,7 @@ export default {
         return
       }
 
-      this.$refs.articleForm.validate(valid => {
+      this.$refs.articleForm.validate((valid) => {
         if (!valid) {
           return
         }
@@ -992,13 +1080,17 @@ export default {
 
         // 发送请求
         this.submitLoading = true
-        api.publishArticle(param).then(res => {
-          MusesMessage.success(res.message || '发布成功')
-          this.lastAutoSaveContent = this.formData.contentMd
-          this.publishSuccess(res.data)
-        }).catch(() => {}).finally(() => {
-          this.submitLoading = false
-        })
+        api
+          .publishArticle(param)
+          .then((res) => {
+            MusesMessage.success(res.message || '发布成功')
+            this.lastAutoSaveContent = this.formData.contentMd
+            this.publishSuccess(res.data)
+          })
+          .catch(() => {})
+          .finally(() => {
+            this.submitLoading = false
+          })
       })
     },
 
@@ -1017,7 +1109,7 @@ export default {
         return
       }
 
-      this.$refs.articleForm.validate(valid => {
+      this.$refs.articleForm.validate((valid) => {
         if (!valid) {
           return
         }
@@ -1058,26 +1150,31 @@ export default {
       param.publishTime = publishTime
 
       this.autoSubmitLoading = true
-      api.autoPublishArticle(param).then(() => {
-        // 只有接口成功后才关闭弹窗和清理编辑数据。
-        this.publishTimeChooseDialogVisible = false
-        MusesMessage.success('定时发布设置成功')
+      api
+        .autoPublishArticle(param)
+        .then(() => {
+          // 只有接口成功后才关闭弹窗和清理编辑数据。
+          this.publishTimeChooseDialogVisible = false
+          MusesMessage.success('定时发布设置成功')
 
-        this.clearData()
+          this.clearData()
 
-        // 定时发布只是创建了定时任务，不应直接提示为已公开发布。
-        this.$router.push({
-          name: 'MyArticle',
-          query: {
-            _ts: '3'
-          }
+          // 定时发布只是创建了定时任务，不应直接提示为已公开发布。
+          this.$router.push({
+            name: 'MyArticle',
+            query: {
+              _ts: '3'
+            }
+          })
         })
-      }).catch(error => {
-        console.error('schedule article publish failed', error)
-        MusesMessage.error('定时发布设置失败，请稍后重试')
-      }).catch(() => {}).finally(() => {
-        this.autoSubmitLoading = false
-      })
+        .catch((error) => {
+          console.error('schedule article publish failed', error)
+          MusesMessage.error('定时发布设置失败，请稍后重试')
+        })
+        .catch(() => {})
+        .finally(() => {
+          this.autoSubmitLoading = false
+        })
     },
 
     // 校验标题和正文
@@ -1121,6 +1218,9 @@ export default {
     },
     // 清空页面数据
     clearData() {
+      this.savedForm = ''
+      listChanges.articles++
+      this.published = true
       this.formData = {
         id: '', // 文章ID
         title: '', // 文章标题
@@ -1148,7 +1248,6 @@ export default {
         this.$refs.articleForm?.clearValidate()
       }
 
-      // TODO
       this.lastAutoSaveContent = ''
       this.totalCount = 0
       this.publishDate = ''
@@ -1165,11 +1264,7 @@ export default {
     getCurrentTimeText() {
       const date = new Date()
       return (
-        this.padZero(date.getHours()) +
-        ':' +
-        this.padZero(date.getMinutes()) +
-        ':' +
-        this.padZero(date.getSeconds())
+        this.padZero(date.getHours()) + ':' + this.padZero(date.getMinutes()) + ':' + this.padZero(date.getSeconds())
       )
     },
     // 数字补零
@@ -1185,8 +1280,8 @@ export default {
   width: 100%;
   height: 100%;
   overflow: auto;
-  background-color: #f5f5f5;
-  color: #333;
+  background-color: var(--el-bg-color-page);
+  color: var(--el-text-color-regular);
 }
 
 .editor-content {
@@ -1205,9 +1300,9 @@ export default {
   margin: 0 auto 30px;
   padding: 30px 50px 50px;
   box-sizing: border-box;
-  background-color: #fff;
-  border: 1px solid #e8e8e8;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .04);
+  background-color: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-light);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
 }
 
 .editor-content-core {
@@ -1218,10 +1313,11 @@ export default {
 /* 标题 */
 .editor-title {
   padding: 10px 0 20px;
-  border-bottom: 1px solid #e8e8e8;
+  border-bottom: 1px solid var(--el-border-color-light);
 }
 
 .editor-title input {
+  background: transparent;
   width: 100%;
   padding: 0;
   border: 0;
@@ -1229,12 +1325,12 @@ export default {
   font-size: 28px;
   line-height: 42px;
   font-weight: 600;
-  color: #303133;
+  color: var(--el-text-color-primary);
   box-sizing: border-box;
 }
 
 .editor-title input::placeholder {
-  color: #c0c4cc;
+  color: var(--el-text-color-placeholder);
   font-weight: 400;
 }
 
@@ -1243,13 +1339,13 @@ export default {
   display: flex;
   align-items: center;
   padding: 15px 0;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--el-border-color-light);
 }
 
 .slug-label {
   width: 55px;
   flex-shrink: 0;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-size: 14px;
 }
 
@@ -1274,7 +1370,7 @@ export default {
   justify-content: space-between;
   gap: 16px;
   padding: 12px 0;
-  border-top: 1px solid #ebeef5;
+  border-top: 1px solid var(--el-border-color-lighter);
 }
 
 .editor-content-opt-left {
@@ -1282,7 +1378,7 @@ export default {
   align-items: center;
   gap: 16px;
   flex-shrink: 0;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-size: 13px;
 }
 
@@ -1299,7 +1395,7 @@ export default {
 }
 
 .save-draft-span {
-  color: #67c23a;
+  color: var(--el-color-success);
   white-space: nowrap;
 }
 
@@ -1315,14 +1411,14 @@ export default {
 .form-tip {
   display: block;
   margin-top: 6px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-size: 12px;
   line-height: 20px;
 }
 
 .form-tip-inline {
   margin-left: 8px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-size: 12px;
 }
 
@@ -1352,8 +1448,8 @@ export default {
   top: 0;
   left: 0;
   cursor: pointer;
-  background: #fff;
-  border: 1px dashed #bfbfbf;
+  background: var(--el-bg-color);
+  border: 1px dashed var(--el-border-color-light);
   border-radius: 4px;
   box-sizing: border-box;
 }
@@ -1411,7 +1507,7 @@ export default {
   line-height: 28px;
   text-align: center;
   border-radius: 4px;
-  background-color: rgba(0, 0, 0, .45);
+  background-color: rgba(0, 0, 0, 0.45);
   color: #fff;
   font-size: 13px;
   cursor: pointer;
@@ -1442,16 +1538,16 @@ export default {
   margin-bottom: 20px;
   padding: 15px 20px;
   box-sizing: border-box;
-  background-color: #f5f6f7;
+  background-color: var(--el-fill-color-light);
 }
 
 .recent-draft-box .icon-type {
   display: block;
   flex-shrink: 0;
   padding: 3px 7px;
-  border: 1px solid #ced0e2;
-  background-color: #fff;
-  color: #555666;
+  border: 1px solid var(--el-border-color-light);
+  background-color: var(--el-bg-color);
+  color: var(--el-text-color-regular);
   font-size: 13px;
   line-height: 1;
 }
@@ -1469,7 +1565,7 @@ export default {
 .draft-btn-more {
   flex-shrink: 0;
   margin-left: 20px;
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-size: 13px;
   text-decoration: none;
   cursor: pointer;
@@ -1477,7 +1573,7 @@ export default {
 
 .draft-btn-edit:hover,
 .draft-btn-more:hover {
-  color: #409eff;
+  color: var(--admin-active);
 }
 
 .draft-btn-close {
@@ -1488,7 +1584,7 @@ export default {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-size: 20px;
   line-height: 24px;
   cursor: pointer;
@@ -1503,7 +1599,7 @@ export default {
 
 .publish-time-desc {
   margin: 0 0 15px;
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-size: 13px;
 }
 
@@ -1514,12 +1610,12 @@ export default {
 
 .publish-time-txt {
   margin: 15px 0 0;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-size: 13px;
 }
 
 .publish-time {
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-weight: 500;
 }
 
@@ -1527,12 +1623,12 @@ export default {
 .article-config-card {
   margin: 28px 0;
   border-radius: 6px;
-  border-color: #ebeef5;
+  border-color: var(--el-border-color-lighter);
 }
 
 .article-config-card :deep(.el-card__header) {
   padding: 16px 20px;
-  background-color: #fafafa;
+  background-color: var(--el-fill-color-light);
 }
 
 .article-config-card :deep(.el-card__body) {
@@ -1548,34 +1644,63 @@ export default {
 }
 
 .config-card-title {
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-size: 15px;
   font-weight: 600;
   line-height: 22px;
 }
 
 .config-card-description {
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-size: 12px;
   font-weight: 400;
   line-height: 20px;
 }
 
 @media screen and (max-width: 1050px) {
-  .editor-content-inner { padding:20px }
-  .editor-content-inner :deep(.el-select) { max-width:100% }
-  .editor-content-inner :deep(.el-radio-group) { flex-wrap:wrap }
+  .editor-content-inner {
+    padding: 20px;
+  }
+  .editor-content-inner :deep(.el-select) {
+    max-width: 100%;
+  }
+  .editor-content-inner :deep(.el-radio-group) {
+    flex-wrap: wrap;
+  }
 }
 @media screen and (max-width: 768px) {
-  .editor-content-inner { padding:14px 10px; margin-bottom:10px }
-  .editor-title input { font-size:22px }
-  .editor-content-inner :deep(.el-form-item) { flex-direction:column }
-  .editor-content-inner :deep(.el-form-item__label) { width:auto!important; justify-content:flex-start }
-  .editor-content-inner :deep(.el-form-item__content) { margin-left:0!important; width:100% }
-  .config-card-header,.recent-draft-box { flex-wrap:wrap }
-  .editor-content-opt-right { flex-wrap:wrap; gap:8px }
-  .editor-content-inner :deep(.el-card__body) { padding:12px }
-  .editor-content-inner :deep(.el-radio) { margin-right:14px }
+  .editor-content-inner {
+    padding: 14px 10px;
+    margin-bottom: 10px;
+  }
+  .editor-title input {
+    font-size: 22px;
+  }
+  .editor-content-inner :deep(.el-form-item) {
+    flex-direction: column;
+  }
+  .editor-content-inner :deep(.el-form-item__label) {
+    width: auto !important;
+    justify-content: flex-start;
+  }
+  .editor-content-inner :deep(.el-form-item__content) {
+    margin-left: 0 !important;
+    width: 100%;
+  }
+  .config-card-header,
+  .recent-draft-box {
+    flex-wrap: wrap;
+  }
+  .editor-content-opt-right {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .editor-content-inner :deep(.el-card__body) {
+    padding: 12px;
+  }
+  .editor-content-inner :deep(.el-radio) {
+    margin-right: 14px;
+  }
 
   .editor-content-opt {
     align-items: flex-start;

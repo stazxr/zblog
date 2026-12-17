@@ -10,7 +10,7 @@ export function localPage(fetchRows, filterRows) {
     const current = snapshot
     try {
       const rows = filterRows((await current) || [], criteria)
-      return { records:rows.slice((page - 1) * pageSize, page * pageSize), total:rows.length }
+      return { records: rows.slice((page - 1) * pageSize, page * pageSize), total: rows.length }
     } catch (error) {
       if (current === snapshot) snapshot = null
       throw error

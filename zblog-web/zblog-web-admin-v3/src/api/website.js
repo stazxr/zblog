@@ -1,36 +1,114 @@
-import { send } from './management'
-export { queryConfListByDictKey } from './management'
+import api from '@/utils/request'
 
-export const pageFriendLinkList = params => send({ url:'friendLinks/pageList', params })
-export const queryFriendLinkDetail = params => send({ url:'friendLinks/queryFriendLinkDetail', params })
-export const addFriendLink = params => send({ url:'friendLinks/addFriendLink', method:'post', data:params })
-export const editFriendLink = params => send({ url:'friendLinks/editFriendLink', method:'post', data:params })
-export const auditFriendLink = params => send({ url:'friendLinks/auditFriendLink', method:'post', data:params })
-export const deleteFriendLink = params => send({ url:'friendLinks/deleteFriendLink', method:'post', data:new URLSearchParams(params) })
-export const pagePageList = params => send({ url:'pages/pageList', params })
-export const pageList = params => send({ url:'pages/list', params })
-export const queryPageDetail = params => send({ url:'pages/queryPageDetail', params })
-export const addPage = params => send({ url:'pages/addPage', method:'post', data:params })
-export const editPage = params => send({ url:'pages/editPage', method:'post', data:params })
-export const deletePage = params => send({ url:'pages/deletePage', method:'post', data:new URLSearchParams(params) })
-export const pageThemeList = params => send({ url:'themes/pageList', params })
-export const queryThemeDetail = params => send({ url:'themes/queryThemeDetail', params })
-export const addTheme = params => send({ url:'themes/addTheme', method:'post', data:params })
-export const editTheme = params => send({ url:'themes/editTheme', method:'post', data:params })
-export const editUserThemeStatus = params => send({ url:'themes/editUserThemeStatus', method:'post', data:params })
-export const upgradeTheme = params => send({ url:'themes/upgradeTheme', method:'post', data:new URLSearchParams(params) })
-export const editSystemThemeStatus = params => send({ url:'themes/editSystemThemeStatus', method:'post', data:params })
-export const deleteTheme = params => send({ url:'themes/deleteTheme', method:'post', data:new URLSearchParams(params) })
-export const queryThemePageList = params => send({ url:'themes/queryThemePageList', params })
-export const queryThemePageDetail = params => send({ url:'themes/queryThemePageDetail', params })
-export const addThemePage = params => send({ url:'themes/addThemePage', method:'post', data:params })
-export const editThemePage = params => send({ url:'themes/editThemePage', method:'post', data:params })
-export const deleteThemePage = params => send({ url:'themes/deleteThemePage', method:'post', data:new URLSearchParams(params) })
-export const queryWebsiteConfigDetail = params => send({ url:'websiteConfig/detail', params })
-export const editWebsiteConfig = params => send({ url:'websiteConfig/edit', method:'post', data:params })
-export const pageWebsiteLinkList = params => send({ url:'websiteLinks/pageList', params })
-export const queryWebsiteLinkDetail = params => send({ url:'websiteLinks/queryWebsiteLinkDetail', params })
-export const addWebsiteLink = params => send({ url:'websiteLinks/addWebsiteLink', method:'post', data:params })
-export const editWebsiteLink = params => send({ url:'websiteLinks/editWebsiteLink', method:'post', data:params })
-export const deleteWebsiteLink = params => send({ url:'websiteLinks/deleteWebsiteLink', method:'post', data:new URLSearchParams(params) })
-export const pageListOfPublic = params => send({ url:'users/pageListOfPublic', params })
+const friendLinksApi = '/api/friendLinks'
+const pagesApi = '/api/pages'
+const themesApi = '/api/themes'
+const websiteConfigApi = '/api/websiteConfig'
+const websiteLinksApi = '/api/websiteLinks'
+const usersApi = '/api/users'
+const dictApi = '/api/dict'
+
+export default {
+  pageFriendLinkList: (params) => {
+    return api.httpRequest().get(`${friendLinksApi}/pageList`, params)
+  },
+  queryFriendLinkDetail: (params) => {
+    return api.httpRequest().get(`${friendLinksApi}/queryFriendLinkDetail`, params)
+  },
+  addFriendLink: (params, options) => {
+    return api.httpRequest().post(`${friendLinksApi}/addFriendLink`, params, options)
+  },
+  editFriendLink: (params, options) => {
+    return api.httpRequest().post(`${friendLinksApi}/editFriendLink`, params, options)
+  },
+  auditFriendLink: (params, options) => {
+    return api.httpRequest().post(`${friendLinksApi}/auditFriendLink`, params, options)
+  },
+  deleteFriendLink: (params) => {
+    return api.httpRequest().post(`${friendLinksApi}/deleteFriendLink`, new URLSearchParams(params))
+  },
+  pagePageList: (params) => {
+    return api.httpRequest().get(`${pagesApi}/pageList`, params)
+  },
+  pageList: (params) => {
+    return api.httpRequest().get(`${pagesApi}/list`, params)
+  },
+  queryPageDetail: (params) => {
+    return api.httpRequest().get(`${pagesApi}/queryPageDetail`, params)
+  },
+  addPage: (params, options) => {
+    return api.httpRequest().post(`${pagesApi}/addPage`, params, options)
+  },
+  editPage: (params, options) => {
+    return api.httpRequest().post(`${pagesApi}/editPage`, params, options)
+  },
+  deletePage: (params) => {
+    return api.httpRequest().post(`${pagesApi}/deletePage`, new URLSearchParams(params))
+  },
+  pageThemeList: (params) => {
+    return api.httpRequest().get(`${themesApi}/pageList`, params)
+  },
+  queryThemeDetail: (params) => {
+    return api.httpRequest().get(`${themesApi}/queryThemeDetail`, params)
+  },
+  addTheme: (params, options) => {
+    return api.httpRequest().post(`${themesApi}/addTheme`, params, options)
+  },
+  editTheme: (params, options) => {
+    return api.httpRequest().post(`${themesApi}/editTheme`, params, options)
+  },
+  editUserThemeStatus: (params) => {
+    return api.httpRequest().post(`${themesApi}/editUserThemeStatus`, params)
+  },
+  upgradeTheme: (params) => {
+    return api.httpRequest().post(`${themesApi}/upgradeTheme`, new URLSearchParams(params))
+  },
+  editSystemThemeStatus: (params) => {
+    return api.httpRequest().post(`${themesApi}/editSystemThemeStatus`, params)
+  },
+  deleteTheme: (params) => {
+    return api.httpRequest().post(`${themesApi}/deleteTheme`, new URLSearchParams(params))
+  },
+  queryThemePageList: (params) => {
+    return api.httpRequest().get(`${themesApi}/queryThemePageList`, params)
+  },
+  queryThemePageDetail: (params) => {
+    return api.httpRequest().get(`${themesApi}/queryThemePageDetail`, params)
+  },
+  addThemePage: (params, options) => {
+    return api.httpRequest().post(`${themesApi}/addThemePage`, params, options)
+  },
+  editThemePage: (params, options) => {
+    return api.httpRequest().post(`${themesApi}/editThemePage`, params, options)
+  },
+  deleteThemePage: (params) => {
+    return api.httpRequest().post(`${themesApi}/deleteThemePage`, new URLSearchParams(params))
+  },
+  queryWebsiteConfigDetail: (params) => {
+    return api.httpRequest().get(`${websiteConfigApi}/detail`, params)
+  },
+  editWebsiteConfig: (params) => {
+    return api.httpRequest().post(`${websiteConfigApi}/edit`, params)
+  },
+  pageWebsiteLinkList: (params) => {
+    return api.httpRequest().get(`${websiteLinksApi}/pageList`, params)
+  },
+  queryWebsiteLinkDetail: (params) => {
+    return api.httpRequest().get(`${websiteLinksApi}/queryWebsiteLinkDetail`, params)
+  },
+  addWebsiteLink: (params, options) => {
+    return api.httpRequest().post(`${websiteLinksApi}/addWebsiteLink`, params, options)
+  },
+  editWebsiteLink: (params, options) => {
+    return api.httpRequest().post(`${websiteLinksApi}/editWebsiteLink`, params, options)
+  },
+  deleteWebsiteLink: (params) => {
+    return api.httpRequest().post(`${websiteLinksApi}/deleteWebsiteLink`, new URLSearchParams(params))
+  },
+  pageListOfPublic: (params) => {
+    return api.httpRequest().get(`${usersApi}/pageListOfPublic`, params)
+  },
+  queryConfListByDictKey: (params) => {
+    return api.httpRequest().get(`${dictApi}/queryConfListByDictKey`, params)
+  }
+}

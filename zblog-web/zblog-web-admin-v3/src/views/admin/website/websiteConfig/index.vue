@@ -9,7 +9,7 @@
           :class="{ active: activeSection === item.id }"
           @click="scrollToSection(item.id)"
         >
-          <component :is="item.icon" style="width:16px" />
+          <component :is="item.icon" style="width: 16px" />
           <span>{{ item.name }}</span>
         </div>
       </div>
@@ -18,14 +18,10 @@
         <section id="basic" class="config-section">
           <div class="section-header">
             <div class="section-title">
-              <Monitor style="width:16px;vertical-align:middle" />
+              <monitor style="width: 16px; vertical-align: middle" />
               <div>
-                <div class="section-name">
-                  网站基础
-                </div>
-                <div class="section-desc">
-                  配置网站名称、作者、网站图标及封面等基础信息
-                </div>
+                <div class="section-name">网站基础</div>
+                <div class="section-desc">配置网站名称、作者、网站图标及封面等基础信息</div>
               </div>
             </div>
           </div>
@@ -74,9 +70,7 @@
                       </div>
                     </el-option>
                   </el-select>
-                  <div class="form-tip">
-                    输入用户昵称搜索并选择站长
-                  </div>
+                  <div class="form-tip">输入用户昵称搜索并选择站长</div>
                 </el-form-item>
               </el-col>
               <el-col v-if="config.websiteAuthorId" :xs="24">
@@ -87,14 +81,10 @@
                       <div class="author-preview-name">
                         {{ config.websiteAuthorName || '未知用户' }}
                       </div>
-                      <div class="author-preview-id">
-                        用户 ID: {{ config.websiteAuthorId }}
-                      </div>
+                      <div class="author-preview-id">用户 ID: {{ config.websiteAuthorId }}</div>
                     </div>
                   </div>
-                  <div class="form-tip">
-                    站长名称和头像来自用户信息，不可在此处修改
-                  </div>
+                  <div class="form-tip">站长名称和头像来自用户信息，不可在此处修改</div>
                 </el-form-item>
               </el-col>
               <el-col :xs="24">
@@ -113,10 +103,12 @@
                       :preview-width="180"
                     />
                     <div class="image-url">
-                      <el-input v-model="config.websiteLogo" maxlength="500" placeholder="不上传 LOGO 默认显示网站名称" />
-                      <div class="form-tip">
-                        请上传 PNG 图片，建议比例 4:1 或 2:1
-                      </div>
+                      <el-input
+                        v-model="config.websiteLogo"
+                        maxlength="500"
+                        placeholder="不上传 LOGO 默认显示网站名称"
+                      />
+                      <div class="form-tip">请上传 PNG 图片，建议比例 4:1 或 2:1</div>
                     </div>
                   </div>
                 </el-form-item>
@@ -133,10 +125,12 @@
                       :preview-height="80"
                     />
                     <div class="image-url">
-                      <el-input v-model="config.websiteFavicon" maxlength="500" placeholder="上传图片或直接输入图片地址" />
-                      <div class="form-tip">
-                        建议使用正方形图片，推荐尺寸 128 × 128
-                      </div>
+                      <el-input
+                        v-model="config.websiteFavicon"
+                        maxlength="500"
+                        placeholder="上传图片或直接输入图片地址"
+                      />
+                      <div class="form-tip">建议使用正方形图片，推荐尺寸 128 × 128</div>
                     </div>
                   </div>
                 </el-form-item>
@@ -156,10 +150,12 @@
                       :max-size="20"
                     />
                     <div class="image-url">
-                      <el-input v-model="config.websiteCover" maxlength="500" placeholder="上传图片或直接输入图片地址" />
-                      <div class="form-tip">
-                        建议使用 16:9 左右的横向图片
-                      </div>
+                      <el-input
+                        v-model="config.websiteCover"
+                        maxlength="500"
+                        placeholder="上传图片或直接输入图片地址"
+                      />
+                      <div class="form-tip">建议使用 16:9 左右的横向图片</div>
                     </div>
                   </div>
                 </el-form-item>
@@ -171,12 +167,10 @@
         <section id="notice" class="config-section">
           <div class="section-header">
             <div class="section-title">
-              <Bell style="width:16px;vertical-align:middle" />
+              <bell style="width: 16px; vertical-align: middle" />
               <div>
                 <div class="section-name">网站公告</div>
-                <div class="section-desc">
-                  配置网站需要展示给访客的重要通知信息
-                </div>
+                <div class="section-desc">配置网站需要展示给访客的重要通知信息</div>
               </div>
             </div>
           </div>
@@ -190,9 +184,7 @@
                 show-word-limit
                 placeholder="记录技术探索，分享生活点滴，欢迎交流与分享。"
               />
-              <div class="form-tip">
-                公告内容可用于网站首页位置展示
-              </div>
+              <div class="form-tip">公告内容可用于网站首页位置展示</div>
             </el-form-item>
           </div>
         </section>
@@ -200,14 +192,10 @@
         <section id="seo" class="config-section">
           <div class="section-header">
             <div class="section-title">
-              <SearchIcon style="width:16px;vertical-align:middle" />
+              <search-icon style="width: 16px; vertical-align: middle" />
               <div>
-                <div class="section-name">
-                  SEO 配置
-                </div>
-                <div class="section-desc">
-                  配置搜索引擎展示的网站关键词和描述信息
-                </div>
+                <div class="section-name">SEO 配置</div>
+                <div class="section-desc">配置搜索引擎展示的网站关键词和描述信息</div>
               </div>
             </div>
           </div>
@@ -219,9 +207,7 @@
                 show-word-limit
                 placeholder="多个关键词使用英文逗号分隔，例如：Java,Spring Boot,Vue"
               />
-              <div class="form-tip">
-                多个关键词建议使用英文逗号分隔
-              </div>
+              <div class="form-tip">多个关键词建议使用英文逗号分隔</div>
             </el-form-item>
             <el-form-item label="网站描述">
               <el-input
@@ -239,14 +225,10 @@
         <section id="footer" class="config-section">
           <div class="section-header">
             <div class="section-title">
-              <Bottom style="width:16px;vertical-align:middle" />
+              <bottom style="width: 16px; vertical-align: middle" />
               <div>
-                <div class="section-name">
-                  页脚配置
-                </div>
-                <div class="section-desc">
-                  配置网站底部签名、导航及背景展示效果
-                </div>
+                <div class="section-name">页脚配置</div>
+                <div class="section-desc">配置网站底部签名、导航及背景展示效果</div>
               </div>
             </div>
           </div>
@@ -277,10 +259,12 @@
                   />
                 </div>
                 <div class="image-url">
-                  <el-input v-model="config.footerBackground" maxlength="500" placeholder="上传图片或直接输入背景图片地址" />
-                  <div class="form-tip">
-                    建议使用横向图片，推荐尺寸 1600 × 267，不配置则展示默认背景
-                  </div>
+                  <el-input
+                    v-model="config.footerBackground"
+                    maxlength="500"
+                    placeholder="上传图片或直接输入背景图片地址"
+                  />
+                  <div class="form-tip">建议使用横向图片，推荐尺寸 1600 × 267，不配置则展示默认背景</div>
                 </div>
               </div>
             </el-form-item>
@@ -290,23 +274,17 @@
         <section id="style" class="config-section">
           <div class="section-header">
             <div class="section-title">
-              <PictureIcon style="width:16px;vertical-align:middle" />
+              <picture-icon style="width: 16px; vertical-align: middle" />
               <div>
-                <div class="section-name">
-                  页面样式
-                </div>
-                <div class="section-desc">
-                  配置网站页面展示相关的样式资源
-                </div>
+                <div class="section-name">页面样式</div>
+                <div class="section-desc">配置网站页面展示相关的样式资源</div>
               </div>
             </div>
           </div>
           <div class="section-content">
             <el-form-item label="网站字体">
               <el-input v-model="config.fontUrl" maxlength="500" placeholder="请输入字体文件地址，例如 .woff2" />
-              <div class="form-tip">
-                建议使用 WOFF2 格式字体文件
-              </div>
+              <div class="form-tip">建议使用 WOFF2 格式字体文件</div>
             </el-form-item>
           </div>
         </section>
@@ -314,14 +292,10 @@
         <section id="friend" class="config-section">
           <div class="section-header">
             <div class="section-title">
-              <Connection style="width:16px;vertical-align:middle" />
+              <connection style="width: 16px; vertical-align: middle" />
               <div>
-                <div class="section-name">
-                  友链配置
-                </div>
-                <div class="section-desc">
-                  配置网站是否开放友链申请等功能
-                </div>
+                <div class="section-name">友链配置</div>
+                <div class="section-desc">配置网站是否开放友链申请等功能</div>
               </div>
             </div>
           </div>
@@ -335,10 +309,13 @@
               </div>
             </el-form-item>
             <el-form-item label="健康检测配置">
-              <el-input-number v-model="config.friendLinkCheckFailedCount" :min="1" :max="9999" controls-position="right" />
-              <div class="form-tip">
-                友链健康检测失败次数阙值，连续健康检测失败超过阙值后，将不在前台显示
-              </div>
+              <el-input-number
+                v-model="config.friendLinkCheckFailedCount"
+                :min="1"
+                :max="9999"
+                controls-position="right"
+              />
+              <div class="form-tip">友链健康检测失败次数阙值，连续健康检测失败超过阙值后，将不在前台显示</div>
             </el-form-item>
           </div>
         </section>
@@ -346,14 +323,10 @@
         <section id="comment" class="config-section">
           <div class="section-header">
             <div class="section-title">
-              <ChatLineRound style="width:16px;vertical-align:middle" />
+              <chat-line-round style="width: 16px; vertical-align: middle" />
               <div>
-                <div class="section-name">
-                  评论配置
-                </div>
-                <div class="section-desc">
-                  配置网站评论功能及评论表情包
-                </div>
+                <div class="section-name">评论配置</div>
+                <div class="section-desc">配置网站评论功能及评论表情包</div>
               </div>
             </div>
           </div>
@@ -366,16 +339,14 @@
                   {{ config.commentGuestSwitch ? '开启' : '关闭' }}
                 </span>
               </div>
-              <div class="form-tip">
-                开启后，未登录用户也可以发表评论
-              </div>
+              <div class="form-tip">开启后，未登录用户也可以发表评论</div>
             </el-form-item>
             <el-form-item label="表情包">
               <div class="emoji-setting">
                 <div v-if="config.commentEmojis.length" class="emoji-list">
                   <div v-for="(emoji, index) in config.commentEmojis" :key="emoji._key" class="emoji-item">
                     <div class="emoji-image">
-                      <img :src="emoji.url" alt="">
+                      <img :src="emoji.url" alt="" />
                     </div>
                     <div class="emoji-content">
                       <el-input v-model="emoji.name" maxlength="20" placeholder="表情名称" />
@@ -384,7 +355,7 @@
                   </div>
                 </div>
                 <div v-else class="emoji-empty">
-                  <PictureIcon style="width:16px;vertical-align:middle" />
+                  <picture-icon style="width: 16px; vertical-align: middle" />
                   <span>暂无表情包</span>
                 </div>
                 <!-- 新增操作 -->
@@ -400,17 +371,11 @@
                     :on-success="handleEmojiUploadSuccess"
                     :on-error="handleEmojiUploadError"
                   >
-                    <el-button type="primary">
-                      上传
-                    </el-button>
+                    <el-button type="primary"> 上传 </el-button>
                   </el-upload>
-                  <el-button @click="addCommentEmojiByUrl">
-                    新增
-                  </el-button>
+                  <el-button @click="addCommentEmojiByUrl"> 新增 </el-button>
                 </div>
-                <div class="form-tip">
-                  上传图片或通过图片 URL 新增表情，新增后可直接填写表情名称
-                </div>
+                <div class="form-tip">上传图片或通过图片 URL 新增表情，新增后可直接填写表情名称</div>
               </div>
             </el-form-item>
           </div>
@@ -419,23 +384,17 @@
         <section id="barrage" class="config-section">
           <div class="section-header">
             <div class="section-title">
-              <ChatDotRound style="width:16px;vertical-align:middle" />
+              <chat-dot-round style="width: 16px; vertical-align: middle" />
               <div>
-                <div class="section-name">
-                  弹幕配置
-                </div>
-                <div class="section-desc">
-                  配置弹幕页面相关数据
-                </div>
+                <div class="section-name">弹幕配置</div>
+                <div class="section-desc">配置弹幕页面相关数据</div>
               </div>
             </div>
           </div>
           <div class="section-content">
             <el-form-item label="弹幕加载量">
               <el-input-number v-model="config.barrageMessageLoadSize" :min="1" :max="9999" controls-position="right" />
-              <div class="form-tip">
-                每次加载弹幕消息的数量，建议设置为 200
-              </div>
+              <div class="form-tip">每次加载弹幕消息的数量，建议设置为 200</div>
             </el-form-item>
           </div>
         </section>
@@ -443,14 +402,10 @@
         <section id="content" class="config-section">
           <div class="section-header">
             <div class="section-title">
-              <DataAnalysis style="width:16px;vertical-align:middle" />
+              <data-analysis style="width: 16px; vertical-align: middle" />
               <div>
-                <div class="section-name">
-                  内容配置
-                </div>
-                <div class="section-desc">
-                  配置文章默认封面等
-                </div>
+                <div class="section-name">内容配置</div>
+                <div class="section-desc">配置文章默认封面等</div>
               </div>
             </div>
           </div>
@@ -469,10 +424,12 @@
                   :max-size="20"
                 />
                 <div class="image-url">
-                  <el-input v-model="config.defaultArticleCover" maxlength="500" placeholder="上传图片或直接输入图片地址" />
-                  <div class="form-tip">
-                    建议使用 16:9 左右的横向图片
-                  </div>
+                  <el-input
+                    v-model="config.defaultArticleCover"
+                    maxlength="500"
+                    placeholder="上传图片或直接输入图片地址"
+                  />
+                  <div class="form-tip">建议使用 16:9 左右的横向图片</div>
                 </div>
               </div>
             </el-form-item>
@@ -482,14 +439,10 @@
         <section id="security" class="config-section">
           <div class="section-header">
             <div class="section-title">
-              <Lock style="width:16px;vertical-align:middle" />
+              <lock style="width: 16px; vertical-align: middle" />
               <div>
-                <div class="section-name">
-                  安全配置
-                </div>
-                <div class="section-desc">
-                  配置网站安全访问相关内容
-                </div>
+                <div class="section-name">安全配置</div>
+                <div class="section-desc">配置网站安全访问相关内容</div>
               </div>
             </div>
           </div>
@@ -501,9 +454,7 @@
                   {{ config.httpsSwitch ? '自动将不安全请求升级为 HTTPS' : '不自动升级不安全请求' }}
                 </span>
               </div>
-              <div class="form-tip switch-tip">
-                开启后会通过 Content-Security-Policy 自动升级 HTTP 请求
-              </div>
+              <div class="form-tip switch-tip">开启后会通过 Content-Security-Policy 自动升级 HTTP 请求</div>
             </el-form-item>
           </div>
         </section>
@@ -511,14 +462,10 @@
         <section id="record" class="config-section">
           <div class="section-header">
             <div class="section-title">
-              <OfficeBuilding style="width:16px;vertical-align:middle" />
+              <office-building style="width: 16px; vertical-align: middle" />
               <div>
-                <div class="section-name">
-                  备案信息
-                </div>
-                <div class="section-desc">
-                  配置网站 ICP 备案及公安备案信息
-                </div>
+                <div class="section-name">备案信息</div>
+                <div class="section-desc">配置网站 ICP 备案及公安备案信息</div>
               </div>
             </div>
           </div>
@@ -542,14 +489,10 @@
         <section id="third-party" class="config-section config-section-last">
           <div class="section-header">
             <div class="section-title">
-              <DataAnalysis style="width:16px;vertical-align:middle" />
+              <data-analysis style="width: 16px; vertical-align: middle" />
               <div>
-                <div class="section-name">
-                  第三方服务
-                </div>
-                <div class="section-desc">
-                  配置第三方网站相关内容
-                </div>
+                <div class="section-name">第三方服务</div>
+                <div class="section-desc">配置第三方网站相关内容</div>
               </div>
             </div>
           </div>
@@ -562,7 +505,12 @@
               class="statistics-alert"
             />
             <el-form-item label="统计代码">
-              <el-input v-model="config.statisticsCode" type="textarea" :rows="8" placeholder="请输入第三方网站统计代码" />
+              <el-input
+                v-model="config.statisticsCode"
+                type="textarea"
+                :rows="8"
+                placeholder="请输入第三方网站统计代码"
+              />
             </el-form-item>
           </div>
         </section>
@@ -571,13 +519,9 @@
 
     <div v-if="can('WEBCU001')" class="submit-bar">
       <div class="submit-inner">
-        <div class="submit-tip">
-          修改完成后请保存配置
-        </div>
+        <div class="submit-tip">修改完成后请保存配置</div>
         <div class="submit-actions">
-          <el-button :disabled="submitLoading" @click="resetForm">
-            重置
-          </el-button>
+          <el-button :disabled="submitLoading" @click="resetForm"> 重置 </el-button>
           <el-button type="primary" :disabled="!originalConfig" :loading="submitLoading" @click="save">
             保存配置
           </el-button>
@@ -588,29 +532,71 @@
 </template>
 
 <script>
-import * as website from '@/api/website'
+import website from '@/api/website'
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElForm, ElRow, ElCol, ElFormItem, ElInput, ElDatePicker, ElSelect, ElOption, ElAvatar, ElSwitch, ElInputNumber, ElButton, ElUpload, ElAlert, ElMessageBox } from 'element-plus'
-import { Monitor, Bell, Search as SearchIcon, Bottom, Picture as PictureIcon, Connection, ChatLineRound, ChatDotRound, DataAnalysis, Lock, OfficeBuilding } from '@element-plus/icons-vue'
-import 'element-plus/es/components/form/style/css'
-import 'element-plus/es/components/row/style/css'
-import 'element-plus/es/components/col/style/css'
-import 'element-plus/es/components/form-item/style/css'
-import 'element-plus/es/components/input/style/css'
-import 'element-plus/es/components/date-picker/style/css'
-import 'element-plus/es/components/select/style/css'
-import 'element-plus/es/components/option/style/css'
-import 'element-plus/es/components/avatar/style/css'
-import 'element-plus/es/components/switch/style/css'
-import 'element-plus/es/components/input-number/style/css'
-import 'element-plus/es/components/button/style/css'
-import 'element-plus/es/components/upload/style/css'
-import 'element-plus/es/components/alert/style/css'
+import {
+  ElForm,
+  ElRow,
+  ElCol,
+  ElFormItem,
+  ElInput,
+  ElDatePicker,
+  ElSelect,
+  ElOption,
+  ElAvatar,
+  ElSwitch,
+  ElInputNumber,
+  ElButton,
+  ElUpload,
+  ElAlert,
+  ElMessageBox
+} from 'element-plus'
+import {
+  Monitor,
+  Bell,
+  Search as SearchIcon,
+  Bottom,
+  Picture as PictureIcon,
+  Connection,
+  ChatLineRound,
+  ChatDotRound,
+  DataAnalysis,
+  Lock,
+  OfficeBuilding
+} from '@element-plus/icons-vue'
 
 import { usePermission } from '@/utils/usePermission'
 export default {
-  setup() { return { can:usePermission() } },
-  components: { ElForm, ElRow, ElCol, ElFormItem, ElInput, ElDatePicker, ElSelect, ElOption, ElAvatar, ElSwitch, ElInputNumber, ElButton, ElUpload, ElAlert, Monitor, Bell, SearchIcon, Bottom, PictureIcon, Connection, ChatLineRound, ChatDotRound, DataAnalysis, Lock, OfficeBuilding },
+  setup() {
+    return { can: usePermission() }
+  },
+  components: {
+    ElForm,
+    ElRow,
+    ElCol,
+    ElFormItem,
+    ElInput,
+    ElDatePicker,
+    ElSelect,
+    ElOption,
+    ElAvatar,
+    ElSwitch,
+    ElInputNumber,
+    ElButton,
+    ElUpload,
+    ElAlert,
+    Monitor,
+    Bell,
+    SearchIcon,
+    Bottom,
+    PictureIcon,
+    Connection,
+    ChatLineRound,
+    ChatDotRound,
+    DataAnalysis,
+    Lock,
+    OfficeBuilding
+  },
 
   name: 'SiteWebsiteConfig',
   data() {
@@ -637,12 +623,8 @@ export default {
       config: this.createDefaultConfig(),
       originalConfig: null,
       rules: {
-        websiteName: [
-          { required: true, message: '请输入网站名称', trigger: 'blur' }
-        ],
-        websiteTitle: [
-          { required: true, message: '请输入网站标题', trigger: 'blur' }
-        ]
+        websiteName: [{ required: true, message: '请输入网站名称', trigger: 'blur' }],
+        websiteTitle: [{ required: true, message: '请输入网站标题', trigger: 'blur' }]
       }
     }
   },
@@ -711,17 +693,21 @@ export default {
       clearTimeout(this.userSearchTimer)
       this.userSearchTimer = setTimeout(() => {
         this.userLoading = true
-        website.pageListOfPublic({
-          nickname: keyword.trim(),
-          page: 1,
-          pageSize: 10
-        }).then(res => {
-          this.userList = res.data.records || []
-        }).catch(() => {
-          this.userList = []
-        }).finally(() => {
-          this.userLoading = false
-        })
+        website
+          .pageListOfPublic({
+            nickname: keyword.trim(),
+            page: 1,
+            pageSize: 10
+          })
+          .then((res) => {
+            this.userList = res.data.records || []
+          })
+          .catch(() => {
+            this.userList = []
+          })
+          .finally(() => {
+            this.userLoading = false
+          })
       }, 300)
     },
     handleAuthorChange(userId) {
@@ -731,9 +717,7 @@ export default {
         return
       }
 
-      const user = this.userList.find(
-        item => String(item.id) === String(userId)
-      )
+      const user = this.userList.find((item) => String(item.id) === String(userId))
 
       if (!user) {
         return
@@ -744,24 +728,22 @@ export default {
     },
     // 新增表情（URL）
     addCommentEmojiByUrl() {
-      ElMessageBox.prompt(
-        '请输入表情图片地址',
-        'URL 新增表情',
-        {
-          confirmButtonText: '新增',
-          cancelButtonText: '取消',
-          inputPlaceholder: '请输入图片 URL',
-          inputPattern: /^https?:\/\/.+/i,
-          inputErrorMessage: '请输入正确的图片 URL'
-        }
-      ).then(({ value }) => {
-        const url = value.trim()
-        this.config.commentEmojis.push({
-          name: '',
-          url,
-          _key: this.createEmojiKey()
+      ElMessageBox.prompt('请输入表情图片地址', 'URL 新增表情', {
+        confirmButtonText: '新增',
+        cancelButtonText: '取消',
+        inputPlaceholder: '请输入图片 URL',
+        inputPattern: /^https?:\/\/.+/i,
+        inputErrorMessage: '请输入正确的图片 URL'
+      })
+        .then(({ value }) => {
+          const url = value.trim()
+          this.config.commentEmojis.push({
+            name: '',
+            url,
+            _key: this.createEmojiKey()
+          })
         })
-      }).catch(() => {})
+        .catch(() => {})
     },
     createEmojiName(filename) {
       if (!filename) {
@@ -780,15 +762,13 @@ export default {
         return
       }
 
-      MusesMessage.confirm(
-        '确定要删除这个表情吗？',
-        '提示',
-        {
-          type: 'warning'
-        }
-      ).then(() => {
-        this.config.commentEmojis.splice(index, 1)
-      }).catch(() => {})
+      MusesMessage.confirmDelete('确定要删除这个表情吗？', '提示', {
+        type: 'warning'
+      })
+        .then(() => {
+          this.config.commentEmojis.splice(index, 1)
+        })
+        .catch(() => {})
     },
     validateCommentEmojis() {
       for (let i = 0; i < this.config.commentEmojis.length; i++) {
@@ -816,26 +796,17 @@ export default {
      * 表情上传前校验
      */
     beforeEmojiUpload(file) {
-      const allowTypes = [
-        'image/png',
-        'image/jpeg',
-        'image/gif',
-        'image/webp'
-      ]
+      const allowTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
 
       if (!allowTypes.includes(file.type)) {
-        MusesMessage.warning(
-          `图片「${file.name}」格式不支持，仅支持 PNG、JPG、GIF、WebP`
-        )
+        MusesMessage.warning(`图片「${file.name}」格式不支持，仅支持 PNG、JPG、GIF、WebP`)
         return false
       }
 
       // 单个文件最大 2MB
       const maxSize = 2 * 1024 * 1024
       if (file.size > maxSize) {
-        MusesMessage.warning(
-          `图片「${file.name}」不能超过 2MB`
-        )
+        MusesMessage.warning(`图片「${file.name}」不能超过 2MB`)
         return false
       }
 
@@ -851,7 +822,7 @@ export default {
         return
       }
 
-      uploadFiles.forEach(file => {
+      uploadFiles.forEach((file) => {
         if (!file || !file.fileAccessUrl) {
           return
         }
@@ -863,9 +834,7 @@ export default {
         })
       })
 
-      MusesMessage.success(
-        `成功上传 ${uploadFiles.length} 个表情`
-      )
+      MusesMessage.success(`成功上传 ${uploadFiles.length} 个表情`)
     },
     /**
      * 表情上传失败
@@ -877,18 +846,25 @@ export default {
      * 查询网站配置
      */
     queryWebsiteConfig() {
-      website.queryWebsiteConfigDetail().then(res => {
-        const data = res.data || {}
-        const config = Object.assign(this.createDefaultConfig(), data)
-        config.commentEmojis = (config.commentEmojis || []).map(item => ({
-          name: item.name, url: item.url, _key: this.createEmojiKey()
-        }))
-        this.config = config
-        this.originalConfig = JSON.parse(JSON.stringify(this.config))
-        if (this.config.websiteAuthorName) {
-          this.queryUserList(this.config.websiteAuthorName)
-        }
-      }).catch(() => { this.originalConfig = null })
+      website
+        .queryWebsiteConfigDetail()
+        .then((res) => {
+          const data = res.data || {}
+          const config = Object.assign(this.createDefaultConfig(), data)
+          config.commentEmojis = (config.commentEmojis || []).map((item) => ({
+            name: item.name,
+            url: item.url,
+            _key: this.createEmojiKey()
+          }))
+          this.config = config
+          this.originalConfig = JSON.parse(JSON.stringify(this.config))
+          if (this.config.websiteAuthorName) {
+            this.queryUserList(this.config.websiteAuthorName)
+          }
+        })
+        .catch(() => {
+          this.originalConfig = null
+        })
     },
     /**
      * 滚动到指定区域
@@ -929,7 +905,7 @@ export default {
      * 保存配置
      */
     save() {
-      this.$refs.configForm.validate(valid => {
+      this.$refs.configForm.validate((valid) => {
         if (!valid) {
           return
         }
@@ -940,18 +916,22 @@ export default {
 
         const param = {
           ...this.config,
-          commentEmojis: this.config.commentEmojis.map(item => ({
+          commentEmojis: this.config.commentEmojis.map((item) => ({
             name: item.name,
             url: item.url
           }))
         }
         this.submitLoading = true
-        website.editWebsiteConfig(param).then(res => {
-          MusesMessage.success(res.message)
-          this.originalConfig = JSON.parse(JSON.stringify(this.config))
-        }).catch(() => {}).finally(() => {
-          this.submitLoading = false
-        })
+        website
+          .editWebsiteConfig(param)
+          .then((res) => {
+            MusesMessage.success(res.message)
+            this.originalConfig = JSON.parse(JSON.stringify(this.config))
+          })
+          .catch(() => {})
+          .finally(() => {
+            this.submitLoading = false
+          })
       })
     },
     /**
@@ -962,20 +942,16 @@ export default {
         return
       }
 
-      MusesMessage.confirm(
-        '确定要放弃当前修改并恢复为原来的配置吗？',
-        '提示',
-        {
-          type: 'warning'
-        }
-      ).then(() => {
-        this.config = JSON.parse(
-          JSON.stringify(this.originalConfig)
-        )
-        this.$nextTick(() => {
-          this.$refs.configForm.clearValidate()
+      MusesMessage.confirm('确定要放弃当前修改并恢复为原来的配置吗？', '提示', {
+        type: 'warning'
+      })
+        .then(() => {
+          this.config = JSON.parse(JSON.stringify(this.originalConfig))
+          this.$nextTick(() => {
+            this.$refs.configForm.clearValidate()
+          })
         })
-      }).catch(() => {})
+        .catch(() => {})
     }
   }
 }
@@ -989,8 +965,8 @@ export default {
 }
 
 .config-panel {
-  background: #fff;
-  border: 1px solid #ebeef5;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
 }
 
@@ -1004,7 +980,7 @@ export default {
   gap: 4px;
   padding: 0 28px;
   border-top: 1px solid #f0f2f5;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--el-border-color-lighter);
   overflow-x: auto;
 }
 
@@ -1014,26 +990,28 @@ export default {
   align-items: center;
   height: 52px;
   padding: 0 16px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-size: 13px;
   cursor: pointer;
-  transition: color .2s ease, background .2s ease;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
   border-bottom: 2px solid transparent;
 }
 
-.config-nav-item i {
+.config-nav-item svg {
   margin-right: 6px;
   font-size: 15px;
 }
 
 .config-nav-item:hover {
-  color: #409eff;
-  background: #f8fbff;
+  color: var(--admin-active);
+  background: var(--admin-tint);
 }
 
 .config-nav-item.active {
-  color: #409eff;
-  border-bottom-color: #409eff;
+  color: var(--admin-active);
+  border-bottom-color: var(--admin-active);
 }
 
 /* =========================
@@ -1045,9 +1023,9 @@ export default {
 }
 
 .config-section {
-  scroll-margin-top: 20px;
+  scroll-margin-top: 16px;
   padding: 42px 0 46px;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--el-border-color-lighter);
 }
 
 .config-section-last {
@@ -1063,7 +1041,7 @@ export default {
   align-items: flex-start;
 }
 
-.section-title > i {
+.section-title > svg {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1071,14 +1049,14 @@ export default {
   width: 34px;
   height: 34px;
   margin-right: 13px;
-  color: #409eff;
+  color: var(--admin-active);
   font-size: 18px;
-  background: #ecf5ff;
+  background: var(--admin-tint);
   border-radius: 8px;
 }
 
 .section-name {
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-size: 17px;
   font-weight: 600;
   line-height: 22px;
@@ -1086,7 +1064,7 @@ export default {
 
 .section-desc {
   margin-top: 5px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-size: 12px;
   line-height: 18px;
 }
@@ -1114,14 +1092,14 @@ export default {
 }
 
 .user-option-name {
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-size: 13px;
   line-height: 18px;
 }
 
 .user-option-username {
   margin-top: 1px;
-  color: #c0c4cc;
+  color: var(--el-text-color-placeholder);
   font-size: 11px;
   line-height: 16px;
 }
@@ -1132,8 +1110,8 @@ export default {
   min-height: 64px;
   padding: 10px 14px;
   box-sizing: border-box;
-  background: #f8fafc;
-  border: 1px solid #ebeef5;
+  background: var(--el-fill-color-light);
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 6px;
 }
 
@@ -1142,7 +1120,7 @@ export default {
 }
 
 .author-preview-name {
-  color: #303133;
+  color: var(--el-text-color-primary);
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
@@ -1150,7 +1128,7 @@ export default {
 
 .author-preview-id {
   margin-top: 3px;
-  color: #a8abb2;
+  color: var(--el-text-color-secondary);
   font-size: 11px;
   line-height: 17px;
 }
@@ -1164,11 +1142,11 @@ export default {
 }
 
 .config-form :deep(.el-form-item__label) {
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-size: 13px;
 }
 
-.config-form :deep(.el-input) ,
+.config-form :deep(.el-input),
 .config-form :deep(.el-textarea) {
   width: 100%;
 }
@@ -1183,7 +1161,7 @@ export default {
 
 .form-tip {
   margin-top: 7px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-size: 12px;
   line-height: 18px;
 }
@@ -1246,7 +1224,7 @@ export default {
 
 .switch-desc {
   margin-left: 12px;
-  color: #606266;
+  color: var(--el-text-color-regular);
   font-size: 13px;
   line-height: 20px;
 }
@@ -1268,8 +1246,8 @@ export default {
    ========================= */
 
 .submit-bar {
-  position: sticky;
-  bottom: 18px;
+  position: relative;
+  bottom: 0;
   z-index: 10;
   margin-top: 28px;
 }
@@ -1280,14 +1258,14 @@ export default {
   justify-content: space-between;
   min-height: 64px;
   padding: 0 22px;
-  background: rgba(255, 255, 255, .96);
-  border: 1px solid #ebeef5;
+  background: var(--el-bg-color);
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .06);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 }
 
 .submit-tip {
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-size: 13px;
 }
 
@@ -1320,15 +1298,17 @@ export default {
   align-items: center;
   min-width: 0;
   padding: 10px;
-  border: 1px solid #ebeef5;
+  border: 1px solid var(--el-border-color-lighter);
   border-radius: 6px;
   box-sizing: border-box;
-  transition: border-color .2s ease, box-shadow .2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .emoji-item:hover {
-  border-color: #c6e2ff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+  border-color: var(--el-color-primary-light-7);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .emoji-image {
@@ -1339,7 +1319,7 @@ export default {
   width: 42px;
   height: 42px;
   margin-right: 8px;
-  background: #f5f7fa;
+  background: var(--el-fill-color-light);
   border-radius: 6px;
   overflow: hidden;
 }
@@ -1383,14 +1363,14 @@ export default {
   align-items: center;
   justify-content: center;
   height: 100px;
-  border: 1px dashed #dcdfe6;
+  border: 1px dashed var(--el-border-color);
   border-radius: 6px;
-  color: #909399;
+  color: var(--el-text-color-secondary);
   font-size: 13px;
 }
 .emoji-empty i {
   margin-right: 8px;
-  color: #c0c4cc;
+  color: var(--el-text-color-placeholder);
   font-size: 22px;
 }
 
@@ -1539,7 +1519,7 @@ export default {
     margin-bottom: 24px;
   }
 
-  .section-title > i {
+  .section-title > svg {
     width: 32px;
     height: 32px;
     margin-right: 10px;
@@ -1569,6 +1549,57 @@ export default {
 
   .emoji-list {
     grid-template-columns: 1fr;
+  }
+}
+
+.config-nav-item {
+  gap: 7px;
+}
+.config-nav-item svg {
+  margin: 0;
+  flex: none;
+}
+.section-title > svg {
+  box-sizing: border-box;
+  width: 34px !important;
+  padding: 8px;
+  margin-right: 13px;
+}
+.config-form :deep(.el-form-item__label) {
+  font-weight: 600;
+}
+.config-form :deep(.el-form-item__content) {
+  min-width: 0;
+}
+.author-preview,
+.form-tip,
+.image-url {
+  flex-basis: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+.image-setting :deep(.crop-trigger) {
+  margin: 0;
+}
+.config-section {
+  scroll-margin-top: 14px;
+}
+@media (max-width: 760px) {
+  .config-container {
+    padding: 10px;
+  }
+  .config-nav {
+    padding: 0 8px;
+  }
+  .config-form :deep(.el-form-item) {
+    display: block;
+  }
+  .config-form :deep(.el-form-item__label) {
+    width: auto !important;
+    justify-content: flex-start;
+  }
+  .config-form :deep(.el-form-item__content) {
+    margin-left: 0 !important;
   }
 }
 </style>

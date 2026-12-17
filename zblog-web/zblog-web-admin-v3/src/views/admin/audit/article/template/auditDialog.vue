@@ -1,50 +1,59 @@
 <template>
   <div>
-    <el-dialog
+    <muses-dialog
+      v-if="dialogVisible"
       title="文章审核"
-      :model-value="dialogVisible"
-      :fullscreen="isMobile"
-      :close-on-click-modal="false"
-      :close-on-press-escape="true"
-      :before-close="handleClose"
-      append-to-body
-      width="520px"
+      :width="520"
+      editing
+      :busy="submitLoading"
+      :error="saveError"
+      @close="handleClose"
     >
-      <el-form ref="auditForm" :inline="!isMobile" :model="formData" :rules="formRules" label-width="80px">
+      <el-form
+        class="business-form"
+        scroll-to-error
+        ref="auditForm"
+        :inline="!isMobile"
+        :model="formData"
+        :rules="formRules"
+        label-width="80px"
+      >
         <el-form-item label="审核结果" prop="auditStatus">
           <el-select v-model="formData.auditStatus" :style="isMobile ? '' : 'width: 380px;'" placeholder="审核结果">
             <el-option v-for="item in auditStatusList" :key="item.value" :label="item.name" :value="item.value" />
           </el-select>
         </el-form-item>
         <el-form-item label="备注" prop="auditReason">
-          <el-input v-model="formData.auditReason" :style="isMobile ? '' : 'width: 380px;'" type="textarea" maxlength="200" show-word-limit />
+          <el-input
+            v-model="formData.auditReason"
+            :style="isMobile ? '' : 'width: 380px;'"
+            type="textarea"
+            maxlength="200"
+            show-word-limit
+          />
         </el-form-item>
       </el-form>
-      <template #footer><div class="dialog-footer">
-        <el-button link @click="cancel">取 消</el-button>
-        <el-button :loading="submitLoading" type="primary" @click="submit">确 认</el-button>
-      </div></template>
-    </el-dialog>
+      <template #footer>
+        <el-button :disabled="submitLoading" @click="cancel">取消</el-button>
+        <el-button :loading="submitLoading" type="primary" @click="submit">确认</el-button>
+      </template>
+    </muses-dialog>
   </div>
 </template>
 
 <script>
-import * as api from '@/api/article'
-import { queryConfListByDictKey } from '@/api/management'
+import api from '@/api/article'
+import managementApi from '@/api/management'
+const { queryConfListByDictKey } = managementApi
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElDialog, ElForm, ElFormItem, ElSelect, ElOption, ElInput, ElButton } from 'element-plus'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/form/style/css'
-import 'element-plus/es/components/form-item/style/css'
-import 'element-plus/es/components/select/style/css'
-import 'element-plus/es/components/option/style/css'
-import 'element-plus/es/components/input/style/css'
-import 'element-plus/es/components/button/style/css'
+import { ElForm, ElFormItem, ElSelect, ElOption, ElInput, ElButton } from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
-  setup() { return { device:useDevice() } },
-  components: { ElDialog, ElForm, ElFormItem, ElSelect, ElOption, ElInput, ElButton },
+  setup() {
+    return { device: useDevice() }
+  },
+  components: { ElForm, ElFormItem, ElSelect, ElOption, ElInput, ElButton },
 
   props: {
     dialogVisible: {
@@ -54,6 +63,7 @@ export default {
   },
   data() {
     return {
+      saveError: '',
       submitLoading: false,
       auditStatusList: [],
       formData: {
@@ -62,9 +72,7 @@ export default {
         auditReason: null
       },
       formRules: {
-        auditStatus: [
-          { required: true, message: '请选择审核结果', trigger: 'blur' }
-        ]
+        auditStatus: [{ required: true, message: '请选择审核结果', trigger: 'blur' }]
       }
     }
   },
@@ -75,27 +83,37 @@ export default {
   },
   methods: {
     initData(dataId) {
+      this.saveError = ''
       this.formData.articleId = dataId
       this.loadAuditStatusList()
     },
     loadAuditStatusList() {
-      queryConfListByDictKey({ dictKey: 'AUDIT_STATUS_1_CONFIG' }).then(res => {
-        const { data } = res
-        this.auditStatusList = data
-      }).catch(() => {
-        this.auditStatusList = []
-      })
+      queryConfListByDictKey({ dictKey: 'AUDIT_STATUS_1_CONFIG' })
+        .then((res) => {
+          const { data } = res
+          this.auditStatusList = data
+        })
+        .catch(() => {
+          this.auditStatusList = []
+        })
     },
     submit() {
+      this.saveError = ''
       this.$refs.auditForm.validate((valid) => {
         if (valid) {
           this.submitLoading = true
-          api.reviewArticle(this.formData).then(res => {
-            MusesMessage.success(res.message)
-            this.doClose(true)
-          }).catch(() => {}).finally(() => {
-            this.submitLoading = false
-          })
+          api
+            .reviewArticle(this.formData, { silent: true })
+            .then((res) => {
+              MusesMessage.success(res.message)
+              this.doClose(true)
+            })
+            .catch((error) => {
+              this.saveError = error.message || '提交失败，请稍后重试'
+            })
+            .finally(() => {
+              this.submitLoading = false
+            })
         }
       })
     },
@@ -104,9 +122,11 @@ export default {
     },
     handleClose() {
       if (!this.submitLoading) {
-        MusesMessage.confirm('是否确认关闭弹窗？').then(() => {
-          this.doClose()
-        }).catch(() => {})
+        MusesMessage.confirm('是否确认关闭弹窗？')
+          .then(() => {
+            this.doClose()
+          })
+          .catch(() => {})
       }
     },
     doClose(result = false) {
@@ -123,6 +143,4 @@ export default {
 }
 </script>
 
-<style scoped>
-
-</style>
+<style scoped></style>

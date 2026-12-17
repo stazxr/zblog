@@ -7,9 +7,14 @@ const icons = import.meta.glob('../assets/icons/*.svg', { eager: true, query: '?
 const src = computed(() => icons['../assets/icons/' + props.name + '.svg'])
 </script>
 <template>
-  <img v-if="src" :src="src" alt="" class="menu-icon">
+  <img v-if="src" :src="src" alt="" class="menu-icon" />
   <component v-else :is="group ? Folder : Document" aria-hidden="true" class="menu-icon" />
 </template>
 <style scoped>
-.menu-icon { width:16px; height:16px; flex:none; object-fit:contain }
+.menu-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  object-fit: contain;
+}
 </style>

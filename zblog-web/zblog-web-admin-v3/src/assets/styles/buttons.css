@@ -1,0 +1,62 @@
+/* 普通按钮和挂载到 body 的弹窗共用同一套排版。 */
+body .el-button {
+  font-family: var(--admin-font);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+body .el-button:not(.is-link, .is-text, .is-circle) {
+  padding-block: 0;
+}
+body .el-button--large {
+  font-size: 14px;
+}
+body .el-button:is(.is-link, .is-text) {
+  font-weight: 500;
+}
+body .el-button > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: inherit;
+  letter-spacing: normal;
+}
+body .el-button > .el-icon,
+body .el-button > span > .el-icon {
+  flex-shrink: 0;
+  line-height: 1;
+}
+body .el-button > span > svg {
+  vertical-align: middle;
+}
+body .el-button > span.el-button__text--expand {
+  margin: 0;
+  letter-spacing: normal;
+}
+body .el-pagination button,
+.topbar button:not(.el-button),
+.tabs button,
+.draft-btn-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+body .el-pagination button {
+  font-family: var(--admin-font);
+}
+body .el-dropdown-menu__item {
+  font-family: var(--admin-font);
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  body .el-button:not(.el-button--small) {
+    font-size: 13px;
+  }
+}

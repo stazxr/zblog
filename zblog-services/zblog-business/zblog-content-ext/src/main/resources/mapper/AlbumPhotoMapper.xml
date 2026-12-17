@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.content.ext.mapper.AlbumPhotoMapper">
+    <insert id="insertBatchItems">
+        INSERT INTO album_photo (ID, ALBUM_ID, IMAGE_ID, NAME, SORT, CREATE_USER, CREATE_TIME) VALUES
+        <foreach collection="items" item="item" separator=",">
+            (#{item.id}, #{item.albumId}, #{item.imageId}, #{item.name}, #{item.sort}, #{item.createUser}, DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s'))
+        </foreach>
+    </insert>
+
+    <select id="countPhotos" resultType="int">
+        SELECT COUNT(*) FROM album_photo WHERE ALBUM_ID = #{albumId}
+    </select>
+
+    <sql id="selection">
+        WHERE ALBUM_ID = #{albumId} AND ID IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </sql>
+
+    <select id="lockPhotos" resultType="com.github.stazxr.zblog.content.ext.domain.entity.AlbumPhoto">
+        SELECT ID, IMAGE_ID AS imageId, DELETED FROM album_photo <include refid="selection"/> FOR UPDATE
+    </select>
+
+    <update id="changeState">
+        UPDATE album_photo SET DELETED = #{deleted} <include refid="selection"/>
+    </update>
+
+    <update id="movePhotos">
+        UPDATE album_photo SET ALBUM_ID = #{targetId} <include refid="selection"/>
+    </update>
+
+    <delete id="purgePhotos">
+        DELETE FROM album_photo <include refid="selection"/> AND DELETED = 1
+    </delete>
+</mapper>

@@ -1,0 +1,61 @@
+.workspace main > .operations {
+  margin: 16px;
+  padding: 20px;
+  background: var(--el-bg-color);
+  border: 1px solid var(--admin-line);
+  border-radius: 12px;
+  min-width: 0;
+}
+.operations .op-head,
+.operations .op-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.operations .op-head {
+  justify-content: space-between;
+}
+.operations h1 {
+  font-size: 19px;
+  margin: 0;
+}
+.operations .op-tools > :is(.el-input, .el-select) {
+  width: 156px;
+}
+.operations .op-tools .el-button {
+  margin: 0;
+}
+.operations .op-note {
+  background: var(--admin-tint);
+  padding: 12px;
+  border-radius: 8px;
+}
+.operations p {
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+.operations p[role='alert'] {
+  color: var(--el-color-danger);
+}
+.workspace .operations a {
+  color: var(--admin-active);
+}
+.operations li {
+  padding: 5px;
+  overflow-wrap: anywhere;
+}
+.operations .el-pagination {
+  margin-top: 14px;
+}
+@media (max-width: 760px) {
+  .workspace main > .operations {
+    margin: 8px;
+    padding: 12px;
+  }
+  .operations .op-tools > :is(.el-input, .el-select, .el-date-editor) {
+    width: 100%;
+    min-width: 0;
+  }
+}

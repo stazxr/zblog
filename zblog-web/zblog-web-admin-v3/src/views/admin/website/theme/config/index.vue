@@ -1,27 +1,33 @@
 <template>
   <div class="card-container site-list">
-    <el-card class="main-card">
-      <div class="card-title">{{ pageTitle }}</div>
-      <div v-if="isEdit && hasPerm('THEMA002')" class="card-operation">
-        <el-button type="primary" @click="addThemePage()">新建页面</el-button>
-      </div>
+    <el-card class="main-card" shadow="never">
+      <header>
+        <div class="card-title">{{ pageTitle }}</div>
+        <div v-if="isEdit && hasPerm('THEMA002')" class="card-operation">
+          <el-button type="primary" @click="addThemePage()">新建页面</el-button>
+        </div>
+      </header>
       <el-row v-loading="tableLoading" class="page-container" :gutter="12">
         <muses-empty v-if="tableData.length === 0" />
-        <el-col v-for="item of tableData" :key="item.id" :md="6">
+        <el-col v-for="item of tableData" :key="item.id" :sm="12" :md="8" :lg="6">
           <div class="page-item">
-            <div v-if="isEdit && hasPerm(['THEMU005', 'THEMD002'])" class="page-opreation">
+            <div v-if="isEdit && hasPerm(['THEMU005', 'THEMD002'])" class="page-operation">
               <el-dropdown @command="handleCommand">
-                <MoreFilled style="width:16px;vertical-align:middle" />
-                <template #dropdown><el-dropdown-menu>
-                  <el-dropdown-item v-if="checkPerm('THEMU005')" :command="'1,' + item.id">编辑</el-dropdown-item>
-                  <el-dropdown-item v-if="checkPerm('THEMD002')" :command="'2,' + item.id">删除</el-dropdown-item>
-                </el-dropdown-menu></template>
+                <button aria-label="页面操作"><more-filled style="width: 16px" /></button>
+                <template #dropdown
+                  ><el-dropdown-menu>
+                    <el-dropdown-item v-if="checkPerm('THEMU005')" :command="'1,' + item.id">编辑</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPerm('THEMD002')" :command="'2,' + item.id">删除</el-dropdown-item>
+                  </el-dropdown-menu></template
+                >
               </el-dropdown>
             </div>
             <el-image
               :class="['page-cover', isMobileTheme ? 'mobile-page-cover' : 'pc-page-cover']"
               :src="item.pageCover"
               fit="contain"
+              preview-teleported
+              :preview-src-list="item.pageCover ? [item.pageCover] : []"
             />
             <div class="page-name">{{ item['pageName'] }}</div>
           </div>
@@ -30,7 +36,7 @@
     </el-card>
 
     <!-- 新增 / 编辑 -->
-    <addOrEditDialog
+    <add-or-edit-dialog
       ref="addOrEditDialogRef"
       :dialog-visible="addOrEditDialogVisible"
       :dialog-title="addOrEditDialogTitle"
@@ -40,34 +46,33 @@
 </template>
 
 <script>
-import * as website from '@/api/website'
+import website from '@/api/website'
 import { MusesMessage } from '@/plugins/muses/message'
 import { ElCard, ElButton, ElRow, ElCol, ElDropdown, ElDropdownMenu, ElDropdownItem, ElImage } from 'element-plus'
 import { MoreFilled } from '@element-plus/icons-vue'
 import { ElLoading } from 'element-plus'
-import 'element-plus/es/components/card/style/css'
-import 'element-plus/es/components/button/style/css'
-import 'element-plus/es/components/row/style/css'
-import 'element-plus/es/components/col/style/css'
-import 'element-plus/es/components/dropdown/style/css'
-import 'element-plus/es/components/dropdown-menu/style/css'
-import 'element-plus/es/components/dropdown-item/style/css'
-import 'element-plus/es/components/image/style/css'
-import 'element-plus/es/components/loading/style/css'
 import { usePermission } from '@/utils/usePermission'
 
 import addOrEditDialog from '@/views/admin/website/theme/config/template/addOrEditDialog.vue'
 export default {
   setup() {
     const can = usePermission()
-    const checkPerm = value => Array.isArray(value) ? value.some(can) : can(value)
+    const checkPerm = (value) => (Array.isArray(value) ? value.some(can) : can(value))
     return { checkPerm }
   },
   directives: { loading: ElLoading.directive },
 
   name: 'SiteThemePages',
   components: {
-    ElCard, ElButton, ElRow, ElCol, ElDropdown, ElDropdownMenu, ElDropdownItem, ElImage, MoreFilled,
+    ElCard,
+    ElButton,
+    ElRow,
+    ElCol,
+    ElDropdown,
+    ElDropdownMenu,
+    ElDropdownItem,
+    ElImage,
+    MoreFilled,
     addOrEditDialog
   },
   data() {
@@ -108,20 +113,24 @@ export default {
       return this.checkPerm(value)
     },
     queryThemeDetail() {
-      website.queryThemeDetail({ themeId: this.themeId }).then(res => {
+      website.queryThemeDetail({ themeId: this.themeId }).then((res) => {
         const { data } = res
         this.theme = data
       })
     },
     listTableData() {
       this.tableLoading = true
-      website.queryThemePageList({ themeId: this.themeId }).then(({ data }) => {
-        this.tableData = data
-      }).catch(() => {
-        this.tableData = []
-      }).finally(() => {
-        this.tableLoading = false
-      })
+      website
+        .queryThemePageList({ themeId: this.themeId })
+        .then(({ data }) => {
+          this.tableData = data
+        })
+        .catch(() => {
+          this.tableData = []
+        })
+        .finally(() => {
+          this.tableLoading = false
+        })
     },
     handleCommand(command) {
       const arr = command.split(',')
@@ -152,22 +161,59 @@ export default {
       }
     },
     deleteThemePage(dataId) {
-      MusesMessage.confirm('确认执行删除操作吗？').then(() => {
-        return website.deleteThemePage({ themePageId: dataId }).then(res => {
-          MusesMessage.success(res.message)
-          this.listTableData()
+      MusesMessage.confirmDelete('确认执行删除操作吗？')
+        .then(() => {
+          return website.deleteThemePage({ themePageId: dataId }).then((res) => {
+            MusesMessage.success(res.message)
+            this.listTableData()
+          })
         })
-      }).catch(() => {})
+        .catch(() => {})
     }
   }
 }
 </script>
 
 <style scoped>
+.card-container {
+  padding: clamp(8px, 1.3vw, 20px);
+  background: var(--el-bg-color-page);
+}
+.main-card {
+  border-radius: 10px;
+  background: var(--el-bg-color);
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+.page-operation button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--el-bg-color-overlay);
+  color: var(--el-text-color-primary);
+  cursor: pointer;
+  box-shadow: 0 1px 6px #10182030;
+}
+.page-operation button:hover {
+  color: var(--admin-active);
+}
 .page-cover {
   position: relative;
   border-radius: 4px;
-  background: #f5f7fa;
+  background: var(--el-fill-color-light);
 }
 /* PC页面 */
 .pc-page-cover {
@@ -183,20 +229,20 @@ export default {
   object-fit: contain;
 }
 .page-name {
-  text-align:center;
-  margin-top:10px;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
+  text-align: center;
+  margin-top: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .page-item {
   position: relative;
   cursor: pointer;
   margin-bottom: 1rem;
 }
-.page-opreation {
+.page-operation {
   position: absolute;
-  z-index: 1000;
+  z-index: 1;
   top: 0.5rem;
   right: 0.8rem;
 }

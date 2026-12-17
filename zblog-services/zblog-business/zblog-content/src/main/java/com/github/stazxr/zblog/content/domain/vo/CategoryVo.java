@@ -21,15 +21,15 @@ public class CategoryVo extends BaseVo {
     private static final long serialVersionUID = 353567845249460600L;
 
     /**
-     * 分类ID
+     * 分类id
      */
-    @ApiModelProperty("分类ID")
+    @ApiModelProperty("分类id")
     private Long id;
 
     /**
-     * 父分类ID
+     * 父分类id
      */
-    @ApiModelProperty("父分类ID")
+    @ApiModelProperty("父分类id")
     private Long pid;
 
     /**

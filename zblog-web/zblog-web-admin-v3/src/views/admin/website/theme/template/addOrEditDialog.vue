@@ -1,21 +1,38 @@
 <template>
   <div>
-    <el-dialog
+    <muses-dialog
+      v-if="dialogVisible"
       :title="dialogTitle"
-      :model-value="dialogVisible"
-      :fullscreen="isMobile"
-      :close-on-click-modal="false"
-      :close-on-press-escape="true"
-      :before-close="handleClose"
-      append-to-body
-      width="530px"
+      :width="530"
+      editing
+      :busy="submitLoading"
+      :error="saveError"
+      @close="handleClose"
     >
-      <el-form ref="addOrEditForm" :inline="!isMobile" :model="formData" :rules="formRules" label-width="100px">
+      <el-form
+        class="business-form"
+        scroll-to-error
+        ref="addOrEditForm"
+        :inline="!isMobile"
+        :model="formData"
+        :rules="formRules"
+        label-width="100px"
+      >
         <el-form-item label="主题名称" prop="themeName">
-          <el-input v-model="formData.themeName" :style="isMobile ? '' : 'width: 360px;'" maxlength="50" show-word-limit />
+          <el-input
+            v-model="formData.themeName"
+            :style="isMobile ? '' : 'width: 360px;'"
+            maxlength="50"
+            show-word-limit
+          />
         </el-form-item>
         <el-form-item label="主题类型" prop="themeType">
-          <el-select v-model="formData.themeType" placeholder="主题类型" :disabled="formData.id != null" :style="isMobile ? '' : 'width: 360px;'">
+          <el-select
+            v-model="formData.themeType"
+            placeholder="主题类型"
+            :disabled="formData.id != null"
+            :style="isMobile ? '' : 'width: 360px;'"
+          >
             <el-option v-for="item in themeTypeEnums" :key="item.value" :label="item.name" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -37,25 +54,18 @@
           />
         </el-form-item>
       </el-form>
-      <template #footer><div class="dialog-footer">
-        <el-button link @click="cancel">取 消</el-button>
-        <el-button :loading="submitLoading" type="primary" @click="submit">确 认</el-button>
-      </div></template>
-    </el-dialog>
+      <template #footer>
+        <el-button :disabled="submitLoading" @click="cancel">取消</el-button>
+        <el-button :loading="submitLoading" type="primary" @click="submit">确认</el-button>
+      </template>
+    </muses-dialog>
   </div>
 </template>
 
 <script>
-import * as website from '@/api/website'
+import website from '@/api/website'
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton } from 'element-plus'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/form/style/css'
-import 'element-plus/es/components/form-item/style/css'
-import 'element-plus/es/components/input/style/css'
-import 'element-plus/es/components/select/style/css'
-import 'element-plus/es/components/option/style/css'
-import 'element-plus/es/components/button/style/css'
+import { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton } from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -63,7 +73,7 @@ export default {
     const device = useDevice()
     return { device }
   },
-  components: { ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton },
+  components: { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton },
 
   props: {
     dialogVisible: {
@@ -77,6 +87,7 @@ export default {
   },
   data() {
     return {
+      saveError: '',
       submitLoading: false,
       themeTypeEnums: [
         { name: '移动端', value: 'MOBILE' },
@@ -91,12 +102,8 @@ export default {
         description: null
       },
       formRules: {
-        themeName: [
-          { required: true, message: '请输入主题名称', trigger: 'blur' }
-        ],
-        themeType: [
-          { required: true, message: '请选择主题类型', trigger: 'change' }
-        ]
+        themeName: [{ required: true, message: '请输入主题名称', trigger: 'blur' }],
+        themeType: [{ required: true, message: '请选择主题类型', trigger: 'change' }]
       }
     }
   },
@@ -107,6 +114,7 @@ export default {
   },
   methods: {
     initData(dataId) {
+      this.saveError = ''
       this.$nextTick(() => {
         if (dataId != null && dataId !== '') {
           this.queryDetail(dataId)
@@ -122,44 +130,64 @@ export default {
       this.formData.previewCover = null
     },
     queryDetail(dataId) {
-      website.queryThemeDetail({ themeId: dataId }).then(res => {
-        const { data } = res
-        Object.keys(this.formData).forEach(key => {
-          this.formData[key] = data[key]
+      website
+        .queryThemeDetail({ themeId: dataId })
+        .then((res) => {
+          const { data } = res
+          Object.keys(this.formData).forEach((key) => {
+            this.formData[key] = data[key]
+          })
         })
-      }).catch(() => {
-        setTimeout(() => { this.doClose() }, 500)
-      })
+        .catch(() => {
+          setTimeout(() => {
+            this.doClose()
+          }, 500)
+        })
     },
     submit() {
+      this.saveError = ''
       this.$refs.addOrEditForm.validate((valid) => {
         if (valid) {
           this.submitLoading = true
           if (this.formData.id == null || this.formData.id === '') {
             // add
-            website.addTheme(this.formData).then(res => {
-              MusesMessage.success(res.message)
-              this.doClose(true)
-            }).catch(() => {}).finally(() => {
-              this.submitLoading = false
-            })
+            website
+              .addTheme(this.formData, { silent: true })
+              .then((res) => {
+                MusesMessage.success(res.message)
+                this.doClose(true)
+              })
+              .catch((error) => {
+                this.saveError = error.message || '提交失败，请稍后重试'
+              })
+              .finally(() => {
+                this.submitLoading = false
+              })
           } else {
             // edit
-            website.editTheme(this.formData).then(res => {
-              MusesMessage.success(res.message)
-              this.doClose(true)
-            }).catch(() => {}).finally(() => {
-              this.submitLoading = false
-            })
+            website
+              .editTheme(this.formData, { silent: true })
+              .then((res) => {
+                MusesMessage.success(res.message)
+                this.doClose(true)
+              })
+              .catch((error) => {
+                this.saveError = error.message || '提交失败，请稍后重试'
+              })
+              .finally(() => {
+                this.submitLoading = false
+              })
           }
         }
       })
     },
     handleClose() {
       if (!this.submitLoading) {
-        MusesMessage.confirm('确认关闭？').then(() => {
-          this.doClose()
-        }).catch(() => {})
+        MusesMessage.confirm('确认关闭？')
+          .then(() => {
+            this.doClose()
+          })
+          .catch(() => {})
       }
     },
     cancel() {

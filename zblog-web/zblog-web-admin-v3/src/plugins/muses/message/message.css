@@ -1,26 +1,130 @@
 .el-message.muses-message {
-  left:auto;
-  right:20px;
-  transform:none;
-  width:fit-content;
-  max-width:min(420px, calc(100vw - 32px));
-  min-width:0;
-  box-sizing:border-box;
-  box-shadow:0 4px 18px #18293f16;
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: 0;
+  max-width: min(440px, calc(100vw - 28px));
+  padding: 8px 8px 8px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #1c3049;
+  box-shadow: 0 6px 24px #14284233;
 }
-.muses-message .el-message__content { min-width:0; overflow-wrap:anywhere; line-height:1.5 }
-.muses-message .el-message__closeBtn { flex:none; padding:5px }
-@media(max-width:760px) {
+.muses-message .el-message__content {
+  min-width: 0;
+  color: white;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  max-height: 26dvh;
+  overflow: auto;
+}
+.muses-message .el-message__icon {
+  font-size: 18px;
+  flex: none;
+}
+.muses-message .el-message__icon.el-message-icon--error {
+  color: #ff9690;
+}
+.muses-message .el-message__icon.el-message-icon--success {
+  color: #67e4bb;
+}
+.muses-message .el-message__closeBtn {
+  position: static;
+  transform: none;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-left: 6px;
+  color: #d3dfef;
+}
+.muses-message .el-message__closeBtn:hover {
+  color: white;
+}
+@media (max-width: 760px) {
   .el-message.muses-message {
-    right:12px;
-    left:12px;
-    width:auto;
-    max-width:none;
-    margin-top:env(safe-area-inset-top);
-    padding:12px;
-    border-radius:10px;
+    margin-bottom: calc(56px + env(safe-area-inset-bottom));
+    padding-block: 4px;
   }
-  .el-overlay-message-box:has(.muses-confirm) { display:flex; align-items:flex-end; padding:12px; box-sizing:border-box }
-  .el-message-box.muses-confirm { width:100%; max-width:none; margin-bottom:env(safe-area-inset-bottom); border-radius:14px }
-  .muses-confirm .el-message-box__btns button { flex:1; height:42px }
+  .muses-message .el-message__closeBtn {
+    width: 44px;
+    height: 44px;
+  }
+}
+.el-overlay-message-box:has(.muses-confirm) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 16px;
+}
+.el-overlay-message-box:has(.muses-confirm)::after {
+  display: none;
+}
+.el-message-box.muses-confirm {
+  box-sizing: border-box;
+  width: min(100%, 400px);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  padding: 22px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 18px 64px #10254438;
+}
+.muses-confirm .el-message-box__header {
+  padding: 0 36px 12px 0;
+}
+.muses-confirm .el-message-box__title {
+  color: #1c3049;
+  font-size: 17px;
+  font-weight: 600;
+}
+.muses-confirm .el-message-box__headerbtn {
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+}
+.muses-confirm .el-message-box__content {
+  padding: 0;
+  color: #52647c;
+  overflow-wrap: anywhere;
+}
+.muses-confirm .el-message-box__message {
+  min-width: 0;
+}
+.muses-confirm .el-message-box__message p {
+  line-height: 1.65;
+}
+.muses-confirm .el-message-box__btns {
+  padding: 22px 0 0;
+  gap: 10px;
+}
+.muses-confirm .el-message-box__btns .el-button {
+  margin: 0;
+  min-width: 84px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.muses-delete .el-message-box__status {
+  color: #c5323f;
+  background: #fff0ef;
+  padding: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.muses-delete .el-button--danger {
+  --el-button-bg-color: #c5323f;
+  --el-button-border-color: #c5323f;
+  --el-button-hover-bg-color: #ab2432;
+  --el-button-hover-border-color: #ab2432;
+}
+@media (max-width: 760px) {
+  .el-message-box.muses-confirm {
+    max-width: 360px;
+    padding: 22px 20px 20px;
+  }
+  .muses-confirm .el-message-box__btns .el-button {
+    flex: 1;
+    height: 44px;
+  }
 }

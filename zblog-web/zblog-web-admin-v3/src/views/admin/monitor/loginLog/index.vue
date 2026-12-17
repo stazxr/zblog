@@ -4,5 +4,5 @@ defineOptions({ name: 'LoginLog' })
 </script>
 
 <template>
-  <MonitorLogList login-log />
+  <monitor-log-list login-log />
 </template>

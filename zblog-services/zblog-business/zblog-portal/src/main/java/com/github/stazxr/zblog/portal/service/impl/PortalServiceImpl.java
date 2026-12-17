@@ -77,6 +77,8 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class PortalServiceImpl implements PortalService {
+    private final com.github.stazxr.zblog.base.operations.EditorialService editorial;
+    private final com.github.stazxr.zblog.base.operations.PolicyService policies;
     private static final Logger log = LoggerFactory.getLogger(PortalServiceImpl.class);
 
     private final PortalMapper portalMapper;
@@ -635,6 +637,10 @@ public class PortalServiceImpl implements PortalService {
         AuditResult auditResult = auditComment(comment.getId(), comment.getContent(), comment.getUserId(), comment.getVisitorId());
         switch (auditResult.getDecision()) {
             case PASS:
+                if (policies.system().path("commentReview").asBoolean(false)) {
+                    comment.setStatus(CommentStatus.PENDING.getValue());
+                    break;
+                }
                 comment.setStatus(CommentStatus.NORMAL.getValue());
                 comment.setAuditReason("自动审核通过");
                 comment.setAuditUser(Constants.SYSTEM_USER_ID);
@@ -837,10 +843,24 @@ public class PortalServiceImpl implements PortalService {
      */
     @Override
     public List<PortalArticleVo> queryFeaturedArticleList() {
-        PortalArticleQueryDto queryDto = new PortalArticleQueryDto();
-        Page<PortalArticleVo> page = new Page<>(1, 3);
-        IPage<PortalArticleVo> articlePageList = portalMapper.selectArticleList(page, queryDto);
-        return articlePageList.getRecords();
+        java.util.Map<Long,com.fasterxml.jackson.databind.JsonNode> picks = editorial.featured(SecurityUtils.isAuthenticated());
+        if (picks.isEmpty()) return java.util.Collections.emptyList();
+        PortalArticleQueryDto query = new PortalArticleQueryDto();
+        query.setFeaturedIds(new java.util.ArrayList<>(picks.keySet()));
+        query.setPage(1);
+        query.setPageSize(picks.size());
+        java.util.Map<Long,PortalArticleVo> available = new java.util.HashMap<>();
+        for (PortalArticleVo row : queryArticleList(query).getRecords()) available.put(row.getId(),row);
+        List<PortalArticleVo> result = new java.util.ArrayList<>();
+        picks.forEach((id,item) -> {
+            PortalArticleVo row = available.get(id);
+            if (row == null) return;
+            if (!item.path("title").asText().isEmpty()) row.setTitle(item.get("title").asText());
+            if (!item.path("summary").asText().isEmpty()) row.setSummary(item.get("summary").asText());
+            if (!item.path("cover").asText().isEmpty()) row.setCoverImageList(java.util.Collections.singletonList(item.get("cover").asText()));
+            result.add(row);
+        });
+        return result;
     }
 
     // 评论审核

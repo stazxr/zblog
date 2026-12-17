@@ -127,6 +127,11 @@
                 WHERE avtr.ARTICLE_VERSION_ID = av.ID AND avtr.TAG_ID = #{query.tagId}
             )
         </if>
+        <if test="query.featuredIds != null and query.featuredIds.size() > 0">
+            AND a.ARTICLE_STATUS=5 AND av.ARTICLE_PERM IN (1,2)
+            AND a.ID IN
+            <foreach collection="query.featuredIds" item="featuredId" open="(" separator="," close=")">#{featuredId}</foreach>
+        </if>
         ORDER BY av.PUBLISH_TIME DESC
     </select>
 </mapper>

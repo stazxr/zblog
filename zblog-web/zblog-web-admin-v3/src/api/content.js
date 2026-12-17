@@ -1,13 +1,40 @@
-import { send } from './management'
+import api from '@/utils/request'
 
-export const queryCategoryTree = params => send({ url:'categories/queryCategoryTree', params })
-export const queryFirstCategoryList = params => send({ url:'categories/queryFirstCategoryList', params })
-export const queryCategoryDetail = params => send({ url:'categories/queryCategoryDetail', params })
-export const addCategory = params => send({ url:'categories/addCategory', method:'post', data:params })
-export const editCategory = params => send({ url:'categories/editCategory', method:'post', data:params })
-export const deleteCategory = params => send({ url:'categories/deleteCategory', method:'post', data:new URLSearchParams(params) })
-export const pageTagList = params => send({ url:'tags/pageList', params })
-export const queryTagDetail = params => send({ url:'tags/queryTagDetail', params })
-export const addTag = params => send({ url:'tags/addTag', method:'post', data:params })
-export const editTag = params => send({ url:'tags/editTag', method:'post', data:params })
-export const deleteTag = params => send({ url:'tags/deleteTag', method:'post', data:new URLSearchParams(params) })
+const categoriesApi = '/api/categories'
+const tagsApi = '/api/tags'
+
+export default {
+  queryCategoryTree: (params) => {
+    return api.httpRequest().get(`${categoriesApi}/queryCategoryTree`, params)
+  },
+  queryFirstCategoryList: (params) => {
+    return api.httpRequest().get(`${categoriesApi}/queryFirstCategoryList`, params)
+  },
+  queryCategoryDetail: (params) => {
+    return api.httpRequest().get(`${categoriesApi}/queryCategoryDetail`, params)
+  },
+  addCategory: (params, options) => {
+    return api.httpRequest().post(`${categoriesApi}/addCategory`, params, options)
+  },
+  editCategory: (params, options) => {
+    return api.httpRequest().post(`${categoriesApi}/editCategory`, params, options)
+  },
+  deleteCategory: (params) => {
+    return api.httpRequest().post(`${categoriesApi}/deleteCategory`, new URLSearchParams(params))
+  },
+  pageTagList: (params) => {
+    return api.httpRequest().get(`${tagsApi}/pageList`, params)
+  },
+  queryTagDetail: (params) => {
+    return api.httpRequest().get(`${tagsApi}/queryTagDetail`, params)
+  },
+  addTag: (params, options) => {
+    return api.httpRequest().post(`${tagsApi}/addTag`, params, options)
+  },
+  editTag: (params, options) => {
+    return api.httpRequest().post(`${tagsApi}/editTag`, params, options)
+  },
+  deleteTag: (params) => {
+    return api.httpRequest().post(`${tagsApi}/deleteTag`, new URLSearchParams(params))
+  }
+}

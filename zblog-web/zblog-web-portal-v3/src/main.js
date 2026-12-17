@@ -37,7 +37,7 @@ app.use(router)
 // 注册 Vuetify
 app.use(vuetify)
 
-// 全局注入 API
+// 全局注入
 app.config.globalProperties.$mapi = api
 app.config.globalProperties.$ws = ws
 app.config.globalProperties.$getAvatar = getAvatar

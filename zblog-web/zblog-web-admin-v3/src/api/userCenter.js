@@ -1,30 +1,48 @@
-import { request } from '@/utils/request'
+import api from '@/utils/request'
 
-const center = 'user/center/'
-const post = (method,data) => request({ method:'post', url:center + method, data })
-export const saveProfile = data => post('updateUserProfileInfo',data)
-export const getWechat = () => request({ url:center + 'queryUserWechatAccountInfo' })
-export const saveWechat = data => post('updateUserWechatAccountInfo',data)
-export const personalLogs = (login,params) => request({
-  url:center + (login ? 'pageUserLoginLogList' : 'pageUserLogList'), params
-})
-export const sendCode = email => request({
-  method:'post', url:'common/sendEmailCode', data:new URLSearchParams({ email, scene:'修改邮箱' })
-})
-export const saveEmail = data => post('updateUserEmail',data)
-export async function savePassword(data) {
-  const { default:JSEncrypt } = await import('jsencrypt')
-  const rsa = new JSEncrypt()
-  rsa.setPublicKey(await request({ url:'common/querySystemPublicKey' }))
-  const payload = rsa.encrypt(JSON.stringify(data))
-  if (!payload) throw new Error('密码加密失败')
-  return post('updateUserPass',{ _f:payload })
-}
-export async function saveAvatar(userId,file) {
-  const data = new FormData()
-  data.append('file',file,'avatar.jpg')
-  const uploaded = await request({ url:'file/uploadFile', method:'post', data, timeout:120000 })
-  const fileId = uploaded?.[0]?.fileId
-  if (!fileId) throw new Error('头像上传未返回文件编号')
-  await post('updateUserHeadImg',{ userId, fileId })
+const userApi = '/api/user'
+const commonApi = '/api/common'
+const fileApi = '/api/file'
+
+export default {
+  saveProfile: (params) => {
+    return api.httpRequest().post(`${userApi}/center/updateUserProfileInfo`, params, { silent: true, dataOnly: true })
+  },
+  getWechat: (params) => {
+    return api
+      .httpRequest()
+      .get(`${userApi}/center/queryUserWechatAccountInfo`, params, { silent: true, dataOnly: true })
+  },
+  saveWechat: (params) => {
+    return api
+      .httpRequest()
+      .post(`${userApi}/center/updateUserWechatAccountInfo`, params, { silent: true, dataOnly: true })
+  },
+  saveEmail: (params) => {
+    return api.httpRequest().post(`${userApi}/center/updateUserEmail`, params, { silent: true, dataOnly: true })
+  },
+  loginLogs: (params) => {
+    return api.httpRequest().get(`${userApi}/center/pageUserLoginLogList`, params, { silent: true, dataOnly: true })
+  },
+  operationLogs: (params) => {
+    return api.httpRequest().get(`${userApi}/center/pageUserLogList`, params, { silent: true, dataOnly: true })
+  },
+  publicKey: (params) => {
+    return api.httpRequest().get(`${commonApi}/querySystemPublicKey`, params, { silent: true, dataOnly: true })
+  },
+  savePassword: (params) => {
+    return api.httpRequest().post(`${userApi}/center/updateUserPass`, params, { silent: true, dataOnly: true })
+  },
+  saveAvatar: (params) => {
+    return api.httpRequest().post(`${userApi}/center/updateUserHeadImg`, params, { silent: true, dataOnly: true })
+  },
+  sendCode: (email) => {
+    return api.httpRequest().post(`${commonApi}/sendEmailCode`, new URLSearchParams({ email, scene: '修改邮箱' }), {
+      silent: true,
+      dataOnly: true
+    })
+  },
+  uploadAvatar: (data) => {
+    return api.httpRequest().post(`${fileApi}/uploadFile`, data, { timeout: 120000, silent: true, dataOnly: true })
+  }
 }

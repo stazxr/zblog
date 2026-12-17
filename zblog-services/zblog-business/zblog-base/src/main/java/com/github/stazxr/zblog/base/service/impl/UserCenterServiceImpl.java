@@ -60,6 +60,7 @@ import java.util.Locale;
 @Service
 @RequiredArgsConstructor
 public class UserCenterServiceImpl implements UserCenterService {
+    private final com.github.stazxr.zblog.base.operations.PolicyService policies;
     private final UserMapper userMapper;
 
     private final UserPassLogMapper userPassLogMapper;
@@ -318,6 +319,10 @@ public class UserCenterServiceImpl implements UserCenterService {
     }
 
     private void doUpdateUserPass(Long userId, String password) {
+        com.fasterxml.jackson.databind.JsonNode rules = policies.system();
+        if (password.length() < rules.path("passwordMinLength").asInt(6)) {
+            throw new com.github.stazxr.zblog.foundation.validation.AssertException("密码长度不符合系统要求");
+        }
         // 记录用户密码修改记录
         LocalDateTime changePasswordTime = LocalDateTime.now();
         UserPassLog userPassLog = new UserPassLog();
@@ -328,7 +333,7 @@ public class UserCenterServiceImpl implements UserCenterService {
         ThrowUtils.when(userPassLogMapper.insert(userPassLog) != 1).system(UserCenterErrorCode.SUSERB001);
         // 数据入库
         String newPassword = passwordEncoder.encode(password);
-        int passwordLimitedDay = securityExtProperties.getPasswordLimitedDay();
+        int passwordLimitedDay = rules.path("passwordDays").asInt(securityExtProperties.getPasswordLimitedDay());
         LocalDateTime passwordExpireTime = changePasswordTime.plusDays(passwordLimitedDay);
         int updateRows = userMapper.updateUserPassword(userId, newPassword, changePasswordTime, passwordExpireTime);
         ThrowUtils.when(updateRows != 1).system(UserCenterErrorCode.SUSERB001);

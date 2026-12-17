@@ -1,0 +1,167 @@
+.site-list.app-container {
+  padding: 18px 16px;
+}
+.site-list .crud-opts-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.site-list .crud-opts-left .el-button {
+  margin: 0;
+}
+.site-list .components-container {
+  margin-top: 12px;
+}
+.site-list .el-table {
+  font-size: 12px;
+  --el-table-header-bg-color: #f8fafc;
+}
+.site-list .pagination-container {
+  margin-top: 14px;
+  overflow: auto;
+}
+.site-list .el-dialog {
+  max-width: 95vw;
+}
+@media (max-width: 760px) {
+  .site-list.app-container {
+    padding: 12px 10px;
+  }
+  .site-list .el-form-item__content {
+    min-width: 0;
+  }
+  .site-list .el-input,
+  .site-list .el-select {
+    max-width: 100%;
+  }
+}
+
+.site-list .el-form-item__label {
+  font-weight: 500;
+  color: #434f60;
+}
+.site-list .el-dialog__body {
+  overflow-wrap: anywhere;
+}
+.site-list .el-descriptions__label.is-bordered-label {
+  background: #f6f8fb;
+  color: #59697c;
+  font-weight: 500;
+}
+.site-list .el-descriptions__content {
+  overflow-wrap: anywhere;
+}
+.site-list .el-table__header th {
+  color: #66778e;
+}
+
+/* 业务列表与 MusesList 使用相同的间距和表格层次 */
+.workspace main:has(> .app-container.site-list) {
+  background: var(--admin-surface);
+}
+.workspace main > .app-container.site-list {
+  margin: 16px;
+  padding: 16px;
+  width: auto;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--admin-line);
+  background: white;
+  border-radius: 9px;
+}
+.app-container.site-list .crud-opts-left,
+.monitor-list .toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+  border-top: 1px solid var(--admin-line);
+  padding-top: 12px;
+  box-sizing: border-box;
+}
+.app-container.site-list .el-table,
+.monitor-list .el-table {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  --el-table-header-bg-color: #f5f8fc;
+  --el-table-header-text-color: #52647c;
+  --el-table-text-color: #303f55;
+  --el-table-border-color: #e9eef5;
+  --el-table-current-row-bg-color: #eaf3ff;
+}
+:is(.site-list, .monitor-list) .el-table th {
+  font-size: 12px;
+  font-weight: 600;
+}
+:is(.site-list, .monitor-list) .current-row > td:first-child {
+  box-shadow: inset 3px 0 var(--admin-accent);
+}
+.muses-dialog .business-form .el-form-item__label {
+  color: #434f60;
+  font-weight: 500;
+}
+.muses-dialog .business-form .el-form-item__content {
+  min-width: 0;
+}
+.muses-dialog .el-descriptions__table {
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+.muses-dialog .el-descriptions__label.is-bordered-label {
+  background: #f5f8fc;
+  color: #53667c;
+  font-weight: 500;
+  width: 106px;
+}
+.muses-dialog .el-descriptions + .muses-descriptions {
+  margin-top: 18px;
+}
+@media (max-width: 760px) {
+  .workspace main > .app-container.site-list {
+    margin: 8px;
+    padding: 10px;
+  }
+  .muses-dialog .business-form .el-form-item {
+    display: block;
+    margin-right: 0;
+    width: 100%;
+  }
+  .muses-dialog .business-form .el-form-item__label {
+    width: auto !important;
+    justify-content: flex-start;
+  }
+  .muses-dialog .business-form .el-form-item__content {
+    margin-left: 0 !important;
+  }
+  .muses-dialog .business-form :is(.el-input, .el-select, .el-textarea, .el-input-number) {
+    max-width: 100%;
+  }
+}
+
+.table-utilities {
+  display: flex;
+  margin: 6px 0;
+}
+.muses-dialog .dialog-actions > .dialog-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  justify-content: flex-end;
+}
+.muses-dialog .business-form .el-form-item__content > * {
+  max-width: 100%;
+}
+.muses-dialog .business-form .el-form-item__content .el-input__wrapper {
+  min-height: 34px;
+}
+@media (max-width: 600px) {
+  .muses-dialog .dialog-actions {
+    flex-wrap: wrap;
+  }
+  .muses-dialog .business-form .el-form-item {
+    margin-bottom: 20px;
+  }
+}

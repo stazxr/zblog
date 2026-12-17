@@ -1,0 +1,31 @@
+body .search-form {
+  --el-font-size-base: 13px;
+  --el-text-color-placeholder: #919bad;
+}
+.search-form .el-input__inner,
+.search-form .el-select__wrapper {
+  font-size: 13px;
+  font-weight: 400;
+}
+.search-form .el-input__wrapper,
+.search-form .el-select__wrapper {
+  padding-inline: 12px;
+}
+.search-form .el-button + .el-button,
+.actions .el-button + .el-button {
+  margin-left: 6px;
+}
+.el-pagination.el-pagination {
+  --el-pagination-font-size: 13px;
+  font-size: 13px;
+}
+.el-pagination .el-select__wrapper,
+.el-pagination .el-pagination__total {
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .search-form .el-input__inner,
+  .search-form .el-select__wrapper {
+    font-size: 14px;
+  }
+}

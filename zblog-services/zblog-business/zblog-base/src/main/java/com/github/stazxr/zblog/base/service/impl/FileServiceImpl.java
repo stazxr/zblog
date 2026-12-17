@@ -50,6 +50,7 @@ import java.util.*;
 @Service
 @RequiredArgsConstructor
 public class FileServiceImpl implements FileService {
+    private final com.github.stazxr.zblog.base.operations.PolicyService policies;
     private static final Logger log = LoggerFactory.getLogger(FileServiceImpl.class);
 
     private static final String IMAGE_PNG = "image/png";
@@ -200,6 +201,12 @@ public class FileServiceImpl implements FileService {
     }
 
     private List<UploadFileVo> doUploadFile(MultipartFile[] multipartFiles, int fileUploadType) throws Exception {
+        long maxSize = 0, totalSize = 0;
+        for (MultipartFile part : multipartFiles) {
+            maxSize = Math.max(maxSize, part.getSize());
+            totalSize += part.getSize();
+        }
+        policies.checkUpload(maxSize, totalSize);
         // 获取文件上传处理器
         FileHandler fileHandler = FileHandlerEnum.instance(fileUploadType);
 

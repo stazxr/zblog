@@ -1,15 +1,20 @@
 <template>
-  <el-dialog
+  <muses-dialog
     title="发布微信公众号"
-    :model-value="dialogVisible"
-    :fullscreen="isMobile"
-    :close-on-click-modal="false"
-    :close-on-press-escape="true"
-    :before-close="handleClose"
-    append-to-body
-    width="min(94vw,600px)"
+    v-if="dialogVisible"
+    :width="600"
+    editing
+    :busy="submitLoading1 || submitLoading2"
+    @close="handleClose"
   >
-    <el-form ref="syncWechatForm" :loading="pageLoading" :inline="false" :model="formData" :rules="formRules" label-width="120px">
+    <el-form
+      ref="syncWechatForm"
+      :loading="pageLoading"
+      :inline="false"
+      :model="formData"
+      :rules="formRules"
+      label-width="120px"
+    >
       <el-form-item label="文章id">
         <el-input v-model="formData.articleId" readonly disabled />
       </el-form-item>
@@ -19,13 +24,30 @@
         </el-select>
       </el-form-item>
       <el-form-item label="文章标题" prop="wechatTitle">
-        <el-input v-model="formData.wechatTitle" maxlength="32" show-word-limit placeholder="请输入微信公众号文章标题" />
+        <el-input
+          v-model="formData.wechatTitle"
+          maxlength="32"
+          show-word-limit
+          placeholder="请输入微信公众号文章标题"
+        />
       </el-form-item>
       <el-form-item label="作者昵称" prop="wechatAuthor">
-        <el-input v-model="formData.wechatAuthor" maxlength="16" show-word-limit placeholder="请输入微信公众号文章作者" />
+        <el-input
+          v-model="formData.wechatAuthor"
+          maxlength="16"
+          show-word-limit
+          placeholder="请输入微信公众号文章作者"
+        />
       </el-form-item>
       <el-form-item label="文章摘要" prop="wechatDigest">
-        <el-input v-model="formData.wechatDigest" type="textarea" :rows="5" maxlength="120" show-word-limit placeholder="请输入微信公众号文章摘要，不填写时自动提取正文" />
+        <el-input
+          v-model="formData.wechatDigest"
+          type="textarea"
+          :rows="5"
+          maxlength="120"
+          show-word-limit
+          placeholder="请输入微信公众号文章摘要，不填写时自动提取正文"
+        />
       </el-form-item>
       <el-form-item label="文章封面Id">
         <el-input v-model="formData.thumbMediaId" readonly disabled />
@@ -47,36 +69,33 @@
           @success="setWechatCoverImageId"
         />
         <div class="image-url">
-          <div class="form-tip">
-            建议比例 16:9，封面图片将上传到微信公众号素材库
-          </div>
+          <div class="form-tip">建议比例 16:9，封面图片将上传到微信公众号素材库</div>
         </div>
       </el-form-item>
     </el-form>
-    <template #footer><div>
-      <el-button @click="doClose">取消</el-button>
-      <el-button type="primary" :loading="submitLoading1" @click="handleSubmit1">保存同步配置</el-button>
-      <el-button type="primary" :loading="submitLoading2" :disabled="!step1Finish" @click="handleSubmit2">提交同步动作</el-button>
-    </div></template>
-  </el-dialog>
+    <template #footer
+      ><div>
+        <el-button @click="doClose">取消</el-button>
+        <el-button type="primary" :loading="submitLoading1" @click="handleSubmit1">保存同步配置</el-button>
+        <el-button type="primary" :loading="submitLoading2" :disabled="!step1Finish" @click="handleSubmit2"
+          >提交同步动作</el-button
+        >
+      </div></template
+    >
+  </muses-dialog>
 </template>
 
 <script>
-import * as api from '@/api/article'
+import api from '@/api/article'
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton } from 'element-plus'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/form/style/css'
-import 'element-plus/es/components/form-item/style/css'
-import 'element-plus/es/components/input/style/css'
-import 'element-plus/es/components/select/style/css'
-import 'element-plus/es/components/option/style/css'
-import 'element-plus/es/components/button/style/css'
+import { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton } from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
-  setup() { return { device:useDevice() } },
-  components: { ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton },
+  setup() {
+    return { device: useDevice() }
+  },
+  components: { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton },
 
   props: {
     dialogVisible: {
@@ -103,16 +122,12 @@ export default {
         wechatDigest: null
       },
       formRules: {
-        articleVersion: [
-          { required: true, message: '请选择同步版本', trigger: 'blur' }
-        ],
+        articleVersion: [{ required: true, message: '请选择同步版本', trigger: 'blur' }],
         wechatTitle: [
           { required: true, message: '请输入微信公众号文章标题', trigger: 'blur' },
           { max: 32, message: '标题不能超过32个字符', trigger: 'blur' }
         ],
-        wechatAuthor: [
-          { max: 16, message: '标题不能超过16个字符', trigger: 'blur' }
-        ],
+        wechatAuthor: [{ max: 16, message: '标题不能超过16个字符', trigger: 'blur' }],
         digest: [
           { required: true, message: '请输入微信公众号文章摘要', trigger: 'blur' },
           { max: 120, message: '摘要不能超过120个字符', trigger: 'blur' }
@@ -136,48 +151,61 @@ export default {
       }
     },
     queryWeChatSyncConfig(articleId) {
-      api.queryWeChatSyncConfig({ articleId }).then(({ data }) => {
-        if (data) {
-          Object.keys(this.formData).forEach(key => { this.formData[key] = data[key] })
-        } else {
-          Object.keys(this.formData).forEach(key => { this.formData[key] = null })
-          this.formData.articleId = articleId
-          this.queryArticleCurrentDetail(articleId)
-        }
-      }).catch(() => {
-        this.doClose()
-      })
+      api
+        .queryWeChatSyncConfig({ articleId })
+        .then(({ data }) => {
+          if (data) {
+            Object.keys(this.formData).forEach((key) => {
+              this.formData[key] = data[key]
+            })
+          } else {
+            Object.keys(this.formData).forEach((key) => {
+              this.formData[key] = null
+            })
+            this.formData.articleId = articleId
+            this.queryArticleCurrentDetail(articleId)
+          }
+        })
+        .catch(() => {
+          this.doClose()
+        })
     },
     queryArticlePublishVersions(articleId) {
-      api.queryArticleVersionList({ articleId }).then(({ data }) => {
-        if (data == null || !Array.isArray(data) || data.length === 0) {
-          MusesMessage.warning('不存在已发布版本，请先发布文章')
+      api
+        .queryArticleVersionList({ articleId })
+        .then(({ data }) => {
+          if (data == null || !Array.isArray(data) || data.length === 0) {
+            MusesMessage.warning('不存在已发布版本，请先发布文章')
+            this.doClose()
+          } else {
+            this.articleVersionList = data
+          }
+        })
+        .catch(() => {
           this.doClose()
-        } else {
-          this.articleVersionList = data
-        }
-      }).catch(() => {
-        this.doClose()
-      })
+        })
     },
     queryArticleCurrentDetail(articleId) {
-      api.queryMyArticleDetail({ articleId }).then(({ data }) => {
-        if (!data) {
-          MusesMessage.error('文章不存在')
-          return
-        }
+      api
+        .queryMyArticleDetail({ articleId })
+        .then(({ data }) => {
+          if (!data) {
+            MusesMessage.error('文章不存在')
+            return
+          }
 
-        if (data.deleteFlag != null && data.deleteFlag !== 0) {
-          MusesMessage.error('文章处于回收站中，不允许发布微信公众号')
-          return
-        }
+          if (data.deleteFlag != null && data.deleteFlag !== 0) {
+            MusesMessage.error('文章处于回收站中，不允许发布微信公众号')
+            return
+          }
 
-        this.formData.wechatTitle = data.title
-        this.formData.wechatDigest = data.summary
-        this.formData.wechatAuthor = data.authorName
-      }).catch(() => {
-        this.doClose()
-      })
+          this.formData.wechatTitle = data.title
+          this.formData.wechatDigest = data.summary
+          this.formData.wechatAuthor = data.authorName
+        })
+        .catch(() => {
+          this.doClose()
+        })
     },
     // 回填文章上传信息
     setWechatCoverImageId(file) {
@@ -200,13 +228,17 @@ export default {
             wechatAuthor: this.formData.wechatAuthor,
             wechatDigest: this.formData.wechatDigest
           }
-          api.saveWeChatSyncConfig(param).then(res => {
-            MusesMessage.success(res.message)
-            this.queryWeChatSyncConfig(this.formData.articleId)
-            this.step1Finish = true
-          }).catch(() => {}).finally(() => {
-            this.submitLoading1 = false
-          })
+          api
+            .saveWeChatSyncConfig(param)
+            .then((res) => {
+              MusesMessage.success(res.message)
+              this.queryWeChatSyncConfig(this.formData.articleId)
+              this.step1Finish = true
+            })
+            .catch(() => {})
+            .finally(() => {
+              this.submitLoading1 = false
+            })
         }
       })
     },
@@ -222,12 +254,16 @@ export default {
       }
 
       this.submitLoading2 = true
-      api.publishWeChat({ articleId: this.formData.articleId }).then(res => {
-        MusesMessage.success(res.message)
-        this.doClose()
-      }).catch(() => {}).finally(() => {
-        this.submitLoading2 = false
-      })
+      api
+        .publishWeChat({ articleId: this.formData.articleId })
+        .then((res) => {
+          MusesMessage.success(res.message)
+          this.doClose()
+        })
+        .catch(() => {})
+        .finally(() => {
+          this.submitLoading2 = false
+        })
     },
     // 关闭
     doClose() {
@@ -236,7 +272,7 @@ export default {
       this.submitLoading2 = false
       this.step1Finish = false
       this.articleVersionList = []
-      Object.keys(this.formData).forEach(key => {
+      Object.keys(this.formData).forEach((key) => {
         this.formData[key] = null
       })
       this.$refs.syncWechatForm && this.$refs.syncWechatForm?.clearValidate()

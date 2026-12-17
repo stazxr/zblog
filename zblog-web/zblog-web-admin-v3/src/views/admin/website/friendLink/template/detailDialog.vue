@@ -1,17 +1,7 @@
 <template>
   <div>
-    <el-dialog
-      title="友链详情"
-      :model-value="dialogVisible"
-      :fullscreen="device === 'mobile'"
-      :destroy-on-close="true"
-      :close-on-click-modal="true"
-      :close-on-press-escape="true"
-      :before-close="handleClose"
-      append-to-body
-      width="600px"
-    >
-      <el-descriptions direction="vertical" :column="4" border>
+    <muses-dialog v-if="dialogVisible" title="友链详情" :width="760" @close="doClose()">
+      <el-descriptions :column="device === 'mobile' ? 1 : 2" border>
         <!-- 1 -->
         <el-descriptions-item label="网站名称"> {{ dataInfo.name }} </el-descriptions-item>
         <el-descriptions-item label="网站地址"> {{ dataInfo.url }} </el-descriptions-item>
@@ -55,27 +45,24 @@
           <span v-else> - </span>
         </el-descriptions-item>
         <!-- 5 -->
-        <el-descriptions-item label="网站封面" :span="4"> {{ dataInfo.logo }} </el-descriptions-item>
-        <el-descriptions-item label="网站介绍" :span="4"> {{ dataInfo.description }} </el-descriptions-item>
+        <el-descriptions-item label="网站封面" :span="2"> {{ dataInfo.logo }} </el-descriptions-item>
+        <el-descriptions-item label="网站介绍" :span="2"> {{ dataInfo.description }} </el-descriptions-item>
         <!-- 6 -->
-        <el-descriptions-item label="创建用户" :span="2"> {{ dataInfo.createUsername }} </el-descriptions-item>
-        <el-descriptions-item label="创建时间" :span="2"> {{ dataInfo.createTime }} </el-descriptions-item>
+
         <!-- 7 -->
-        <el-descriptions-item label="修改用户" :span="2"> {{ dataInfo.updateUsername }} </el-descriptions-item>
-        <el-descriptions-item label="修改时间" :span="2"> {{ dataInfo.updateTime }} </el-descriptions-item>
       </el-descriptions>
-    </el-dialog>
+      <muses-descriptions :groups="[auditGroup]" :data="{ ...dataInfo, id: recordId }" />
+      <template #footer><el-button @click="doClose()">关闭</el-button></template>
+    </muses-dialog>
   </div>
 </template>
 
 <script>
-import * as website from '@/api/website'
+import { auditGroup } from '@/views/admin/system/audit'
+import MusesDescriptions from '@/plugins/muses/components/descriptions'
+import website from '@/api/website'
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElDialog, ElDescriptions, ElDescriptionsItem, ElTag } from 'element-plus'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/descriptions/style/css'
-import 'element-plus/es/components/descriptions-item/style/css'
-import 'element-plus/es/components/tag/style/css'
+import { ElButton, ElDescriptions, ElDescriptionsItem, ElTag } from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -83,7 +70,7 @@ export default {
     const device = useDevice()
     return { device }
   },
-  components: { ElDialog, ElDescriptions, ElDescriptionsItem, ElTag },
+  components: { MusesDescriptions, ElButton, ElDescriptions, ElDescriptionsItem, ElTag },
 
   props: {
     dialogVisible: {
@@ -93,6 +80,8 @@ export default {
   },
   data() {
     return {
+      auditGroup,
+      recordId: null,
       dataInfo: {
         id: null,
         name: null,
@@ -120,42 +109,44 @@ export default {
       }
     }
   },
-  computed: {
-
-  },
+  computed: {},
   methods: {
     initData(dataId) {
+      this.recordId = dataId
       this.$nextTick(() => {
         this.queryDetail(dataId)
       })
     },
     queryDetail(dataId) {
-      website.queryFriendLinkDetail({ friendLinkId: dataId }).then(res => {
-        const { data } = res
-        Object.keys(this.dataInfo).forEach(key => {
-          this.dataInfo[key] = data[key] == null || data[key] === '' ? '-' : data[key].toString()
+      website
+        .queryFriendLinkDetail({ friendLinkId: dataId })
+        .then((res) => {
+          const { data } = res
+          Object.keys(this.dataInfo).forEach((key) => {
+            this.dataInfo[key] = data[key] == null || data[key] === '' ? '-' : data[key].toString()
+          })
         })
-      }).catch(() => {
-        Object.keys(this.dataInfo).forEach(key => {
-          this.dataInfo[key] = '-'
+        .catch(() => {
+          Object.keys(this.dataInfo).forEach((key) => {
+            this.dataInfo[key] = '-'
+          })
         })
-      })
     },
     doClose() {
-      Object.keys(this.dataInfo).forEach(key => {
+      Object.keys(this.dataInfo).forEach((key) => {
         this.dataInfo[key] = ''
       })
       this.$emit('showDetailDone')
     },
     handleClose() {
-      MusesMessage.confirm('确认关闭？').then(() => {
-        this.doClose()
-      }).catch(() => {})
+      MusesMessage.confirm('确认关闭？')
+        .then(() => {
+          this.doClose()
+        })
+        .catch(() => {})
     }
   }
 }
 </script>
 
-<style scoped>
-
-</style>
+<style scoped></style>

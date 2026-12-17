@@ -1,0 +1,17 @@
+# 依赖目录
+node_modules/
+
+# 构建产物
+dist/
+
+# IDE 配置
+.idea/
+
+# 环境配置
+.env.*
+
+# 依赖锁定文件
+package-lock.json
+
+# 静态资源
+public/

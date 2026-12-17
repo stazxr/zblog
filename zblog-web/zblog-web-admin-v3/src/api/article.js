@@ -1,30 +1,93 @@
-import { send } from './management'
+import api from '@/utils/request'
 
-export const pageMyArticleList = params => send({ url:'articles/pageMyList', params })
-export const queryMyArticleCountInfo = params => send({ url:'articles/queryMyArticleCountInfo', params })
-export const queryMyArticleDetail = params => send({ url:'articles/queryMyArticleDetail', params })
-export const initArticle = params => send({ url:'articles/initArticle', method:'post', data:params })
-export const saveArticle = params => send({ url:'articles/saveArticle', method:'post', data:params })
-export const publishArticle = params => send({ url:'articles/publishArticle', method:'post', data:params })
-export const autoPublishArticle = params => send({ url:'articles/autoPublishArticle', method:'post', data:params })
-export const deleteArticle = params => send({ url:'articles/deleteArticle', method:'post', data:new URLSearchParams(params) })
-export const deleteArticle2 = params => send({ url:'articles/deleteArticle2', method:'post', data:new URLSearchParams(params) })
-export const deleteArticle3 = params => send({ url:'articles/deleteArticle3', method:'post', data:params })
-export const resetArticle = params => send({ url:'articles/resetArticle', method:'post', data:new URLSearchParams(params) })
-export const autoSaveArticleContent = params => send({ url:'articles/autoSaveArticleContent', method:'post', data:params })
-export const queryAutoSaveArticleContentByPage = params => send({ url:'articles/queryAutoSaveArticleContentByPage', params })
-export const queryAutoSaveArticleContentById = params => send({ url:'articles/queryAutoSaveArticleContentById', params })
-export const queryLastArticleDraft = params => send({ url:'articles/queryLastArticleDraft', params })
-export const pageArticleOperationLogList = params => send({ url:'articles/pageArticleOperationLogList', params })
-export const pageArticleVersionList = params => send({ url:'articles/pageArticleVersionList', params })
-export const queryArticleVersionList = params => send({ url:'articles/queryArticleVersionList', params })
-export const queryWeChatSyncConfig = params => send({ url:'articles/queryWeChatSyncConfig', params })
-export const saveWeChatSyncConfig = params => send({ url:'articles/saveWeChatSyncConfig', method:'post', data:params })
-export const publishWeChat = params => send({ url:'articles/publishWeChat', method:'post', data:params })
-export const uploadFile = params => send({ url:'articles/uploadFile', method:'post', data:params })
-export const pageAuditAndPublishList = params => send({ url:'articles/pageAuditAndPublishList', params })
-export const queryAuditAndPublishCountInfo = params => send({ url:'articles/queryAuditAndPublishCountInfo', params })
-export const reviewArticle = params => send({ url:'articles/reviewArticle', method:'post', data:params })
-export const queryPublicCategoryTree = () => send({url:'categories/queryPublicCategoryTree'})
-export const queryPublicTagList = () => send({url:'tags/queryPublicTagList'})
-export const deleteFile = params => send({url:'file/deleteFile',method:'post',data:new URLSearchParams(params)})
+const articlesApi = '/api/articles'
+const categoriesApi = '/api/categories'
+const tagsApi = '/api/tags'
+const fileApi = '/api/file'
+
+export default {
+  pageMyArticleList: (params) => {
+    return api.httpRequest().get(`${articlesApi}/pageMyList`, params)
+  },
+  queryMyArticleCountInfo: (params) => {
+    return api.httpRequest().get(`${articlesApi}/queryMyArticleCountInfo`, params)
+  },
+  queryMyArticleDetail: (params) => {
+    return api.httpRequest().get(`${articlesApi}/queryMyArticleDetail`, params)
+  },
+  initArticle: (params) => {
+    return api.httpRequest().post(`${articlesApi}/initArticle`, params)
+  },
+  saveArticle: (params) => {
+    return api.httpRequest().post(`${articlesApi}/saveArticle`, params)
+  },
+  publishArticle: (params) => {
+    return api.httpRequest().post(`${articlesApi}/publishArticle`, params)
+  },
+  autoPublishArticle: (params) => {
+    return api.httpRequest().post(`${articlesApi}/autoPublishArticle`, params)
+  },
+  deleteArticle: (params) => {
+    return api.httpRequest().post(`${articlesApi}/deleteArticle`, new URLSearchParams(params))
+  },
+  deleteArticle2: (params) => {
+    return api.httpRequest().post(`${articlesApi}/deleteArticle2`, new URLSearchParams(params))
+  },
+  deleteArticle3: (params) => {
+    return api.httpRequest().post(`${articlesApi}/deleteArticle3`, params)
+  },
+  resetArticle: (params) => {
+    return api.httpRequest().post(`${articlesApi}/resetArticle`, new URLSearchParams(params))
+  },
+  autoSaveArticleContent: (params) => {
+    return api.httpRequest().post(`${articlesApi}/autoSaveArticleContent`, params)
+  },
+  queryAutoSaveArticleContentByPage: (params) => {
+    return api.httpRequest().get(`${articlesApi}/queryAutoSaveArticleContentByPage`, params)
+  },
+  queryAutoSaveArticleContentById: (params) => {
+    return api.httpRequest().get(`${articlesApi}/queryAutoSaveArticleContentById`, params)
+  },
+  queryLastArticleDraft: (params) => {
+    return api.httpRequest().get(`${articlesApi}/queryLastArticleDraft`, params)
+  },
+  pageArticleOperationLogList: (params) => {
+    return api.httpRequest().get(`${articlesApi}/pageArticleOperationLogList`, params)
+  },
+  pageArticleVersionList: (params) => {
+    return api.httpRequest().get(`${articlesApi}/pageArticleVersionList`, params)
+  },
+  queryArticleVersionList: (params) => {
+    return api.httpRequest().get(`${articlesApi}/queryArticleVersionList`, params)
+  },
+  queryWeChatSyncConfig: (params) => {
+    return api.httpRequest().get(`${articlesApi}/queryWeChatSyncConfig`, params)
+  },
+  saveWeChatSyncConfig: (params) => {
+    return api.httpRequest().post(`${articlesApi}/saveWeChatSyncConfig`, params)
+  },
+  publishWeChat: (params) => {
+    return api.httpRequest().post(`${articlesApi}/publishWeChat`, params)
+  },
+  uploadFile: (params) => {
+    return api.httpRequest().post(`${articlesApi}/uploadFile`, params)
+  },
+  pageAuditAndPublishList: (params, options) => {
+    return api.httpRequest().get(`${articlesApi}/pageAuditAndPublishList`, params, options)
+  },
+  queryAuditAndPublishCountInfo: (params) => {
+    return api.httpRequest().get(`${articlesApi}/queryAuditAndPublishCountInfo`, params)
+  },
+  reviewArticle: (params, options) => {
+    return api.httpRequest().post(`${articlesApi}/reviewArticle`, params, options)
+  },
+  queryPublicCategoryTree: () => {
+    return api.httpRequest().get(`${categoriesApi}/queryPublicCategoryTree`)
+  },
+  queryPublicTagList: () => {
+    return api.httpRequest().get(`${tagsApi}/queryPublicTagList`)
+  },
+  deleteFile: (params) => {
+    return api.httpRequest().post(`${fileApi}/deleteFile`, new URLSearchParams(params))
+  }
+}

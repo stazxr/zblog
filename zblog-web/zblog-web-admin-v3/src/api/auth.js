@@ -1,4 +1,13 @@
-import { request } from '@/utils/request'
+import api from '@/utils/request'
 
-export const getSession = () => request({ url: 'auth/loginId' })
-export const logoutSession = () => request({ method: 'post', url: 'logout' })
+const authApi = '/api/auth'
+const rootApi = '/api'
+
+export default {
+  getSession: () => {
+    return api.httpRequest().get(`${authApi}/loginId`, undefined, { silent: true, dataOnly: true })
+  },
+  logoutSession: () => {
+    return api.httpRequest().post(`${rootApi}/logout`, undefined, { silent: true, dataOnly: true })
+  }
+}

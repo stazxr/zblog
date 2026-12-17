@@ -1,0 +1,13 @@
+.md-editor-preview video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1em auto;
+  border-radius: 6px;
+  background: #15191f;
+}
+
+.md-editor-preview u {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

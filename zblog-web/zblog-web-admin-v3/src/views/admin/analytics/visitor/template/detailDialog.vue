@@ -1,16 +1,6 @@
 <template>
   <div>
-    <el-dialog
-      title="访客详情"
-      :model-value="dialogVisible"
-      :fullscreen="device === 'mobile'"
-      :destroy-on-close="true"
-      :close-on-click-modal="true"
-      :close-on-press-escape="true"
-      :before-close="handleClose"
-      append-to-body
-      width="620px"
-    >
+    <muses-dialog v-if="dialogVisible" title="访客详情" :width="760" @close="doClose()">
       <div class="visitor-detail">
         <!-- 访客头部 -->
         <div class="visitor-header">
@@ -22,10 +12,8 @@
         </div>
         <!-- 基础信息 -->
         <div class="detail-section">
-          <div class="section-title">
-            <UserIcon style="width:16px;vertical-align:middle" />基础信息
-          </div>
-          <el-descriptions :column="2" border>
+          <div class="section-title"><user-icon style="width: 16px; vertical-align: middle" />基础信息</div>
+          <el-descriptions :column="device === 'mobile' ? 1 : 2" border>
             <el-descriptions-item label="用户ID">{{ dataInfo.userId }}</el-descriptions-item>
             <el-descriptions-item label="用户名">{{ dataInfo.username }}</el-descriptions-item>
             <el-descriptions-item label="首次访问">{{ dataInfo.firstVisitTime }}</el-descriptions-item>
@@ -34,25 +22,21 @@
         </div>
         <!-- 网络信息 -->
         <div class="detail-section">
-          <div class="section-title">
-            <LocationIcon style="width:16px;vertical-align:middle" />网络信息
-          </div>
-          <el-descriptions :column="2" border>
+          <div class="section-title"><location-icon style="width: 16px; vertical-align: middle" />网络信息</div>
+          <el-descriptions :column="device === 'mobile' ? 1 : 2" border>
             <el-descriptions-item label="访问IP">{{ dataInfo.ip }}</el-descriptions-item>
             <el-descriptions-item label="运营商">{{ dataInfo.isp }}</el-descriptions-item>
             <el-descriptions-item label="国家">{{ dataInfo.country }}</el-descriptions-item>
             <el-descriptions-item label="省份">{{ dataInfo.province }}</el-descriptions-item>
             <el-descriptions-item label="城市">{{ dataInfo.city }}</el-descriptions-item>
             <el-descriptions-item label="区域">{{ dataInfo.district }}</el-descriptions-item>
-            <el-descriptions-item label="IP归属" :span="2">{{ dataInfo.ipRegion }}</el-descriptions-item>
+            <el-descriptions-item label="IP归属">{{ dataInfo.ipRegion }}</el-descriptions-item>
           </el-descriptions>
         </div>
         <!-- 设备信息 -->
         <div class="detail-section">
-          <div class="section-title">
-            <MonitorIcon style="width:16px;vertical-align:middle" />设备信息
-          </div>
-          <el-descriptions :column="2" border>
+          <div class="section-title"><monitor-icon style="width: 16px; vertical-align: middle" />设备信息</div>
+          <el-descriptions :column="device === 'mobile' ? 1 : 2" border>
             <el-descriptions-item label="浏览器">{{ dataInfo.browser }}</el-descriptions-item>
             <el-descriptions-item label="版本">{{ dataInfo.browserVersion }}</el-descriptions-item>
             <el-descriptions-item label="操作系统">{{ dataInfo.os }}</el-descriptions-item>
@@ -61,39 +45,50 @@
         </div>
         <!-- 时间信息 -->
         <div class="detail-section">
-          <div class="section-title">
-            <TimeIcon style="width:16px;vertical-align:middle" />时间信息
-          </div>
-          <el-descriptions :column="2" border>
+          <div class="section-title"><time-icon style="width: 16px; vertical-align: middle" />时间信息</div>
+          <el-descriptions :column="device === 'mobile' ? 1 : 2" border>
             <el-descriptions-item label="创建时间">{{ dataInfo.createTime }}</el-descriptions-item>
             <el-descriptions-item label="更新时间">{{ dataInfo.updateTime }}</el-descriptions-item>
           </el-descriptions>
         </div>
         <!-- UA -->
         <div class="detail-section">
-          <div class="section-title">
-            <DocumentIcon style="width:16px;vertical-align:middle" />User-Agent
-          </div>
+          <div class="section-title"><document-icon style="width: 16px; vertical-align: middle" />User-Agent</div>
           <div class="user-agent">{{ dataInfo.userAgent }}</div>
         </div>
       </div>
-    </el-dialog>
+      <template #footer><el-button @click="doClose()">关闭</el-button></template>
+    </muses-dialog>
   </div>
 </template>
 
 <script>
-import * as api from '@/api/analytics'
-import { ElDialog, ElAvatar, ElDescriptions, ElDescriptionsItem } from 'element-plus'
-import { User as UserIcon, Location as LocationIcon, Monitor as MonitorIcon, Clock as TimeIcon, Document as DocumentIcon } from '@element-plus/icons-vue'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/avatar/style/css'
-import 'element-plus/es/components/descriptions/style/css'
-import 'element-plus/es/components/descriptions-item/style/css'
+import api from '@/api/analytics'
+import { ElButton, ElAvatar, ElDescriptions, ElDescriptionsItem } from 'element-plus'
+import {
+  User as UserIcon,
+  Location as LocationIcon,
+  Monitor as MonitorIcon,
+  Clock as TimeIcon,
+  Document as DocumentIcon
+} from '@element-plus/icons-vue'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
-  setup() { return { device:useDevice() } },
-  components: { ElDialog, ElAvatar, ElDescriptions, ElDescriptionsItem, UserIcon, LocationIcon, MonitorIcon, TimeIcon, DocumentIcon },
+  setup() {
+    return { device: useDevice() }
+  },
+  components: {
+    ElButton,
+    ElAvatar,
+    ElDescriptions,
+    ElDescriptionsItem,
+    UserIcon,
+    LocationIcon,
+    MonitorIcon,
+    TimeIcon,
+    DocumentIcon
+  },
 
   props: {
     dialogVisible: {
@@ -128,9 +123,7 @@ export default {
       }
     }
   },
-  computed: {
-
-  },
+  computed: {},
   methods: {
     initData(dataId) {
       this.$nextTick(() => {
@@ -138,29 +131,31 @@ export default {
       })
     },
     queryDetail(dataId) {
-      api.queryVisitorDetail({
-        visitorId: dataId
-      }).then(res => {
-        const { data } = res
-        Object.keys(this.dataInfo).forEach(key => {
-          this.dataInfo[key] = data[key] == null || data[key] === '' ? '-' : data[key].toString()
+      api
+        .queryVisitorDetail({
+          visitorId: dataId
         })
-      }).catch(() => {
-        this.doClose()
-      })
+        .then((res) => {
+          const { data } = res
+          Object.keys(this.dataInfo).forEach((key) => {
+            this.dataInfo[key] = data[key] == null || data[key] === '' ? '-' : data[key].toString()
+          })
+        })
+        .catch(() => {
+          this.doClose()
+        })
     },
     handleClose() {
       this.doClose()
     },
     doClose() {
-      Object.keys(this.dataInfo).forEach(key => {
+      Object.keys(this.dataInfo).forEach((key) => {
         this.dataInfo[key] = ''
       })
       this.$emit('showDetailDone')
     }
   }
 }
-
 </script>
 
 <style scoped>
@@ -203,7 +198,7 @@ export default {
 }
 .section-title i {
   margin-right: 6px;
-  color: #409EFF;
+  color: #409eff;
 }
 /* UA */
 .user-agent {

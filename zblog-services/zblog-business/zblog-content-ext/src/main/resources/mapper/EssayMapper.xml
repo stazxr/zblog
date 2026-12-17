@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.content.ext.mapper.EssayMapper">
+    <resultMap id="detail" type="com.github.stazxr.zblog.content.ext.domain.vo.EssayVo">
+        <id column="ID" property="id"/>
+        <result column="CONTENT" property="content"/>
+        <result column="MOOD" property="mood"/>
+        <result column="LOCATION" property="location"/>
+        <result column="PINNED" property="pinned"/>
+        <result column="COMMENTABLE" property="commentable"/>
+        <result column="LIKE_COUNT" property="likeCount"/>
+        <result column="COMMENT_COUNT" property="commentCount"/>
+        <result column="VISIBILITY" property="visibility"/>
+        <result column="CREATED" property="created"/>
+        <result column="UPDATED" property="updated"/>
+        <collection property="images" ofType="com.github.stazxr.zblog.content.ext.domain.vo.EssayImageVo" notNullColumn="ITEM_ID">
+            <id column="ITEM_ID" property="id"/>
+            <result column="ITEM_NAME" property="name"/>
+            <result column="ITEM_URL" property="url"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectEssayList" resultMap="detail">
+        SELECT a.ID, a.CONTENT, a.MOOD, a.LOCATION, a.PINNED, a.COMMENTABLE, a.LIKE_COUNT, a.COMMENT_COUNT,
+               CASE a.VISIBILITY WHEN 1 THEN '公开' WHEN 2 THEN '私密' ELSE '草稿' END AS VISIBILITY,
+               UNIX_TIMESTAMP(a.CREATE_TIME) * 1000 AS CREATED, a.MODIFIED AS UPDATED,
+               b.ID AS ITEM_ID, b.NAME AS ITEM_NAME, CONCAT('/api/journal/image?id=', b.IMAGE_ID) AS ITEM_URL
+        FROM essay a
+        LEFT JOIN essay_image b ON b.ESSAY_ID = a.ID
+        <choose>
+            <when test="owner != null">WHERE a.CREATE_USER = #{owner}</when>
+            <otherwise>WHERE a.VISIBILITY = 1</otherwise>
+        </choose>
+        ORDER BY a.PINNED DESC, a.MODIFIED DESC, a.ID DESC, b.SORT, b.ID DESC
+    </select>
+
+    <insert id="insertEssay">
+        INSERT INTO essay (ID, CONTENT, MOOD, LOCATION, PINNED, COMMENTABLE, VISIBILITY, MODIFIED, CREATE_USER, CREATE_TIME)
+        VALUES (#{id}, #{content}, #{mood}, #{location}, #{pinned}, #{commentable}, #{visibility}, #{modified}, #{createUser}, #{createTime})
+    </insert>
+
+    <update id="updateEssay">
+        UPDATE essay SET CONTENT = #{item.content}, MOOD = #{item.mood}, LOCATION = #{item.location}, PINNED = #{item.pinned}, COMMENTABLE = #{item.commentable},
+            VISIBILITY = #{item.visibility}, MODIFIED = GREATEST(MODIFIED + 1, #{item.modified}),
+            VERSION = VERSION + 1, UPDATE_USER = #{owner}, UPDATE_TIME = DATE_FORMAT(NOW(), '%Y-%m-%d %H:%i:%s')
+        WHERE ID = #{item.id} AND CREATE_USER = #{owner} AND MODIFIED = #{updated}
+    </update>
+
+    <delete id="deleteEssay">
+        DELETE FROM essay WHERE ID = #{id} AND CREATE_USER = #{owner}
+    </delete>
+</mapper>

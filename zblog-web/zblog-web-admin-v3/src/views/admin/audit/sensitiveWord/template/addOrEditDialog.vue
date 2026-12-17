@@ -1,16 +1,23 @@
 <template>
   <div>
-    <el-dialog
+    <muses-dialog
+      v-if="dialogVisible"
       :title="dialogTitle"
-      :model-value="dialogVisible"
-      :fullscreen="isMobile"
-      :close-on-click-modal="false"
-      :close-on-press-escape="true"
-      :before-close="handleClose"
-      append-to-body
-      width="520px"
+      :width="520"
+      editing
+      :busy="submitLoading"
+      :error="saveError"
+      @close="handleClose"
     >
-      <el-form ref="addOrEditForm" :inline="!isMobile" :model="formData" :rules="formRules" label-width="80px">
+      <el-form
+        class="business-form"
+        scroll-to-error
+        ref="addOrEditForm"
+        :inline="!isMobile"
+        :model="formData"
+        :rules="formRules"
+        label-width="80px"
+      >
         <el-form-item label="敏感词" prop="word">
           <el-input v-model="formData.word" :style="isMobile ? '' : 'width: 380px;'" maxlength="100" show-word-limit />
         </el-form-item>
@@ -20,33 +27,34 @@
           </el-select>
         </el-form-item>
         <el-form-item label="备注">
-          <el-input v-model="formData.remark" :style="isMobile ? '' : 'width: 380px;'" type="textarea" maxlength="100" show-word-limit />
+          <el-input
+            v-model="formData.remark"
+            :style="isMobile ? '' : 'width: 380px;'"
+            type="textarea"
+            maxlength="100"
+            show-word-limit
+          />
         </el-form-item>
       </el-form>
-      <template #footer><div class="dialog-footer">
-        <el-button link @click="cancel">取 消</el-button>
-        <el-button :loading="submitLoading" type="primary" @click="submit">确 认</el-button>
-      </div></template>
-    </el-dialog>
+      <template #footer>
+        <el-button :disabled="submitLoading" @click="cancel">取消</el-button>
+        <el-button :loading="submitLoading" type="primary" @click="submit">确认</el-button>
+      </template>
+    </muses-dialog>
   </div>
 </template>
 
 <script>
-import * as api from '@/api/audit'
+import api from '@/api/audit'
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton } from 'element-plus'
-import 'element-plus/es/components/dialog/style/css'
-import 'element-plus/es/components/form/style/css'
-import 'element-plus/es/components/form-item/style/css'
-import 'element-plus/es/components/input/style/css'
-import 'element-plus/es/components/select/style/css'
-import 'element-plus/es/components/option/style/css'
-import 'element-plus/es/components/button/style/css'
+import { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton } from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
-  setup() { return { device:useDevice() } },
-  components: { ElDialog, ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton },
+  setup() {
+    return { device: useDevice() }
+  },
+  components: { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton },
 
   props: {
     dialogVisible: {
@@ -60,6 +68,7 @@ export default {
   },
   data() {
     return {
+      saveError: '',
       submitLoading: false,
       statusEnabled: [
         { name: '启用', value: 1 },
@@ -72,12 +81,8 @@ export default {
         status: 1
       },
       formRules: {
-        word: [
-          { required: true, message: '请输入敏感词', trigger: 'blur' }
-        ],
-        status: [
-          { required: true, message: '请选择敏感词状态', trigger: 'change' }
-        ]
+        word: [{ required: true, message: '请输入敏感词', trigger: 'blur' }],
+        status: [{ required: true, message: '请选择敏感词状态', trigger: 'change' }]
       }
     }
   },
@@ -88,6 +93,7 @@ export default {
   },
   methods: {
     initData(data) {
+      this.saveError = ''
       if (data != null) {
         this.$nextTick(() => {
           this.getSensitiveWordDetail(data)
@@ -95,30 +101,43 @@ export default {
       }
     },
     getSensitiveWordDetail(data) {
-      Object.keys(this.formData).forEach(key => {
+      Object.keys(this.formData).forEach((key) => {
         this.formData[key] = data[key]
       })
     },
     submit() {
+      this.saveError = ''
       this.$refs.addOrEditForm.validate((valid) => {
         if (valid) {
           this.submitLoading = true
           if (this.formData.id === null) {
             // add
-            api.addSensitiveWord(this.formData).then(res => {
-              MusesMessage.success(res.message)
-              this.doClose(true)
-            }).catch(() => {}).finally(() => {
-              this.submitLoading = false
-            })
+            api
+              .addSensitiveWord(this.formData, { silent: true })
+              .then((res) => {
+                MusesMessage.success(res.message)
+                this.doClose(true)
+              })
+              .catch((error) => {
+                this.saveError = error.message || '提交失败，请稍后重试'
+              })
+              .finally(() => {
+                this.submitLoading = false
+              })
           } else {
             // edit
-            api.editSensitiveWord(this.formData).then(res => {
-              MusesMessage.success(res.message)
-              this.doClose(true)
-            }).catch(() => {}).finally(() => {
-              this.submitLoading = false
-            })
+            api
+              .editSensitiveWord(this.formData, { silent: true })
+              .then((res) => {
+                MusesMessage.success(res.message)
+                this.doClose(true)
+              })
+              .catch((error) => {
+                this.saveError = error.message || '提交失败，请稍后重试'
+              })
+              .finally(() => {
+                this.submitLoading = false
+              })
           }
         }
       })
@@ -128,9 +147,11 @@ export default {
     },
     handleClose() {
       if (!this.submitLoading) {
-        MusesMessage.confirm('是否确认关闭弹窗？').then(() => {
-          this.doClose()
-        }).catch(() => {})
+        MusesMessage.confirm('是否确认关闭弹窗？')
+          .then(() => {
+            this.doClose()
+          })
+          .catch(() => {})
       }
     },
     doClose(result = false) {
@@ -148,6 +169,4 @@ export default {
 }
 </script>
 
-<style scoped>
-
-</style>
+<style scoped></style>

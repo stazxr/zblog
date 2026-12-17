@@ -77,6 +77,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> implements ArticleService {
+    private final com.github.stazxr.zblog.base.operations.PolicyService policies;
     private static final Logger log = LoggerFactory.getLogger(ArticleServiceImpl.class);
 
     private final TagMapper tagMapper;
@@ -371,15 +372,15 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
         // 填充文章信息
         fillArticle(article, articleDto);
-        if (ArticlePerm.SELF.getValue().equals(article.getArticlePerm())) {
-            // 私密文章直接发布
+        if (ArticlePerm.SELF.getValue().equals(article.getArticlePerm()) || !policies.system().path("articleReview").asBoolean(true)) {
+            // 私密文章或无需人工审核时直接发布
             article.setArticleStatus(ArticleStatus.PUBLISHED.getValue());
             // 记录文章发布版本信息
             article.setVersion(article.getVersion() + 1); // 每次发布文章版本号 + 1
             publishArticleVersion(article);
 
             // 记录文章操作日志
-            recordArticleLog(article, oldArticle, ArticleOperationType.PUBLISH, "私密文章自动发布");
+            recordArticleLog(article, oldArticle, ArticleOperationType.PUBLISH, "免人工审核直接发布");
 
             // 取消文章的自动发布任务
             articleAutoPublishTimingMapper.invalidHistoryRecord(articleId, "文章已主动发布");

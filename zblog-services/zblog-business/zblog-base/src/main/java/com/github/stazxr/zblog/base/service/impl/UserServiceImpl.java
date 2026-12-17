@@ -65,6 +65,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
+    private final com.github.stazxr.zblog.base.operations.PolicyService policies;
     private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
 
     private final UserMapper userMapper;
@@ -155,8 +156,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
             loginLog.setIsSuccess(false);
             loginLog.setRemark("用户登录失败，使用了错误的密码");
             SecurityExtProperties.UserLockConfig lockConfig = securityExtProperties.getLockConfig();
-            LocalDateTime lockedExpireTime = LocalDateTime.now().plus(lockConfig.getLockDuration());
-            int maxFailCount = lockConfig.getMaxFailCount();
+            com.fasterxml.jackson.databind.JsonNode rules = policies.system();
+            LocalDateTime lockedExpireTime = LocalDateTime.now().plus(rules.has("lockMinutes")
+                ? java.time.Duration.ofMinutes(rules.get("lockMinutes").asInt()) : lockConfig.getLockDuration());
+            int maxFailCount = rules.path("maxFailCount").asInt(lockConfig.getMaxFailCount());
             if (UserStatus.LOCKED.getStatus().equals(user.getUserStatus()) && user.isAccountNonLocked()) {
                 // 用户状态为已锁定，但是校验逻辑为非锁定状态
                 boolean locked = maxFailCount == 1;
