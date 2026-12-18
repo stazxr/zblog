@@ -20,7 +20,9 @@ import java.io.IOException;
 import java.net.URLConnection;
 import java.util.Arrays;
 
-/** 图片访问控制以当前可见的业务关联为准。 */
+/**
+ * 图片访问控制以当前可见的业务关联为准。
+ */
 @Service
 @RequiredArgsConstructor
 public class ContentImageServiceImpl implements ContentImageService {
@@ -31,7 +33,7 @@ public class ContentImageServiceImpl implements ContentImageService {
     @Override
     public Long lockOwnedImage(ContentImageDto image) {
         ThrowUtils.throwIf(image == null || image.getUrl() == null || !image.getUrl().startsWith(PREFIX)
-                || image.getName() == null || image.getName().trim().isEmpty() || image.getName().length() > 255,
+                        || image.getName() == null || image.getName().trim().isEmpty() || image.getName().length() > 255,
                 ContentImageErrorCode.EIMGSA001);
         String key = image.getUrl().substring(PREFIX.length());
         ThrowUtils.throwIf(!key.matches("[1-9][0-9]{0,18}") || key.length() == 19

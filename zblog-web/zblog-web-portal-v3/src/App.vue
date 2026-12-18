@@ -1,4 +1,5 @@
 <script setup>
+import XiaoyuAssistant from '@/components/XiaoyuAssistant.vue'
 import { onMounted, onBeforeUnmount } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { useCommentStore } from '@/stores/comment'
@@ -86,5 +87,6 @@ onBeforeUnmount(() => {
 <template>
   <v-app>
     <RouterView />
+    <xiaoyu-assistant :key="userStore.user.id || 'guest'" :account="String(userStore.user.id || 'guest')" />
   </v-app>
 </template>

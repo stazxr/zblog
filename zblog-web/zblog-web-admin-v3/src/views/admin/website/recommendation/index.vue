@@ -17,7 +17,7 @@
           <el-button v-if="writable" :disabled="busy || position.mode === 'auto'" @click="edit(-1)">添加推荐</el-button>
           <el-button
             @click="
-              now = Date.now()
+              now = Date.now();
               preview = true
             "
             >首页预览</el-button

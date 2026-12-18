@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.ai.mapper.KnowledgeMapper">
+    <sql id="published">
+        FROM article a
+        JOIN article_version av ON av.ARTICLE_ID = a.ID AND av.VERSION = a.VERSION
+        WHERE a.DELETE_FLAG = 0 AND a.ARTICLE_STATUS = 5 AND av.ARTICLE_PERM = 1
+    </sql>
+
+    <select id="article" resultType="com.github.stazxr.zblog.ai.domain.vo.SourceVo">
+        SELECT CAST(a.ID AS CHAR) AS id, av.TITLE, av.SUMMARY, av.CONTENT_MD AS content, CAST(av.VERSION AS CHAR) AS revision, 'article' AS kind
+        <include refid="published"/>
+        AND a.ID = CAST(#{id} AS UNSIGNED)
+    </select>
+
+    <select id="search" resultType="com.github.stazxr.zblog.ai.domain.vo.SourceVo">
+        SELECT id, title, summary, content, kind FROM (
+            SELECT CAST(a.ID AS CHAR) AS id, av.TITLE AS title, av.SUMMARY AS summary,
+                   '' AS content, 'article' AS kind,
+                   <foreach collection="terms" item="term" separator=" + ">
+                       CASE WHEN LOCATE(#{term}, av.TITLE) > 0 THEN 4
+                            WHEN LOCATE(#{term}, av.SUMMARY) > 0 THEN 3
+                            WHEN LOCATE(#{term}, av.CONTENT_MD) > 0 THEN 1 ELSE 0 END
+                   </foreach> AS score
+            <include refid="published"/>
+            <if test="policy.columns">
+            UNION ALL
+            SELECT CAST(c.ID AS CHAR), c.NAME, c.DESCRIPTION, '', 'column', 2
+            FROM `column` c
+            WHERE c.ENABLED = 1 AND
+            <foreach collection="terms" item="term" open="(" close=")" separator=" OR ">
+                LOCATE(#{term}, c.NAME) > 0 OR LOCATE(#{term}, c.DESCRIPTION) > 0
+            </foreach>
+            AND EXISTS (SELECT 1 <include refid="published"/>
+                AND EXISTS (SELECT 1 FROM article_column_relation r WHERE r.COLUMN_ID = c.ID AND r.ARTICLE_ID = a.ID))
+            </if>
+            <if test="policy.essays">
+            UNION ALL
+            SELECT CAST(e.ID AS CHAR), CONCAT('随笔 · ', LEFT(e.CONTENT, 24)), LEFT(e.CONTENT, 300),
+                   e.CONTENT, 'essay', 2
+            FROM essay e WHERE e.VISIBILITY = 1 AND
+            <foreach collection="terms" item="term" open="(" close=")" separator=" OR ">
+                LOCATE(#{term}, e.CONTENT) > 0
+            </foreach>
+            </if>
+        ) matches_found WHERE score > 0
+        ORDER BY score DESC, id DESC LIMIT 12
+    </select>
+</mapper>

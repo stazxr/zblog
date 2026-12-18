@@ -36,6 +36,6 @@ public class ContentImageController {
     @Router(name = "查看随笔相册图片", code = "JRNLQ001", level = RouterLevel.PUBLIC)
     @IgnoreResult
     public void journalImage(@RequestParam("id") Long id, HttpServletResponse response) throws IOException {
-        service.image(id,response);
+        service.image(id, response);
     }
 }

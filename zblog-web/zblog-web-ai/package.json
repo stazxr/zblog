@@ -1,0 +1,12 @@
+{
+  "name": "zblog-web-ai",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite --open",
+    "build": "node build.cjs"
+  },
+  "devDependencies": {
+    "vite": "6.4.6"
+  }
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.ai.mapper.AiConfigMapper">
+    <select id="find" resultType="com.github.stazxr.zblog.ai.mapper.AiConfigMapper$Setting">
+        SELECT JSON_UNQUOTE(JSON_EXTRACT(body, '$.secret')) AS secret, revision
+        FROM zb_setting WHERE setting_key = 'xiaoyu'
+    </select>
+    <insert id="init">
+        INSERT INTO zb_setting(setting_key, body, revision, editor)
+        VALUES ('xiaoyu', '{}', 0, #{editor}) ON DUPLICATE KEY UPDATE setting_key = setting_key
+    </insert>
+    <update id="update">
+        UPDATE zb_setting
+        SET body = JSON_OBJECT('secret', #{secret}), revision = revision + 1, editor = #{editor}
+        WHERE setting_key = 'xiaoyu' AND revision = #{version}
+    </update>
+</mapper>

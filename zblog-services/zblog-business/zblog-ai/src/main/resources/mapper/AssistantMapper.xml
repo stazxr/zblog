@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.ai.mapper.AssistantMapper">
+    <select id="selectPublicArticles" resultType="com.github.stazxr.zblog.ai.domain.vo.SourceVo">
+        SELECT CAST(a.ID AS CHAR) AS id, av.TITLE, LEFT(av.SUMMARY, 300) AS summary
+        FROM article a
+        INNER JOIN article_version av ON av.ARTICLE_ID = a.ID AND av.VERSION = a.VERSION
+        WHERE a.DELETE_FLAG = 0 AND a.ARTICLE_STATUS = 5 AND av.ARTICLE_PERM = 1
+        <if test="keyword != ''">
+            AND (LOCATE(#{keyword}, av.TITLE) > 0 OR LOCATE(#{keyword}, av.SUMMARY) > 0)
+        </if>
+        ORDER BY
+        <if test="keyword != ''">
+            (LOCATE(#{keyword}, av.TITLE) > 0) DESC,
+        </if>
+        <if test="hot">
+            a.VIEW_COUNT DESC,
+        </if>
+        av.PUBLISH_TIME DESC, a.ID DESC
+        LIMIT 5
+    </select>
+</mapper>

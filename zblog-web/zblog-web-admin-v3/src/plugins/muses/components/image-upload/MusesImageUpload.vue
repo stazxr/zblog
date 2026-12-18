@@ -7,7 +7,7 @@
       v-if="modelValue"
       :disabled="busy"
       @click="
-        emit('update:modelValue', null)
+        emit('update:modelValue', null);
         emit('on-remove')
       "
       >移除</el-button

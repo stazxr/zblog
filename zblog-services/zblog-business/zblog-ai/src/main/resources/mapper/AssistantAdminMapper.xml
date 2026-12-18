@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.ai.mapper.AssistantAdminMapper">
+    <select id="read" resultType="com.github.stazxr.zblog.ai.mapper.AssistantAdminMapper$Row">
+        SELECT body, revision FROM zb_setting WHERE setting_key = #{key}
+    </select>
+    <insert id="init">
+        INSERT INTO zb_setting(setting_key, body, revision, editor)
+        VALUES (#{key}, '{}', 0, #{editor}) ON DUPLICATE KEY UPDATE setting_key = setting_key
+    </insert>
+    <update id="write">
+        UPDATE zb_setting SET body = #{body}, revision = revision + 1, editor = #{editor}
+        WHERE setting_key = #{key} AND revision = #{version}
+    </update>
+    <select id="overview" resultType="com.github.stazxr.zblog.ai.domain.vo.AssistantAdminVo$Overview">
+        SELECT x.sessions, x.users, IFNULL(d.REQUESTS,0) AS requests, IFNULL(d.SUCCESSES,0) AS successes,
+               IFNULL(d.INPUT_TOKENS + d.OUTPUT_TOKENS,0) AS tokens, IFNULL(d.METERED,0) AS metered
+        FROM (SELECT COUNT(DISTINCT SESSION_ID) AS sessions, COUNT(DISTINCT USER_ID) AS users FROM ai_turn) x
+        LEFT JOIN ai_usage_daily d ON d.STAT_DAY = CURRENT_DATE
+    </select>
+    <select id="sessions" resultType="com.github.stazxr.zblog.ai.domain.vo.AssistantAdminVo$Session">
+        SELECT SESSION_ID AS sessionId, COUNT(*) AS turns, SUM(KNOWLEDGE) AS knowledgeTurns,
+               DATE_FORMAT(MAX(CREATE_TIME),'%Y-%m-%d %H:%i:%s') AS updated
+        FROM ai_turn GROUP BY SESSION_ID ORDER BY MAX(ID) DESC LIMIT 21 OFFSET #{offset}
+    </select>
+    <delete id="delete">DELETE FROM ai_turn WHERE SESSION_ID = #{sid}</delete>
+    <select id="today" resultType="string">SELECT DATE_FORMAT(CURRENT_DATE,'%Y-%m-%d')</select>
+    <insert id="initDay">
+        INSERT INTO ai_usage_daily (STAT_DAY, REQUESTS, SUCCESSES, GUESTS, METERED, INPUT_TOKENS, OUTPUT_TOKENS)
+        VALUES (#{day},0,0,0,0,0,0) ON DUPLICATE KEY UPDATE STAT_DAY = STAT_DAY
+    </insert>
+    <update id="reserve">
+        UPDATE ai_usage_daily SET REQUESTS = REQUESTS + 1, GUESTS = GUESTS + #{guest}
+        WHERE STAT_DAY = #{day}
+        <if test="policy.dailyRequests > 0">AND REQUESTS &lt; #{policy.dailyRequests}</if>
+        <if test="guest == 1 and policy.guestRequests > 0">AND GUESTS &lt; #{policy.guestRequests}</if>
+        <if test="policy.dailyTokens > 0">AND INPUT_TOKENS + OUTPUT_TOKENS &lt; #{policy.dailyTokens}</if>
+    </update>
+</mapper>

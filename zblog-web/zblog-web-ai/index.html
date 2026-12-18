@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小隅的午后 · 一隅藏记</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#473323;background:#f5efde;background-image:radial-gradient(#d6c8a980 1px,transparent 1px);background-size:16px 16px;font:15px system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:950px;margin:auto;padding:5vh 20px}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:22px}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:2px;margin:4px 0}
+small,footer{font-size:13px;color:#745d46}
+button{font:inherit;color:inherit;cursor:pointer;background:#fff9e9;border:2px solid #503a2d;border-radius:8px;padding:9px 15px;box-shadow:0 3px #503a2d}
+button:hover{background:#ffdf98}
+button:active,button[aria-pressed=true]{background:#245e55;color:white;transform:translateY(2px);box-shadow:0 1px #503a2d}
+section{overflow:hidden;border:3px solid #503a2d;border-radius:18px;box-shadow:0 6px #503a2d;background:#fffaed}
+#scene{height:clamp(330px,49vh,490px);position:relative;overflow:hidden;border-bottom:3px solid #503a2d}
+canvas{image-rendering:pixelated}
+#land{width:100%;height:100%}
+#cat{position:absolute;left:50%;top:64%;transform:translate(-50%,-50%);width:min(192px,46vw);touch-action:none;cursor:grab}
+#cat:active{cursor:grabbing}
+#say{position:absolute;top:9%;left:50%;transform:translateX(-50%);background:#fffbee;border:2px solid #503a2d;box-shadow:3px 3px #503a2d;border-radius:12px;padding:12px 18px;width:max-content;max-width:90%;pointer-events:none}
+#say:after{content:'';position:absolute;bottom:-8px;left:48%;width:12px;height:12px;background:#fffbee;border:solid #503a2d;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.controls{padding:22px 26px 27px}
+#actions{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:16px}
+footer{margin-top:24px;flex-wrap:wrap}
+#state{color:#256057;font-weight:bold}
+@media(max-width:650px){main{padding:22px 12px}#actions{grid-template-columns:repeat(3,1fr)}.controls{padding:16px 12px 21px}button{padding:9px 6px;font-size:14px}.line small{font-size:12px}}
+#actions button:last-child{grid-column:1/-1}
+</style>
+<main>
+<header><div><small>一隅藏记　/　像素小屋</small><h1>小隅的午后</h1></div><button id="theme">切换夜景</button></header>
+<section>
+<div id="scene"><canvas id="land"></canvas><canvas id="cat" width="96" height="96" tabindex="0" role="button" aria-label="摸摸小隅"></canvas><div id="say" aria-live="polite"></div></div>
+<div class="controls"><div class="line"><span id="state"></span><small>点击摸头 · 按住拖动 · 连点逗她</small></div><div id="actions"></div></div>
+</section>
+<footer>小隅　♀　·　书架管理员 <button id="download">下载全部动作帧 ↓</button></footer>
+</main>
+<script src="poses.js"></script>
+<script src="sprite.js"></script>
+<script src="play.js"></script>
+</html>

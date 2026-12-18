@@ -20,7 +20,9 @@ public enum ColumnErrorCode implements ErrorCode {
     /** 选文标题未填写 */
     ECOLUA004("COLUMN_ARTICLE_TITLE_REQUIRED"),
     /** 重复选文 */
-    ECOLUA005("COLUMN_ARTICLE_DUPLICATE");
+    ECOLUA005("COLUMN_ARTICLE_DUPLICATE"),
+    /** 选文标题重复 */
+    ECOLUA006("COLUMN_ARTICLE_TITLE_DUPLICATE");
 
     private final String i18nKey;
 

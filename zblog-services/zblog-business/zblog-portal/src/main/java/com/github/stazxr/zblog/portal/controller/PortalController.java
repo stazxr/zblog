@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.portal.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.github.stazxr.zblog.content.ext.domain.vo.*;
 import com.github.stazxr.zblog.foundation.ratelimit.annotation.RateLimit;
 import com.github.stazxr.zblog.foundation.ratelimit.core.RateLimitFallback;
 import com.github.stazxr.zblog.foundation.router.ApiVersion;
@@ -8,10 +9,6 @@ import com.github.stazxr.zblog.foundation.router.Router;
 import com.github.stazxr.zblog.foundation.router.RouterLevel;
 import com.github.stazxr.zblog.foundation.validation.group.Group1;
 import com.github.stazxr.zblog.foundation.validation.group.Group2;
-import com.github.stazxr.zblog.content.ext.domain.vo.BarrageMessageVo;
-import com.github.stazxr.zblog.content.ext.domain.vo.CommentEmojiVo;
-import com.github.stazxr.zblog.content.ext.domain.vo.FriendLinkVo;
-import com.github.stazxr.zblog.content.ext.domain.vo.ThemePageVo;
 import com.github.stazxr.zblog.core.base.BaseConst;
 import com.github.stazxr.zblog.log.annotation.Log;
 import com.github.stazxr.zblog.portal.domain.bo.SaveCommentResBo;
@@ -402,7 +399,6 @@ public class PortalController {
 //        return portalService.viewArticle(request, articleId) ? Result.success() : Result.failure();
 //    }
 
-
 //    /**
 //     * 前台登录
 //     *
@@ -416,5 +412,13 @@ public class PortalController {
 //    @Router(name = "前台登录", code = "webLogin", level = RouterLevel.OPEN)
 //    public Result webLogin(HttpServletRequest request, @RequestBody UserLoginDto loginDto) {
 //        return portalService.webLogin(request, loginDto);
+//    }
+//
+//    @GetMapping("/portal/essays")
+//    @ApiOperation("公开随笔列表")
+//    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
+//    @Router(name = "公开随笔列表", code = "ESSYP001", level = RouterLevel.OPEN)
+//    public List<EssayVo> queryPublicEssayList() {
+//        return essayService.queryPublicEssayList();
 //    }
 }

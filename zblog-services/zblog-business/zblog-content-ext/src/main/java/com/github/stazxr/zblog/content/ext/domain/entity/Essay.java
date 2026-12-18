@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.content.ext.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableLogic;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.github.stazxr.zblog.core.base.BaseEntity;
 import lombok.Getter;
@@ -11,7 +12,7 @@ import lombok.Setter;
 @Setter
 @TableName("essay")
 public class Essay extends BaseEntity {
-    private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 7797411742944174532L;
 
     /** 编号 */
     @TableId
@@ -43,4 +44,10 @@ public class Essay extends BaseEntity {
 
     /** 修改时间戳 */
     private Long modified;
+
+    /**
+     * 是否删除
+     */
+    @TableLogic
+    private Boolean deleted;
 }

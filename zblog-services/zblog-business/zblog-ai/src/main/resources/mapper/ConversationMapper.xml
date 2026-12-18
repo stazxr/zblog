@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.ai.mapper.ConversationMapper">
+    <select id="sessions" resultType="com.github.stazxr.zblog.ai.domain.vo.ConversationVo">
+        SELECT t.SESSION_ID AS sessionId, t.QUESTION, DATE_FORMAT(s.updated,'%m-%d %H:%i') AS created
+        FROM ai_turn t JOIN (
+            SELECT MIN(ID) AS first_id, MAX(ID) AS last_id, MAX(CREATE_TIME) AS updated
+            FROM ai_turn WHERE USER_ID = #{uid} GROUP BY SESSION_ID
+        ) s ON t.ID = s.first_id WHERE t.USER_ID = #{uid}
+        ORDER BY s.last_id DESC
+    </select>
+    <select id="turns" resultType="com.github.stazxr.zblog.ai.domain.vo.ConversationVo">
+        SELECT QUESTION, ANSWER, KNOWLEDGE, SOURCES FROM ai_turn
+        WHERE USER_ID = #{uid} AND SESSION_ID = #{sid} ORDER BY ID
+    </select>
+    <select id="recent" resultType="com.github.stazxr.zblog.ai.domain.vo.ConversationVo">
+        SELECT QUESTION, LEFT(ANSWER, 1500) AS answer, KNOWLEDGE FROM ai_turn
+        WHERE USER_ID = #{uid} AND SESSION_ID = #{sid}
+        ORDER BY KNOWLEDGE ASC, ID DESC LIMIT 3
+    </select>
+    <insert id="append">
+        INSERT INTO ai_turn (USER_ID, SESSION_ID, QUESTION, ANSWER, KNOWLEDGE, SOURCES)
+        SELECT #{uid}, #{turn.sessionId}, #{turn.question}, #{turn.answer}, #{turn.knowledge}, #{turn.sources}
+        <choose>
+            <when test="fresh">FROM DUAL</when>
+            <otherwise>
+                FROM ai_turn WHERE USER_ID = #{uid} AND SESSION_ID = #{turn.sessionId} LIMIT 1
+            </otherwise>
+        </choose>
+    </insert>
+    <delete id="delete">
+        DELETE FROM ai_turn WHERE USER_ID = #{uid} AND SESSION_ID = #{sid}
+    </delete>
+    <select id="memory" resultType="string">
+        SELECT PREFERENCE FROM ai_memory WHERE USER_ID = #{uid}
+    </select>
+    <delete id="forget">DELETE FROM ai_memory WHERE USER_ID = #{uid}</delete>
+    <insert id="remember">
+        INSERT INTO ai_memory (USER_ID, PREFERENCE) VALUES (#{uid}, #{value})
+        ON DUPLICATE KEY UPDATE PREFERENCE = #{value}
+    </insert>
+    <update id="countUsage">
+        UPDATE ai_usage_daily SET SUCCESSES = SUCCESSES + #{successes}, METERED = METERED + #{metered},
+            INPUT_TOKENS = INPUT_TOKENS + #{inputTokens}, OUTPUT_TOKENS = OUTPUT_TOKENS + #{outputTokens}
+        WHERE STAT_DAY = #{day}
+    </update>
+    <select id="usage" resultType="com.github.stazxr.zblog.ai.domain.vo.UsageVo">
+        SELECT DATE_FORMAT(STAT_DAY, '%Y-%m-%d') AS `day`, REQUESTS, SUCCESSES, GUESTS, METERED,
+            INPUT_TOKENS AS inputTokens, OUTPUT_TOKENS AS outputTokens
+        FROM ai_usage_daily WHERE STAT_DAY >= DATE_SUB(CURRENT_DATE, INTERVAL 29 DAY) ORDER BY STAT_DAY DESC
+    </select>
+</mapper>

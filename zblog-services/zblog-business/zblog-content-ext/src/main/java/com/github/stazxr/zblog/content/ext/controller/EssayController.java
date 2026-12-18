@@ -7,7 +7,6 @@ import com.github.stazxr.zblog.content.ext.service.EssayService;
 import com.github.stazxr.zblog.core.base.BaseConst;
 import com.github.stazxr.zblog.foundation.router.ApiVersion;
 import com.github.stazxr.zblog.foundation.router.Router;
-import com.github.stazxr.zblog.foundation.router.RouterLevel;
 import com.github.stazxr.zblog.foundation.validation.group.Create;
 import com.github.stazxr.zblog.foundation.validation.group.Update;
 import com.github.stazxr.zblog.log.annotation.Log;
@@ -19,54 +18,56 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** 随笔管理 */
+/**
+ * 随笔管理
+ *
+ * @author SunTao
+ * @since 2026-12-19
+ */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api")
+@RequestMapping("/api/essays")
 @Api(value = "EssayController", tags = { "随笔管理" })
 public class EssayController {
     private final EssayService essayService;
 
-    @GetMapping("/essays/list")
+    /**
+     * 查询随笔列表
+     *
+     * @return IPage<EssayVo>
+     */
+    @GetMapping("/list")
     @ApiOperation("查询随笔列表")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "查询随笔列表", code = "ESSYQ001", level = RouterLevel.PUBLIC)
+    @Router(name = "查询随笔列表", code = "ESSYQ001")
     public List<EssayVo> queryEssayList() {
         return essayService.queryEssayList();
     }
 
     @Log
-    @PostMapping("/essays/add")
+    @PostMapping("/add")
     @ApiOperation("新增随笔")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "新增随笔", code = "ESSYA001", level = RouterLevel.PUBLIC)
+    @Router(name = "新增随笔", code = "ESSYA001")
     public EssayVo addEssay(@RequestBody @Validated(Create.class) EssayDto dto) {
         return essayService.addEssay(dto);
     }
 
     @Log
-    @PostMapping("/essays/edit")
+    @PostMapping("/edit")
     @ApiOperation("编辑随笔")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "编辑随笔", code = "ESSYU001", level = RouterLevel.PUBLIC)
+    @Router(name = "编辑随笔", code = "ESSYU001")
     public EssayVo editEssay(@RequestBody @Validated(Update.class) EssayDto dto) {
         return essayService.editEssay(dto);
     }
 
     @Log
-    @PostMapping("/essays/delete")
+    @PostMapping("/delete")
     @ApiOperation("删除随笔")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "删除随笔", code = "ESSYD001", level = RouterLevel.PUBLIC)
+    @Router(name = "删除随笔", code = "ESSYD001")
     public void deleteEssay(@RequestBody @Validated EssayDeleteDto dto) {
         essayService.deleteEssay(dto);
-    }
-
-    @GetMapping("/portal/essays")
-    @ApiOperation("公开随笔列表")
-    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "公开随笔列表", code = "ESSYP001", level = RouterLevel.OPEN)
-    public List<EssayVo> queryPublicEssayList() {
-        return essayService.queryPublicEssayList();
     }
 }
