@@ -49,7 +49,7 @@ client.interceptors.request.use((config) => {
 
 export function redirectToLogin(path = '') {
   if (redirecting) return false
-  const url = new URL(settings.loginUrl, location.origin)
+  const url = new URL(import.meta.env.VITE_LOGIN_URL, location.origin)
   url.pathname = url.pathname.replace(/\/?$/, '/') + path
   url.searchParams.set('app', 'admin')
   redirecting = true

@@ -3,11 +3,15 @@ node_modules/
 
 # 构建产物
 dist/
+dist-ssr/
+coverage/
 
 # IDE 配置
 .idea/
+.vscode/
 
 # 环境配置
+.env
 .env.*
 
 # 依赖锁定文件
@@ -15,3 +19,11 @@ package-lock.json
 
 # 静态资源
 public/
+
+# 第三方压缩文件
+*.min.js
+*.min.css
+*.map
+
+# 日志文件
+*.log
