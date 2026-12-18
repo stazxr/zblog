@@ -1,61 +1,3 @@
-<script setup>
-import { computed, reactive, ref } from 'vue'
-import { ElButton, ElForm, ElFormItem, ElInput, ElSwitch, ElSegmented, ElAlert } from 'element-plus'
-import { Check } from '@element-plus/icons-vue'
-import { usePermission } from '@/utils/usePermission'
-import { usePageChanges } from '@/router/pageChanges'
-import { MusesMessage as message } from '@/plugins/muses/message'
-import { accents } from '@/stores/preferences'
-import { config, defaults, imageUrl, saveConfig } from '@/services/adminConfig'
-import defaultLogo from '@/assets/images/sidebar-logo.png'
-
-defineOptions({ name: 'AdminConfig' })
-const has = usePermission()
-const editable = computed(() => has('WEBCU002') && has('WEBCQ002'))
-const form = reactive({ ...config })
-const busy = ref(false)
-const error = ref('')
-const changed = computed(() => Object.keys(defaults).some((key) => form[key] !== config[key]))
-usePageChanges(() => changed.value)
-const modes = [
-  { label: '浅色', value: 'light' },
-  { label: '深色', value: 'dark' },
-  { label: '跟随系统', value: 'system' }
-]
-const sizes = ['Default', 'Medium', 'Small', 'Mini'].map((value, i) => ({
-  value,
-  label: ['宽松', '标准', '紧凑', '迷你'][i]
-}))
-const layout = { collapsed: '收起桌面侧边栏', restore: '刷新后恢复标签页', footer: '显示页脚' }
-const widgets = {
-  statistics: '数据概览',
-  trend: '访问趋势',
-  articles: '最近文章',
-  todos: '待办事项',
-  recent: '最近访问'
-}
-function reset(values) {
-  Object.assign(form, values)
-  error.value = ''
-}
-async function save() {
-  if (!editable.value || busy.value) return
-  if (!form.title.trim()) return (error.value = '请填写后台名称')
-  for (const field of ['logo', 'favicon']) {
-    if (form[field] && !imageUrl(form[field])) return (error.value = '图片地址仅支持 HTTP、HTTPS 或站内路径')
-  }
-  busy.value = true
-  error.value = ''
-  try {
-    await saveConfig({ ...form })
-    message.success('后台配置已保存')
-  } catch (cause) {
-    error.value = cause.message || '保存失败，请重试'
-  } finally {
-    busy.value = false
-  }
-}
-</script>
 <template>
   <section class="admin-config">
     <header>
@@ -151,6 +93,64 @@ async function save() {
     </footer>
   </section>
 </template>
+<script setup>
+import { computed, reactive, ref } from 'vue'
+import { ElButton, ElForm, ElFormItem, ElInput, ElSwitch, ElSegmented, ElAlert } from 'element-plus'
+import { Check } from '@element-plus/icons-vue'
+import { usePermission } from '@/utils/usePermission'
+import { usePageChanges } from '@/router/pageChanges'
+import { MusesMessage as message } from '@/plugins/muses/message'
+import { accents } from '@/stores/preferences'
+import { config, defaults, imageUrl, saveConfig } from '@/services/adminConfig'
+import defaultLogo from '@/assets/images/sidebar-logo.png'
+
+defineOptions({ name: 'AdminConfig' })
+const has = usePermission()
+const editable = computed(() => has('WEBCU002') && has('WEBCQ002'))
+const form = reactive({ ...config })
+const busy = ref(false)
+const error = ref('')
+const changed = computed(() => Object.keys(defaults).some((key) => form[key] !== config[key]))
+usePageChanges(() => changed.value)
+const modes = [
+  { label: '浅色', value: 'light' },
+  { label: '深色', value: 'dark' },
+  { label: '跟随系统', value: 'system' }
+]
+const sizes = ['Default', 'Medium', 'Small', 'Mini'].map((value, i) => ({
+  value,
+  label: ['宽松', '标准', '紧凑', '迷你'][i]
+}))
+const layout = { collapsed: '收起桌面侧边栏', restore: '刷新后恢复标签页', footer: '显示页脚' }
+const widgets = {
+  statistics: '数据概览',
+  trend: '访问趋势',
+  articles: '最近文章',
+  todos: '待办事项',
+  recent: '最近访问'
+}
+function reset(values) {
+  Object.assign(form, values)
+  error.value = ''
+}
+async function save() {
+  if (!editable.value || busy.value) return
+  if (!form.title.trim()) return (error.value = '请填写后台名称')
+  for (const field of ['logo', 'favicon']) {
+    if (form[field] && !imageUrl(form[field])) return (error.value = '图片地址仅支持 HTTP、HTTPS 或站内路径')
+  }
+  busy.value = true
+  error.value = ''
+  try {
+    await saveConfig({ ...form })
+    message.success('后台配置已保存')
+  } catch (cause) {
+    error.value = cause.message || '保存失败，请重试'
+  } finally {
+    busy.value = false
+  }
+}
+</script>
 <style scoped>
 .admin-config {
   max-width: 1080px;

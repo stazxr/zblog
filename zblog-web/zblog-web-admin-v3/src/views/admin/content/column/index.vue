@@ -1,3 +1,40 @@
+<template>
+  <muses-list ref="list" :tools="tools" :query="columns.pageColumnList">
+    <template #filters="{ filters }">
+      <muses-search-form-item
+        ><el-input v-model.trim="filters.name" clearable placeholder="专栏名称"
+      /></muses-search-form-item>
+      <muses-search-form-item
+        ><el-input v-model.trim="filters.slug" clearable placeholder="路径标识"
+      /></muses-search-form-item>
+    </template>
+    <template #actions="{ row }">
+      <el-button v-if="has('COLUA001')" :disabled="busy" type="primary" :icon="Plus" @click="open()">新增</el-button>
+      <el-button v-if="has('COLUQ002')" :disabled="busy || !row" :icon="View" @click="open(row, true)">详情</el-button>
+      <el-button v-if="has('COLUU001')" :disabled="busy || !row" :icon="Edit" @click="open(row)">编辑</el-button>
+      <el-button v-if="has('COLUD001')" :disabled="busy || !row" :icon="Delete" plain type="danger" @click="remove(row)"
+        >删除</el-button
+      >
+    </template>
+    <el-table-column
+      v-for="(label, key) in tools.visible(tools.columns)"
+      :key="key"
+      :prop="key"
+      :label="label"
+      :width="tools.widths[label]"
+      :min-width="key === 'name' ? 180 : key === 'description' ? 240 : 95"
+      show-overflow-tooltip
+    >
+      <template #default="{ row }">
+        <el-tag v-if="key === 'enabled'" :type="row.enabled ? 'success' : 'info'">{{
+          row.enabled ? '启用' : '草稿'
+        }}</el-tag>
+        <template v-else>{{ row[key] ?? '—' }}</template>
+      </template>
+    </el-table-column>
+  </muses-list>
+  <column-editor v-if="current" :record="current" :readonly="readonly" @close="current = null" @saved="list.load()" />
+</template>
 <script setup>
 import { ref } from 'vue'
 import { ElButton, ElInput, ElTableColumn, ElTag } from 'element-plus'
@@ -49,43 +86,6 @@ async function remove(row) {
   }
 }
 </script>
-<template>
-  <muses-list ref="list" :tools="tools" :query="columns.pageColumnList">
-    <template #filters="{ filters }">
-      <muses-search-form-item
-        ><el-input v-model.trim="filters.name" clearable placeholder="专栏名称"
-      /></muses-search-form-item>
-      <muses-search-form-item
-        ><el-input v-model.trim="filters.slug" clearable placeholder="路径标识"
-      /></muses-search-form-item>
-    </template>
-    <template #actions="{ row }">
-      <el-button v-if="has('COLUA001')" :disabled="busy" type="primary" :icon="Plus" @click="open()">新增</el-button>
-      <el-button v-if="has('COLUQ002')" :disabled="busy || !row" :icon="View" @click="open(row, true)">详情</el-button>
-      <el-button v-if="has('COLUU001')" :disabled="busy || !row" :icon="Edit" @click="open(row)">编辑</el-button>
-      <el-button v-if="has('COLUD001')" :disabled="busy || !row" :icon="Delete" plain type="danger" @click="remove(row)"
-        >删除</el-button
-      >
-    </template>
-    <el-table-column
-      v-for="(label, key) in tools.visible(tools.columns)"
-      :key="key"
-      :prop="key"
-      :label="label"
-      :width="tools.widths[label]"
-      :min-width="key === 'name' ? 180 : key === 'description' ? 240 : 95"
-      show-overflow-tooltip
-    >
-      <template #default="{ row }">
-        <el-tag v-if="key === 'enabled'" :type="row.enabled ? 'success' : 'info'">{{
-          row.enabled ? '启用' : '草稿'
-        }}</el-tag>
-        <template v-else>{{ row[key] ?? '—' }}</template>
-      </template>
-    </el-table-column>
-  </muses-list>
-  <column-editor v-if="current" :record="current" :readonly="readonly" @close="current = null" @saved="list.load()" />
-</template>
 <style scoped>
 small {
   margin: 6px 12px;

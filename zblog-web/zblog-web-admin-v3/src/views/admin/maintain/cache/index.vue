@@ -1,3 +1,59 @@
+<template>
+  <muses-list :tools="tools" ref="list" :query="query" @sort="sort">
+    <template #filters="{ filters }">
+      <muses-search-form-item>
+        <el-select v-model="filters.pattern" placeholder="缓存类型" clearable filterable>
+          <el-option v-for="item in patterns" :key="item.value" :value="item.value" :label="item.name" />
+        </el-select>
+      </muses-search-form-item>
+      <muses-search-form-item><el-input v-model="filters.key" placeholder="KEY" clearable /></muses-search-form-item>
+    </template>
+    <template #actions="{ row }">
+      <el-button v-if="can('CACHQ002')" :disabled="!row || busy" type="primary" @click="action(row.key)"
+        >查看内容</el-button
+      >
+      <el-button
+        v-if="can('CACHD001')"
+        :disabled="!row || busy"
+        @click="action(row.key, true)"
+        type="danger"
+        plain
+        :icon="btnDelete"
+        >删除缓存</el-button
+      >
+    </template>
+    <el-table-column
+      :width="tools.widths['KEY']"
+      v-if="tools.show('KEY')"
+      prop="key"
+      label="KEY"
+      min-width="250"
+      show-overflow-tooltip
+    />
+    <el-table-column v-if="tools.show('类型')" prop="type" label="类型" :width="tools.widths['类型'] ?? 120" />
+    <el-table-column
+      v-if="tools.show('TTL')"
+      prop="ttl"
+      label="TTL"
+      :width="tools.widths['TTL'] ?? 180"
+      sortable="custom"
+    >
+      <template #default="{ row }">{{ ttl(row.ttl) }}</template>
+    </el-table-column>
+  </muses-list>
+  <muses-dialog
+    v-if="visible"
+    title="缓存详情"
+    :width="600"
+    @close="
+      visible = false;
+      content = ''
+    "
+  >
+    <pre>{{ content }}</pre>
+    <template #footer><el-button @click="visible = false">关闭</el-button></template>
+  </muses-dialog>
+</template>
 <script setup>
 import { Delete as btnDelete } from '@element-plus/icons-vue'
 import { useTableTools } from '@/plugins/muses/components/table-toolbar'
@@ -72,62 +128,6 @@ onMounted(async () => {
 
 const tools = useTableTools('cache', ['KEY', '类型', 'TTL'])
 </script>
-<template>
-  <muses-list :tools="tools" ref="list" :query="query" @sort="sort">
-    <template #filters="{ filters }">
-      <muses-search-form-item>
-        <el-select v-model="filters.pattern" placeholder="缓存类型" clearable filterable>
-          <el-option v-for="item in patterns" :key="item.value" :value="item.value" :label="item.name" />
-        </el-select>
-      </muses-search-form-item>
-      <muses-search-form-item><el-input v-model="filters.key" placeholder="KEY" clearable /></muses-search-form-item>
-    </template>
-    <template #actions="{ row }">
-      <el-button v-if="can('CACHQ002')" :disabled="!row || busy" type="primary" @click="action(row.key)"
-        >查看内容</el-button
-      >
-      <el-button
-        v-if="can('CACHD001')"
-        :disabled="!row || busy"
-        @click="action(row.key, true)"
-        type="danger"
-        plain
-        :icon="btnDelete"
-        >删除缓存</el-button
-      >
-    </template>
-    <el-table-column
-      :width="tools.widths['KEY']"
-      v-if="tools.show('KEY')"
-      prop="key"
-      label="KEY"
-      min-width="250"
-      show-overflow-tooltip
-    />
-    <el-table-column v-if="tools.show('类型')" prop="type" label="类型" :width="tools.widths['类型'] ?? 120" />
-    <el-table-column
-      v-if="tools.show('TTL')"
-      prop="ttl"
-      label="TTL"
-      :width="tools.widths['TTL'] ?? 180"
-      sortable="custom"
-    >
-      <template #default="{ row }">{{ ttl(row.ttl) }}</template>
-    </el-table-column>
-  </muses-list>
-  <muses-dialog
-    v-if="visible"
-    title="缓存详情"
-    :width="600"
-    @close="
-      visible = false;
-      content = ''
-    "
-  >
-    <pre>{{ content }}</pre>
-    <template #footer><el-button @click="visible = false">关闭</el-button></template>
-  </muses-dialog>
-</template>
 <style scoped>
 pre {
   white-space: pre-wrap;

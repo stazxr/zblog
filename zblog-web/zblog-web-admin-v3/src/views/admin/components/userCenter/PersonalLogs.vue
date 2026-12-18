@@ -1,3 +1,42 @@
+<template>
+  <muses-list :tools="tools" :query="query">
+    <template #filters="{ filters, search }">
+      <muses-search-form-item v-if="!login"
+        ><el-input v-model="filters.description" placeholder="操作描述" clearable
+      /></muses-search-form-item>
+      <muses-search-form-item>
+        <el-select v-model="filters[result]" :placeholder="login ? '登录结果' : '操作结果'" clearable @change="search">
+          <el-option v-for="item in options" :key="item.value" :label="item.name" :value="item.value" />
+        </el-select>
+      </muses-search-form-item>
+      <muses-search-form-item v-for="(label, key) in { StartTime: '开始时间', EndTime: '结束时间' }" :key="key">
+        <el-date-picker
+          v-model="filters[prefix + key]"
+          type="datetime"
+          :placeholder="label"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          :default-time="key === 'EndTime' ? new Date(2000, 0, 1, 23, 59, 59) : new Date(2000, 0, 1)"
+        />
+      </muses-search-form-item>
+    </template>
+    <el-table-column
+      :width="tools.widths[label]"
+      v-for="(label, key) in tools.visible(fields)"
+      :key="key"
+      :label="label"
+      :prop="key"
+      :min-width="key.endsWith('Time') || key === 'id' ? 166 : 110"
+      show-overflow-tooltip
+    >
+      <template #default="{ row }">
+        <span v-if="key === 'isSuccess' || key === 'execResult'" :style="{ color: row[key] ? '#19865b' : '#c64040' }">{{
+          row[key] ? '成功' : '失败'
+        }}</span>
+        <span v-else>{{ key === 'loginType' ? types[row[key]] || row[key] : row[key] }}</span>
+      </template>
+    </el-table-column>
+  </muses-list>
+</template>
 <script setup>
 import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import { ref, onMounted } from 'vue'
@@ -40,42 +79,3 @@ onMounted(async () => {
 
 const tools = useTableTools(props.login ? 'personal-login' : 'personal-operation', fields)
 </script>
-<template>
-  <muses-list :tools="tools" :query="query">
-    <template #filters="{ filters, search }">
-      <muses-search-form-item v-if="!login"
-        ><el-input v-model="filters.description" placeholder="操作描述" clearable
-      /></muses-search-form-item>
-      <muses-search-form-item>
-        <el-select v-model="filters[result]" :placeholder="login ? '登录结果' : '操作结果'" clearable @change="search">
-          <el-option v-for="item in options" :key="item.value" :label="item.name" :value="item.value" />
-        </el-select>
-      </muses-search-form-item>
-      <muses-search-form-item v-for="(label, key) in { StartTime: '开始时间', EndTime: '结束时间' }" :key="key">
-        <el-date-picker
-          v-model="filters[prefix + key]"
-          type="datetime"
-          :placeholder="label"
-          value-format="YYYY-MM-DD HH:mm:ss"
-          :default-time="key === 'EndTime' ? new Date(2000, 0, 1, 23, 59, 59) : new Date(2000, 0, 1)"
-        />
-      </muses-search-form-item>
-    </template>
-    <el-table-column
-      :width="tools.widths[label]"
-      v-for="(label, key) in tools.visible(fields)"
-      :key="key"
-      :label="label"
-      :prop="key"
-      :min-width="key.endsWith('Time') || key === 'id' ? 166 : 110"
-      show-overflow-tooltip
-    >
-      <template #default="{ row }">
-        <span v-if="key === 'isSuccess' || key === 'execResult'" :style="{ color: row[key] ? '#19865b' : '#c64040' }">{{
-          row[key] ? '成功' : '失败'
-        }}</span>
-        <span v-else>{{ key === 'loginType' ? types[row[key]] || row[key] : row[key] }}</span>
-      </template>
-    </el-table-column>
-  </muses-list>
-</template>

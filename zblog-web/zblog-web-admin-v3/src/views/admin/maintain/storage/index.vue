@@ -1,92 +1,3 @@
-<script setup>
-import { Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
-import { ref, onMounted } from 'vue'
-import {
-  ElInput,
-  ElButton,
-  ElSelect,
-  ElOption,
-  ElDatePicker,
-  ElTableColumn,
-  ElImage,
-  ElTabs,
-  ElTabPane
-} from 'element-plus'
-import { files, uploadFile, downloadFile, deleteFile } from '@/services/maintain'
-import monitorApi from '@/api/monitor'
-const { getOptions } = monitorApi
-import { MusesMessage as message } from '@/plugins/muses/message'
-import { usePermission } from '@/utils/usePermission'
-defineOptions({ name: 'StorageManagement' })
-const can = usePermission()
-const providers = ['本地存储', '阿里云（OSS）', '七牛云（Kodo）', '腾讯云（COS）']
-const provider = ref(1)
-const list = ref()
-const picker = ref()
-const types = ref([])
-const busy = ref(false)
-const columns = {
-  fileType: '文件类型',
-  fileSize: '文件大小',
-  fileMd5: '文件 MD5',
-  businessType: '业务类型',
-  createUsername: '上传用户',
-  createTime: '上传时间'
-}
-const query = (params) => files({ ...params, uploadType: provider.value })
-onMounted(async () => {
-  try {
-    types.value = await getOptions('FILE_BUSINESS_TYPE_CONFIG')
-  } catch (e) {
-    message.error(e.message)
-  }
-})
-async function execute(task) {
-  if (busy.value) return
-  busy.value = true
-  try {
-    await task()
-  } catch (e) {
-    if (e instanceof Error) message.error(e.message)
-  } finally {
-    busy.value = false
-  }
-}
-function upload(event) {
-  const [file] = event.target.files
-  event.target.value = ''
-  if (!file) return
-  if (file.size >= 10 * 1024 * 1024) return message.warning('请选择小于 10 MB 的文件')
-  execute(async () => {
-    await message.confirm('将「' + file.name + '」上传至' + providers[provider.value - 1] + '？', '上传文件')
-    await uploadFile(provider.value, file)
-    message.success('上传成功')
-    await list.value.search()
-  })
-}
-function download(row) {
-  execute(async () => {
-    const blob = await downloadFile(row.fileId)
-    const link = document.createElement('a')
-    link.download = row.originalFilename
-    link.href = URL.createObjectURL(blob)
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-  })
-}
-function remove(row) {
-  if (row.businessId !== null) return
-  execute(async () => {
-    await message.confirmDelete('永久删除文件「' + row.originalFilename + '」？', '删除文件')
-    await deleteFile(row.fileId)
-    message.success('文件已删除')
-    await list.value.load()
-  })
-}
-
-const tools = useTableTools('storage', { 文件名: '文件名', 预览: '预览', ...columns })
-</script>
 <template>
   <section>
     <el-tabs v-model="provider">
@@ -182,6 +93,95 @@ const tools = useTableTools('storage', { 文件名: '文件名', 预览: '预览
     </muses-list>
   </section>
 </template>
+<script setup>
+import { Delete as btnDelete } from '@element-plus/icons-vue'
+import { useTableTools } from '@/plugins/muses/components/table-toolbar'
+import { ref, onMounted } from 'vue'
+import {
+  ElInput,
+  ElButton,
+  ElSelect,
+  ElOption,
+  ElDatePicker,
+  ElTableColumn,
+  ElImage,
+  ElTabs,
+  ElTabPane
+} from 'element-plus'
+import { files, uploadFile, downloadFile, deleteFile } from '@/services/maintain'
+import monitorApi from '@/api/monitor'
+const { getOptions } = monitorApi
+import { MusesMessage as message } from '@/plugins/muses/message'
+import { usePermission } from '@/utils/usePermission'
+defineOptions({ name: 'StorageManagement' })
+const can = usePermission()
+const providers = ['本地存储', '阿里云（OSS）', '七牛云（Kodo）', '腾讯云（COS）']
+const provider = ref(1)
+const list = ref()
+const picker = ref()
+const types = ref([])
+const busy = ref(false)
+const columns = {
+  fileType: '文件类型',
+  fileSize: '文件大小',
+  fileMd5: '文件 MD5',
+  businessType: '业务类型',
+  createUsername: '上传用户',
+  createTime: '上传时间'
+}
+const query = (params) => files({ ...params, uploadType: provider.value })
+onMounted(async () => {
+  try {
+    types.value = await getOptions('FILE_BUSINESS_TYPE_CONFIG')
+  } catch (e) {
+    message.error(e.message)
+  }
+})
+async function execute(task) {
+  if (busy.value) return
+  busy.value = true
+  try {
+    await task()
+  } catch (e) {
+    if (e instanceof Error) message.error(e.message)
+  } finally {
+    busy.value = false
+  }
+}
+function upload(event) {
+  const [file] = event.target.files
+  event.target.value = ''
+  if (!file) return
+  if (file.size >= 10 * 1024 * 1024) return message.warning('请选择小于 10 MB 的文件')
+  execute(async () => {
+    await message.confirm('将「' + file.name + '」上传至' + providers[provider.value - 1] + '？', '上传文件')
+    await uploadFile(provider.value, file)
+    message.success('上传成功')
+    await list.value.search()
+  })
+}
+function download(row) {
+  execute(async () => {
+    const blob = await downloadFile(row.fileId)
+    const link = document.createElement('a')
+    link.download = row.originalFilename
+    link.href = URL.createObjectURL(blob)
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  })
+}
+function remove(row) {
+  if (row.businessId !== null) return
+  execute(async () => {
+    await message.confirmDelete('永久删除文件「' + row.originalFilename + '」？', '删除文件')
+    await deleteFile(row.fileId)
+    message.success('文件已删除')
+    await list.value.load()
+  })
+}
+
+const tools = useTableTools('storage', { 文件名: '文件名', 预览: '预览', ...columns })
+</script>
 <style scoped>
 .el-image {
   width: 44px;

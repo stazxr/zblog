@@ -1,3 +1,56 @@
+<template>
+  <section class="muses-list">
+    <muses-search-form :item-width="160" @submit.prevent="search">
+      <slot name="filters" :filters="filters" :search="search" />
+      <muses-search-form-item btn>
+        <el-button native-type="submit" :disabled="loading" type="primary">查询</el-button>
+        <el-button @click="reset">重置</el-button>
+      </muses-search-form-item>
+    </muses-search-form>
+    <div class="actions">
+      <slot name="actions" :row="loading ? null : selected" />
+      <muses-table-toolbar v-if="tools" resizable :loading="loading" :tools="tools" @refresh="load" />
+    </div>
+    <div class="table-frame" :class="{ refreshing: loading && rows.length }">
+      <span v-if="loading" class="sr-only" role="status">正在加载列表</span>
+      <el-table
+        border
+        @header-dragend="(width, old, column) => tools?.rememberWidth(width, column)"
+        v-bind="tableProps"
+        :size="tools?.size || tableProps?.size || undefined"
+        :data="rows"
+        highlight-current-row
+        :aria-busy="loading"
+        @current-change="selected = $event"
+        @sort-change="$emit('sort', $event)"
+      >
+        <slot />
+        <template #empty>
+          <el-skeleton v-if="loading" :rows="3" animated aria-label="正在加载" />
+          <div v-else-if="error" role="alert" class="load-error">
+            <strong>列表加载失败</strong>
+            <span>{{ error }}</span>
+            <el-button type="primary" plain @click="load">重新加载</el-button>
+          </div>
+          <muses-empty v-else-if="Object.keys(applied).length" description="没有符合条件的记录">
+            <el-button @click="reset">清空筛选</el-button>
+          </muses-empty>
+          <muses-empty v-else description="暂无数据" />
+        </template>
+      </el-table>
+    </div>
+    <muses-pagination
+      v-if="!unpaged && total > 0 && !error"
+      v-model:current-page="page"
+      v-model:page-size="size"
+      :total="total"
+      :page-sizes="[10, 20, 30, 50]"
+      layout="total, prev, pager, next, sizes"
+      @size-change="page = 1"
+      @change="load"
+    />
+  </section>
+</template>
 <script setup>
 import { onMounted, ref } from 'vue'
 import { ElTable, ElButton, ElSkeleton } from 'element-plus'
@@ -54,59 +107,6 @@ function reset() {
 onMounted(load)
 defineExpose({ load, search, reset })
 </script>
-<template>
-  <section class="muses-list">
-    <muses-search-form :item-width="160" @submit.prevent="search">
-      <slot name="filters" :filters="filters" :search="search" />
-      <muses-search-form-item btn>
-        <el-button native-type="submit" :disabled="loading" type="primary">查询</el-button>
-        <el-button @click="reset">重置</el-button>
-      </muses-search-form-item>
-    </muses-search-form>
-    <div class="actions">
-      <slot name="actions" :row="loading ? null : selected" />
-      <muses-table-toolbar v-if="tools" resizable :loading="loading" :tools="tools" @refresh="load" />
-    </div>
-    <div class="table-frame" :class="{ refreshing: loading && rows.length }">
-      <span v-if="loading" class="sr-only" role="status">正在加载列表</span>
-      <el-table
-        border
-        @header-dragend="(width, old, column) => tools?.rememberWidth(width, column)"
-        v-bind="tableProps"
-        :size="tools?.size || tableProps?.size || undefined"
-        :data="rows"
-        highlight-current-row
-        :aria-busy="loading"
-        @current-change="selected = $event"
-        @sort-change="$emit('sort', $event)"
-      >
-        <slot />
-        <template #empty>
-          <el-skeleton v-if="loading" :rows="3" animated aria-label="正在加载" />
-          <div v-else-if="error" role="alert" class="load-error">
-            <strong>列表加载失败</strong>
-            <span>{{ error }}</span>
-            <el-button type="primary" plain @click="load">重新加载</el-button>
-          </div>
-          <muses-empty v-else-if="Object.keys(applied).length" description="没有符合条件的记录">
-            <el-button @click="reset">清空筛选</el-button>
-          </muses-empty>
-          <muses-empty v-else description="暂无数据" />
-        </template>
-      </el-table>
-    </div>
-    <muses-pagination
-      v-if="!unpaged && total > 0 && !error"
-      v-model:current-page="page"
-      v-model:page-size="size"
-      :total="total"
-      :page-sizes="[10, 20, 30, 50]"
-      layout="total, prev, pager, next, sizes"
-      @size-change="page = 1"
-      @change="load"
-    />
-  </section>
-</template>
 <style scoped>
 .muses-list {
   min-width: 0;

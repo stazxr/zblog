@@ -1,3 +1,31 @@
+<template>
+  <muses-dialog
+    editing
+    :error="saveError"
+    :busy="busy"
+    :dirty="JSON.stringify(form) !== initial"
+    :title="(editing ? '编辑' : '新增') + '角色'"
+    :width="600"
+    @close="emit('close')"
+  >
+    <muses-form ref="formRef" :model="form" :rules="rules">
+      <el-form-item prop="roleName" label="角色名称"
+        ><el-input v-model.trim="form.roleName" show-word-limit maxlength="25"
+      /></el-form-item>
+      <el-form-item prop="roleCode" label="角色编码"
+        ><el-input v-model.trim="form.roleCode" show-word-limit maxlength="25"
+      /></el-form-item>
+      <el-form-item prop="roleDesc" label="描述"
+        ><el-input v-model="form.roleDesc" type="textarea" show-word-limit maxlength="100"
+      /></el-form-item>
+      <el-form-item prop="enabled" label="启用"><el-switch v-model="form.enabled" /></el-form-item>
+    </muses-form>
+    <template #footer="{ close }">
+      <el-button :disabled="busy" @click="close">取消</el-button>
+      <el-button type="primary" :loading="busy" @click="save">保存</el-button>
+    </template>
+  </muses-dialog>
+</template>
 <script setup>
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesForm from '@/plugins/muses/components/form'
@@ -50,31 +78,3 @@ async function save() {
   }
 }
 </script>
-<template>
-  <muses-dialog
-    editing
-    :error="saveError"
-    :busy="busy"
-    :dirty="JSON.stringify(form) !== initial"
-    :title="(editing ? '编辑' : '新增') + '角色'"
-    :width="600"
-    @close="emit('close')"
-  >
-    <muses-form ref="formRef" :model="form" :rules="rules">
-      <el-form-item prop="roleName" label="角色名称"
-        ><el-input v-model.trim="form.roleName" show-word-limit maxlength="25"
-      /></el-form-item>
-      <el-form-item prop="roleCode" label="角色编码"
-        ><el-input v-model.trim="form.roleCode" show-word-limit maxlength="25"
-      /></el-form-item>
-      <el-form-item prop="roleDesc" label="描述"
-        ><el-input v-model="form.roleDesc" type="textarea" show-word-limit maxlength="100"
-      /></el-form-item>
-      <el-form-item prop="enabled" label="启用"><el-switch v-model="form.enabled" /></el-form-item>
-    </muses-form>
-    <template #footer="{ close }">
-      <el-button :disabled="busy" @click="close">取消</el-button>
-      <el-button type="primary" :loading="busy" @click="save">保存</el-button>
-    </template>
-  </muses-dialog>
-</template>

@@ -1,24 +1,3 @@
-<script setup>
-import { ref } from 'vue'
-import { ElButton, ElCheckbox, ElDrawer, ElSwitch, ElSegmented } from 'element-plus'
-import { Setting, Check } from '@element-plus/icons-vue'
-import { accents, cacheLimits, dashboardPanels, prefs, resetPreferences } from '@/stores/preferences'
-
-const open = ref(false)
-const layouts = [
-  { value: 'classic', label: '经典布局' },
-  { value: 'double', label: '双栏布局' }
-]
-const modes = [
-  { label: '浅色', value: 'light' },
-  { label: '深色', value: 'dark' },
-  { label: '跟随系统', value: 'system' }
-]
-const density = ['Default', 'Medium', 'Small', 'Mini'].map((value, i) => ({
-  value,
-  label: ['宽松', '标准', '紧凑', '迷你'][i]
-}))
-</script>
 <template>
   <button class="preferences-trigger" aria-label="个性化设置" @click="open = true"><setting /></button>
   <el-drawer v-model="open" append-to-body title="个性化设置" size="min(380px, 100vw)" class="preferences">
@@ -84,6 +63,27 @@ const density = ['Default', 'Medium', 'Small', 'Mini'].map((value, i) => ({
     </template>
   </el-drawer>
 </template>
+<script setup>
+import { ref } from 'vue'
+import { ElButton, ElCheckbox, ElDrawer, ElSwitch, ElSegmented } from 'element-plus'
+import { Setting, Check } from '@element-plus/icons-vue'
+import { accents, cacheLimits, dashboardPanels, prefs, resetPreferences } from '@/stores/preferences'
+
+const open = ref(false)
+const layouts = [
+  { value: 'classic', label: '经典布局' },
+  { value: 'double', label: '双栏布局' }
+]
+const modes = [
+  { label: '浅色', value: 'light' },
+  { label: '深色', value: 'dark' },
+  { label: '跟随系统', value: 'system' }
+]
+const density = ['Default', 'Medium', 'Small', 'Mini'].map((value, i) => ({
+  value,
+  label: ['宽松', '标准', '紧凑', '迷你'][i]
+}))
+</script>
 <style scoped>
 .dashboard-panels {
   display: grid;

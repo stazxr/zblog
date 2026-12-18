@@ -1,3 +1,54 @@
+<template>
+  <input ref="picker" hidden type="file" :accept="acceptImageTypes.join(',')" @change="choose" />
+  <button class="crop-trigger" type="button" @click="picker.click()">
+    <slot
+      ><img
+        v-if="modelValue"
+        :src="modelValue"
+        :width="previewWidth"
+        :height="previewHeight"
+        style="max-width: 100%; object-fit: contain"
+        alt="当前图片"
+      /><span
+        v-else
+        class="upload-tile"
+        :style="{ width: (previewWidth || 144) + 'px', height: (previewHeight || previewWidth || 144) + 'px' }"
+        ><span aria-hidden="true">＋</span>上传图片</span
+      ><span v-if="modelValue">更换图片</span></slot
+    >
+  </button>
+  <el-button v-if="modelValue" link @click="emit('update:modelValue', null)">移除</el-button>
+  <el-dialog
+    v-if="url"
+    :model-value="true"
+    :title="upload ? '裁剪头像' : '裁剪图片'"
+    width="min(94vw,500px)"
+    :show-close="!busy"
+    :close-on-click-modal="false"
+    :close-on-press-escape="!busy"
+    @opened="start"
+    @close="clear"
+  >
+    <div class="crop">
+      <img
+        ref="image"
+        :src="url"
+        alt="待裁剪头像"
+        @error="
+          message.error('无法读取图片');
+          clear()
+        "
+      />
+    </div>
+    <template #footer>
+      <el-button :disabled="busy || !ready" @click="cropper.rotate(90)">旋转</el-button>
+      <el-button :disabled="busy" @click="clear">取消</el-button>
+      <el-button type="primary" :disabled="!ready" :loading="busy" @click="submit">{{
+        upload ? '保存头像' : '确认上传'
+      }}</el-button>
+    </template>
+  </el-dialog>
+</template>
 <script setup>
 import { ref, onBeforeUnmount } from 'vue'
 import { ElDialog, ElButton } from 'element-plus'
@@ -83,57 +134,6 @@ async function submit() {
   }
 }
 </script>
-<template>
-  <input ref="picker" hidden type="file" :accept="acceptImageTypes.join(',')" @change="choose" />
-  <button class="crop-trigger" type="button" @click="picker.click()">
-    <slot
-      ><img
-        v-if="modelValue"
-        :src="modelValue"
-        :width="previewWidth"
-        :height="previewHeight"
-        style="max-width: 100%; object-fit: contain"
-        alt="当前图片"
-      /><span
-        v-else
-        class="upload-tile"
-        :style="{ width: (previewWidth || 144) + 'px', height: (previewHeight || previewWidth || 144) + 'px' }"
-        ><span aria-hidden="true">＋</span>上传图片</span
-      ><span v-if="modelValue">更换图片</span></slot
-    >
-  </button>
-  <el-button v-if="modelValue" link @click="emit('update:modelValue', null)">移除</el-button>
-  <el-dialog
-    v-if="url"
-    :model-value="true"
-    :title="upload ? '裁剪头像' : '裁剪图片'"
-    width="min(94vw,500px)"
-    :show-close="!busy"
-    :close-on-click-modal="false"
-    :close-on-press-escape="!busy"
-    @opened="start"
-    @close="clear"
-  >
-    <div class="crop">
-      <img
-        ref="image"
-        :src="url"
-        alt="待裁剪头像"
-        @error="
-          message.error('无法读取图片');
-          clear()
-        "
-      />
-    </div>
-    <template #footer>
-      <el-button :disabled="busy || !ready" @click="cropper.rotate(90)">旋转</el-button>
-      <el-button :disabled="busy" @click="clear">取消</el-button>
-      <el-button type="primary" :disabled="!ready" :loading="busy" @click="submit">{{
-        upload ? '保存头像' : '确认上传'
-      }}</el-button>
-    </template>
-  </el-dialog>
-</template>
 <style scoped>
 .upload-tile {
   display: flex;

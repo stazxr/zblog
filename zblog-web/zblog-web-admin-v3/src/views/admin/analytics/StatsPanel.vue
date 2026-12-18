@@ -1,45 +1,3 @@
-<script setup>
-import { computed, ref, watch } from 'vue'
-import { ElButton, ElDatePicker, ElOption, ElSelect, ElSkeleton, ElTable, ElTableColumn } from 'element-plus'
-import { metrics, exportRows } from './ranking'
-const props = defineProps({
-  title: String,
-  rows: Array,
-  loading: Boolean,
-  error: String,
-  allowed: Boolean,
-  category: Boolean
-})
-const range = defineModel('range')
-const dates = defineModel('dates')
-defineEmits(['reload'])
-const readTime = computed(() => {
-  if (!props.rows.length || props.rows.some((r) => !Number.isFinite(r.readSeconds) || !Number.isFinite(r.readSessions)))
-    return null
-  const sessions = props.rows.reduce((n, r) => n + r.readSessions, 0)
-  return sessions ? Math.round(props.rows.reduce((n, r) => n + r.readSeconds, 0) / sessions) : null
-})
-const sort = ref('score')
-const page = ref(1)
-const fields = computed(() =>
-  props.category ? { ...metrics, count: '文章数', average: '篇均热度', share: '浏览占比 %' } : metrics
-)
-const ranked = computed(() => [...props.rows].sort((a, b) => b[sort.value] - a[sort.value]))
-const totals = computed(() =>
-  Object.keys(metrics)
-    .slice(1)
-    .map((key) => ({ label: metrics[key], value: props.rows.reduce((sum, r) => sum + r[key], 0) }))
-)
-watch(ranked, () => (page.value = 1))
-function download() {
-  const keys = Object.keys(fields.value)
-  exportRows(
-    props.title,
-    ['排名', '名称', ...Object.values(fields.value)],
-    ranked.value.map((r, i) => [i + 1, r.title, ...keys.map((k) => r[k])])
-  )
-}
-</script>
 <template>
   <section class="operations">
     <div class="op-head">
@@ -135,6 +93,48 @@ function download() {
     </template>
   </section>
 </template>
+<script setup>
+import { computed, ref, watch } from 'vue'
+import { ElButton, ElDatePicker, ElOption, ElSelect, ElSkeleton, ElTable, ElTableColumn } from 'element-plus'
+import { metrics, exportRows } from './ranking'
+const props = defineProps({
+  title: String,
+  rows: Array,
+  loading: Boolean,
+  error: String,
+  allowed: Boolean,
+  category: Boolean
+})
+const range = defineModel('range')
+const dates = defineModel('dates')
+defineEmits(['reload'])
+const readTime = computed(() => {
+  if (!props.rows.length || props.rows.some((r) => !Number.isFinite(r.readSeconds) || !Number.isFinite(r.readSessions)))
+    return null
+  const sessions = props.rows.reduce((n, r) => n + r.readSessions, 0)
+  return sessions ? Math.round(props.rows.reduce((n, r) => n + r.readSeconds, 0) / sessions) : null
+})
+const sort = ref('score')
+const page = ref(1)
+const fields = computed(() =>
+  props.category ? { ...metrics, count: '文章数', average: '篇均热度', share: '浏览占比 %' } : metrics
+)
+const ranked = computed(() => [...props.rows].sort((a, b) => b[sort.value] - a[sort.value]))
+const totals = computed(() =>
+  Object.keys(metrics)
+    .slice(1)
+    .map((key) => ({ label: metrics[key], value: props.rows.reduce((sum, r) => sum + r[key], 0) }))
+)
+watch(ranked, () => (page.value = 1))
+function download() {
+  const keys = Object.keys(fields.value)
+  exportRows(
+    props.title,
+    ['排名', '名称', ...Object.values(fields.value)],
+    ranked.value.map((r, i) => [i + 1, r.title, ...keys.map((k) => r[k])])
+  )
+}
+</script>
 <style scoped>
 .totals {
   display: grid;

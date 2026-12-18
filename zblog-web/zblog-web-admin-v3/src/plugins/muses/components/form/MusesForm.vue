@@ -1,3 +1,14 @@
+<template>
+  <el-form
+    ref="form"
+    class="muses-form"
+    label-width="100px"
+    label-position="right"
+    :validate-on-rule-change="false"
+    @submit.prevent
+    ><slot
+  /></el-form>
+</template>
 <script setup>
 import { ref, nextTick } from 'vue'
 import { ElForm } from 'element-plus'
@@ -15,17 +26,6 @@ async function validate() {
 }
 defineExpose({ validate })
 </script>
-<template>
-  <el-form
-    ref="form"
-    class="muses-form"
-    label-width="100px"
-    label-position="right"
-    :validate-on-rule-change="false"
-    @submit.prevent
-    ><slot
-  /></el-form>
-</template>
 <style>
 /* 保留真实字段布局，异步选项就绪前隐藏尚未翻译的值。 */
 .muses-form[aria-busy='true'] .el-form-item__content {

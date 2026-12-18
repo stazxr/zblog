@@ -1,3 +1,106 @@
+<template>
+  <button
+    v-if="current"
+    class="favorite-toggle"
+    :aria-pressed="stars.has(current.path)"
+    :aria-label="stars.has(current.path) ? '取消收藏当前菜单' : '收藏当前菜单'"
+    :title="stars.has(current.path) ? '取消收藏当前菜单' : '收藏当前菜单'"
+    @click="emit('toggle', current.path)"
+  >
+    <star-filled v-if="stars.has(current.path)" /><star v-else />
+  </button>
+  <button
+    class="finder-trigger"
+    aria-haspopup="dialog"
+    aria-label="搜索菜单"
+    aria-keyshortcuts="Control+k Meta+k"
+    @click="open"
+  >
+    <search />
+    <kbd>Ctrl K</kbd>
+  </button>
+  <teleport to="body">
+    <dialog ref="dialog" class="finder" aria-label="菜单导航" @click.self="dialog.close()">
+      <div>
+        <div class="prompt">
+          <search />
+          <input
+            ref="input"
+            v-model="query"
+            aria-label="搜索菜单"
+            placeholder="搜索菜单、拼音或首字母"
+            autocomplete="off"
+            @keydown="keys"
+          />
+          <button aria-label="关闭搜索" @click="dialog.close()"><close /></button>
+        </div>
+        <div class="filters">
+          <button
+            v-for="name in sections"
+            :key="name"
+            :aria-pressed="!terms.length && section === name"
+            @click="switchTo(name)"
+          >
+            {{ name }}
+          </button>
+          <button v-if="!terms.length && section === '最近访问' && recent.length" class="clear" @click="emit('clear')">
+            清空
+          </button>
+        </div>
+        <div class="results">
+          <div
+            v-for="(page, i) in results"
+            :key="page.path"
+            class="result"
+            :class="{ selected: i === selected }"
+            :draggable="sorting"
+            @dragstart="dragging = i"
+            @dragend="dragging = -1"
+            @dragover.prevent
+            @drop.prevent="sorting && emit('move', dragging, i)"
+          >
+            <button class="destination" @click="visit(page)" @focus="selected = i">
+              <menu-icon :name="page.icon" />
+              <span
+                >{{ page.title }}<small>{{ page.trail.slice(0, -1).join(' / ') || page.path }}</small></span
+              >
+            </button>
+            <template v-if="sorting">
+              <button :aria-label="'上移' + page.title" :disabled="i === 0" @click="emit('move', i, i - 1)">
+                <arrow-up />
+              </button>
+              <button
+                :aria-label="'下移' + page.title"
+                :disabled="i === results.length - 1"
+                @click="emit('move', i, i + 1)"
+              >
+                <arrow-down />
+              </button>
+            </template>
+            <button
+              :aria-label="(stars.has(page.path) ? '取消收藏' : '收藏') + page.title"
+              class="star"
+              :aria-pressed="stars.has(page.path)"
+              @click="emit('toggle', page.path)"
+            >
+              <star-filled v-if="stars.has(page.path)" /><star v-else />
+            </button>
+          </div>
+          <p v-if="!results.length">
+            {{
+              terms.length ? '没有匹配的菜单' : section === '我的收藏' ? '点击菜单右侧的星标即可收藏' : '暂无可用记录'
+            }}
+          </p>
+        </div>
+        <footer>
+          <span>{{ results.length }} 项</span
+          >{{ sorting ? '拖动或使用上下按钮排序' : '↑ ↓ 选择 · Enter 打开 · Esc 关闭' }}
+        </footer>
+      </div>
+    </dialog>
+  </teleport>
+</template>
+
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -103,109 +206,6 @@ function switchTo(name) {
   dialog.value.querySelector('.results').scrollTop = 0
 }
 </script>
-
-<template>
-  <button
-    v-if="current"
-    class="favorite-toggle"
-    :aria-pressed="stars.has(current.path)"
-    :aria-label="stars.has(current.path) ? '取消收藏当前菜单' : '收藏当前菜单'"
-    :title="stars.has(current.path) ? '取消收藏当前菜单' : '收藏当前菜单'"
-    @click="emit('toggle', current.path)"
-  >
-    <star-filled v-if="stars.has(current.path)" /><star v-else />
-  </button>
-  <button
-    class="finder-trigger"
-    aria-haspopup="dialog"
-    aria-label="搜索菜单"
-    aria-keyshortcuts="Control+k Meta+k"
-    @click="open"
-  >
-    <search />
-    <kbd>Ctrl K</kbd>
-  </button>
-  <teleport to="body">
-    <dialog ref="dialog" class="finder" aria-label="菜单导航" @click.self="dialog.close()">
-      <div>
-        <div class="prompt">
-          <search />
-          <input
-            ref="input"
-            v-model="query"
-            aria-label="搜索菜单"
-            placeholder="搜索菜单、拼音或首字母"
-            autocomplete="off"
-            @keydown="keys"
-          />
-          <button aria-label="关闭搜索" @click="dialog.close()"><close /></button>
-        </div>
-        <div class="filters">
-          <button
-            v-for="name in sections"
-            :key="name"
-            :aria-pressed="!terms.length && section === name"
-            @click="switchTo(name)"
-          >
-            {{ name }}
-          </button>
-          <button v-if="!terms.length && section === '最近访问' && recent.length" class="clear" @click="emit('clear')">
-            清空
-          </button>
-        </div>
-        <div class="results">
-          <div
-            v-for="(page, i) in results"
-            :key="page.path"
-            class="result"
-            :class="{ selected: i === selected }"
-            :draggable="sorting"
-            @dragstart="dragging = i"
-            @dragend="dragging = -1"
-            @dragover.prevent
-            @drop.prevent="sorting && emit('move', dragging, i)"
-          >
-            <button class="destination" @click="visit(page)" @focus="selected = i">
-              <menu-icon :name="page.icon" />
-              <span
-                >{{ page.title }}<small>{{ page.trail.slice(0, -1).join(' / ') || page.path }}</small></span
-              >
-            </button>
-            <template v-if="sorting">
-              <button :aria-label="'上移' + page.title" :disabled="i === 0" @click="emit('move', i, i - 1)">
-                <arrow-up />
-              </button>
-              <button
-                :aria-label="'下移' + page.title"
-                :disabled="i === results.length - 1"
-                @click="emit('move', i, i + 1)"
-              >
-                <arrow-down />
-              </button>
-            </template>
-            <button
-              :aria-label="(stars.has(page.path) ? '取消收藏' : '收藏') + page.title"
-              class="star"
-              :aria-pressed="stars.has(page.path)"
-              @click="emit('toggle', page.path)"
-            >
-              <star-filled v-if="stars.has(page.path)" /><star v-else />
-            </button>
-          </div>
-          <p v-if="!results.length">
-            {{
-              terms.length ? '没有匹配的菜单' : section === '我的收藏' ? '点击菜单右侧的星标即可收藏' : '暂无可用记录'
-            }}
-          </p>
-        </div>
-        <footer>
-          <span>{{ results.length }} 项</span
-          >{{ sorting ? '拖动或使用上下按钮排序' : '↑ ↓ 选择 · Enter 打开 · Esc 关闭' }}
-        </footer>
-      </div>
-    </dialog>
-  </teleport>
-</template>
 
 <style scoped>
 .finder-trigger {

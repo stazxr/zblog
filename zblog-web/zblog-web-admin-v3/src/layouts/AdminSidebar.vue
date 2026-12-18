@@ -1,3 +1,67 @@
+<template>
+  <aside
+    v-show="expanded || split"
+    class="sidebar"
+    :class="{ split, compact }"
+    @click="$event.target.closest('a') && emit('navigate')"
+  >
+    <router-link class="brand" to="/" :aria-label="config.title + '首页'">
+      <img :src="logoFailed ? defaultLogo : imageUrl(config.logo) || defaultLogo" alt="" @error="logoFailed = true" />
+      <span v-if="!compact"
+        >{{ config.title }}<small v-if="config.subtitle">{{ config.subtitle }}</small></span
+      >
+    </router-link>
+    <el-scrollbar v-if="!split" class="menu-scroll">
+      <router-link class="home" to="/"><menu-icon name="icon-home" />首页</router-link>
+      <menu-branch :badge="badge" :entries="entries" />
+    </el-scrollbar>
+    <div v-else class="columns">
+      <nav ref="rail" class="rail" aria-label="一级导航">
+        <router-link
+          to="/"
+          class="module"
+          active-class="rail-route"
+          :exact-active-class="active ? 'rail-route' : 'chosen'"
+          @click="currentPath === '/' && (selected = '')"
+          ><menu-icon name="icon-home" />首页</router-link
+        >
+        <template v-for="entry in roots" :key="entry.path">
+          <button
+            v-if="groups.includes(entry)"
+            class="module"
+            :title="entry.title"
+            :aria-pressed="active?.path === entry.path"
+            @click="selectGroup(entry)"
+          >
+            <menu-icon :name="entry.icon" group /><span>{{ entry.title }}</span
+            ><small v-if="badge(entry)" class="menu-badge" :aria-label="badge(entry) + '项待办'">{{
+              badge(entry) > 99 ? '99+' : badge(entry)
+            }}</small>
+          </button>
+          <router-link
+            v-else-if="entry.component"
+            class="module"
+            active-class="rail-route"
+            :exact-active-class="active ? 'rail-route' : 'chosen'"
+            :to="entry.path"
+            @click="currentPath === entry.path && (selected = '')"
+            :title="entry.title"
+          >
+            <menu-icon :name="entry.icon" /><span>{{ entry.title }}</span>
+          </router-link>
+          <span v-else class="module" aria-disabled="true"><menu-icon :name="entry.icon" />{{ entry.title }}</span>
+        </template>
+      </nav>
+      <nav v-if="expanded && active" class="submenu" :aria-label="active.title">
+        <strong>{{ active.title }}</strong>
+        <el-scrollbar :key="active.path" class="menu-scroll">
+          <menu-branch :badge="badge" :entries="active.children" />
+        </el-scrollbar>
+      </nav>
+    </div>
+  </aside>
+</template>
+
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -65,70 +129,6 @@ function selectGroup(entry) {
   emit('expand')
 }
 </script>
-
-<template>
-  <aside
-    v-show="expanded || split"
-    class="sidebar"
-    :class="{ split, compact }"
-    @click="$event.target.closest('a') && emit('navigate')"
-  >
-    <router-link class="brand" to="/" :aria-label="config.title + '首页'">
-      <img :src="logoFailed ? defaultLogo : imageUrl(config.logo) || defaultLogo" alt="" @error="logoFailed = true" />
-      <span v-if="!compact"
-        >{{ config.title }}<small v-if="config.subtitle">{{ config.subtitle }}</small></span
-      >
-    </router-link>
-    <el-scrollbar v-if="!split" class="menu-scroll">
-      <router-link class="home" to="/"><menu-icon name="icon-home" />首页</router-link>
-      <menu-branch :badge="badge" :entries="entries" />
-    </el-scrollbar>
-    <div v-else class="columns">
-      <nav ref="rail" class="rail" aria-label="一级导航">
-        <router-link
-          to="/"
-          class="module"
-          active-class="rail-route"
-          :exact-active-class="active ? 'rail-route' : 'chosen'"
-          @click="currentPath === '/' && (selected = '')"
-          ><menu-icon name="icon-home" />首页</router-link
-        >
-        <template v-for="entry in roots" :key="entry.path">
-          <button
-            v-if="groups.includes(entry)"
-            class="module"
-            :title="entry.title"
-            :aria-pressed="active?.path === entry.path"
-            @click="selectGroup(entry)"
-          >
-            <menu-icon :name="entry.icon" group /><span>{{ entry.title }}</span
-            ><small v-if="badge(entry)" class="menu-badge" :aria-label="badge(entry) + '项待办'">{{
-              badge(entry) > 99 ? '99+' : badge(entry)
-            }}</small>
-          </button>
-          <router-link
-            v-else-if="entry.component"
-            class="module"
-            active-class="rail-route"
-            :exact-active-class="active ? 'rail-route' : 'chosen'"
-            :to="entry.path"
-            @click="currentPath === entry.path && (selected = '')"
-            :title="entry.title"
-          >
-            <menu-icon :name="entry.icon" /><span>{{ entry.title }}</span>
-          </router-link>
-          <span v-else class="module" aria-disabled="true"><menu-icon :name="entry.icon" />{{ entry.title }}</span>
-        </template>
-      </nav>
-      <nav v-if="expanded && active" class="submenu" :aria-label="active.title">
-        <strong>{{ active.title }}</strong>
-        <el-scrollbar :key="active.path" class="menu-scroll">
-          <menu-branch :badge="badge" :entries="active.children" />
-        </el-scrollbar>
-      </nav>
-    </div>
-  </aside>
-</template>
 
 <style scoped>
 .split {

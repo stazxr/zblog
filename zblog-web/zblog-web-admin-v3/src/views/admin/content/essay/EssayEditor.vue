@@ -1,3 +1,47 @@
+<template>
+  <muses-dialog
+    :title="record.id ? '编辑随笔' : '写随笔'"
+    :width="650"
+    editing
+    :dirty="dirty"
+    :busy="busy || reading"
+    :error="error"
+    @close="emit('close')"
+  >
+    <div class="journal-form">
+      <el-input
+        v-model="form.content"
+        type="textarea"
+        placeholder="记录此刻的想法…"
+        :rows="6"
+        maxlength="3000"
+        show-word-limit
+      />
+      <div class="pictures">
+        <div v-for="(pic, i) in form.images" :key="i">
+          <img :src="pic.url" :alt="pic.name" />
+          <button type="button" aria-label="移除图片" @click="form.images.splice(i, 1)">×</button>
+        </div>
+      </div>
+      <div class="filters">
+        <image-picker :disabled="form.images.length >= 9 || busy" @busy="reading = $event" @picked="add" /><small
+          >{{ form.images.length }} / 9 张</small
+        >
+      </div>
+      <el-input v-model.trim="form.mood" placeholder="心情（选填）" maxlength="20" />
+      <el-input v-model.trim="form.location" placeholder="地点（选填）" maxlength="80" />
+      <div class="filters">
+        <el-segmented v-model="form.visibility" :options="['草稿', '私密', '公开']" />
+        <el-switch v-model="form.pinned" active-text="置顶" />
+        <el-switch v-model="form.commentable" active-text="允许评论" />
+      </div>
+    </div>
+    <template #footer="{ close }">
+      <el-button :disabled="busy || reading" @click="close">取消</el-button>
+      <el-button :loading="busy" :disabled="reading" type="primary" @click="submit">保存随笔</el-button>
+    </template>
+  </muses-dialog>
+</template>
 <script setup>
 import { ref, computed } from 'vue'
 import { ElButton, ElInput, ElSegmented, ElSwitch } from 'element-plus'
@@ -45,47 +89,3 @@ async function submit() {
   }
 }
 </script>
-<template>
-  <muses-dialog
-    :title="record.id ? '编辑随笔' : '写随笔'"
-    :width="650"
-    editing
-    :dirty="dirty"
-    :busy="busy || reading"
-    :error="error"
-    @close="emit('close')"
-  >
-    <div class="journal-form">
-      <el-input
-        v-model="form.content"
-        type="textarea"
-        placeholder="记录此刻的想法…"
-        :rows="6"
-        maxlength="3000"
-        show-word-limit
-      />
-      <div class="pictures">
-        <div v-for="(pic, i) in form.images" :key="i">
-          <img :src="pic.url" :alt="pic.name" />
-          <button type="button" aria-label="移除图片" @click="form.images.splice(i, 1)">×</button>
-        </div>
-      </div>
-      <div class="filters">
-        <image-picker :disabled="form.images.length >= 9 || busy" @busy="reading = $event" @picked="add" /><small
-          >{{ form.images.length }} / 9 张</small
-        >
-      </div>
-      <el-input v-model.trim="form.mood" placeholder="心情（选填）" maxlength="20" />
-      <el-input v-model.trim="form.location" placeholder="地点（选填）" maxlength="80" />
-      <div class="filters">
-        <el-segmented v-model="form.visibility" :options="['草稿', '私密', '公开']" />
-        <el-switch v-model="form.pinned" active-text="置顶" />
-        <el-switch v-model="form.commentable" active-text="允许评论" />
-      </div>
-    </div>
-    <template #footer="{ close }">
-      <el-button :disabled="busy || reading" @click="close">取消</el-button>
-      <el-button :loading="busy" :disabled="reading" type="primary" @click="submit">保存随笔</el-button>
-    </template>
-  </muses-dialog>
-</template>

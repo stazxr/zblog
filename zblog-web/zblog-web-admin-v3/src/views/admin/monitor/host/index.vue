@@ -1,3 +1,60 @@
+<template>
+  <section>
+    <div class="summary">
+      <template v-if="host">
+        <strong>{{ host.sys.os }}</strong><span>IP {{ host.sys.serverIp }}</span>
+        <span>已运行 {{ host.sys.runtime }}</span
+        ><span>上次采集 {{ host.time }}</span>
+      </template>
+      <el-button :loading="busy" @click="refresh">刷新</el-button>
+    </div>
+    <p v-if="error" role="alert">{{ error }}，10 秒后自动重试</p>
+    <template v-if="host">
+      <div class="metrics">
+        <article v-for="{ key, title, item, percent } in metrics" :key="key">
+          <strong>{{ title }}使用率</strong>
+          <el-progress
+            v-if="percent != null"
+            type="dashboard"
+            :width="112"
+            :percentage="percent"
+            :color="percent >= 90 ? '#db5952' : '#2788ca'"
+          />
+          <span v-else>暂无读数</span>
+          <template v-if="key === 'cpu'">
+            <span>{{ item.coreNum }} 核 · {{ item.logicNum }} 逻辑 CPU</span>
+            <small>{{ item.packageNum }} 个物理 CPU · {{ item.name }}</small>
+          </template>
+          <template v-else>
+            <span>{{ item.used }} / {{ item.total }}</span>
+            <small
+              >空闲 {{ item.available }} <template v-if="item.max">· 最大 {{ item.max }}</template></small
+            >
+          </template>
+        </article>
+      </div>
+      <div class="table-utilities"><muses-table-toolbar :tools="tools" @refresh="refresh" /></div>
+      <el-table :size="tools.size || undefined" border :data="host.sysFiles || []">
+        <el-table-column
+          v-for="(label, key) in tools.visible(disks)"
+          :key="key"
+          :prop="key"
+          :label="label"
+          min-width="112"
+          show-overflow-tooltip
+        />
+        <el-table-column v-if="tools.show('使用率')" label="使用率" width="100"
+          ><template #default="{ row }">{{ row.usage }}%</template></el-table-column
+        >
+        <template #empty><muses-empty description="暂无磁盘数据" /></template>
+      </el-table>
+      <div class="trends">
+        <usage-trend title="CPU" field="cpu" :samples="samples" />
+        <usage-trend title="内存" field="memory" :samples="samples" />
+      </div>
+    </template>
+  </section>
+</template>
 <script setup>
 import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import { computed, onActivated, onDeactivated, onMounted, onBeforeUnmount, ref } from 'vue'
@@ -64,63 +121,6 @@ onBeforeUnmount(() => {
 })
 const tools = useTableTools('host-disks', { ...disks, 使用率: '使用率' })
 </script>
-<template>
-  <section>
-    <div class="summary">
-      <template v-if="host">
-        <strong>{{ host.sys.os }}</strong><span>IP {{ host.sys.serverIp }}</span>
-        <span>已运行 {{ host.sys.runtime }}</span
-        ><span>上次采集 {{ host.time }}</span>
-      </template>
-      <el-button :loading="busy" @click="refresh">刷新</el-button>
-    </div>
-    <p v-if="error" role="alert">{{ error }}，10 秒后自动重试</p>
-    <template v-if="host">
-      <div class="metrics">
-        <article v-for="{ key, title, item, percent } in metrics" :key="key">
-          <strong>{{ title }}使用率</strong>
-          <el-progress
-            v-if="percent != null"
-            type="dashboard"
-            :width="112"
-            :percentage="percent"
-            :color="percent >= 90 ? '#db5952' : '#2788ca'"
-          />
-          <span v-else>暂无读数</span>
-          <template v-if="key === 'cpu'">
-            <span>{{ item.coreNum }} 核 · {{ item.logicNum }} 逻辑 CPU</span>
-            <small>{{ item.packageNum }} 个物理 CPU · {{ item.name }}</small>
-          </template>
-          <template v-else>
-            <span>{{ item.used }} / {{ item.total }}</span>
-            <small
-              >空闲 {{ item.available }} <template v-if="item.max">· 最大 {{ item.max }}</template></small
-            >
-          </template>
-        </article>
-      </div>
-      <div class="table-utilities"><muses-table-toolbar :tools="tools" @refresh="refresh" /></div>
-      <el-table :size="tools.size || undefined" border :data="host.sysFiles || []">
-        <el-table-column
-          v-for="(label, key) in tools.visible(disks)"
-          :key="key"
-          :prop="key"
-          :label="label"
-          min-width="112"
-          show-overflow-tooltip
-        />
-        <el-table-column v-if="tools.show('使用率')" label="使用率" width="100"
-          ><template #default="{ row }">{{ row.usage }}%</template></el-table-column
-        >
-        <template #empty><muses-empty description="暂无磁盘数据" /></template>
-      </el-table>
-      <div class="trends">
-        <usage-trend title="CPU" field="cpu" :samples="samples" />
-        <usage-trend title="内存" field="memory" :samples="samples" />
-      </div>
-    </template>
-  </section>
-</template>
 <style scoped>
 .summary {
   display: flex;

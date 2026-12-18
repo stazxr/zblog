@@ -1,3 +1,121 @@
+<template>
+  <el-result v-if="session.error" icon="warning" title="暂时无法进入后台" :sub-title="session.error">
+    <template #extra>
+      <el-button @click="reload">重试</el-button>
+    </template>
+  </el-result>
+  <template v-else-if="session.user">
+    <div class="workspace" :data-size="size" @keydown.esc="closeMobile">
+      <button v-if="mobile && showMenu" class="scrim" aria-label="关闭菜单" @click="closeMobile"/>
+      <admin-sidebar
+        ref="sidebar"
+        :entries="navigation"
+        :badge="badge"
+        :mobile="mobile"
+        :expanded="showMenu"
+        @expand="showMenu = true"
+        @navigate="closeMobile"
+      />
+      <div class="admin-body" :inert="mobile && showMenu">
+        <header class="topbar">
+          <button
+            v-if="mobile || prefs.layout !== 'double' || sidebar?.hasGroup"
+            :aria-expanded="showMenu"
+            aria-label="切换菜单"
+            @click="showMenu = !showMenu"
+          >
+            <fold v-if="showMenu"/>
+            <expand v-else/>
+          </button>
+          <strong v-if="mobile">{{ route.meta.trail?.at(-1) || '首页' }}</strong>
+          <router-link v-else to="/">首页</router-link>
+          <span v-for="(part, i) in route.meta.trail" :key="i" class="crumb">{{ part }}</span>
+          <div class="tools">
+            <menu-finder
+              :pages="pages"
+              :recent="recentPages"
+              :favorites="favoritePages"
+              @toggle="toggle"
+              @move="move"
+              @clear="clearRecent"
+              @open="closeMobile"
+            />
+            <a class="portal-link" title="门户首页" :href="$config.portalUrl" target="_blank" rel="noopener">
+              <location-information />
+            </a>
+            <button title="刷新页面" @click="reload">
+              <refresh/>
+            </button>
+            <button title="切换全屏" @click="fullscreen">
+              <full-screen/>
+            </button>
+            <preference-panel/>
+            <el-dropdown trigger="click" @command="$event === 'logout' ? logout() : $router.push('/user/center')">
+              <button class="profile-link" aria-label="账户菜单">
+                <img v-if="session.user.headImgUrl" class="avatar" :src="session.user.headImgUrl" alt=""/>
+                <span v-else class="avatar">{{ session.user.username?.slice(0, 1).toUpperCase() }}</span>
+                <arrow-down/>
+              </button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item disabled>{{ session.user.nickname || session.user.username }}</el-dropdown-item>
+                  <el-dropdown-item command="profile">个人中心</el-dropdown-item>
+                  <el-dropdown-item command="logout" divided :disabled="leaving">退出登录</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
+        </header>
+        <page-tabs ref="pageTabs" v-model="tabs"/>
+        <el-watermark
+          v-if="config.watermark"
+          class="admin-watermark"
+          aria-hidden="true"
+          :content="config.watermarkText || session.user.nickname || session.user.username"
+          :font="{ color: 'rgba(128,138,154,.16)', fontSize: 14 }"
+        />
+        <nav v-if="centre" class="centre-nav" :aria-label="centre.title">
+          <strong>{{ centre.title }}</strong>
+          <router-link
+            v-for="page in centre.pages"
+            :key="page.path"
+            :to="page.path"
+            :class="{ current: route.path === page.path }"
+          >{{ page.title }}
+          </router-link
+          >
+        </nav>
+        <main ref="content" class="page-content">
+          <dashboard
+            v-if="$route.name === 'home'"
+            :key="activeTab?.revision"
+            :menu="menu"
+            :recent="recentPages"
+            :favorites="favoritePages"
+          />
+          <section v-else-if="$route.name === 'missing'">
+            <h1>页面不可用</h1>
+            <router-link to="/">返回工作台</router-link>
+          </section>
+          <router-view v-slot="{ Component }">
+            <!-- 每个缓存标签独立持有一个实例，关闭或刷新只销毁对应页面。 -->
+            <keep-alive v-for="tab in cachedTabs" :key="[tab.url, tab.revision].join(':')">
+              <component :is="Component" v-if="tab.path === route.path"/>
+            </keep-alive>
+            <component :is="Component" v-if="!activeTab?.cache" :key="route.fullPath + ':' + activeTab?.revision"/>
+          </router-view>
+        </main>
+        <footer v-if="prefs.footer" class="admin-footer">
+          {{ config.copyright.replaceAll('{year}', String(new Date().getFullYear())) }}
+          <a href="https://github.com/stazxr/zblog/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a>
+          <span v-if="config.icp"> · </span>
+          <a v-if="config.icp" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{{ config.icp }}</a>
+        </footer>
+      </div>
+    </div>
+  </template>
+</template>
+
 <script setup>
 import {config} from '@/services/adminConfig'
 import {ElWatermark, ElButton, ElResult, ElDropdown, ElDropdownMenu, ElDropdownItem} from 'element-plus'
@@ -215,121 +333,3 @@ async function logout() {
   }
 }
 </script>
-
-<template>
-  <el-result v-if="session.error" icon="warning" title="暂时无法进入后台" :sub-title="session.error">
-    <template #extra>
-      <el-button @click="reload">重试</el-button>
-    </template>
-  </el-result>
-  <template v-else-if="session.user">
-    <div class="workspace" :data-size="size" @keydown.esc="closeMobile">
-      <button v-if="mobile && showMenu" class="scrim" aria-label="关闭菜单" @click="closeMobile"/>
-      <admin-sidebar
-        ref="sidebar"
-        :entries="navigation"
-        :badge="badge"
-        :mobile="mobile"
-        :expanded="showMenu"
-        @expand="showMenu = true"
-        @navigate="closeMobile"
-      />
-      <div class="admin-body" :inert="mobile && showMenu">
-        <header class="topbar">
-          <button
-            v-if="mobile || prefs.layout !== 'double' || sidebar?.hasGroup"
-            :aria-expanded="showMenu"
-            aria-label="切换菜单"
-            @click="showMenu = !showMenu"
-          >
-            <fold v-if="showMenu"/>
-            <expand v-else/>
-          </button>
-          <strong v-if="mobile">{{ route.meta.trail?.at(-1) || '首页' }}</strong>
-          <router-link v-else to="/">首页</router-link>
-          <span v-for="(part, i) in route.meta.trail" :key="i" class="crumb">{{ part }}</span>
-          <div class="tools">
-            <menu-finder
-              :pages="pages"
-              :recent="recentPages"
-              :favorites="favoritePages"
-              @toggle="toggle"
-              @move="move"
-              @clear="clearRecent"
-              @open="closeMobile"
-            />
-            <a class="portal-link" title="门户首页" :href="$config.portalUrl" target="_blank" rel="noopener">
-              <location-information />
-            </a>
-            <button title="刷新页面" @click="reload">
-              <refresh/>
-            </button>
-            <button title="切换全屏" @click="fullscreen">
-              <full-screen/>
-            </button>
-            <preference-panel/>
-            <el-dropdown trigger="click" @command="$event === 'logout' ? logout() : $router.push('/user/center')">
-              <button class="profile-link" aria-label="账户菜单">
-                <img v-if="session.user.headImgUrl" class="avatar" :src="session.user.headImgUrl" alt=""/>
-                <span v-else class="avatar">{{ session.user.username?.slice(0, 1).toUpperCase() }}</span>
-                <arrow-down/>
-              </button>
-              <template #dropdown>
-                <el-dropdown-menu>
-                  <el-dropdown-item disabled>{{ session.user.nickname || session.user.username }}</el-dropdown-item>
-                  <el-dropdown-item command="profile">个人中心</el-dropdown-item>
-                  <el-dropdown-item command="logout" divided :disabled="leaving">退出登录</el-dropdown-item>
-                </el-dropdown-menu>
-              </template>
-            </el-dropdown>
-          </div>
-        </header>
-        <page-tabs ref="pageTabs" v-model="tabs"/>
-        <el-watermark
-          v-if="config.watermark"
-          class="admin-watermark"
-          aria-hidden="true"
-          :content="config.watermarkText || session.user.nickname || session.user.username"
-          :font="{ color: 'rgba(128,138,154,.16)', fontSize: 14 }"
-        />
-        <nav v-if="centre" class="centre-nav" :aria-label="centre.title">
-          <strong>{{ centre.title }}</strong>
-          <router-link
-            v-for="page in centre.pages"
-            :key="page.path"
-            :to="page.path"
-            :class="{ current: route.path === page.path }"
-          >{{ page.title }}
-          </router-link
-          >
-        </nav>
-        <main ref="content" class="page-content">
-          <dashboard
-            v-if="$route.name === 'home'"
-            :key="activeTab?.revision"
-            :menu="menu"
-            :recent="recentPages"
-            :favorites="favoritePages"
-          />
-          <section v-else-if="$route.name === 'missing'">
-            <h1>页面不可用</h1>
-            <router-link to="/">返回工作台</router-link>
-          </section>
-          <router-view v-slot="{ Component }">
-            <!-- 每个缓存标签独立持有一个实例，关闭或刷新只销毁对应页面。 -->
-            <keep-alive v-for="tab in cachedTabs" :key="[tab.url, tab.revision].join(':')">
-              <component :is="Component" v-if="tab.path === route.path"/>
-            </keep-alive>
-            <component :is="Component" v-if="!activeTab?.cache" :key="route.fullPath + ':' + activeTab?.revision"/>
-          </router-view>
-        </main>
-        <footer v-if="prefs.footer" class="admin-footer">
-          {{ config.copyright.replaceAll('{year}', String(new Date().getFullYear())) }}
-          <a href="https://github.com/stazxr/zblog/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a>
-          <span v-if="config.icp"> · </span>
-          <a v-if="config.icp" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{{ config.icp }}</a>
-        </footer>
-      </div>
-    </div>
-  </template>
-</template>

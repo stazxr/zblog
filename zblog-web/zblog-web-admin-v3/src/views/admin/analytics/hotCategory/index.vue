@@ -1,3 +1,39 @@
+<template>
+  <stats-panel
+    title="热门分类"
+    category
+    :rows="groups"
+    v-model:range="range"
+    v-model:dates="dates"
+    :loading="loading"
+    :error="error"
+    :allowed="allowed"
+    @reload="load"
+  >
+    <template #filters>
+      <el-input v-model.trim="name" clearable placeholder="分类名称" />
+      <el-switch v-model="parent" active-text="按一级分类汇总" />
+    </template>
+    <el-table-column type="expand">
+      <template #default="{ row }">
+        <ol>
+          <li v-for="article in row.articles.slice(0, 5)" :key="article.id">
+            <a :href="articleUrl(article.id)" target="_blank" rel="noopener">{{ article.title }}</a> · 热度
+            {{ article.score }}
+          </li>
+        </ol>
+      </template>
+    </el-table-column>
+    <el-table-column label="分类（展开查看热门文章）" min-width="220">
+      <template #default="{ row }">
+        <el-button v-if="has('HARTQ001') && router.hasRoute('HotArticle')" link type="primary" @click="drill(row.title)"
+          >{{ row.title }} ›</el-button
+        >
+        <span v-else>{{ row.title }}</span>
+      </template>
+    </el-table-column>
+  </stats-panel>
+</template>
 <script setup>
 import { computed, ref } from 'vue'
 import { ElButton, ElTableColumn, ElInput, ElSwitch } from 'element-plus'
@@ -53,39 +89,3 @@ function drill(category) {
   })
 }
 </script>
-<template>
-  <stats-panel
-    title="热门分类"
-    category
-    :rows="groups"
-    v-model:range="range"
-    v-model:dates="dates"
-    :loading="loading"
-    :error="error"
-    :allowed="allowed"
-    @reload="load"
-  >
-    <template #filters>
-      <el-input v-model.trim="name" clearable placeholder="分类名称" />
-      <el-switch v-model="parent" active-text="按一级分类汇总" />
-    </template>
-    <el-table-column type="expand">
-      <template #default="{ row }">
-        <ol>
-          <li v-for="article in row.articles.slice(0, 5)" :key="article.id">
-            <a :href="articleUrl(article.id)" target="_blank" rel="noopener">{{ article.title }}</a> · 热度
-            {{ article.score }}
-          </li>
-        </ol>
-      </template>
-    </el-table-column>
-    <el-table-column label="分类（展开查看热门文章）" min-width="220">
-      <template #default="{ row }">
-        <el-button v-if="has('HARTQ001') && router.hasRoute('HotArticle')" link type="primary" @click="drill(row.title)"
-          >{{ row.title }} ›</el-button
-        >
-        <span v-else>{{ row.title }}</span>
-      </template>
-    </el-table-column>
-  </stats-panel>
-</template>

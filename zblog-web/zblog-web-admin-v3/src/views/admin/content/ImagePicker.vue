@@ -1,3 +1,7 @@
+<template>
+  <input ref="input" type="file" hidden multiple accept="image/jpeg,image/png,image/webp,image/gif" @change="pick" />
+  <el-button :disabled="disabled" :loading="busy" @click="input.click()">上传图片</el-button>
+</template>
 <script setup>
 import { ref } from 'vue'
 import { ElButton } from 'element-plus'
@@ -26,7 +30,3 @@ async function pick(event) {
   }
 }
 </script>
-<template>
-  <input ref="input" type="file" hidden multiple accept="image/jpeg,image/png,image/webp,image/gif" @change="pick" />
-  <el-button :disabled="disabled" :loading="busy" @click="input.click()">上传图片</el-button>
-</template>

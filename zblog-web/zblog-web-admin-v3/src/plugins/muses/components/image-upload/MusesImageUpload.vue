@@ -1,3 +1,19 @@
+<template>
+  <div>
+    <input ref="input" type="file" hidden :accept="accept" @change="upload" />
+    <img v-if="modelValue" :src="modelValue" alt="封面预览" />
+    <el-button :loading="busy" @click="input.click()">选择图片</el-button>
+    <el-button
+      v-if="modelValue"
+      :disabled="busy"
+      @click="
+        emit('update:modelValue', null)
+        emit('on-remove')
+      "
+      >移除</el-button
+    >
+  </div>
+</template>
 <script setup>
 import { ref } from 'vue'
 import { ElButton } from 'element-plus'
@@ -29,22 +45,6 @@ async function upload(event) {
   }
 }
 </script>
-<template>
-  <div>
-    <input ref="input" type="file" hidden :accept="accept" @change="upload" />
-    <img v-if="modelValue" :src="modelValue" alt="封面预览" />
-    <el-button :loading="busy" @click="input.click()">选择图片</el-button>
-    <el-button
-      v-if="modelValue"
-      :disabled="busy"
-      @click="
-        emit('update:modelValue', null)
-        emit('on-remove')
-      "
-      >移除</el-button
-    >
-  </div>
-</template>
 <style scoped>
 img {
   display: block;

@@ -1,3 +1,11 @@
+<template>
+  <el-pagination
+    v-bind="$attrs"
+    :layout="compact ? 'prev, pager, next, total, sizes' : $attrs.layout"
+    :pager-count="compact ? 5 : 7"
+    :size="compact ? 'small' : 'default'"
+  />
+</template>
 <script setup>
 import { ElPagination } from 'element-plus'
 import { onBeforeUnmount, ref } from 'vue'
@@ -10,14 +18,6 @@ function resize() {
 viewport.addEventListener('change', resize)
 onBeforeUnmount(() => viewport.removeEventListener('change', resize))
 </script>
-<template>
-  <el-pagination
-    v-bind="$attrs"
-    :layout="compact ? 'prev, pager, next, total, sizes' : $attrs.layout"
-    :pager-count="compact ? 5 : 7"
-    :size="compact ? 'small' : 'default'"
-  />
-</template>
 <style scoped>
 @media (max-width: 760px) {
   .el-pagination :deep(.el-pagination__total) {

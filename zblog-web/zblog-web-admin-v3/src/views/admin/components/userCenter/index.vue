@@ -1,81 +1,3 @@
-<script setup>
-import { listChanges } from '@/stores/listChanges'
-import { ref, reactive, computed } from 'vue'
-import { ElButton, ElInput, ElRadio, ElRadioGroup, ElTabs, ElTabPane } from 'element-plus'
-import authApi from '@/api/auth'
-const { getSession } = authApi
-import { saveProfile, saveAvatar, getWechat, saveWechat } from '@/services/userCenter'
-import { useSession } from '@/stores/session'
-import { MusesMessage as message } from '@/plugins/muses/message'
-import { choices } from '@/views/admin/system/user/fields'
-import AccountSecurity from './AccountSecurity.vue'
-import PersonalLogs from './PersonalLogs.vue'
-defineOptions({ name: 'UserCenter' })
-const session = useSession()
-const user = computed(() => session.user)
-const tab = ref('profile')
-const security = ref('')
-const busy = ref(false)
-const profile = reactive({
-  nickname: user.value.nickname || '',
-  gender: Number(user.value.gender) || 3,
-  website: user.value.website,
-  signature: user.value.signature
-})
-const wechat = reactive({ accountName: '', appId: '', appSecret: '', enabled: true })
-const verification = ref(0)
-const loaded = ref(false)
-async function refresh() {
-  try {
-    session.user = (await getSession()).user
-  } catch {
-    message.warning('修改已保存，刷新个人资料失败，请重新加载')
-  }
-}
-async function upload(file) {
-  await saveAvatar(user.value.id, file)
-  listChanges.users++
-  message.success('头像已更新')
-  await refresh()
-}
-async function loadWechat() {
-  if (loaded.value || busy.value) return
-  busy.value = true
-  try {
-    const data = await getWechat()
-    if (data) {
-      for (const key of Object.keys(wechat)) wechat[key] = data[key] ?? wechat[key]
-      verification.value = data.verifyStatus
-    }
-    loaded.value = true
-  } catch (e) {
-    message.error(e.message)
-  } finally {
-    busy.value = false
-  }
-}
-async function save(isWechat) {
-  if (busy.value) return
-  busy.value = true
-  try {
-    if (isWechat) {
-      await saveWechat({ ...wechat })
-      loaded.value = false
-    } else {
-      if (!profile.nickname.trim()) return message.warning('请填写昵称')
-      await saveProfile({ userId: user.value.id, ...profile })
-      await refresh()
-    }
-    listChanges.users++
-    message.success('配置已保存')
-  } catch (e) {
-    message.error(e.message)
-  } finally {
-    busy.value = false
-  }
-  if (isWechat && !loaded.value) await loadWechat()
-}
-</script>
 <template>
   <section class="center">
     <div class="card">
@@ -170,6 +92,84 @@ async function save(isWechat) {
     <account-security v-if="security" :mode="security" @close="security = ''" @updated="refresh" />
   </section>
 </template>
+<script setup>
+import { listChanges } from '@/stores/listChanges'
+import { ref, reactive, computed } from 'vue'
+import { ElButton, ElInput, ElRadio, ElRadioGroup, ElTabs, ElTabPane } from 'element-plus'
+import authApi from '@/api/auth'
+const { getSession } = authApi
+import { saveProfile, saveAvatar, getWechat, saveWechat } from '@/services/userCenter'
+import { useSession } from '@/stores/session'
+import { MusesMessage as message } from '@/plugins/muses/message'
+import { choices } from '@/views/admin/system/user/fields'
+import AccountSecurity from './AccountSecurity.vue'
+import PersonalLogs from './PersonalLogs.vue'
+defineOptions({ name: 'UserCenter' })
+const session = useSession()
+const user = computed(() => session.user)
+const tab = ref('profile')
+const security = ref('')
+const busy = ref(false)
+const profile = reactive({
+  nickname: user.value.nickname || '',
+  gender: Number(user.value.gender) || 3,
+  website: user.value.website,
+  signature: user.value.signature
+})
+const wechat = reactive({ accountName: '', appId: '', appSecret: '', enabled: true })
+const verification = ref(0)
+const loaded = ref(false)
+async function refresh() {
+  try {
+    session.user = (await getSession()).user
+  } catch {
+    message.warning('修改已保存，刷新个人资料失败，请重新加载')
+  }
+}
+async function upload(file) {
+  await saveAvatar(user.value.id, file)
+  listChanges.users++
+  message.success('头像已更新')
+  await refresh()
+}
+async function loadWechat() {
+  if (loaded.value || busy.value) return
+  busy.value = true
+  try {
+    const data = await getWechat()
+    if (data) {
+      for (const key of Object.keys(wechat)) wechat[key] = data[key] ?? wechat[key]
+      verification.value = data.verifyStatus
+    }
+    loaded.value = true
+  } catch (e) {
+    message.error(e.message)
+  } finally {
+    busy.value = false
+  }
+}
+async function save(isWechat) {
+  if (busy.value) return
+  busy.value = true
+  try {
+    if (isWechat) {
+      await saveWechat({ ...wechat })
+      loaded.value = false
+    } else {
+      if (!profile.nickname.trim()) return message.warning('请填写昵称')
+      await saveProfile({ userId: user.value.id, ...profile })
+      await refresh()
+    }
+    listChanges.users++
+    message.success('配置已保存')
+  } catch (e) {
+    message.error(e.message)
+  } finally {
+    busy.value = false
+  }
+  if (isWechat && !loaded.value) await loadWechat()
+}
+</script>
 <style scoped>
 .center {
   display: grid;

@@ -1,3 +1,72 @@
+<template>
+  <muses-dialog
+    editing
+    :error="saveError"
+    :busy="busy"
+    :dirty="ready && JSON.stringify(form) !== initial"
+    :title="(editing ? '编辑' : '新增') + '权限'"
+    :width="600"
+    @close="emit('close')"
+  >
+    <muses-form :disabled="!ready" :aria-busy="!ready" ref="formRef" :model="form" :rules="rules">
+      <el-form-item prop="permType" label="权限类型"
+        ><el-select v-model="form.permType" :disabled="editing" @change="changeType">
+          <el-option v-for="(name, id) in choices.permType" :key="id" :label="name" :value="+id" /> </el-select
+      ></el-form-item>
+      <el-form-item prop="pid" label="上级类目"
+        ><el-tree-select v-model="form.pid" :data="parents" check-strictly filterable
+      /></el-form-item>
+      <el-form-item v-if="[2, 3].includes(form.permType)" prop="permCode" label="权限编码"
+        ><el-select v-model="form.permCode" filterable clearable @change="selectCode">
+          <el-option
+            v-for="item in codeOptions"
+            :key="item.value"
+            :value="item.value"
+            :label="item.value"
+            :disabled="item.disabled && item.value !== detail.permCode"
+            >{{ item.value }} {{ item.name }}</el-option
+          >
+        </el-select></el-form-item
+      >
+      <el-form-item prop="permName" label="名称"><el-input v-model.trim="form.permName" /></el-form-item>
+      <template v-if="form.permType !== 3">
+        <el-form-item prop="icon" label="图标"
+          ><el-select v-model="form.icon" clearable filterable>
+            <el-option v-for="icon in icons" :key="icon" :value="icon"><menu-icon :name="icon" /> {{ icon }}</el-option>
+          </el-select></el-form-item
+        >
+        <el-form-item prop="routerPath" :label="form.permType === 4 ? '外链地址' : '路由地址'"
+          ><el-input v-model.trim="form.routerPath"
+        /></el-form-item>
+        <el-form-item prop="hidden" label="隐藏菜单"><el-switch v-model="form.hidden" /></el-form-item>
+      </template>
+      <template v-if="form.permType === 2">
+        <el-form-item prop="componentName" label="组件名称"
+          ><el-input v-model.trim="form.componentName"
+        /></el-form-item>
+        <el-form-item prop="componentPath" label="组件路径"
+          ><el-input v-model.trim="form.componentPath"
+        /></el-form-item>
+        <el-form-item prop="cacheable" label="缓存菜单"
+          ><el-switch v-model="form.cacheable" aria-label="缓存菜单" />
+          <small>开启后切换标签保留页面状态，保存后自动同步。</small></el-form-item
+        >
+      </template>
+      <el-form-item prop="permLevel" label="访问级别"
+        ><el-select v-model="form.permLevel">
+          <el-option v-for="id in [1, 2, 4]" :key="id" :value="id" :label="choices.permLevel[id]" /> </el-select
+      ></el-form-item>
+      <el-form-item prop="sort" label="排序"
+        ><el-input-number v-model="form.sort" :min="1" :max="99999" step-strictly
+      /></el-form-item>
+      <el-form-item prop="enabled" label="启用"><el-switch v-model="form.enabled" /></el-form-item>
+    </muses-form>
+    <template #footer="{ close }">
+      <el-button :disabled="busy" @click="close">取消</el-button>
+      <el-button type="primary" :disabled="!ready || lookingUp" :loading="busy" @click="save">保存</el-button>
+    </template>
+  </muses-dialog>
+</template>
 <script setup>
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesForm from '@/plugins/muses/components/form'
@@ -124,72 +193,3 @@ async function save() {
   }
 }
 </script>
-<template>
-  <muses-dialog
-    editing
-    :error="saveError"
-    :busy="busy"
-    :dirty="ready && JSON.stringify(form) !== initial"
-    :title="(editing ? '编辑' : '新增') + '权限'"
-    :width="600"
-    @close="emit('close')"
-  >
-    <muses-form :disabled="!ready" :aria-busy="!ready" ref="formRef" :model="form" :rules="rules">
-      <el-form-item prop="permType" label="权限类型"
-        ><el-select v-model="form.permType" :disabled="editing" @change="changeType">
-          <el-option v-for="(name, id) in choices.permType" :key="id" :label="name" :value="+id" /> </el-select
-      ></el-form-item>
-      <el-form-item prop="pid" label="上级类目"
-        ><el-tree-select v-model="form.pid" :data="parents" check-strictly filterable
-      /></el-form-item>
-      <el-form-item v-if="[2, 3].includes(form.permType)" prop="permCode" label="权限编码"
-        ><el-select v-model="form.permCode" filterable clearable @change="selectCode">
-          <el-option
-            v-for="item in codeOptions"
-            :key="item.value"
-            :value="item.value"
-            :label="item.value"
-            :disabled="item.disabled && item.value !== detail.permCode"
-            >{{ item.value }} {{ item.name }}</el-option
-          >
-        </el-select></el-form-item
-      >
-      <el-form-item prop="permName" label="名称"><el-input v-model.trim="form.permName" /></el-form-item>
-      <template v-if="form.permType !== 3">
-        <el-form-item prop="icon" label="图标"
-          ><el-select v-model="form.icon" clearable filterable>
-            <el-option v-for="icon in icons" :key="icon" :value="icon"><menu-icon :name="icon" /> {{ icon }}</el-option>
-          </el-select></el-form-item
-        >
-        <el-form-item prop="routerPath" :label="form.permType === 4 ? '外链地址' : '路由地址'"
-          ><el-input v-model.trim="form.routerPath"
-        /></el-form-item>
-        <el-form-item prop="hidden" label="隐藏菜单"><el-switch v-model="form.hidden" /></el-form-item>
-      </template>
-      <template v-if="form.permType === 2">
-        <el-form-item prop="componentName" label="组件名称"
-          ><el-input v-model.trim="form.componentName"
-        /></el-form-item>
-        <el-form-item prop="componentPath" label="组件路径"
-          ><el-input v-model.trim="form.componentPath"
-        /></el-form-item>
-        <el-form-item prop="cacheable" label="缓存菜单"
-          ><el-switch v-model="form.cacheable" aria-label="缓存菜单" />
-          <small>开启后切换标签保留页面状态，保存后自动同步。</small></el-form-item
-        >
-      </template>
-      <el-form-item prop="permLevel" label="访问级别"
-        ><el-select v-model="form.permLevel">
-          <el-option v-for="id in [1, 2, 4]" :key="id" :value="id" :label="choices.permLevel[id]" /> </el-select
-      ></el-form-item>
-      <el-form-item prop="sort" label="排序"
-        ><el-input-number v-model="form.sort" :min="1" :max="99999" step-strictly
-      /></el-form-item>
-      <el-form-item prop="enabled" label="启用"><el-switch v-model="form.enabled" /></el-form-item>
-    </muses-form>
-    <template #footer="{ close }">
-      <el-button :disabled="busy" @click="close">取消</el-button>
-      <el-button type="primary" :disabled="!ready || lookingUp" :loading="busy" @click="save">保存</el-button>
-    </template>
-  </muses-dialog>
-</template>

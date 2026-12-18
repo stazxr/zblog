@@ -1,3 +1,6 @@
+<template>
+  <el-form ref="form" class="search-form" :label-width="labelWidth"><slot /></el-form>
+</template>
 <script setup>
 import { computed, onMounted, onBeforeUnmount, provide, ref } from 'vue'
 import { ElForm } from 'element-plus'
@@ -38,9 +41,6 @@ defineExpose({
   validate: (...args) => form.value.validate(...args)
 })
 </script>
-<template>
-  <el-form ref="form" class="search-form" :label-width="labelWidth"><slot /></el-form>
-</template>
 <style scoped>
 .search-form {
   display: flex;

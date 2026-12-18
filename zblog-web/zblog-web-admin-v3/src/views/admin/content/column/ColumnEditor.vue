@@ -1,54 +1,3 @@
-<script setup>
-import { computed, ref } from 'vue'
-import { ElButton, ElInput, ElInputNumber, ElSwitch } from 'element-plus'
-import { ArrowUp, ArrowDown, Close } from '@element-plus/icons-vue'
-import MusesDialog from '@/plugins/muses/components/dialog'
-import { MusesMessage as message } from '@/plugins/muses/message'
-import { usePermission } from '@/utils/usePermission'
-import columns from '@/api/column'
-import ArticlePicker from './ArticlePicker.vue'
-
-const props = defineProps({ record: Object, readonly: Boolean })
-const emit = defineEmits(['saved', 'close'])
-const has = usePermission()
-const form = ref({
-  ...props.record,
-  articleList: props.record.articleList.map((item) => ({ ...item })).sort((a, b) => a.sort - b.sort)
-})
-const initial = JSON.stringify(form.value)
-const items = computed(() => form.value.articleList)
-const busy = ref(false)
-const error = ref('')
-function move(i, offset) {
-  const [item] = items.value.splice(i, 1)
-  items.value.splice(i + offset, 0, item)
-}
-async function submit() {
-  const { id, version, name, slug, description, sort, enabled } = form.value
-  if (!name.trim()) return (error.value = '请填写专栏名称')
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return (error.value = '路径标识请使用小写字母、数字和中划线')
-  if (!Number.isInteger(sort)) return (error.value = '请填写排序')
-  if (enabled && !items.value.length) return (error.value = '启用前请至少添加一篇已发布文章')
-  busy.value = true
-  try {
-    const articleList = items.value.map(({ articleId, articleTitle }) => ({
-      articleId,
-      articleTitle: articleTitle?.trim() || ''
-    }))
-    const invalid = articleList.findIndex((item) => item.articleTitle.length > 150)
-    if (invalid >= 0) return (error.value = '第 ' + (invalid + 1) + ' 篇目录标题不能超过 150 字')
-    const submitColumn = id ? columns.editColumn : columns.addColumn
-    await submitColumn({ id, version, name: name.trim(), slug, description, sort, enabled, articleList })
-    message.success('专栏已保存')
-    emit('saved')
-    emit('close')
-  } catch (e) {
-    error.value = e.message || '专栏保存失败'
-  } finally {
-    busy.value = false
-  }
-}
-</script>
 <template>
   <muses-dialog
     :title="readonly ? '专栏详情' : record.id ? '编辑专栏' : '新增专栏'"
@@ -147,6 +96,57 @@ async function submit() {
     </template>
   </muses-dialog>
 </template>
+<script setup>
+import { computed, ref } from 'vue'
+import { ElButton, ElInput, ElInputNumber, ElSwitch } from 'element-plus'
+import { ArrowUp, ArrowDown, Close } from '@element-plus/icons-vue'
+import MusesDialog from '@/plugins/muses/components/dialog'
+import { MusesMessage as message } from '@/plugins/muses/message'
+import { usePermission } from '@/utils/usePermission'
+import columns from '@/api/column'
+import ArticlePicker from './ArticlePicker.vue'
+
+const props = defineProps({ record: Object, readonly: Boolean })
+const emit = defineEmits(['saved', 'close'])
+const has = usePermission()
+const form = ref({
+  ...props.record,
+  articleList: props.record.articleList.map((item) => ({ ...item })).sort((a, b) => a.sort - b.sort)
+})
+const initial = JSON.stringify(form.value)
+const items = computed(() => form.value.articleList)
+const busy = ref(false)
+const error = ref('')
+function move(i, offset) {
+  const [item] = items.value.splice(i, 1)
+  items.value.splice(i + offset, 0, item)
+}
+async function submit() {
+  const { id, version, name, slug, description, sort, enabled } = form.value
+  if (!name.trim()) return (error.value = '请填写专栏名称')
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return (error.value = '路径标识请使用小写字母、数字和中划线')
+  if (!Number.isInteger(sort)) return (error.value = '请填写排序')
+  if (enabled && !items.value.length) return (error.value = '启用前请至少添加一篇已发布文章')
+  busy.value = true
+  try {
+    const articleList = items.value.map(({ articleId, articleTitle }) => ({
+      articleId,
+      articleTitle: articleTitle?.trim() || ''
+    }))
+    const invalid = articleList.findIndex((item) => item.articleTitle.length > 150)
+    if (invalid >= 0) return (error.value = '第 ' + (invalid + 1) + ' 篇目录标题不能超过 150 字')
+    const submitColumn = id ? columns.editColumn : columns.addColumn
+    await submitColumn({ id, version, name: name.trim(), slug, description, sort, enabled, articleList })
+    message.success('专栏已保存')
+    emit('saved')
+    emit('close')
+  } catch (e) {
+    error.value = e.message || '专栏保存失败'
+  } finally {
+    busy.value = false
+  }
+}
+</script>
 <style scoped>
 fieldset {
   border: 0;

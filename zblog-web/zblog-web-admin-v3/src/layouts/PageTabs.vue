@@ -1,3 +1,71 @@
+<template>
+  <div class="tab-row">
+    <button v-if="left || right" class="slide" aria-label="向左滚动标签" :disabled="!left" @click="slide(-1)">
+      <arrow-left />
+    </button>
+    <nav
+      ref="strip"
+      class="tabs"
+      aria-label="已打开页面"
+      @scroll="dismiss();edges()"
+      @wheel="wheel"
+    >
+      <div
+        v-for="tab in tabs"
+        :key="tab.path"
+        :class="{ active: route.path === tab.path }"
+        @contextmenu.prevent="open($event, tab)"
+        @mousedown.middle.prevent
+        @auxclick.middle.prevent="!tab.pinned && act('关闭', tab)"
+      >
+        <router-link :to="tab.url"
+          ><el-icon v-if="tab.pinned && tab.path !== '/'" title="已固定"><lock /></el-icon>{{ tab.title }}</router-link
+        >
+        <button v-if="!tab.pinned" :aria-label="'关闭' + tab.title" @click="act('关闭', tab)">×</button>
+      </div>
+    </nav>
+    <button v-if="left || right" class="slide" aria-label="向右滚动标签" :disabled="!right" @click="slide(1)">
+      <arrow-right />
+    </button>
+    <button
+      class="more"
+      title="标签操作"
+      aria-label="标签操作"
+      aria-haspopup="menu"
+      :aria-expanded="!!target"
+      @click="
+        open(
+          $event,
+          tabs.find((tab) => tab.path === route.path)
+        )
+      "
+    >
+      <more-filled />
+    </button>
+  </div>
+  <teleport to="body">
+    <div v-if="target" ref="popup" class="tab-popup" :style="position" role="menu" @keydown="focusItem">
+      <strong :title="target.title">{{ target.title }}</strong>
+      <button
+        v-for="action in [
+          '刷新',
+          target.pinned ? '取消固定' : '固定',
+          '关闭',
+          '关闭左侧',
+          '关闭右侧',
+          '关闭其他',
+          '关闭全部'
+        ]"
+        :key="action"
+        role="menuitem"
+        :disabled="unavailable(action)"
+        @click="act(action)"
+      >
+        {{ action }}
+      </button>
+    </div>
+  </teleport>
+</template>
 <script setup>
 import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { ArrowLeft, ArrowRight, Lock, MoreFilled } from '@element-plus/icons-vue'
@@ -149,74 +217,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', dismiss)
 })
 </script>
-<template>
-  <div class="tab-row">
-    <button v-if="left || right" class="slide" aria-label="向左滚动标签" :disabled="!left" @click="slide(-1)">
-      <arrow-left />
-    </button>
-    <nav
-      ref="strip"
-      class="tabs"
-      aria-label="已打开页面"
-      @scroll="dismiss();edges()"
-      @wheel="wheel"
-    >
-      <div
-        v-for="tab in tabs"
-        :key="tab.path"
-        :class="{ active: route.path === tab.path }"
-        @contextmenu.prevent="open($event, tab)"
-        @mousedown.middle.prevent
-        @auxclick.middle.prevent="!tab.pinned && act('关闭', tab)"
-      >
-        <router-link :to="tab.url"
-          ><el-icon v-if="tab.pinned && tab.path !== '/'" title="已固定"><lock /></el-icon>{{ tab.title }}</router-link
-        >
-        <button v-if="!tab.pinned" :aria-label="'关闭' + tab.title" @click="act('关闭', tab)">×</button>
-      </div>
-    </nav>
-    <button v-if="left || right" class="slide" aria-label="向右滚动标签" :disabled="!right" @click="slide(1)">
-      <arrow-right />
-    </button>
-    <button
-      class="more"
-      title="标签操作"
-      aria-label="标签操作"
-      aria-haspopup="menu"
-      :aria-expanded="!!target"
-      @click="
-        open(
-          $event,
-          tabs.find((tab) => tab.path === route.path)
-        )
-      "
-    >
-      <more-filled />
-    </button>
-  </div>
-  <teleport to="body">
-    <div v-if="target" ref="popup" class="tab-popup" :style="position" role="menu" @keydown="focusItem">
-      <strong :title="target.title">{{ target.title }}</strong>
-      <button
-        v-for="action in [
-          '刷新',
-          target.pinned ? '取消固定' : '固定',
-          '关闭',
-          '关闭左侧',
-          '关闭右侧',
-          '关闭其他',
-          '关闭全部'
-        ]"
-        :key="action"
-        role="menuitem"
-        :disabled="unavailable(action)"
-        @click="act(action)"
-      >
-        {{ action }}
-      </button>
-    </div>
-  </teleport>
-</template>
 <style scoped>
 .tab-row {
   display: flex;

@@ -1,13 +1,3 @@
-<script setup>
-import { editorTheme } from '@/stores/preferences'
-import { ref, useId } from 'vue'
-import { MdPreview, MdCatalog } from 'md-editor-v3'
-import { sanitize } from './markdown'
-
-defineProps({ markdown: String, html: String })
-const editorId = 'article-' + useId()
-const headings = ref([])
-</script>
 <template>
   <template v-if="markdown">
     <details v-if="headings.length > 1" class="article-outline">
@@ -26,6 +16,16 @@ const headings = ref([])
   </template>
   <div v-else class="md-editor-preview" v-html="sanitize(html || '')" />
 </template>
+<script setup>
+import { editorTheme } from '@/stores/preferences'
+import { ref, useId } from 'vue'
+import { MdPreview, MdCatalog } from 'md-editor-v3'
+import { sanitize } from './markdown'
+
+defineProps({ markdown: String, html: String })
+const editorId = 'article-' + useId()
+const headings = ref([])
+</script>
 <style scoped>
 .article-outline {
   margin: 16px 0;

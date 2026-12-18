@@ -1,32 +1,3 @@
-<script setup>
-import { onMounted, onBeforeUnmount, ref } from 'vue'
-import { CopyDocument } from '@element-plus/icons-vue'
-import { MusesMessage } from '../../message'
-import { ElButton, ElDescriptions, ElDescriptionsItem } from 'element-plus'
-
-defineProps({ groups: Array, data: Object, format: Function, mode: { type: String, default: 'bordered' } })
-
-function groupColumns(group) {
-  return Math.min(columns.value, group.maxColumns ?? columns.value)
-}
-
-async function copy(label, value) {
-  try {
-    await navigator.clipboard.writeText(String(value))
-    MusesMessage.success(label + '已复制')
-  } catch {
-    MusesMessage.warning('无法访问剪贴板，请手动复制' + label)
-  }
-}
-
-const root = ref()
-const columns = ref(window.innerWidth < 600 ? 1 : 2)
-const observer = new ResizeObserver(([entry]) => {
-  columns.value = entry.contentRect.width < 560 ? 1 : entry.contentRect.width < 960 ? 2 : 3
-})
-onMounted(() => observer.observe(root.value))
-onBeforeUnmount(() => observer.disconnect())
-</script>
 <template>
   <div ref="root" class="muses-descriptions">
     <details v-for="group in groups" :key="group.title" :open="!group.collapsed">
@@ -61,6 +32,35 @@ onBeforeUnmount(() => observer.disconnect())
     </details>
   </div>
 </template>
+<script setup>
+import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { CopyDocument } from '@element-plus/icons-vue'
+import { MusesMessage } from '../../message'
+import { ElButton, ElDescriptions, ElDescriptionsItem } from 'element-plus'
+
+defineProps({ groups: Array, data: Object, format: Function, mode: { type: String, default: 'bordered' } })
+
+function groupColumns(group) {
+  return Math.min(columns.value, group.maxColumns ?? columns.value)
+}
+
+async function copy(label, value) {
+  try {
+    await navigator.clipboard.writeText(String(value))
+    MusesMessage.success(label + '已复制')
+  } catch {
+    MusesMessage.warning('无法访问剪贴板，请手动复制' + label)
+  }
+}
+
+const root = ref()
+const columns = ref(window.innerWidth < 600 ? 1 : 2)
+const observer = new ResizeObserver(([entry]) => {
+  columns.value = entry.contentRect.width < 560 ? 1 : entry.contentRect.width < 960 ? 2 : 3
+})
+onMounted(() => observer.observe(root.value))
+onBeforeUnmount(() => observer.disconnect())
+</script>
 <style>
 .muses-descriptions .field-copy {
   margin-left: 6px;

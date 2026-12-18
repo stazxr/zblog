@@ -1,58 +1,3 @@
-<script setup>
-import { ref, computed, watch } from 'vue'
-import { ElButton, ElInput, ElImage, ElTag, ElSegmented, ElSkeleton } from 'element-plus'
-import { Plus, Refresh } from '@element-plus/icons-vue'
-import { usePermission } from '@/utils/usePermission'
-import { list, remove } from '@/services/journal'
-import { MusesMessage as message } from '@/plugins/muses/message'
-import EssayEditor from './EssayEditor.vue'
-
-defineOptions({ name: 'EssayManagement' })
-const has = usePermission()
-const can = (action) => has('ESSY' + action)
-const rows = ref([])
-const editing = ref()
-const search = ref('')
-const status = ref('全部')
-const page = ref(1)
-const error = ref('')
-const busy = ref(false)
-const filtered = computed(() =>
-  rows.value
-    .filter(
-      (row) =>
-        (status.value === '全部' || row.visibility === status.value) &&
-        [row.content, row.location, row.mood].join(' ').toLowerCase().includes(search.value.toLowerCase())
-    )
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updated - a.updated)
-)
-watch([search, status], () => {
-  page.value = 1
-})
-async function load() {
-  if (!can('Q001')) return
-  error.value = ''
-  busy.value = true
-  try {
-    rows.value = await list('essays')
-    page.value = Math.min(page.value, Math.max(1, Math.ceil(filtered.value.length / 8)))
-  } catch (e) {
-    error.value = e.message
-  } finally {
-    busy.value = false
-  }
-}
-async function discard(row) {
-  try {
-    await message.confirmDelete('确定永久删除这条随笔？', '删除随笔')
-    await remove('essays', row.id)
-    await load()
-  } catch (e) {
-    if (e instanceof Error) message.error(e.message)
-  }
-}
-watch(() => can('Q001'), load, { immediate: true })
-</script>
 <template>
   <section class="journal">
     <header>
@@ -111,3 +56,58 @@ watch(() => can('Q001'), load, { immediate: true })
     />
   </section>
 </template>
+<script setup>
+import { ref, computed, watch } from 'vue'
+import { ElButton, ElInput, ElImage, ElTag, ElSegmented, ElSkeleton } from 'element-plus'
+import { Plus, Refresh } from '@element-plus/icons-vue'
+import { usePermission } from '@/utils/usePermission'
+import { list, remove } from '@/services/journal'
+import { MusesMessage as message } from '@/plugins/muses/message'
+import EssayEditor from './EssayEditor.vue'
+
+defineOptions({ name: 'EssayManagement' })
+const has = usePermission()
+const can = (action) => has('ESSY' + action)
+const rows = ref([])
+const editing = ref()
+const search = ref('')
+const status = ref('全部')
+const page = ref(1)
+const error = ref('')
+const busy = ref(false)
+const filtered = computed(() =>
+  rows.value
+    .filter(
+      (row) =>
+        (status.value === '全部' || row.visibility === status.value) &&
+        [row.content, row.location, row.mood].join(' ').toLowerCase().includes(search.value.toLowerCase())
+    )
+    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updated - a.updated)
+)
+watch([search, status], () => {
+  page.value = 1
+})
+async function load() {
+  if (!can('Q001')) return
+  error.value = ''
+  busy.value = true
+  try {
+    rows.value = await list('essays')
+    page.value = Math.min(page.value, Math.max(1, Math.ceil(filtered.value.length / 8)))
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    busy.value = false
+  }
+}
+async function discard(row) {
+  try {
+    await message.confirmDelete('确定永久删除这条随笔？', '删除随笔')
+    await remove('essays', row.id)
+    await load()
+  } catch (e) {
+    if (e instanceof Error) message.error(e.message)
+  }
+}
+watch(() => can('Q001'), load, { immediate: true })
+</script>

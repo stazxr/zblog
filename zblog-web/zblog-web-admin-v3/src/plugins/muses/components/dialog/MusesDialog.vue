@@ -1,3 +1,25 @@
+<template>
+  <el-dialog
+    class="muses-dialog"
+    :model-value="true"
+    align-center
+    append-to-body
+    :width="'min(94vw,' + width + 'px)'"
+    :show-close="!busy"
+    :before-close="close"
+    :close-on-click-modal="!editing"
+    :close-on-press-escape="!busy"
+  >
+    <slot />
+    <template #footer>
+      <div v-if="error" class="save-error" role="alert">
+        <warning-filled aria-hidden="true" />
+        <span>{{ error }}</span>
+      </div>
+      <div class="dialog-actions"><slot name="footer" :close="close" /></div>
+    </template>
+  </el-dialog>
+</template>
 <script setup>
 import { usePageChanges } from '@/router/pageChanges'
 import { WarningFilled } from '@element-plus/icons-vue'
@@ -24,28 +46,6 @@ async function close() {
   emit('close')
 }
 </script>
-<template>
-  <el-dialog
-    class="muses-dialog"
-    :model-value="true"
-    align-center
-    append-to-body
-    :width="'min(94vw,' + width + 'px)'"
-    :show-close="!busy"
-    :before-close="close"
-    :close-on-click-modal="!editing"
-    :close-on-press-escape="!busy"
-  >
-    <slot />
-    <template #footer>
-      <div v-if="error" class="save-error" role="alert">
-        <warning-filled aria-hidden="true" />
-        <span>{{ error }}</span>
-      </div>
-      <div class="dialog-actions"><slot name="footer" :close="close" /></div>
-    </template>
-  </el-dialog>
-</template>
 <style>
 .el-dialog.muses-dialog {
   display: flex;

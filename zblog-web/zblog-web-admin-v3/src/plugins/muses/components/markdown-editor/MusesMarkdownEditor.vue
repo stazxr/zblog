@@ -1,3 +1,39 @@
+<template>
+  <input ref="video" type="file" hidden accept="video/*" @change="media($event, true)" />
+  <input ref="attachment" type="file" hidden @change="media($event, false)" />
+  <md-editor
+    :theme="editorTheme"
+    ref="editor"
+    :model-value="modelValue || ''"
+    :style="{ height: device === 'mobile' ? '62dvh' : height + 'px' }"
+    :preview="device !== 'mobile'"
+    :toolbars="tools"
+    :sanitize="sanitize"
+    no-prettier
+    no-echarts
+    code-foldable
+    :footers="['markdownTotal', '=', 'scrollSwitch']"
+    placeholder="开始写作，或粘贴 Markdown 内容…"
+    @update:model-value="emit('update:modelValue', $event)"
+    @on-upload-img="images"
+    @on-save="emit('save')"
+  >
+    <template #defToolbars>
+      <normal-toolbar title="上传视频" @on-click="video.click()"
+        ><template #trigger><video-camera style="width: 18px" /></template
+      ></normal-toolbar>
+      <normal-toolbar title="上传附件" @on-click="attachment.click()"
+        ><template #trigger><paperclip style="width: 18px" /></template
+      ></normal-toolbar>
+      <normal-toolbar title="段落缩进" @on-click="indent"
+        ><template #trigger><d-arrow-right style="width: 18px" /></template
+      ></normal-toolbar>
+      <normal-toolbar title="下载 Markdown" @on-click="download"
+        ><template #trigger><download-icon style="width: 18px" /></template
+      ></normal-toolbar>
+    </template>
+  </md-editor>
+</template>
 <script setup>
 import { editorTheme } from '@/stores/preferences'
 import { ref } from 'vue'
@@ -102,39 +138,3 @@ async function media(event, isVideo) {
   }
 }
 </script>
-<template>
-  <input ref="video" type="file" hidden accept="video/*" @change="media($event, true)" />
-  <input ref="attachment" type="file" hidden @change="media($event, false)" />
-  <md-editor
-    :theme="editorTheme"
-    ref="editor"
-    :model-value="modelValue || ''"
-    :style="{ height: device === 'mobile' ? '62dvh' : height + 'px' }"
-    :preview="device !== 'mobile'"
-    :toolbars="tools"
-    :sanitize="sanitize"
-    no-prettier
-    no-echarts
-    code-foldable
-    :footers="['markdownTotal', '=', 'scrollSwitch']"
-    placeholder="开始写作，或粘贴 Markdown 内容…"
-    @update:model-value="emit('update:modelValue', $event)"
-    @on-upload-img="images"
-    @on-save="emit('save')"
-  >
-    <template #defToolbars>
-      <normal-toolbar title="上传视频" @on-click="video.click()"
-        ><template #trigger><video-camera style="width: 18px" /></template
-      ></normal-toolbar>
-      <normal-toolbar title="上传附件" @on-click="attachment.click()"
-        ><template #trigger><paperclip style="width: 18px" /></template
-      ></normal-toolbar>
-      <normal-toolbar title="段落缩进" @on-click="indent"
-        ><template #trigger><d-arrow-right style="width: 18px" /></template
-      ></normal-toolbar>
-      <normal-toolbar title="下载 Markdown" @on-click="download"
-        ><template #trigger><download-icon style="width: 18px" /></template
-      ></normal-toolbar>
-    </template>
-  </md-editor>
-</template>

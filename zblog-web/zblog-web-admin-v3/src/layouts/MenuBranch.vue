@@ -1,28 +1,3 @@
-<script setup>
-import { ArrowDown } from '@element-plus/icons-vue'
-import { ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import MenuIcon from './MenuIcon.vue'
-
-const props = defineProps({
-  entries: Array,
-  badge: { type: Function, required: true },
-  depth: { type: Number, default: 0 }
-})
-const route = useRoute()
-const open = ref('')
-function containsPath(entry) {
-  return entry.path === route.path || entry.children.some(containsPath)
-}
-watch(
-  [() => route.path, () => props.entries],
-  () => {
-    open.value = props.entries.find(containsPath)?.path || ''
-  },
-  { immediate: true }
-)
-</script>
-
 <template>
   <ul :style="{ '--indent': 18 + depth * 20 + 'px' }" :class="{ nested: depth, deep: depth > 1 }">
     <li v-for="entry in entries.filter((item) => !item.hidden)" :key="entry.path">
@@ -51,6 +26,31 @@ watch(
     </li>
   </ul>
 </template>
+
+<script setup>
+import { ArrowDown } from '@element-plus/icons-vue'
+import { ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import MenuIcon from './MenuIcon.vue'
+
+const props = defineProps({
+  entries: Array,
+  badge: { type: Function, required: true },
+  depth: { type: Number, default: 0 }
+})
+const route = useRoute()
+const open = ref('')
+function containsPath(entry) {
+  return entry.path === route.path || entry.children.some(containsPath)
+}
+watch(
+  [() => route.path, () => props.entries],
+  () => {
+    open.value = props.entries.find(containsPath)?.path || ''
+  },
+  { immediate: true }
+)
+</script>
 
 <style scoped>
 ul {

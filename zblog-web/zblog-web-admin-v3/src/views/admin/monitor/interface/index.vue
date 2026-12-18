@@ -1,3 +1,112 @@
+<template>
+  <section ref="container" class="muses-list monitor-list">
+    <muses-search-form :item-width="140" @submit.prevent="search">
+      <muses-search-form-item v-for="(label, key) in fields" :key="key">
+        <el-input v-model="filters[key]" :placeholder="label" clearable />
+      </muses-search-form-item>
+      <muses-search-form-item v-for="[key, label] in selects" :key="key">
+        <el-select v-model="filters[key]" :placeholder="label" clearable>
+          <el-option v-for="item in options[key]" :key="item.value" :value="item.value" :label="item.name" />
+        </el-select>
+      </muses-search-form-item>
+      <muses-search-form-item btn btn-open-name="" btn-close-name="">
+        <el-button native-type="submit" type="primary">查询</el-button>
+        <el-button
+          @click="
+            filters = {};
+            search()
+          "
+          >重置</el-button
+        >
+      </muses-search-form-item>
+    </muses-search-form>
+    <div class="toolbar">
+      <el-button
+        v-if="can('INTEE001')"
+        type="primary"
+        :loading="exporting"
+        :disabled="busy || !!error"
+        @click="download"
+        :icon="btnDownload"
+        >导出</el-button
+      >
+      <muses-table-toolbar :tools="tools" @refresh="load" />
+    </div>
+    <p v-if="error" role="alert">{{ error }} <el-button @click="load">重试</el-button></p>
+    <el-table
+      :size="tools.size || undefined"
+      :data="rows"
+      row-key="interfaceCode"
+      highlight-current-row
+      :aria-busy="busy"
+    >
+      <el-table-column type="expand" :fixed="freeze">
+        <template #default="{ row }"
+          ><code>{{ row.interfaceMethod }} {{ row.interfaceUri }}</code></template
+        >
+      </el-table-column>
+      <el-table-column
+        v-if="tools.show('接口名称')"
+        prop="interfaceName"
+        :fixed="freeze"
+        label="接口名称"
+        min-width="180"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        v-if="tools.show('接口编码')"
+        prop="interfaceCode"
+        :fixed="freeze"
+        label="接口编码"
+        width="110"
+        align="center"
+      />
+      <el-table-column v-if="tools.show('接口级别')" label="接口级别" width="104" align="center">
+        <template #default="{ row }">
+          <el-tag v-if="levels[row.interfaceLevel]" :type="levels[row.interfaceLevel][1]">{{
+            levels[row.interfaceLevel][0]
+          }}</el-tag>
+          <span v-else>—</span>
+        </template>
+      </el-table-column>
+      <el-table-column v-if="tools.show('接口状态')" label="接口状态" width="94" align="center">
+        <template #default="{ row }">
+          <el-tag v-if="statuses[row.interfaceStatus]" :type="statuses[row.interfaceStatus][1]">{{
+            statuses[row.interfaceStatus][0]
+          }}</el-tag>
+          <span v-else>—</span>
+        </template>
+      </el-table-column>
+      <el-table-column v-for="(metrics, group) in tools.visible(groups)" :key="group" :label="group" align="center">
+        <el-table-column
+          v-for="(label, key) in metrics"
+          :key="key"
+          :label="label"
+          :prop="key"
+          min-width="94"
+          align="center"
+          show-overflow-tooltip
+        >
+          <template #default="{ row }">
+            <span :class="{ alert: highlight(key, row[key]) }"
+              >{{ row[key] ?? '—' }}{{ key === 'callSuccessRate' && row[key] != null ? '%' : '' }}</span
+            >
+          </template>
+        </el-table-column>
+      </el-table-column>
+      <template #empty><muses-empty :description="busy ? '正在加载…' : error || '暂无接口'" /></template>
+    </el-table>
+    <muses-pagination
+      v-model:current-page="page"
+      v-model:page-size="size"
+      :total="total"
+      :page-sizes="[10, 20, 30, 50]"
+      layout="total, prev, pager, next, sizes"
+      @size-change="page = 1"
+      @change="load"
+    />
+  </section>
+</template>
 <script setup>
 import { Download as btnDownload } from '@element-plus/icons-vue'
 import { useTableTools } from '@/plugins/muses/components/table-toolbar'
@@ -118,115 +227,6 @@ const tools = useTableTools('interface-metrics', [
   ...Object.keys(groups)
 ])
 </script>
-<template>
-  <section ref="container" class="muses-list monitor-list">
-    <muses-search-form :item-width="140" @submit.prevent="search">
-      <muses-search-form-item v-for="(label, key) in fields" :key="key">
-        <el-input v-model="filters[key]" :placeholder="label" clearable />
-      </muses-search-form-item>
-      <muses-search-form-item v-for="[key, label] in selects" :key="key">
-        <el-select v-model="filters[key]" :placeholder="label" clearable>
-          <el-option v-for="item in options[key]" :key="item.value" :value="item.value" :label="item.name" />
-        </el-select>
-      </muses-search-form-item>
-      <muses-search-form-item btn btn-open-name="" btn-close-name="">
-        <el-button native-type="submit" type="primary">查询</el-button>
-        <el-button
-          @click="
-            filters = {};
-            search()
-          "
-          >重置</el-button
-        >
-      </muses-search-form-item>
-    </muses-search-form>
-    <div class="toolbar">
-      <el-button
-        v-if="can('INTEE001')"
-        type="primary"
-        :loading="exporting"
-        :disabled="busy || !!error"
-        @click="download"
-        :icon="btnDownload"
-        >导出</el-button
-      >
-      <muses-table-toolbar :tools="tools" @refresh="load" />
-    </div>
-    <p v-if="error" role="alert">{{ error }} <el-button @click="load">重试</el-button></p>
-    <el-table
-      :size="tools.size || undefined"
-      :data="rows"
-      row-key="interfaceCode"
-      highlight-current-row
-      :aria-busy="busy"
-    >
-      <el-table-column type="expand" :fixed="freeze">
-        <template #default="{ row }"
-          ><code>{{ row.interfaceMethod }} {{ row.interfaceUri }}</code></template
-        >
-      </el-table-column>
-      <el-table-column
-        v-if="tools.show('接口名称')"
-        prop="interfaceName"
-        :fixed="freeze"
-        label="接口名称"
-        min-width="180"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        v-if="tools.show('接口编码')"
-        prop="interfaceCode"
-        :fixed="freeze"
-        label="接口编码"
-        width="110"
-        align="center"
-      />
-      <el-table-column v-if="tools.show('接口级别')" label="接口级别" width="104" align="center">
-        <template #default="{ row }">
-          <el-tag v-if="levels[row.interfaceLevel]" :type="levels[row.interfaceLevel][1]">{{
-            levels[row.interfaceLevel][0]
-          }}</el-tag>
-          <span v-else>—</span>
-        </template>
-      </el-table-column>
-      <el-table-column v-if="tools.show('接口状态')" label="接口状态" width="94" align="center">
-        <template #default="{ row }">
-          <el-tag v-if="statuses[row.interfaceStatus]" :type="statuses[row.interfaceStatus][1]">{{
-            statuses[row.interfaceStatus][0]
-          }}</el-tag>
-          <span v-else>—</span>
-        </template>
-      </el-table-column>
-      <el-table-column v-for="(metrics, group) in tools.visible(groups)" :key="group" :label="group" align="center">
-        <el-table-column
-          v-for="(label, key) in metrics"
-          :key="key"
-          :label="label"
-          :prop="key"
-          min-width="94"
-          align="center"
-          show-overflow-tooltip
-        >
-          <template #default="{ row }">
-            <span :class="{ alert: highlight(key, row[key]) }"
-              >{{ row[key] ?? '—' }}{{ key === 'callSuccessRate' && row[key] != null ? '%' : '' }}</span
-            >
-          </template>
-        </el-table-column>
-      </el-table-column>
-      <template #empty><muses-empty :description="busy ? '正在加载…' : error || '暂无接口'" /></template>
-    </el-table>
-    <muses-pagination
-      v-model:current-page="page"
-      v-model:page-size="size"
-      :total="total"
-      :page-sizes="[10, 20, 30, 50]"
-      layout="total, prev, pager, next, sizes"
-      @size-change="page = 1"
-      @change="load"
-    />
-  </section>
-</template>
 <style scoped>
 .alert {
   color: #cc3939;

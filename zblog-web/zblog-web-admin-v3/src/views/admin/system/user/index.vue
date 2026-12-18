@@ -1,3 +1,80 @@
+<template>
+  <muses-list :tools="tools" ref="list" :query="api.list">
+    <template #filters="{ filters, search }">
+      <muses-search-form-item v-for="key in searchKeys" :key="key">
+        <el-select v-if="dicts[key]" v-model="filters[key]" :placeholder="columns[key]" clearable @change="search">
+          <el-option v-for="o in options[key]" :key="o.value" :label="o.name" :value="o.value" />
+        </el-select>
+        <el-input v-else v-model="filters[key]" :placeholder="columns[key]" clearable />
+      </muses-search-form-item>
+    </template>
+    <template #actions="{ row }">
+      <el-button v-if="has('USERA001')" type="primary" :icon="Plus" :disabled="busy" @click="open('add')"
+        >新增</el-button
+      >
+      <el-button v-if="has('USERQ003')" :icon="View" :disabled="!row || busy" @click="open('detail', row)"
+        >详情</el-button
+      >
+      <el-button v-if="has('USERU001')" plain :icon="Edit" :disabled="!editable(row) || busy" @click="open('edit', row)"
+        >编辑</el-button
+      >
+      <el-button
+        v-if="has('USERD001')"
+        type="danger"
+        plain
+        :icon="Delete"
+        :disabled="busy || !editable(row) || String(row.id) === String(session.user.id)"
+        @click="open('delete', row)"
+        >删除</el-button
+      >
+    </template>
+    <el-table-column
+      :width="tools.widths[label]"
+      v-for="(label, key) in tools.visible(columns)"
+      :key="key"
+      :label="label"
+      :prop="key"
+      :min-width="key === 'username' ? 142 : key.endsWith('Time') ? 164 : key === 'email' ? 155 : 98"
+      show-overflow-tooltip
+    >
+      <template #default="{ row }">
+        <span v-if="key === 'username'" class="user-name">
+          <el-avatar :size="28" :src="row.headImgUrl">{{ row.username?.[0]?.toUpperCase() }}</el-avatar>
+          {{ row.username }}
+        </span>
+        <el-tag v-else-if="key === 'userStatus'" :type="Number(row[key]) === 0 ? 'success' : 'danger'" size="small">{{
+          display(key, row[key])
+        }}</el-tag>
+        <span v-else :class="{ inactive: key === 'enabled' && !row.enabled }">{{ display(key, row[key]) }}</span>
+      </template>
+    </el-table-column>
+  </muses-list>
+  <muses-dialog v-if="mode === 'detail'" title="用户详情" @close="mode = ''">
+    <div class="identity">
+      <el-avatar :size="48" :src="detail.headImgUrl || target.headImgUrl">{{
+        detail.username?.[0]?.toUpperCase()
+      }}</el-avatar>
+      <strong>{{ detail.nickname || detail.username }}</strong>
+      <el-tag :type="Number(detail.userStatus) === 0 ? 'success' : 'danger'">{{
+        display('userStatus', detail.userStatus)
+      }}</el-tag>
+      <el-tag>{{ display('userType', detail.userType) }}</el-tag>
+    </div>
+    <muses-descriptions :data="detail" :groups="groups" :format="display" />
+    <template #footer>
+      <el-button @click="mode = ''">关闭</el-button>
+      <el-button v-if="has('USERU001') && editable(target)" @click="mode = 'edit'" plain>编辑</el-button>
+    </template>
+  </muses-dialog>
+  <user-editor
+    v-if="['add', 'edit'].includes(mode)"
+    :mode="mode"
+    :row="target"
+    :detail="detail"
+    @close="mode = ''"
+    @saved="list.load();refreshAccess()"
+  />
+</template>
 <script setup>
 import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import MusesDialog from '@/plugins/muses/components/dialog'
@@ -120,83 +197,6 @@ onMounted(() => {
 
 const tools = useTableTools('users', columns)
 </script>
-<template>
-  <muses-list :tools="tools" ref="list" :query="api.list">
-    <template #filters="{ filters, search }">
-      <muses-search-form-item v-for="key in searchKeys" :key="key">
-        <el-select v-if="dicts[key]" v-model="filters[key]" :placeholder="columns[key]" clearable @change="search">
-          <el-option v-for="o in options[key]" :key="o.value" :label="o.name" :value="o.value" />
-        </el-select>
-        <el-input v-else v-model="filters[key]" :placeholder="columns[key]" clearable />
-      </muses-search-form-item>
-    </template>
-    <template #actions="{ row }">
-      <el-button v-if="has('USERA001')" type="primary" :icon="Plus" :disabled="busy" @click="open('add')"
-        >新增</el-button
-      >
-      <el-button v-if="has('USERQ003')" :icon="View" :disabled="!row || busy" @click="open('detail', row)"
-        >详情</el-button
-      >
-      <el-button v-if="has('USERU001')" plain :icon="Edit" :disabled="!editable(row) || busy" @click="open('edit', row)"
-        >编辑</el-button
-      >
-      <el-button
-        v-if="has('USERD001')"
-        type="danger"
-        plain
-        :icon="Delete"
-        :disabled="busy || !editable(row) || String(row.id) === String(session.user.id)"
-        @click="open('delete', row)"
-        >删除</el-button
-      >
-    </template>
-    <el-table-column
-      :width="tools.widths[label]"
-      v-for="(label, key) in tools.visible(columns)"
-      :key="key"
-      :label="label"
-      :prop="key"
-      :min-width="key === 'username' ? 142 : key.endsWith('Time') ? 164 : key === 'email' ? 155 : 98"
-      show-overflow-tooltip
-    >
-      <template #default="{ row }">
-        <span v-if="key === 'username'" class="user-name">
-          <el-avatar :size="28" :src="row.headImgUrl">{{ row.username?.[0]?.toUpperCase() }}</el-avatar>
-          {{ row.username }}
-        </span>
-        <el-tag v-else-if="key === 'userStatus'" :type="Number(row[key]) === 0 ? 'success' : 'danger'" size="small">{{
-          display(key, row[key])
-        }}</el-tag>
-        <span v-else :class="{ inactive: key === 'enabled' && !row.enabled }">{{ display(key, row[key]) }}</span>
-      </template>
-    </el-table-column>
-  </muses-list>
-  <muses-dialog v-if="mode === 'detail'" title="用户详情" @close="mode = ''">
-    <div class="identity">
-      <el-avatar :size="48" :src="detail.headImgUrl || target.headImgUrl">{{
-        detail.username?.[0]?.toUpperCase()
-      }}</el-avatar>
-      <strong>{{ detail.nickname || detail.username }}</strong>
-      <el-tag :type="Number(detail.userStatus) === 0 ? 'success' : 'danger'">{{
-        display('userStatus', detail.userStatus)
-      }}</el-tag>
-      <el-tag>{{ display('userType', detail.userType) }}</el-tag>
-    </div>
-    <muses-descriptions :data="detail" :groups="groups" :format="display" />
-    <template #footer>
-      <el-button @click="mode = ''">关闭</el-button>
-      <el-button v-if="has('USERU001') && editable(target)" @click="mode = 'edit'" plain>编辑</el-button>
-    </template>
-  </muses-dialog>
-  <user-editor
-    v-if="['add', 'edit'].includes(mode)"
-    :mode="mode"
-    :row="target"
-    :detail="detail"
-    @close="mode = ''"
-    @saved="list.load();refreshAccess()"
-  />
-</template>
 <style scoped>
 .user-name {
   display: flex;

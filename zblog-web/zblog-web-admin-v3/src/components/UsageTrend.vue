@@ -1,15 +1,3 @@
-<script setup>
-import { computed } from 'vue'
-const props = defineProps({ title: String, samples: Array, field: String })
-const points = computed(() =>
-  props.samples.map((sample, index) => ({
-    x: 6 + (88 * index) / Math.max(1, props.samples.length - 1),
-    y: 100 - sample[props.field],
-    value: sample[props.field],
-    time: sample.time
-  }))
-)
-</script>
 <template>
   <figure>
     <figcaption>{{ title }}使用率</figcaption>
@@ -36,6 +24,18 @@ const points = computed(() =>
     </footer>
   </figure>
 </template>
+<script setup>
+import { computed } from 'vue'
+const props = defineProps({ title: String, samples: Array, field: String })
+const points = computed(() =>
+  props.samples.map((sample, index) => ({
+    x: 6 + (88 * index) / Math.max(1, props.samples.length - 1),
+    y: 100 - sample[props.field],
+    value: sample[props.field],
+    time: sample.time
+  }))
+)
+</script>
 <style scoped>
 figure {
   margin: 0;

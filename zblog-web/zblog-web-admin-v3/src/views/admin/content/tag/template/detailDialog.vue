@@ -1,3 +1,16 @@
+<template>
+  <muses-dialog v-if="dialogVisible" title="标签详情" @close="emit('showDetailDone')">
+    <muses-descriptions :data="detail" :groups="groups" :format="format">
+      <template #enabled="{ value }">
+        <el-tag v-if="value != null" :type="String(value) === 'true' ? 'success' : 'danger'">
+          {{ String(value) === 'true' ? '启用' : '禁用' }}
+        </el-tag>
+        <span v-else>—</span>
+      </template>
+    </muses-descriptions>
+    <template #footer><el-button @click="emit('showDetailDone')">关闭</el-button></template>
+  </muses-dialog>
+</template>
 <script setup>
 import { ref } from 'vue'
 import { ElButton, ElTag } from 'element-plus'
@@ -43,16 +56,3 @@ function format(key, value) {
   return value
 }
 </script>
-<template>
-  <muses-dialog v-if="dialogVisible" title="标签详情" @close="emit('showDetailDone')">
-    <muses-descriptions :data="detail" :groups="groups" :format="format">
-      <template #enabled="{ value }">
-        <el-tag v-if="value != null" :type="String(value) === 'true' ? 'success' : 'danger'">
-          {{ String(value) === 'true' ? '启用' : '禁用' }}
-        </el-tag>
-        <span v-else>—</span>
-      </template>
-    </muses-descriptions>
-    <template #footer><el-button @click="emit('showDetailDone')">关闭</el-button></template>
-  </muses-dialog>
-</template>

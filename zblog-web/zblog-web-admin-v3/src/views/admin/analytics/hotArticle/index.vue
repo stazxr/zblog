@@ -1,3 +1,35 @@
+<template>
+  <stats-panel
+    title="热门文章"
+    :rows="filtered"
+    v-model:range="range"
+    v-model:dates="dates"
+    :loading="loading"
+    :error="error"
+    :allowed="allowed"
+    @reload="load"
+  >
+    <template #filters>
+      <el-input v-model.trim="title" clearable placeholder="文章标题" />
+      <el-input v-model.trim="author" clearable placeholder="作者" />
+      <el-select v-model="category" clearable filterable placeholder="全部分类">
+        <el-option v-for="name in categories" :key="name" :label="name" :value="name" />
+      </el-select>
+    </template>
+    <el-table-column label="文章" min-width="220" show-overflow-tooltip>
+      <template #default="{ row }"
+        ><a :href="articleUrl(row.id)" target="_blank" rel="noopener">{{ row.title }}</a></template
+      >
+    </el-table-column>
+    <el-table-column v-if="has('RECOQ001') && has('RECOU001')" label="操作" width="110">
+      <template #default="{ row }"
+        ><el-button link type="primary" :disabled="saving" @click="recommend(row)">加入精选</el-button></template
+      >
+    </el-table-column>
+    <el-table-column label="作者" prop="authorName" min-width="120" />
+    <el-table-column label="分类" prop="categoryName" min-width="120" />
+  </stats-panel>
+</template>
 <script setup>
 import { computed, ref } from 'vue'
 import { ElButton, ElTableColumn, ElInput, ElOption, ElSelect } from 'element-plus'
@@ -63,35 +95,3 @@ async function recommend(row) {
   }
 }
 </script>
-<template>
-  <stats-panel
-    title="热门文章"
-    :rows="filtered"
-    v-model:range="range"
-    v-model:dates="dates"
-    :loading="loading"
-    :error="error"
-    :allowed="allowed"
-    @reload="load"
-  >
-    <template #filters>
-      <el-input v-model.trim="title" clearable placeholder="文章标题" />
-      <el-input v-model.trim="author" clearable placeholder="作者" />
-      <el-select v-model="category" clearable filterable placeholder="全部分类">
-        <el-option v-for="name in categories" :key="name" :label="name" :value="name" />
-      </el-select>
-    </template>
-    <el-table-column label="文章" min-width="220" show-overflow-tooltip>
-      <template #default="{ row }"
-        ><a :href="articleUrl(row.id)" target="_blank" rel="noopener">{{ row.title }}</a></template
-      >
-    </el-table-column>
-    <el-table-column v-if="has('RECOQ001') && has('RECOU001')" label="操作" width="110">
-      <template #default="{ row }"
-        ><el-button link type="primary" :disabled="saving" @click="recommend(row)">加入精选</el-button></template
-      >
-    </el-table-column>
-    <el-table-column label="作者" prop="authorName" min-width="120" />
-    <el-table-column label="分类" prop="categoryName" min-width="120" />
-  </stats-panel>
-</template>

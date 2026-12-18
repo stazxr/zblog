@@ -1,3 +1,71 @@
+<template>
+  <muses-list :tools="tools" ref="list" :query="query" :table-props="table">
+    <template #filters="{ filters, search }">
+      <muses-search-form-item v-for="key in searchKeys" :key="key">
+        <el-select v-if="dicts[key]" v-model="filters[key]" :placeholder="columns[key]" clearable @change="search">
+          <el-option v-for="o in options[key]" :key="o.value" :label="o.name" :value="o.value" />
+        </el-select>
+        <el-input v-else v-model="filters[key]" :placeholder="columns[key]" clearable />
+      </muses-search-form-item>
+    </template>
+    <template #actions="{ row }">
+      <el-button v-if="has('DICTA001')" :disabled="busy" @click="open('add')" type="primary" :icon="btnPlus"
+        >新增组</el-button
+      >
+      <el-button
+        v-if="has('DICTA001')"
+        :disabled="busy || row?.dictType !== 1"
+        @click="open('item', row)"
+        type="primary"
+        :icon="btnPlus"
+        >新增项</el-button
+      >
+      <el-button v-if="has('DICTQ003')" :disabled="!row || busy" @click="open('detail', row)" :icon="btnView"
+        >详情</el-button
+      >
+      <el-button v-if="has('DICTU001')" :disabled="!row || busy" @click="open('edit', row)" plain :icon="btnEdit"
+        >编辑</el-button
+      >
+      <el-button
+        v-if="has('DICTD001')"
+        :disabled="busy || !row"
+        @click="open('delete', row)"
+        type="danger"
+        plain
+        :icon="btnDelete"
+        >删除</el-button
+      >
+    </template>
+    <el-table-column
+      :width="tools.widths[label]"
+      v-for="(label, key) in tools.visible(columns)"
+      :key="key"
+      :label="label"
+      :prop="key"
+      :min-width="key === 'dictName' ? 205 : key.endsWith('Time') ? 162 : 108"
+      show-overflow-tooltip
+    >
+      <template #default="{ row }">
+        <span :class="{ inactive: key === 'enabled' && !row.enabled }">{{ display(key, row[key]) }}</span>
+      </template>
+    </el-table-column>
+  </muses-list>
+  <muses-dialog v-if="mode === 'detail'" title="字典详情" @close="mode = ''">
+    <muses-descriptions :data="detail" :groups="groups" :format="display" />
+    <template #footer>
+      <el-button @click="mode = ''">关闭</el-button>
+      <el-button v-if="has('DICTU001') && target" @click="mode = 'edit'" plain :icon="btnEdit">编辑</el-button>
+    </template>
+  </muses-dialog>
+  <dict-editor
+    v-if="['add', 'edit', 'item'].includes(mode)"
+    :mode="mode"
+    :row="target"
+    :detail="detail"
+    @close="mode = ''"
+    @saved="list.load()"
+  />
+</template>
 <script setup>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
 import { useTableTools } from '@/plugins/muses/components/table-toolbar'
@@ -96,74 +164,6 @@ onMounted(() => {
 
 const tools = useTableTools('system-dict', columns)
 </script>
-<template>
-  <muses-list :tools="tools" ref="list" :query="query" :table-props="table">
-    <template #filters="{ filters, search }">
-      <muses-search-form-item v-for="key in searchKeys" :key="key">
-        <el-select v-if="dicts[key]" v-model="filters[key]" :placeholder="columns[key]" clearable @change="search">
-          <el-option v-for="o in options[key]" :key="o.value" :label="o.name" :value="o.value" />
-        </el-select>
-        <el-input v-else v-model="filters[key]" :placeholder="columns[key]" clearable />
-      </muses-search-form-item>
-    </template>
-    <template #actions="{ row }">
-      <el-button v-if="has('DICTA001')" :disabled="busy" @click="open('add')" type="primary" :icon="btnPlus"
-        >新增组</el-button
-      >
-      <el-button
-        v-if="has('DICTA001')"
-        :disabled="busy || row?.dictType !== 1"
-        @click="open('item', row)"
-        type="primary"
-        :icon="btnPlus"
-        >新增项</el-button
-      >
-      <el-button v-if="has('DICTQ003')" :disabled="!row || busy" @click="open('detail', row)" :icon="btnView"
-        >详情</el-button
-      >
-      <el-button v-if="has('DICTU001')" :disabled="!row || busy" @click="open('edit', row)" plain :icon="btnEdit"
-        >编辑</el-button
-      >
-      <el-button
-        v-if="has('DICTD001')"
-        :disabled="busy || !row"
-        @click="open('delete', row)"
-        type="danger"
-        plain
-        :icon="btnDelete"
-        >删除</el-button
-      >
-    </template>
-    <el-table-column
-      :width="tools.widths[label]"
-      v-for="(label, key) in tools.visible(columns)"
-      :key="key"
-      :label="label"
-      :prop="key"
-      :min-width="key === 'dictName' ? 205 : key.endsWith('Time') ? 162 : 108"
-      show-overflow-tooltip
-    >
-      <template #default="{ row }">
-        <span :class="{ inactive: key === 'enabled' && !row.enabled }">{{ display(key, row[key]) }}</span>
-      </template>
-    </el-table-column>
-  </muses-list>
-  <muses-dialog v-if="mode === 'detail'" title="字典详情" @close="mode = ''">
-    <muses-descriptions :data="detail" :groups="groups" :format="display" />
-    <template #footer>
-      <el-button @click="mode = ''">关闭</el-button>
-      <el-button v-if="has('DICTU001') && target" @click="mode = 'edit'" plain :icon="btnEdit">编辑</el-button>
-    </template>
-  </muses-dialog>
-  <dict-editor
-    v-if="['add', 'edit', 'item'].includes(mode)"
-    :mode="mode"
-    :row="target"
-    :detail="detail"
-    @close="mode = ''"
-    @saved="list.load()"
-  />
-</template>
 <style scoped>
 .inactive {
   color: #bc3434;

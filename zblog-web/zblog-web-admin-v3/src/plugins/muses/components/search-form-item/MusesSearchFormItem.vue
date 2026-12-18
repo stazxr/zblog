@@ -1,27 +1,3 @@
-<script setup>
-import { computed, inject, onBeforeUnmount } from 'vue'
-import { ElFormItem, ElButton } from 'element-plus'
-const props = defineProps({
-  btn: Boolean,
-  btnOpenName: { type: String, default: '' },
-  btnCloseName: { type: String, default: '' }
-})
-const { items, visible, expanded, itemSize, props: parent, count } = inject('musesSearch')
-const id = Symbol()
-items.value.push({
-  id,
-  get btn() {
-    return props.btn
-  }
-})
-onBeforeUnmount(() => {
-  items.value = items.value.filter((item) => item.id !== id)
-})
-const shown = computed(() => visible.value.some((item) => item.id === id))
-const toggle = computed(
-  () => items.value.length > count.value && items.value.filter((item) => visible.value.includes(item)).at(-1)?.id === id
-)
-</script>
 <template>
   <el-form-item
     v-show="shown"
@@ -61,6 +37,30 @@ const toggle = computed(
     </el-button>
   </el-form-item>
 </template>
+<script setup>
+import { computed, inject, onBeforeUnmount } from 'vue'
+import { ElFormItem, ElButton } from 'element-plus'
+const props = defineProps({
+  btn: Boolean,
+  btnOpenName: { type: String, default: '' },
+  btnCloseName: { type: String, default: '' }
+})
+const { items, visible, expanded, itemSize, props: parent, count } = inject('musesSearch')
+const id = Symbol()
+items.value.push({
+  id,
+  get btn() {
+    return props.btn
+  }
+})
+onBeforeUnmount(() => {
+  items.value = items.value.filter((item) => item.id !== id)
+})
+const shown = computed(() => visible.value.some((item) => item.id === id))
+const toggle = computed(
+  () => items.value.length > count.value && items.value.filter((item) => visible.value.includes(item)).at(-1)?.id === id
+)
+</script>
 
 <style scoped>
 .search-toggle {

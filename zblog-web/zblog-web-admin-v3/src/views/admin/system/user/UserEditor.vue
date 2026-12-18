@@ -1,3 +1,59 @@
+<template>
+  <muses-dialog
+    editing
+    :error="saveError"
+    :busy="busy"
+    :dirty="ready && JSON.stringify(form) !== initial"
+    :title="(editing ? '编辑' : '新增') + '用户'"
+    :width="520"
+    @close="emit('close')"
+  >
+    <muses-form :disabled="!ready" :aria-busy="!ready" ref="formRef" :model="form" :rules="rules">
+      <el-form-item prop="username" label="用户名">
+        <el-input
+          v-model.trim="form.username"
+          placeholder="4～20 位字母或数字"
+          show-word-limit
+          maxlength="20"
+          :disabled="editing"
+        />
+      </el-form-item>
+      <el-form-item prop="email" label="邮箱">
+        <el-input v-model.trim="form.email" placeholder="请输入邮箱" show-word-limit maxlength="100" />
+      </el-form-item>
+      <el-form-item prop="userType" label="用户类型">
+        <el-select v-model="form.userType" @change="form.expireTime = null">
+          <el-option v-for="type in types" :key="type" :label="choices.userType[type]" :value="type" />
+        </el-select>
+      </el-form-item>
+      <el-form-item v-if="form.userType === 4" prop="expireTime" label="到期时间">
+        <el-date-picker v-model="form.expireTime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" />
+      </el-form-item>
+      <el-form-item prop="userStatus" label="用户状态">
+        <el-select v-model="form.userStatus">
+          <el-option label="正常" :value="0" />
+          <el-option label="禁用" :value="1" />
+        </el-select>
+      </el-form-item>
+      <el-form-item prop="roleIds" label="角色">
+        <el-select
+          v-model="form.roleIds"
+          placeholder="请选择用户角色"
+          multiple
+          collapse-tags
+          collapse-tags-tooltip
+          filterable
+        >
+          <el-option v-for="role in roleOptions" :key="role.id" :label="role.roleName" :value="role.id" />
+        </el-select>
+      </el-form-item>
+    </muses-form>
+    <template #footer="{ close }">
+      <el-button :disabled="busy" @click="close">取消</el-button>
+      <el-button type="primary" :disabled="!ready" :loading="busy" @click="save">保存</el-button>
+    </template>
+  </muses-dialog>
+</template>
 <script setup>
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesForm from '@/plugins/muses/components/form'
@@ -82,59 +138,3 @@ async function save() {
   }
 }
 </script>
-<template>
-  <muses-dialog
-    editing
-    :error="saveError"
-    :busy="busy"
-    :dirty="ready && JSON.stringify(form) !== initial"
-    :title="(editing ? '编辑' : '新增') + '用户'"
-    :width="520"
-    @close="emit('close')"
-  >
-    <muses-form :disabled="!ready" :aria-busy="!ready" ref="formRef" :model="form" :rules="rules">
-      <el-form-item prop="username" label="用户名">
-        <el-input
-          v-model.trim="form.username"
-          placeholder="4～20 位字母或数字"
-          show-word-limit
-          maxlength="20"
-          :disabled="editing"
-        />
-      </el-form-item>
-      <el-form-item prop="email" label="邮箱">
-        <el-input v-model.trim="form.email" placeholder="请输入邮箱" show-word-limit maxlength="100" />
-      </el-form-item>
-      <el-form-item prop="userType" label="用户类型">
-        <el-select v-model="form.userType" @change="form.expireTime = null">
-          <el-option v-for="type in types" :key="type" :label="choices.userType[type]" :value="type" />
-        </el-select>
-      </el-form-item>
-      <el-form-item v-if="form.userType === 4" prop="expireTime" label="到期时间">
-        <el-date-picker v-model="form.expireTime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" />
-      </el-form-item>
-      <el-form-item prop="userStatus" label="用户状态">
-        <el-select v-model="form.userStatus">
-          <el-option label="正常" :value="0" />
-          <el-option label="禁用" :value="1" />
-        </el-select>
-      </el-form-item>
-      <el-form-item prop="roleIds" label="角色">
-        <el-select
-          v-model="form.roleIds"
-          placeholder="请选择用户角色"
-          multiple
-          collapse-tags
-          collapse-tags-tooltip
-          filterable
-        >
-          <el-option v-for="role in roleOptions" :key="role.id" :label="role.roleName" :value="role.id" />
-        </el-select>
-      </el-form-item>
-    </muses-form>
-    <template #footer="{ close }">
-      <el-button :disabled="busy" @click="close">取消</el-button>
-      <el-button type="primary" :disabled="!ready" :loading="busy" @click="save">保存</el-button>
-    </template>
-  </muses-dialog>
-</template>

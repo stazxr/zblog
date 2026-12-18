@@ -1,3 +1,104 @@
+<template>
+  <section class="policy">
+    <header>
+      <h1>系统配置</h1>
+      <el-tag type="info">服务端配置</el-tag>
+    </header>
+    <el-alert v-if="!readable" title="当前账号无权查看系统配置" type="warning" :closable="false" />
+    <el-skeleton v-else-if="loading" :rows="8" animated />
+    <div v-else-if="!form" role="alert">{{ error }} <el-button @click="load">重试</el-button></div>
+    <template v-else>
+      <p v-if="!writable">当前账号仅可查看。</p>
+      <fieldset :disabled="disabled">
+        <article>
+          <h2><lock />账号与登录</h2>
+          <label
+            >开放门户注册<el-switch :disabled="disabled" v-model="form.registration" aria-label="开放门户注册"
+          /></label>
+          <label
+            >连续登录失败上限（次）<el-input-number
+              v-model="form.maxFailCount"
+              :min="0"
+              :max="99"
+              aria-label="登录失败次数"
+          /></label>
+          <small>设为 0 表示不自动锁定账号。</small>
+          <label
+            >锁定时长（分钟）<el-input-number
+              v-model="form.lockMinutes"
+              :min="1"
+              :max="1440"
+              :disabled="disabled || form.maxFailCount === 0"
+              aria-label="锁定时长"
+          /></label>
+          <label
+            >密码最小长度（位）<el-input-number
+              v-model="form.passwordMinLength"
+              :min="6"
+              :max="20"
+              aria-label="密码最小长度"
+          /></label>
+          <label
+            >密码有效期（天）<el-input-number v-model="form.passwordDays" :min="1" :max="3650" aria-label="密码有效期"
+          /></label>
+        </article>
+        <article>
+          <h2><upload />上传限制</h2>
+          <label
+            >单文件上限（MiB）<el-input-number v-model="form.fileMiB" :min="1" :max="2048" aria-label="单文件上限"
+          /></label>
+          <label
+            >整次请求上限（MiB）<el-input-number
+              v-model="form.requestMiB"
+              :min="1"
+              :max="4096"
+              aria-label="整次请求上限"
+          /></label>
+          <small>整次请求包含文件和表单数据，请预留空间。实际上传还受网关和服务器限制。</small>
+        </article>
+        <article>
+          <h2><document-checked />内容审核</h2>
+          <label
+            >文章发布前需人工审核<el-switch :disabled="disabled" v-model="form.articleReview" aria-label="文章人工审核"
+          /></label>
+          <label
+            >评论展示前需人工审核<el-switch :disabled="disabled" v-model="form.commentReview" aria-label="评论人工审核"
+          /></label>
+          <small>仅控制人工复核流程。访客评论入口在前台配置中管理。</small>
+        </article>
+        <article>
+          <h2><tools />门户维护</h2>
+          <label
+            >门户维护模式<el-switch :disabled="disabled" v-model="form.maintenance" aria-label="门户维护模式"
+          /></label>
+          <small>仅针对门户，管理后台仍可访问。</small>
+          <el-input
+            v-model="form.notice"
+            type="textarea"
+            :rows="3"
+            maxlength="300"
+            show-word-limit
+            placeholder="维护原因及预计恢复时间"
+            aria-label="维护公告"
+          />
+          <div v-if="form.maintenance" class="notice">
+            <b>公告预览</b>
+            <p>{{ form.notice }}</p>
+          </div>
+        </article>
+      </fieldset>
+      <footer v-if="writable">
+        <span v-if="invalid || error" role="alert">{{ invalid || error }}</span>
+        <span v-else>{{ changes.length ? '已修改 ' + changes.length + ' 项' : '暂无修改' }}</span>
+        <el-button :disabled="busy" @click="reload">重新读取</el-button>
+        <el-button :disabled="busy || !changes.length" @click="reset">撤销修改</el-button>
+        <el-button type="primary" :loading="busy" :disabled="!!invalid || !changes.length" @click="save"
+          >保存配置</el-button
+        >
+      </footer>
+    </template>
+  </section>
+</template>
 <script setup>
 import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { ElAlert, ElButton, ElInput, ElInputNumber, ElSkeleton, ElSwitch, ElTag } from 'element-plus'
@@ -100,107 +201,6 @@ async function save() {
   }
 }
 </script>
-<template>
-  <section class="policy">
-    <header>
-      <h1>系统配置</h1>
-      <el-tag type="info">服务端配置</el-tag>
-    </header>
-    <el-alert v-if="!readable" title="当前账号无权查看系统配置" type="warning" :closable="false" />
-    <el-skeleton v-else-if="loading" :rows="8" animated />
-    <div v-else-if="!form" role="alert">{{ error }} <el-button @click="load">重试</el-button></div>
-    <template v-else>
-      <p v-if="!writable">当前账号仅可查看。</p>
-      <fieldset :disabled="disabled">
-        <article>
-          <h2><lock />账号与登录</h2>
-          <label
-            >开放门户注册<el-switch :disabled="disabled" v-model="form.registration" aria-label="开放门户注册"
-          /></label>
-          <label
-            >连续登录失败上限（次）<el-input-number
-              v-model="form.maxFailCount"
-              :min="0"
-              :max="99"
-              aria-label="登录失败次数"
-          /></label>
-          <small>设为 0 表示不自动锁定账号。</small>
-          <label
-            >锁定时长（分钟）<el-input-number
-              v-model="form.lockMinutes"
-              :min="1"
-              :max="1440"
-              :disabled="disabled || form.maxFailCount === 0"
-              aria-label="锁定时长"
-          /></label>
-          <label
-            >密码最小长度（位）<el-input-number
-              v-model="form.passwordMinLength"
-              :min="6"
-              :max="20"
-              aria-label="密码最小长度"
-          /></label>
-          <label
-            >密码有效期（天）<el-input-number v-model="form.passwordDays" :min="1" :max="3650" aria-label="密码有效期"
-          /></label>
-        </article>
-        <article>
-          <h2><upload />上传限制</h2>
-          <label
-            >单文件上限（MiB）<el-input-number v-model="form.fileMiB" :min="1" :max="2048" aria-label="单文件上限"
-          /></label>
-          <label
-            >整次请求上限（MiB）<el-input-number
-              v-model="form.requestMiB"
-              :min="1"
-              :max="4096"
-              aria-label="整次请求上限"
-          /></label>
-          <small>整次请求包含文件和表单数据，请预留空间。实际上传还受网关和服务器限制。</small>
-        </article>
-        <article>
-          <h2><document-checked />内容审核</h2>
-          <label
-            >文章发布前需人工审核<el-switch :disabled="disabled" v-model="form.articleReview" aria-label="文章人工审核"
-          /></label>
-          <label
-            >评论展示前需人工审核<el-switch :disabled="disabled" v-model="form.commentReview" aria-label="评论人工审核"
-          /></label>
-          <small>仅控制人工复核流程。访客评论入口在前台配置中管理。</small>
-        </article>
-        <article>
-          <h2><tools />门户维护</h2>
-          <label
-            >门户维护模式<el-switch :disabled="disabled" v-model="form.maintenance" aria-label="门户维护模式"
-          /></label>
-          <small>仅针对门户，管理后台仍可访问。</small>
-          <el-input
-            v-model="form.notice"
-            type="textarea"
-            :rows="3"
-            maxlength="300"
-            show-word-limit
-            placeholder="维护原因及预计恢复时间"
-            aria-label="维护公告"
-          />
-          <div v-if="form.maintenance" class="notice">
-            <b>公告预览</b>
-            <p>{{ form.notice }}</p>
-          </div>
-        </article>
-      </fieldset>
-      <footer v-if="writable">
-        <span v-if="invalid || error" role="alert">{{ invalid || error }}</span>
-        <span v-else>{{ changes.length ? '已修改 ' + changes.length + ' 项' : '暂无修改' }}</span>
-        <el-button :disabled="busy" @click="reload">重新读取</el-button>
-        <el-button :disabled="busy || !changes.length" @click="reset">撤销修改</el-button>
-        <el-button type="primary" :loading="busy" :disabled="!!invalid || !changes.length" @click="save"
-          >保存配置</el-button
-        >
-      </footer>
-    </template>
-  </section>
-</template>
 <style scoped>
 .policy {
   box-sizing: border-box;

@@ -1,170 +1,3 @@
-<script setup>
-import { Download as btnDownload, Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
-import { reactive, ref, onMounted } from 'vue'
-import { ElInput, ElButton, ElTable, ElTableColumn } from 'element-plus'
-import { MusesMessage } from '@/plugins/muses/message'
-import api from '@/api/monitor'
-import { usePermission } from '@/utils/usePermission'
-import { ElDatePicker, ElSelect, ElOption, ElDrawer } from 'element-plus'
-const props = defineProps({ interfaceLog: Boolean, loginLog: Boolean })
-const loginTypes = ref([])
-const loginNames = { LT00: '访客', LT01: '密码', LT02: 'QQ互信', LT99: '未知' }
-const loginColumns = {
-  username: '登录用户',
-  loginTime: '登录时间',
-  loginIp: '登录 IP',
-  loginAddress: '登录地址',
-  loginPlatform: '登录平台',
-  loginType: '登录方式',
-  loginBrowser: '浏览器',
-  loginBrowserVersion: '浏览器版本'
-}
-const dates = props.loginLog
-  ? { loginStartTime: '开始时间', loginEndTime: '结束时间' }
-  : { eventStartTime: '开始时间', eventEndTime: '结束时间' }
-const resultField = props.loginLog ? 'loginResult' : 'execResult'
-const title = props.loginLog ? '登录日志' : props.interfaceLog ? '接口日志' : '操作日志'
-const resource = props.loginLog ? 'UserLoginLog' : props.interfaceLog ? 'InterfaceLog' : 'OperationLog'
-const permissions = props.loginLog
-  ? { export: 'LOGLE001' }
-  : props.interfaceLog
-    ? { detail: 'LOGIQ002', remove: 'LOGID001', export: 'LOGIE001' }
-    : { detail: 'LOGOQ002', remove: 'LOGOD001', export: 'LOGOE001' }
-
-const fields = props.loginLog
-  ? { username: '登录用户' }
-  : { traceId: '流水号', description: '操作描述', interfaceCode: '接口编码', username: '操作用户' }
-const filters = reactive({})
-const can = usePermission()
-const columns = {
-  description: '操作描述',
-  interfaceCode: '接口编码',
-  operateUser: '操作用户',
-  address: '请求来源',
-  platform: '操作系统'
-}
-const details = {
-  id: '日志序号',
-  traceId: '流水号',
-  requestIp: '请求 IP',
-  requestMethod: '请求方法',
-  requestUri: '请求接口',
-  requestParam: '请求参数',
-  execMessage: '描述信息'
-}
-const resultOptions = ref([])
-const drawer = ref(false)
-const stack = ref('')
-const action = ref('')
-let detailSequence = 0
-async function showDetail(logId) {
-  const sequence = ++detailSequence
-  drawer.value = true
-  stack.value = '正在加载…'
-  try {
-    const text = await api.queryLogException(resource, { logId })
-    if (sequence === detailSequence) stack.value = text || '无异常堆栈'
-  } catch (cause) {
-    if (sequence === detailSequence) stack.value = cause.message
-  }
-}
-
-async function runAction(kind) {
-  if (action.value) return
-  const deleting = kind === 'delete'
-  const scope = { ...query }
-  const filtered = Object.values(scope).some((value) => value != null && value !== '')
-  const verb = deleting ? '删除' : '导出'
-  action.value = kind
-  try {
-    const confirmAction = verb === '删除' ? MusesMessage.confirmDelete : MusesMessage.confirm
-    await confirmAction('确认' + verb + (filtered ? '已查询条件匹配的' : '全部') + title + '？', verb + title)
-    if (deleting) {
-      await api.deleteLogs(resource, scope)
-      page.value = 1
-      await load()
-      MusesMessage.success('日志已删除')
-    } else {
-      const file = await api.exportLogs(resource, scope)
-      const link = document.createElement('a')
-      link.href = URL.createObjectURL(file)
-      link.download = title + '列表.xlsx'
-      link.click()
-      MusesMessage.success('已开始下载' + title)
-      setTimeout(() => URL.revokeObjectURL(link.href), 1000)
-    }
-  } catch (cause) {
-    if (cause !== 'cancel' && cause !== 'close') MusesMessage.error(cause.message || '操作失败')
-  } finally {
-    action.value = ''
-  }
-}
-const page = ref(1)
-const size = ref(10)
-const total = ref(0)
-const rows = ref([])
-const loading = ref(false)
-const error = ref('')
-let query = {}
-let sequence = 0
-async function load() {
-  const current = ++sequence
-  loading.value = true
-  error.value = ''
-  try {
-    const data = await api.pageLogs(resource, { ...query, page: page.value, pageSize: size.value })
-    if (current === sequence) {
-      rows.value = data.records
-      total.value = Number(data.total)
-    }
-  } catch (cause) {
-    if (current === sequence) {
-      rows.value = []
-      total.value = 0
-      error.value = cause.message
-    }
-  } finally {
-    if (current === sequence) loading.value = false
-  }
-}
-function search() {
-  query = { ...filters }
-  page.value = 1
-  load()
-}
-function reset() {
-  Object.keys(filters).forEach((key) => delete filters[key])
-  search()
-}
-onMounted(load)
-async function loadOptions(target, dictKey) {
-  try {
-    target.value = await api.getOptions(dictKey)
-  } catch (cause) {
-    MusesMessage.error(cause.message || '筛选字典加载失败')
-  }
-}
-
-onMounted(() => {
-  loadOptions(resultOptions, 'LOG_EXEC_RESULT_CONFIG')
-  if (props.loginLog) loadOptions(loginTypes, 'LOGIN_TYPE_CONFIG')
-})
-
-const tools = useTableTools(
-  props.loginLog ? 'login-log' : props.interfaceLog ? 'interface-log' : 'operation-log',
-  props.loginLog
-    ? { ...loginColumns, 登录结果: '登录结果', 备注: '备注' }
-    : {
-        ...columns,
-        浏览器: '浏览器',
-        请求结果: '请求结果',
-        错误码: '错误码',
-        请求耗时: '请求耗时',
-        请求时间: '请求时间'
-      }
-)
-</script>
 <template>
   <section class="muses-list monitor-list">
     <muses-search-form :item-width="160" @submit.prevent="search">
@@ -337,6 +170,173 @@ const tools = useTableTools(
     />
   </section>
 </template>
+<script setup>
+import { Download as btnDownload, Delete as btnDelete } from '@element-plus/icons-vue'
+import { useTableTools } from '@/plugins/muses/components/table-toolbar'
+import { reactive, ref, onMounted } from 'vue'
+import { ElInput, ElButton, ElTable, ElTableColumn } from 'element-plus'
+import { MusesMessage } from '@/plugins/muses/message'
+import api from '@/api/monitor'
+import { usePermission } from '@/utils/usePermission'
+import { ElDatePicker, ElSelect, ElOption, ElDrawer } from 'element-plus'
+const props = defineProps({ interfaceLog: Boolean, loginLog: Boolean })
+const loginTypes = ref([])
+const loginNames = { LT00: '访客', LT01: '密码', LT02: 'QQ互信', LT99: '未知' }
+const loginColumns = {
+  username: '登录用户',
+  loginTime: '登录时间',
+  loginIp: '登录 IP',
+  loginAddress: '登录地址',
+  loginPlatform: '登录平台',
+  loginType: '登录方式',
+  loginBrowser: '浏览器',
+  loginBrowserVersion: '浏览器版本'
+}
+const dates = props.loginLog
+  ? { loginStartTime: '开始时间', loginEndTime: '结束时间' }
+  : { eventStartTime: '开始时间', eventEndTime: '结束时间' }
+const resultField = props.loginLog ? 'loginResult' : 'execResult'
+const title = props.loginLog ? '登录日志' : props.interfaceLog ? '接口日志' : '操作日志'
+const resource = props.loginLog ? 'UserLoginLog' : props.interfaceLog ? 'InterfaceLog' : 'OperationLog'
+const permissions = props.loginLog
+  ? { export: 'LOGLE001' }
+  : props.interfaceLog
+    ? { detail: 'LOGIQ002', remove: 'LOGID001', export: 'LOGIE001' }
+    : { detail: 'LOGOQ002', remove: 'LOGOD001', export: 'LOGOE001' }
+
+const fields = props.loginLog
+  ? { username: '登录用户' }
+  : { traceId: '流水号', description: '操作描述', interfaceCode: '接口编码', username: '操作用户' }
+const filters = reactive({})
+const can = usePermission()
+const columns = {
+  description: '操作描述',
+  interfaceCode: '接口编码',
+  operateUser: '操作用户',
+  address: '请求来源',
+  platform: '操作系统'
+}
+const details = {
+  id: '日志序号',
+  traceId: '流水号',
+  requestIp: '请求 IP',
+  requestMethod: '请求方法',
+  requestUri: '请求接口',
+  requestParam: '请求参数',
+  execMessage: '描述信息'
+}
+const resultOptions = ref([])
+const drawer = ref(false)
+const stack = ref('')
+const action = ref('')
+let detailSequence = 0
+async function showDetail(logId) {
+  const sequence = ++detailSequence
+  drawer.value = true
+  stack.value = '正在加载…'
+  try {
+    const text = await api.queryLogException(resource, { logId })
+    if (sequence === detailSequence) stack.value = text || '无异常堆栈'
+  } catch (cause) {
+    if (sequence === detailSequence) stack.value = cause.message
+  }
+}
+
+async function runAction(kind) {
+  if (action.value) return
+  const deleting = kind === 'delete'
+  const scope = { ...query }
+  const filtered = Object.values(scope).some((value) => value != null && value !== '')
+  const verb = deleting ? '删除' : '导出'
+  action.value = kind
+  try {
+    const confirmAction = verb === '删除' ? MusesMessage.confirmDelete : MusesMessage.confirm
+    await confirmAction('确认' + verb + (filtered ? '已查询条件匹配的' : '全部') + title + '？', verb + title)
+    if (deleting) {
+      await api.deleteLogs(resource, scope)
+      page.value = 1
+      await load()
+      MusesMessage.success('日志已删除')
+    } else {
+      const file = await api.exportLogs(resource, scope)
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(file)
+      link.download = title + '列表.xlsx'
+      link.click()
+      MusesMessage.success('已开始下载' + title)
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+    }
+  } catch (cause) {
+    if (cause !== 'cancel' && cause !== 'close') MusesMessage.error(cause.message || '操作失败')
+  } finally {
+    action.value = ''
+  }
+}
+const page = ref(1)
+const size = ref(10)
+const total = ref(0)
+const rows = ref([])
+const loading = ref(false)
+const error = ref('')
+let query = {}
+let sequence = 0
+async function load() {
+  const current = ++sequence
+  loading.value = true
+  error.value = ''
+  try {
+    const data = await api.pageLogs(resource, { ...query, page: page.value, pageSize: size.value })
+    if (current === sequence) {
+      rows.value = data.records
+      total.value = Number(data.total)
+    }
+  } catch (cause) {
+    if (current === sequence) {
+      rows.value = []
+      total.value = 0
+      error.value = cause.message
+    }
+  } finally {
+    if (current === sequence) loading.value = false
+  }
+}
+function search() {
+  query = { ...filters }
+  page.value = 1
+  load()
+}
+function reset() {
+  Object.keys(filters).forEach((key) => delete filters[key])
+  search()
+}
+onMounted(load)
+async function loadOptions(target, dictKey) {
+  try {
+    target.value = await api.getOptions(dictKey)
+  } catch (cause) {
+    MusesMessage.error(cause.message || '筛选字典加载失败')
+  }
+}
+
+onMounted(() => {
+  loadOptions(resultOptions, 'LOG_EXEC_RESULT_CONFIG')
+  if (props.loginLog) loadOptions(loginTypes, 'LOGIN_TYPE_CONFIG')
+})
+
+const tools = useTableTools(
+  props.loginLog ? 'login-log' : props.interfaceLog ? 'interface-log' : 'operation-log',
+  props.loginLog
+    ? { ...loginColumns, 登录结果: '登录结果', 备注: '备注' }
+    : {
+        ...columns,
+        浏览器: '浏览器',
+        请求结果: '请求结果',
+        错误码: '错误码',
+        请求耗时: '请求耗时',
+        请求时间: '请求时间'
+      }
+)
+</script>
 <style scoped>
 .toolbar {
   display: flex;

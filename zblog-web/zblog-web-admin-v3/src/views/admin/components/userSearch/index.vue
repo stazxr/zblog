@@ -1,3 +1,37 @@
+<template>
+  <section v-if="roleId && route.query.type === 'role'">
+    <h3>{{ route.query.roleName }} · {{ adding ? '选择用户' : '角色成员' }}</h3>
+    <muses-list :tools="tools" :key="generation + ':' + adding" :query="query" :table-props="table">
+      <template #filters="{ filters }">
+        <muses-search-form-item v-for="key in searchKeys" :key="key">
+          <el-select v-if="dictionaryKeys[key]" v-model="filters[key]" :placeholder="columns[key]" clearable>
+            <el-option v-for="item in dicts[key]" :key="item.value" :value="item.value" :label="item.name" />
+          </el-select>
+          <el-input v-else v-model="filters[key]" :placeholder="columns[key]" clearable />
+        </muses-search-form-item>
+      </template>
+      <template #actions>
+        <el-button :disabled="busy" @click="switchMode(!adding)">{{ adding ? '返回成员列表' : '新增成员' }}</el-button>
+        <el-button :type="adding ? 'primary' : 'danger'" :loading="busy" :disabled="!selected.length" @click="submit">{{
+          adding ? '确认添加' : '移除成员'
+        }}</el-button>
+      </template>
+      <el-table-column type="selection" :selectable="selectable" width="50" />
+      <el-table-column
+        :width="tools.widths[label]"
+        v-for="(label, key) in tools.visible(columns)"
+        :key="key"
+        :prop="key"
+        :label="label"
+        min-width="120"
+        show-overflow-tooltip
+      >
+        <template #default="{ row }">{{ choices[key]?.[row[key]] || row[key] }}</template>
+      </el-table-column>
+    </muses-list>
+  </section>
+  <section v-else>请从角色管理选择角色后进入。</section>
+</template>
 <script setup>
 import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import { listChanges } from '@/stores/listChanges'
@@ -67,37 +101,3 @@ onMounted(() => {
 const tools = useTableTools('components-userSearch', columns)
 const refreshAccess = inject('refreshAccess')
 </script>
-<template>
-  <section v-if="roleId && route.query.type === 'role'">
-    <h3>{{ route.query.roleName }} · {{ adding ? '选择用户' : '角色成员' }}</h3>
-    <muses-list :tools="tools" :key="generation + ':' + adding" :query="query" :table-props="table">
-      <template #filters="{ filters }">
-        <muses-search-form-item v-for="key in searchKeys" :key="key">
-          <el-select v-if="dictionaryKeys[key]" v-model="filters[key]" :placeholder="columns[key]" clearable>
-            <el-option v-for="item in dicts[key]" :key="item.value" :value="item.value" :label="item.name" />
-          </el-select>
-          <el-input v-else v-model="filters[key]" :placeholder="columns[key]" clearable />
-        </muses-search-form-item>
-      </template>
-      <template #actions>
-        <el-button :disabled="busy" @click="switchMode(!adding)">{{ adding ? '返回成员列表' : '新增成员' }}</el-button>
-        <el-button :type="adding ? 'primary' : 'danger'" :loading="busy" :disabled="!selected.length" @click="submit">{{
-          adding ? '确认添加' : '移除成员'
-        }}</el-button>
-      </template>
-      <el-table-column type="selection" :selectable="selectable" width="50" />
-      <el-table-column
-        :width="tools.widths[label]"
-        v-for="(label, key) in tools.visible(columns)"
-        :key="key"
-        :prop="key"
-        :label="label"
-        min-width="120"
-        show-overflow-tooltip
-      >
-        <template #default="{ row }">{{ choices[key]?.[row[key]] || row[key] }}</template>
-      </el-table-column>
-    </muses-list>
-  </section>
-  <section v-else>请从角色管理选择角色后进入。</section>
-</template>

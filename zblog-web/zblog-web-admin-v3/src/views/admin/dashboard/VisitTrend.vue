@@ -1,13 +1,3 @@
-<script setup>
-import { computed, ref } from 'vue'
-import { ElSegmented } from 'element-plus'
-import { dailyVisits } from './visits'
-const props = defineProps({ log: Object, now: Date })
-const days = ref(7)
-const options = [7, 30].map((value) => ({ value, label: value + ' 天' }))
-const series = computed(() => dailyVisits(props.log, days.value, props.now))
-const max = computed(() => Math.max(1, ...series.value.map((item) => item.count || 0)))
-</script>
 <template>
   <h2>访问趋势<el-segmented v-model="days" :options="options" size="small" aria-label="统计周期" /></h2>
   <div class="chart">
@@ -30,6 +20,16 @@ const max = computed(() => Math.max(1, ...series.value.map((item) => item.count 
       : '按访问日志条数统计，含今日。'
   }}</small>
 </template>
+<script setup>
+import { computed, ref } from 'vue'
+import { ElSegmented } from 'element-plus'
+import { dailyVisits } from './visits'
+const props = defineProps({ log: Object, now: Date })
+const days = ref(7)
+const options = [7, 30].map((value) => ({ value, label: value + ' 天' }))
+const series = computed(() => dailyVisits(props.log, days.value, props.now))
+const max = computed(() => Math.max(1, ...series.value.map((item) => item.count || 0)))
+</script>
 <style scoped>
 h2 {
   display: flex;

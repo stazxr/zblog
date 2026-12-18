@@ -1,3 +1,43 @@
+<template>
+  <muses-dialog
+    :title="mode === 'email' ? '修改邮箱' : '修改密码'"
+    editing
+    :busy="busy"
+    :width="440"
+    @close="emit('close')"
+  >
+    <form id="account-security-form" @submit.prevent="submit">
+      <template v-if="mode === 'email'">
+        <label>新邮箱<el-input v-model.trim="mail.email" :disabled="busy" type="email" required /></label>
+        <label
+          >验证码<el-input v-model.trim="mail.code" maxlength="6" required>
+            <template #append
+              ><el-button :disabled="busy || seconds > 0" @click="send">{{
+                seconds ? seconds + ' 秒' : '获取验证码'
+              }}</el-button></template
+            >
+          </el-input></label
+        >
+      </template>
+      <template v-else>
+        <label v-for="(title, key) in { oldPass: '原密码', newPass: '新密码', confirmPass: '确认密码' }" :key="key">
+          {{ title
+          }}<el-input
+            v-model="password[key]"
+            required
+            type="password"
+            show-password
+            :autocomplete="key === 'oldPass' ? 'current-password' : 'new-password'"
+          />
+        </label>
+      </template>
+    </form>
+    <template #footer>
+      <el-button :disabled="busy" @click="emit('close')">取消</el-button>
+      <el-button native-type="submit" form="account-security-form" type="primary" :loading="busy">确认修改</el-button>
+    </template>
+  </muses-dialog>
+</template>
 <script setup>
 import { ref, reactive, onBeforeUnmount, watch } from 'vue'
 import { ElButton, ElInput } from 'element-plus'
@@ -76,46 +116,6 @@ async function submit() {
   }
 }
 </script>
-<template>
-  <muses-dialog
-    :title="mode === 'email' ? '修改邮箱' : '修改密码'"
-    editing
-    :busy="busy"
-    :width="440"
-    @close="emit('close')"
-  >
-    <form id="account-security-form" @submit.prevent="submit">
-      <template v-if="mode === 'email'">
-        <label>新邮箱<el-input v-model.trim="mail.email" :disabled="busy" type="email" required /></label>
-        <label
-          >验证码<el-input v-model.trim="mail.code" maxlength="6" required>
-            <template #append
-              ><el-button :disabled="busy || seconds > 0" @click="send">{{
-                seconds ? seconds + ' 秒' : '获取验证码'
-              }}</el-button></template
-            >
-          </el-input></label
-        >
-      </template>
-      <template v-else>
-        <label v-for="(title, key) in { oldPass: '原密码', newPass: '新密码', confirmPass: '确认密码' }" :key="key">
-          {{ title
-          }}<el-input
-            v-model="password[key]"
-            required
-            type="password"
-            show-password
-            :autocomplete="key === 'oldPass' ? 'current-password' : 'new-password'"
-          />
-        </label>
-      </template>
-    </form>
-    <template #footer>
-      <el-button :disabled="busy" @click="emit('close')">取消</el-button>
-      <el-button native-type="submit" form="account-security-form" type="primary" :loading="busy">确认修改</el-button>
-    </template>
-  </muses-dialog>
-</template>
 <style scoped>
 label {
   display: block;

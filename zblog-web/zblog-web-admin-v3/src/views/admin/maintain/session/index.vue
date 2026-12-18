@@ -1,44 +1,3 @@
-<script setup>
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
-import { ref } from 'vue'
-import { ElInput, ElButton, ElTableColumn } from 'element-plus'
-import { sessions, kickout } from '@/services/maintain'
-import { localPage } from '@/utils/localPage'
-import { usePermission } from '@/utils/usePermission'
-import { MusesMessage as message } from '@/plugins/muses/message'
-defineOptions({ name: 'SessionManagement' })
-const list = ref()
-const busy = ref(false)
-const can = usePermission()
-const query = localPage(sessions, (rows, filters) =>
-  rows.filter((row) => (row.username || '').includes(filters.username || ''))
-)
-function format(value) {
-  if (!value) return '—'
-  return new Date(Number(value)).toLocaleString('zh-CN', { hour12: false })
-}
-async function remove(row) {
-  busy.value = true
-  try {
-    await message.confirm('确认踢出用户「' + row.username + '」？', '结束会话')
-    await kickout(row.userId)
-    message.success('会话已结束')
-    await list.value.search()
-  } catch (e) {
-    if (e instanceof Error) message.error(e.message)
-  } finally {
-    busy.value = false
-  }
-}
-
-const tools = useTableTools('session', {
-  用户名: '用户名',
-  短令牌: '短令牌',
-  长令牌: '长令牌',
-  loginTime: '登录时间',
-  renewTime: '续签时间'
-})
-</script>
 <template>
   <muses-list :tools="tools" ref="list" :query="query">
     <template #filters="{ filters }">
@@ -82,3 +41,44 @@ const tools = useTableTools('session', {
     </el-table-column>
   </muses-list>
 </template>
+<script setup>
+import { useTableTools } from '@/plugins/muses/components/table-toolbar'
+import { ref } from 'vue'
+import { ElInput, ElButton, ElTableColumn } from 'element-plus'
+import { sessions, kickout } from '@/services/maintain'
+import { localPage } from '@/utils/localPage'
+import { usePermission } from '@/utils/usePermission'
+import { MusesMessage as message } from '@/plugins/muses/message'
+defineOptions({ name: 'SessionManagement' })
+const list = ref()
+const busy = ref(false)
+const can = usePermission()
+const query = localPage(sessions, (rows, filters) =>
+  rows.filter((row) => (row.username || '').includes(filters.username || ''))
+)
+function format(value) {
+  if (!value) return '—'
+  return new Date(Number(value)).toLocaleString('zh-CN', { hour12: false })
+}
+async function remove(row) {
+  busy.value = true
+  try {
+    await message.confirm('确认踢出用户「' + row.username + '」？', '结束会话')
+    await kickout(row.userId)
+    message.success('会话已结束')
+    await list.value.search()
+  } catch (e) {
+    if (e instanceof Error) message.error(e.message)
+  } finally {
+    busy.value = false
+  }
+}
+
+const tools = useTableTools('session', {
+  用户名: '用户名',
+  短令牌: '短令牌',
+  长令牌: '长令牌',
+  loginTime: '登录时间',
+  renewTime: '续签时间'
+})
+</script>

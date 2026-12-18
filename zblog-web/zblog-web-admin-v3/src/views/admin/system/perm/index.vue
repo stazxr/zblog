@@ -1,3 +1,67 @@
+<template>
+  <muses-list :tools="tools" ref="list" :query="api.list" :table-props="{ rowKey: 'id', indent: 18 }" unpaged>
+    <template #filters="{ filters, search }">
+      <muses-search-form-item v-for="key in searchKeys" :key="key">
+        <el-select v-if="dicts[key]" v-model="filters[key]" :placeholder="names[key]" clearable @change="search">
+          <el-option v-for="o in options[key]" :key="o.value" :label="o.name" :value="o.value" />
+        </el-select>
+        <el-input v-else v-model="filters[key]" :placeholder="names[key]" clearable />
+      </muses-search-form-item>
+    </template>
+    <template #actions="{ row }">
+      <el-button v-if="has('PERMA001')" :disabled="busy" @click="open('add')" type="primary" :icon="btnPlus"
+        >新增</el-button
+      >
+      <el-button v-if="has('PERMQ003')" :disabled="!row || busy" @click="open('detail', row)" :icon="btnView"
+        >详情</el-button
+      >
+      <el-button v-if="has('PERMU001')" :disabled="!row || busy" @click="open('edit', row)" plain :icon="btnEdit"
+        >编辑</el-button
+      >
+      <el-button
+        v-if="has('PERMD001')"
+        :disabled="busy || !row || !!row.children?.length"
+        @click="open('delete', row)"
+        type="danger"
+        plain
+        :icon="btnDelete"
+        >删除</el-button
+      >
+    </template>
+    <el-table-column
+      :width="tools.widths[label]"
+      v-for="(label, key) in tools.visible(columns)"
+      :key="key"
+      :label="label"
+      :prop="key"
+      :min-width="key === 'permName' ? 205 : key.endsWith('Time') ? 162 : 108"
+      show-overflow-tooltip
+    >
+      <template #default="{ row }">
+        <menu-icon v-if="key === 'permName' && row.icon" :name="row.icon" />
+        <span :class="{ inactive: key === 'enabled' && !row.enabled }">{{ display(key, row[key]) }}</span>
+      </template>
+    </el-table-column>
+  </muses-list>
+  <muses-dialog v-if="mode === 'detail'" title="权限详情" @close="mode = ''">
+    <muses-descriptions :data="detail" :groups="groups" :format="display" />
+    <template #footer>
+      <el-button @click="mode = ''">关闭</el-button>
+      <el-button v-if="has('PERMU001') && target" @click="mode = 'edit'" plain :icon="btnEdit">编辑</el-button>
+    </template>
+  </muses-dialog>
+  <perm-editor
+    v-if="['add', 'edit'].includes(mode)"
+    :mode="mode"
+    :row="target"
+    :detail="detail"
+    @close="mode = ''"
+    @saved="
+      list.load();
+      refreshAccess()
+    "
+  />
+</template>
 <script setup>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
 import { useTableTools } from '@/plugins/muses/components/table-toolbar'
@@ -88,70 +152,6 @@ onMounted(() => {
 
 const tools = useTableTools('system-perm', columns)
 </script>
-<template>
-  <muses-list :tools="tools" ref="list" :query="api.list" :table-props="{ rowKey: 'id', indent: 18 }" unpaged>
-    <template #filters="{ filters, search }">
-      <muses-search-form-item v-for="key in searchKeys" :key="key">
-        <el-select v-if="dicts[key]" v-model="filters[key]" :placeholder="names[key]" clearable @change="search">
-          <el-option v-for="o in options[key]" :key="o.value" :label="o.name" :value="o.value" />
-        </el-select>
-        <el-input v-else v-model="filters[key]" :placeholder="names[key]" clearable />
-      </muses-search-form-item>
-    </template>
-    <template #actions="{ row }">
-      <el-button v-if="has('PERMA001')" :disabled="busy" @click="open('add')" type="primary" :icon="btnPlus"
-        >新增</el-button
-      >
-      <el-button v-if="has('PERMQ003')" :disabled="!row || busy" @click="open('detail', row)" :icon="btnView"
-        >详情</el-button
-      >
-      <el-button v-if="has('PERMU001')" :disabled="!row || busy" @click="open('edit', row)" plain :icon="btnEdit"
-        >编辑</el-button
-      >
-      <el-button
-        v-if="has('PERMD001')"
-        :disabled="busy || !row || !!row.children?.length"
-        @click="open('delete', row)"
-        type="danger"
-        plain
-        :icon="btnDelete"
-        >删除</el-button
-      >
-    </template>
-    <el-table-column
-      :width="tools.widths[label]"
-      v-for="(label, key) in tools.visible(columns)"
-      :key="key"
-      :label="label"
-      :prop="key"
-      :min-width="key === 'permName' ? 205 : key.endsWith('Time') ? 162 : 108"
-      show-overflow-tooltip
-    >
-      <template #default="{ row }">
-        <menu-icon v-if="key === 'permName' && row.icon" :name="row.icon" />
-        <span :class="{ inactive: key === 'enabled' && !row.enabled }">{{ display(key, row[key]) }}</span>
-      </template>
-    </el-table-column>
-  </muses-list>
-  <muses-dialog v-if="mode === 'detail'" title="权限详情" @close="mode = ''">
-    <muses-descriptions :data="detail" :groups="groups" :format="display" />
-    <template #footer>
-      <el-button @click="mode = ''">关闭</el-button>
-      <el-button v-if="has('PERMU001') && target" @click="mode = 'edit'" plain :icon="btnEdit">编辑</el-button>
-    </template>
-  </muses-dialog>
-  <perm-editor
-    v-if="['add', 'edit'].includes(mode)"
-    :mode="mode"
-    :row="target"
-    :detail="detail"
-    @close="mode = ''"
-    @saved="
-      list.load();
-      refreshAccess()
-    "
-  />
-</template>
 <style scoped>
 .inactive {
   color: #bc3434;
