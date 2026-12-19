@@ -153,6 +153,7 @@ watch(
   () => dialog.value?.close()
 )
 
+defineExpose({ open })
 async function open() {
   if (dialog.value.open) return input.value.focus()
   emit('open')

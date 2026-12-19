@@ -31,7 +31,7 @@ public class AlbumController {
     @GetMapping("/albums/list")
     @ApiOperation("查询相册列表")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "查询相册列表", code = "ALBUQ001", level = RouterLevel.PUBLIC)
+    @Router(name = "查询相册列表", code = "ALBUQ001")
     public List<AlbumVo> queryAlbumList() {
         return albumService.queryAlbumList();
     }
@@ -40,7 +40,7 @@ public class AlbumController {
     @PostMapping("/albums/add")
     @ApiOperation("新增相册")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "新增相册", code = "ALBUA001", level = RouterLevel.PUBLIC)
+    @Router(name = "新增相册", code = "ALBUA001")
     public AlbumVo addAlbum(@RequestBody @Validated(Create.class) AlbumDto dto) {
         return albumService.addAlbum(dto);
     }
@@ -49,7 +49,7 @@ public class AlbumController {
     @PostMapping("/albums/edit")
     @ApiOperation("编辑相册")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "编辑相册", code = "ALBUU001", level = RouterLevel.PUBLIC)
+    @Router(name = "编辑相册", code = "ALBUU001")
     public AlbumVo editAlbum(@RequestBody @Validated(Update.class) AlbumDto dto) {
         return albumService.editAlbum(dto);
     }
@@ -58,7 +58,7 @@ public class AlbumController {
     @PostMapping("/albums/delete")
     @ApiOperation("删除相册")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "删除相册", code = "ALBUD001", level = RouterLevel.PUBLIC)
+    @Router(name = "删除相册", code = "ALBUD001")
     public void deleteAlbum(@RequestBody @Validated AlbumDeleteDto dto) {
         albumService.deleteAlbum(dto);
     }
@@ -75,7 +75,7 @@ public class AlbumController {
     @PostMapping("/albums/photos")
     @ApiOperation("管理照片")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "管理照片", code = "ALBUU002", level = RouterLevel.PUBLIC)
+    @Router(name = "管理照片", code = "ALBUU002")
     public void managePhotos(@RequestBody @Validated AlbumPhotoDto dto) {
         albumService.managePhotos(dto);
     }
@@ -84,7 +84,7 @@ public class AlbumController {
     @PostMapping("/albums/removePhotos")
     @ApiOperation("删除照片")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "删除照片", code = "ALBUD002", level = RouterLevel.PUBLIC)
+    @Router(name = "删除照片", code = "ALBUD002")
     public void removePhotos(@RequestBody @Validated AlbumPhotoDto dto) {
         albumService.removePhotos(dto);
     }

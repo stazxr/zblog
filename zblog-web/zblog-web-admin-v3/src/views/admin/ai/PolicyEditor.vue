@@ -1,5 +1,5 @@
 <template>
-  <section class="editor">
+  <section class="editor ai-panel">
     <div class="heading">
       <strong>{{ title }}</strong>
       <el-tag v-if="!editable" type="info">只读</el-tag>
@@ -47,6 +47,7 @@ import { computed, ref, onMounted } from 'vue'
 import { ElAlert, ElButton, ElTag, ElForm, ElFormItem, ElInput, ElInputNumber, ElSwitch, ElCheckbox } from 'element-plus'
 import api from '@/api/aiAdmin'
 import { usePermission } from '@/utils/usePermission'
+import { usePageChanges } from '@/router/pageChanges'
 import { MusesMessage } from '@/plugins/muses/message'
 
 const props = defineProps({ kind: String, title: String, permission: String })
@@ -57,12 +58,20 @@ const form = ref()
 const saved = ref('')
 const busy = ref(false)
 const failed = ref(false)
-const changed = computed(() => JSON.stringify(form.value) !== saved.value)
+const changed = computed(() => Boolean(form.value) && JSON.stringify(form.value) !== saved.value)
+usePageChanges(() => changed.value)
 function assign(result) {
   form.value = result.settings
   saved.value = JSON.stringify(form.value)
 }
 async function load() {
+  if (changed.value) {
+    try {
+      await MusesMessage.confirm('重新读取将放弃未保存的修改，是否继续？', '重新读取')
+    } catch {
+      return
+    }
+  }
   busy.value = true
   try {
     assign(await api[props.kind.toLowerCase()]())
@@ -93,7 +102,6 @@ async function save() {
 onMounted(load)
 </script>
 <style scoped>
-.editor { background:var(--el-bg-color); border:1px solid var(--el-border-color-light); border-radius:12px; padding:22px; margin:16px 0; }
 .heading { display:flex; gap:12px; align-items:center; margin-bottom:20px; }
 .heading button { margin-left:auto; }
 .el-form { max-width:640px; }

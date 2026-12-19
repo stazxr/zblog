@@ -141,7 +141,7 @@
           >
           <el-button
             v-show="filters.tagStatus !== '8'"
-            v-if="checkPerm('ARTIA003')"
+            v-if="checkPerm('ARTIA003') && checkPerm('ARTIQ009')"
             :loading="wechatPublishLoading"
             :disabled="row === null || row['deleteFlag'] !== 0 || row['articleStatus'] !== 5"
             type="primary"

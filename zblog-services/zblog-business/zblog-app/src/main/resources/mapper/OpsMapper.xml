@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.ops.mapper.OpsMapper">
+    <sql id="noticeJoin">
+        FROM ops_notice n LEFT JOIN ops_notice_read r ON r.NOTICE_ID=n.ID AND r.USER_ID=#{uid}
+    </sql>
+    <select id="inbox" resultType="com.github.stazxr.zblog.ops.domain.vo.OpsVo$Notice">
+        SELECT CAST(n.ID AS CHAR) AS id, n.KIND, n.TITLE, n.CONTENT, r.USER_ID IS NOT NULL AS seen,
+               DATE_FORMAT(n.CREATE_TIME,'%Y-%m-%d %H:%i:%s') AS created
+        <include refid="noticeJoin"/>
+        <if test="unread">WHERE r.USER_ID IS NULL</if>
+        ORDER BY n.ID DESC LIMIT 21 OFFSET #{offset}
+    </select>
+    <select id="unread" resultType="long">
+        SELECT COUNT(*) <include refid="noticeJoin"/> WHERE r.USER_ID IS NULL
+    </select>
+    <insert id="mark">
+        INSERT INTO ops_notice_read (USER_ID, NOTICE_ID)
+        SELECT #{uid}, ID FROM ops_notice WHERE ID
+        <choose><when test="dto.through">&lt;=</when><otherwise>=</otherwise></choose> #{dto.id}
+        ON DUPLICATE KEY UPDATE READ_TIME=READ_TIME
+    </insert>
+    <insert id="notifyUsers">
+        INSERT INTO ops_notice(KIND,TITLE,CONTENT,CREATE_USER) VALUES(#{kind},#{title},#{content},#{uid})
+    </insert>
+    <select id="blocks" resultType="com.github.stazxr.zblog.ops.domain.vo.OpsVo$Block">
+        SELECT IP, REASON, DATE_FORMAT(CREATE_TIME,'%Y-%m-%d %H:%i:%s') AS created,
+               DATE_FORMAT(EXPIRES,'%Y-%m-%d %H:%i:%s') AS expires
+        FROM ops_block WHERE EXPIRES IS NULL OR EXPIRES > NOW() ORDER BY CREATE_TIME DESC
+    </select>
+    <insert id="block">
+        INSERT INTO ops_block(IP,REASON,EXPIRES,CREATE_USER)
+        VALUES(#{ip},#{dto.reason},IF(#{dto.minutes}=0,NULL,DATE_ADD(NOW(),INTERVAL #{dto.minutes} MINUTE)),#{uid})
+        ON DUPLICATE KEY UPDATE REASON=VALUES(REASON), EXPIRES=VALUES(EXPIRES), CREATE_USER=VALUES(CREATE_USER), CREATE_TIME=NOW()
+    </insert>
+    <delete id="unblock">DELETE FROM ops_block WHERE IP=#{ip}</delete>
+    <select id="rule" resultType="com.github.stazxr.zblog.ops.domain.vo.OpsVo$Rule">
+        SELECT revision, JSON_UNQUOTE(JSON_EXTRACT(body,'$.enabled')) = 'true' AS enabled,
+               JSON_UNQUOTE(JSON_EXTRACT(body,'$.seconds')) AS seconds,
+               JSON_UNQUOTE(JSON_EXTRACT(body,'$.requests')) AS requests
+        FROM zb_setting WHERE setting_key='ops.guard'
+    </select>
+    <insert id="initRule">
+        INSERT INTO zb_setting(setting_key,body,revision,editor) VALUES('ops.guard','{}',0,#{uid})
+        ON DUPLICATE KEY UPDATE setting_key=setting_key
+    </insert>
+    <update id="updateRule">
+        UPDATE zb_setting SET body=JSON_OBJECT('enabled',IF(#{dto.enabled},'true','false'),
+            'seconds',#{dto.seconds},'requests',#{dto.requests}), revision=revision+1, editor=#{uid}
+        WHERE setting_key='ops.guard' AND revision=#{dto.revision}
+    </update>
+    <sql id="backupFields">
+        ID, STATUS, FILENAME, SIZE_BYTES AS bytes, SHA256, DETAIL,
+        DATE_FORMAT(CREATE_TIME,'%Y-%m-%d %H:%i:%s') AS created, DATE_FORMAT(END_TIME,'%Y-%m-%d %H:%i:%s') AS ended
+    </sql>
+    <select id="backups" resultType="com.github.stazxr.zblog.ops.domain.vo.OpsVo$Backup">
+        SELECT <include refid="backupFields"/> FROM ops_backup ORDER BY CREATE_TIME DESC, ID DESC LIMIT 50
+    </select>
+    <select id="find" resultType="com.github.stazxr.zblog.ops.domain.vo.OpsVo$Backup">
+        SELECT <include refid="backupFields"/> FROM ops_backup WHERE ID=#{id}
+    </select>
+    <insert id="create">
+        INSERT INTO ops_backup(ID,STATUS,FILENAME,CREATE_USER) VALUES(#{id},'RUNNING',#{filename},#{uid})
+    </insert>
+    <update id="finish">
+        UPDATE ops_backup SET STATUS=#{status},DETAIL=#{detail},SIZE_BYTES=#{bytes},SHA256=#{hash},END_TIME=NOW() WHERE ID=#{id}
+    </update>
+    <update id="expireBackups">
+        UPDATE ops_backup SET STATUS='FAILED',DETAIL='执行超时或服务已重启',END_TIME=NOW()
+        WHERE STATUS='RUNNING' AND CREATE_TIME &lt; DATE_SUB(NOW(),INTERVAL 2 HOUR)
+    </update>
+    <select id="databaseName" resultType="string">SELECT DATABASE()</select>
+    <select id="sample" resultType="string">
+        SELECT FILE_ABSOLUTE_PATH FROM file_storage WHERE UPLOAD_TYPE=#{type} ORDER BY UPLOAD_TIME DESC LIMIT 1
+    </select>
+    <select id="ping" resultType="int" timeout="4">SELECT 1</select>
+</mapper>

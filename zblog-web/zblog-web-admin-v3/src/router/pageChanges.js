@@ -4,6 +4,9 @@ import { MusesMessage } from '@/plugins/muses/message'
 
 // 缓存页失活后仍需保护，直到标签真正销毁。
 const checks = new Set()
+export function anyChanges() {
+  return [...checks].some(item => item.dirty())
+}
 export function usePageChanges(dirty) {
   const check = { path: useRoute().path, dirty }
   checks.add(check)

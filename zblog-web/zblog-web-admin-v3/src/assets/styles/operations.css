@@ -1,4 +1,4 @@
-.workspace main > .operations {
+.workspace main > :is(.operations, .ai-panel) {
   margin: 16px;
   padding: 20px;
   background: var(--el-bg-color);
@@ -50,7 +50,7 @@
   margin-top: 14px;
 }
 @media (max-width: 760px) {
-  .workspace main > .operations {
+  .workspace main > :is(.operations, .ai-panel) {
     margin: 8px;
     padding: 12px;
   }
@@ -58,4 +58,19 @@
     width: 100%;
     min-width: 0;
   }
+}
+
+.workspace main > .overview.ai-overview {
+  padding: 16px;
+  min-width: 0;
+}
+.workspace .ai-overview article {
+  border-color: var(--admin-line);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .workspace main > .overview.ai-overview { padding: 8px; }
+  .workspace .ai-overview article { padding: 12px; }
+  .workspace .ai-panel .heading { flex-wrap: wrap; }
 }

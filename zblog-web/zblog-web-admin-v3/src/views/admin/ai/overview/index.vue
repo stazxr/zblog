@@ -1,5 +1,5 @@
 <template>
-  <section class="overview">
+  <section class="overview ai-overview">
     <header>
       <div><h2>助手概览</h2><span>小隅 · {{ data?.model }}</span></div>
       <el-button :loading="busy" @click="load">刷新</el-button>
@@ -45,7 +45,7 @@ async function load() {
 onMounted(load)
 </script>
 <style scoped>
-.overview { padding:20px; }
+
 header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
 h2 { margin:0 0 6px; font-size:21px; }
 span { color:var(--el-text-color-secondary); font-size:13px; }

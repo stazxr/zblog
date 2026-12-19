@@ -33,7 +33,7 @@ export function centreNavigation(entries, path) {
       if (!group) {
         const children = project(entry.children)
         return [
-          { ...entry, children, hidden: entry.hidden || (!entry.component && !children.some((child) => !child.hidden)) }
+          { ...entry, children, hidden: entry.hidden || (!entry.href && !entry.component && !children.some((child) => !child.hidden)) }
         ]
       }
       if (rendered.has(group)) return []

@@ -83,12 +83,13 @@
     >
       <div class="item-form">
         <label
-          >已发布文章<el-select v-model="editing.articleId" filterable placeholder="搜索标题或作者">
+          >已发布文章<el-select v-model="editing.articleId" fit-input-width filterable placeholder="搜索标题或作者">
             <el-option
               v-for="a in candidates"
               :key="a.id"
               :value="a.id"
-              :label="a.title + ' · ' + (a.authorName || '')"
+              :label="a.title + (a.authorName ? ' · ' + a.authorName : '')"
+              :title="a.title"
             /> </el-select
         ></label>
         <small>以下设置仅影响推荐展示。确认后还需保存配置。</small>
@@ -154,10 +155,10 @@ const articles = ref([])
 const position = ref()
 const initial = ref('')
 const dirty = computed(() => !!position.value && JSON.stringify(position.value) !== initial.value)
-usePageChanges(() => dirty.value)
 const editing = ref()
 const index = ref(-1)
 const before = ref('')
+usePageChanges(() => dirty.value || !!editing.value && before.value !== JSON.stringify(editing.value))
 const preview = ref(false)
 const busy = ref(false)
 const error = ref('')
@@ -286,6 +287,8 @@ async function save() {
   gap: 14px;
   grid-template-columns: minmax(0, 1fr);
 }
+.item-form > label { min-width: 0; }
+.item-form :deep(.el-select),
 .item-form :deep(.el-date-editor) {
   width: 100%;
 }

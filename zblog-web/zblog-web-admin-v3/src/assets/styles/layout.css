@@ -70,6 +70,21 @@
   min-width: 0;
   overflow: auto;
 }
+html.admin-navigating::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: 2px;
+  z-index: 9999;
+  pointer-events: none;
+  background: var(--el-color-primary);
+  transform-origin: left;
+  animation: admin-loading 5s ease-out forwards;
+}
+@keyframes admin-loading {
+  from { transform: scaleX(.08); }
+  to { transform: scaleX(.94); }
+}
 .topbar {
   height: 50px;
   padding: 0 16px;

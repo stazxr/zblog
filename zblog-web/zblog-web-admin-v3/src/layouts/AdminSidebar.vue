@@ -38,6 +38,9 @@
               badge(entry) > 99 ? '99+' : badge(entry)
             }}</small>
           </button>
+          <a v-else-if="entry.href" class="module" :href="entry.href" target="_blank" rel="noopener noreferrer" :title="entry.title">
+            <menu-icon :name="entry.icon" /><span>{{ entry.title }}</span>
+          </a>
           <router-link
             v-else-if="entry.component"
             class="module"

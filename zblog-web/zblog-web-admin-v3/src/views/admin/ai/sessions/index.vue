@@ -1,5 +1,5 @@
 <template>
-  <section class="sessions">
+  <section class="sessions ai-panel">
     <header><strong>会话管理</strong><el-button :loading="busy" @click="load(page)">刷新</el-button></header>
     <p>仅显示登录用户的会话记录概况。删除会话不会清除用户主动保存的记忆。</p>
     <el-alert v-if="failed" title="读取会话失败，请重新加载。" :closable="false" type="error" />
@@ -59,7 +59,6 @@ async function remove(row) {
 onMounted(() => load(1))
 </script>
 <style scoped>
-.sessions { margin:16px 0; background:var(--el-bg-color); border:1px solid var(--el-border-color-light); border-radius:12px; padding:20px; }
 header,footer { display:flex; align-items:center; justify-content:space-between; gap:14px; }
 footer { margin-top:18px; justify-content:flex-end; }
 p { color:var(--el-text-color-secondary); font-size:13px; margin:12px 0 20px; }

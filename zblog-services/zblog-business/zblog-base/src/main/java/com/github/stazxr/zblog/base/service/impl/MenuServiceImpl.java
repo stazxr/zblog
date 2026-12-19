@@ -158,7 +158,7 @@ public class MenuServiceImpl implements MenuService {
         }
 
         // 设置菜单是否显示
-        menuVo.setShow(!perm.getHidden());
+        menuVo.setShow(!Boolean.TRUE.equals(perm.getHidden()));
         // SecurityUser loginUser = SecurityUtils.getLoginUser(); // 代码不安全，计划下线
         // if (UserType.ADMIN_USER.getType().equals(loginUser.getUserType())) {
         //     menuVo.setShow(true);
@@ -223,8 +223,7 @@ public class MenuServiceImpl implements MenuService {
 
             // 设置其他信息
             menuVo.setComponent("Layout");
-            menuVo.setShow(true);
-            subMenuVo.setShow(true);
+            subMenuVo.setShow(!Boolean.TRUE.equals(perm.getHidden()));
             menuVo.setName(null);
             menuVo.setMeta(null);
             subMenuVo.setMeta(metaVo);

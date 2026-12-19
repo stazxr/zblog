@@ -35,6 +35,14 @@
             </span>
           </div>
 
+          <div v-if="article.coverImages.some((image) => image?.fileAccessUrl)" class="preview-covers">
+            <img
+              v-for="image in article.coverImages.filter((item) => item?.fileAccessUrl)"
+              :key="image.fileAccessUrl"
+              :src="image.fileAccessUrl"
+              alt="文章封面"
+            />
+          </div>
           <div v-if="article.summary" class="preview-summary">
             <div class="summary-label">文章摘要</div>
             <div class="summary-content">{{ article.summary }}</div>
@@ -42,7 +50,7 @@
         </header>
 
         <!-- 文章正文 -->
-        <main class="preview-body">
+        <div class="preview-body">
           <muses-markdown-preview
             v-if="article.contentMd || article.contentHtml"
             :markdown="article.contentMd"
@@ -50,7 +58,7 @@
           />
 
           <muses-empty v-else description="暂无文章内容" :image-size="100" />
-        </main>
+        </div>
       </div>
     </div>
   </el-dialog>
@@ -205,6 +213,7 @@ export default {
 
 <style>
 .article-preview-dialog {
+  padding: 0;
   display: flex;
   flex-direction: column;
   margin: 0 !important;
@@ -214,6 +223,7 @@ export default {
 }
 
 .article-preview-dialog .el-dialog__header {
+  padding: 14px 22px;
   flex-shrink: 0;
   border-bottom: 1px solid var(--el-border-color-lighter);
 }
@@ -230,114 +240,98 @@ export default {
   position: relative;
   height: 100%;
   overflow-y: auto;
-  padding: 30px 20px;
+  padding: 24px 16px;
   box-sizing: border-box;
+  overscroll-behavior: contain;
 }
-
 .article-preview-dialog .preview-paper {
-  max-width: 900px;
-  min-height: 100%;
-  margin: 0 auto;
-  padding: 45px 65px;
+  margin: auto;
+  max-width: 840px;
+  padding: clamp(22px, 4vw, 48px);
   box-sizing: border-box;
+  border-radius: 12px;
   background: var(--el-bg-color);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-}
-
-.article-preview-dialog .preview-header {
-  padding-bottom: 28px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
-}
-
-.article-preview-dialog .preview-title {
-  margin: 24px 0 18px;
-  color: var(--el-text-color-primary);
-  font-size: 30px;
-  font-weight: 600;
-  line-height: 1.5;
+  border: 1px solid var(--el-border-color-light);
   overflow-wrap: anywhere;
 }
-
+.article-preview-dialog .preview-title {
+  font-size: clamp(23px, 3vw, 32px);
+  line-height: 1.4;
+  margin: 0;
+  color: var(--el-text-color-primary);
+}
 .article-preview-dialog .preview-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
-  color: var(--el-text-color-secondary);
-  font-size: 13px;
-}
-
-.article-preview-dialog .preview-meta i {
-  margin-right: 4px;
-}
-
-.article-preview-dialog .preview-summary {
-  margin-top: 25px;
-  padding: 16px 20px;
-  border-left: 3px solid var(--admin-active);
-  background: var(--el-fill-color-light);
+  gap: 8px 18px;
+  margin: 14px 0 22px;
   color: var(--el-text-color-regular);
-  line-height: 1.8;
-  overflow-wrap: anywhere;
-}
-
-.article-preview-dialog .summary-label {
-  margin-bottom: 5px;
-  color: var(--el-text-color-primary);
   font-size: 13px;
+}
+.article-preview-dialog .preview-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.article-preview-dialog .preview-covers {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.article-preview-dialog .preview-covers img {
+  min-width: 0;
+  flex: 1 1 0;
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.article-preview-dialog .preview-summary {
+  padding: 14px 18px;
+  background: var(--el-fill-color-light);
+  border-radius: 8px;
+  line-height: 1.8;
+  color: var(--el-text-color-regular);
+  margin-bottom: 24px;
+}
+.article-preview-dialog .summary-label {
   font-weight: 600;
+  color: var(--el-color-primary);
+  font-size: 13px;
+  margin-bottom: 4px;
 }
-
-.article-preview-dialog .summary-content {
-  white-space: pre-wrap;
+.article-preview-dialog .preview-body .md-editor {
+  background: transparent;
 }
-
-.article-preview-dialog .preview-body {
-  color: var(--el-text-color-primary);
+.article-preview-dialog .preview-body .md-editor-preview-wrapper {
+  padding: 0;
 }
-
-/* VuePress 主题的 Markdown 内容样式 */
-.article-preview-dialog .vuepress-markdown-body {
+.article-preview-dialog .preview-body .md-editor-preview {
   font-size: 16px;
   line-height: 1.9;
-  overflow-wrap: anywhere;
+  color: var(--el-text-color-primary);
+  overflow-x: auto;
 }
-
-.article-preview-dialog .vuepress-markdown-body img {
+.article-preview-dialog .preview-body img {
+  display: block;
+  margin: 18px auto;
   max-width: 100%;
   height: auto;
+  border-radius: 8px;
 }
-
-.article-preview-dialog .vuepress-markdown-body pre {
+.article-preview-dialog .preview-body :is(pre, table, iframe, video) {
   max-width: 100%;
   overflow-x: auto;
 }
-
-.article-preview-dialog .vuepress-markdown-body table {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
-  border-collapse: collapse;
-}
-
-.article-preview-dialog .vuepress-markdown-body iframe {
-  max-width: 100%;
-}
-
-@media screen and (max-width: 768px) {
+@media (max-width: 640px) {
   .article-preview-dialog .preview-container {
-    padding: 12px;
+    padding: 0;
   }
-
   .article-preview-dialog .preview-paper {
-    padding: 25px 18px;
-  }
-
-  .article-preview-dialog .preview-title {
-    font-size: 24px;
-  }
-
-  .article-preview-dialog .vuepress-markdown-body {
-    font-size: 15px;
+    border: 0;
+    border-radius: 0;
+    padding: 22px 16px;
   }
 }
 </style>

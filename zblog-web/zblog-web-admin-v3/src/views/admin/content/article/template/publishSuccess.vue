@@ -1,11 +1,9 @@
 <template>
-  <div class="app-container publish-result-page">
-    <div class="components-container">
-      <el-page-header title="文章管理" content="提交结果" class="page-header" @back="goArticlePage" />
-
+  <div class="publish-result-page">
+    <div class="result-wrap">
       <div class="result-card">
         <div class="result-icon" :class="resultClass">
-          <i :class="resultIcon" />
+          <component :is="resultIcon" aria-hidden="true" />
         </div>
 
         <div class="result-title">
@@ -21,11 +19,6 @@
           <span class="article-info-value">{{ articleId }}</span>
         </div>
 
-        <div v-if="isPendingReview" class="review-tips">
-          <info-filled-icon style="width: 16px; vertical-align: middle" />
-          <span> 文章审核通过后才会正式对外展示，你可以在文章管理中查看审核进度。 </span>
-        </div>
-
         <div class="result-actions">
           <el-button v-if="articleId" type="primary" @click="openPreviewArticleDialog">
             {{ isPublished ? '查看文章' : '预览文章' }}
@@ -35,7 +28,7 @@
 
           <el-button v-if="articleId && isPublished" @click="copyLink"> 复制文章链接 </el-button>
 
-          <el-button type="success" plain @click="addMore"> 再写一篇 </el-button>
+          <el-button plain @click="addMore"> 再写一篇 </el-button>
         </div>
 
         <div class="back-link">
@@ -59,8 +52,8 @@
 <script>
 import { articleUrl as portalArticleUrl } from '@/utils/portal'
 import { MusesMessage } from '@/plugins/muses/message'
-import { ElPageHeader, ElButton, ElLink } from 'element-plus'
-import { InfoFilled as InfoFilledIcon, ArrowRight as ArrowRightIcon } from '@element-plus/icons-vue'
+import { ElButton, ElLink } from 'element-plus'
+import { CircleCheck, Clock, Document, ArrowRight as ArrowRightIcon } from '@element-plus/icons-vue'
 
 import previewDialog from '@/views/admin/content/article/template/previewDialog.vue'
 
@@ -71,10 +64,12 @@ const ARTICLE_STATUS = {
 
 export default {
   components: {
-    ElPageHeader,
+    CircleCheck,
+    Clock,
+    Document,
     ElButton,
     ElLink,
-    InfoFilledIcon,
+
     ArrowRightIcon,
     previewDialog
   },
@@ -107,12 +102,12 @@ export default {
     },
     resultIcon() {
       if (this.isPublished) {
-        return 'el-icon-circle-check'
+        return 'CircleCheck'
       }
       if (this.isPendingReview) {
-        return 'el-icon-time'
+        return 'Clock'
       }
-      return 'el-icon-document'
+      return 'Document'
     },
     resultTitle() {
       if (this.isPublished) {
@@ -128,7 +123,7 @@ export default {
         return '你的文章已正式发布，可以查看文章或复制链接分享给其他人。'
       }
       if (this.isPendingReview) {
-        return '文章已提交审核，审核通过后将正式对外展示。'
+        return '审核通过后文章将对外展示，可在文章管理中查看进度。'
       }
       return '你可以返回文章管理查看文章当前状态。'
     }
@@ -253,147 +248,75 @@ export default {
 
 <style scoped>
 .publish-result-page {
-  min-height: calc(100vh - 84px);
-}
-
-.page-header {
-  padding-bottom: 16px;
-}
-
-.result-card {
+  padding: 16px;
+  background: var(--el-bg-color-page);
+  min-height: 100%;
   box-sizing: border-box;
-  width: 100%;
-  max-width: 900px;
-  min-height: 480px;
-  margin: 24px auto;
-  padding: 56px 48px 40px;
+}
+.result-wrap {
+  max-width: 680px;
+  margin: clamp(8px, 7vh, 80px) auto 0;
+}
+.result-card {
   background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-lighter);
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.035);
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 14px;
   text-align: center;
+  padding: clamp(24px, 5vw, 48px) 20px 24px;
 }
-
 .result-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 76px;
-  height: 76px;
-  margin: 0 auto 24px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
-  font-size: 42px;
+  color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
 }
-
+.result-icon svg {
+  width: 34px;
+}
 .result-icon-success {
-  color: #67c23a;
-  background: #f0f9eb;
+  color: var(--el-color-success);
+  background: var(--el-color-success-light-9);
 }
-
 .result-icon-pending {
-  color: #e6a23c;
-  background: #fdf6ec;
+  color: var(--el-color-warning);
+  background: var(--el-color-warning-light-9);
 }
-
-.result-icon-default {
-  color: var(--admin-active);
-  background: var(--admin-tint);
-}
-
 .result-title {
-  margin-bottom: 14px;
-  color: var(--el-text-color-primary);
-  font-size: 24px;
+  margin: 20px 0 10px;
+  font-size: clamp(19px, 3vw, 24px);
   font-weight: 600;
-  line-height: 1.5;
+  color: var(--el-text-color-primary);
 }
-
 .result-description {
-  max-width: 560px;
-  margin: 0 auto;
   color: var(--el-text-color-regular);
-  font-size: 14px;
-  line-height: 1.9;
-}
-
-.article-info {
-  display: inline-flex;
-  align-items: center;
-  margin-top: 24px;
-  padding: 8px 16px;
-  background: var(--el-fill-color-light);
-  border-radius: 6px;
-  font-size: 13px;
-}
-
-.article-info-label {
-  margin-right: 12px;
-  color: var(--el-text-color-secondary);
-}
-
-.article-info-value {
-  color: var(--el-text-color-regular);
-  font-weight: 500;
-}
-
-.review-tips {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  max-width: 580px;
-  margin: 24px auto 0;
-  padding: 12px 16px;
-  color: #8a6d3b;
-  background: #fdf6ec;
-  border: 1px solid #faecd8;
-  border-radius: 6px;
-  font-size: 13px;
   line-height: 1.8;
-  text-align: left;
 }
-
-.review-tips i {
-  flex-shrink: 0;
-  margin: 3px 8px 0 0;
-  font-size: 16px;
+.article-info {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+  overflow-wrap: anywhere;
 }
-
+.article-info-value {
+  margin-left: 8px;
+  font-variant-numeric: tabular-nums;
+}
 .result-actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin-top: 36px;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px 0;
 }
-
-.result-actions .el-button + .el-button {
-  margin-left: 0;
+.result-actions .el-button {
+  margin: 0;
 }
-
 .back-link {
-  margin-top: 28px;
-}
-
-@media screen and (max-width: 768px) {
-  .result-card {
-    min-height: auto;
-    margin: 16px auto;
-    padding: 36px 20px;
-  }
-
-  .result-title {
-    font-size: 21px;
-  }
-
-  .result-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .result-actions .el-button {
-    width: 100%;
-    margin-left: 0;
-  }
+  border-top: 1px solid var(--el-border-color-lighter);
+  padding-top: 20px;
 }
 </style>

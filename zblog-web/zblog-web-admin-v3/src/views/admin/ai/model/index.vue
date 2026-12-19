@@ -1,5 +1,5 @@
 <template>
-  <div class="ai-config">
+  <div class="ai-config ai-panel">
     <div class="heading">
       <strong>模型管理 · 千问</strong>
       <el-tag v-if="state" :type="state.configured ? 'success' : 'info'">
@@ -39,6 +39,7 @@ import { ElButton, ElForm, ElFormItem, ElInput, ElTag } from 'element-plus'
 import api from '@/api/aiConfig'
 import { MusesMessage } from '@/plugins/muses/message'
 import { usePermission } from '@/utils/usePermission'
+import { usePageChanges } from '@/router/pageChanges'
 
 const has = usePermission()
 const state = ref()
@@ -48,8 +49,17 @@ const busy = ref(false)
 const error = ref('')
 const canSave = computed(() => has('XIAOU003'))
 const editable = computed(() => canSave.value && state.value?.writable && !busy.value)
+const changed = computed(() => !!state.value && (!!secret.value || workspace.value !== (state.value.workspace || '')))
+usePageChanges(() => changed.value)
 
 async function load() {
+  if (changed.value) {
+    try {
+      await MusesMessage.confirm('刷新将清除未保存的工作空间和密钥，是否继续？', '刷新模型配置')
+    } catch {
+      return
+    }
+  }
   secret.value = ''
   busy.value = true
   error.value = ''
@@ -96,7 +106,6 @@ onDeactivated(() => { secret.value = '' })
 </script>
 
 <style scoped>
-.ai-config { padding: 20px; border-radius: 12px; background: var(--el-bg-color); border: 1px solid var(--el-border-color-light); margin: 16px 0; }
 .heading { display: flex; align-items: center; gap: 12px; }
 p { color: var(--el-text-color-secondary); font-size: 13px; margin: 10px 0 16px; }
 [role="alert"] { color: var(--el-color-danger); }

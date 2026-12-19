@@ -11,6 +11,9 @@
         </button>
         <menu-branch :badge="badge" v-show="open === entry.path" :depth="depth + 1" :entries="entry.children" />
       </template>
+      <a v-else-if="entry.href" :href="entry.href" target="_blank" rel="noopener noreferrer">
+        <menu-icon :name="entry.icon" />{{ entry.title }}
+      </a>
       <router-link v-else-if="entry.component" :to="entry.path">
         <menu-icon :name="entry.icon" />{{ entry.title
         }}<small v-if="badge(entry)" class="menu-badge" :aria-label="badge(entry) + '项待办'">{{

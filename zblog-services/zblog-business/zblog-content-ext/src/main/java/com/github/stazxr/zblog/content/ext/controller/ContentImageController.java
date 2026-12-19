@@ -25,7 +25,7 @@ public class ContentImageController {
     @PostMapping("/journal/upload")
     @ApiOperation("上传随笔相册图片")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "上传随笔相册图片", code = "JRNLA001", level = RouterLevel.PUBLIC)
+    @Router(name = "上传随笔相册图片", code = "JRNLA001")
     public ContentImageVo journalUpload(@RequestPart("file") MultipartFile file) throws IOException {
         return service.upload(file);
     }

@@ -1,5 +1,5 @@
 <template>
-  <section class="usage">
+  <section class="usage ai-panel">
     <div class="heading"><strong>用量统计 · 近 30 天</strong>
       <el-button text :loading="busy" @click="load">刷新</el-button>
     </div>
@@ -70,7 +70,6 @@ onMounted(load)
 .column i:last-of-type { background:var(--el-color-primary); }
 .column small { margin:5px 0; }
 .heading span { font-size:12px; color:var(--el-text-color-secondary); }
-.usage { margin: 16px 0; padding: 20px; background: var(--el-bg-color); border: 1px solid var(--el-border-color-light); border-radius: 12px; }
 .heading { display:flex; align-items:center; justify-content:space-between; }
 .metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:12px; margin:16px 0; }
 .metrics div { background:var(--el-fill-color-light); padding:12px; border-radius:8px; font-size:13px; }

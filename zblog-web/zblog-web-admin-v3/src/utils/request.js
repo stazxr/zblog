@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { saveReturnPath } from '@/router/recovery'
 import JsonBig from 'json-bigint'
 import settings from '@/settings'
 import { MusesMessage } from '@/plugins/muses/message'
@@ -47,8 +48,9 @@ client.interceptors.request.use((config) => {
   return config
 })
 
-export function redirectToLogin(path = '') {
+export function redirectToLogin(path = '', returnPath = location.pathname.slice(import.meta.env.BASE_URL.length - 1) + location.search + location.hash) {
   if (redirecting) return false
+  saveReturnPath(returnPath)
   const url = new URL(import.meta.env.VITE_LOGIN_URL, location.origin)
   url.pathname = url.pathname.replace(/\/?$/, '/') + path
   url.searchParams.set('app', 'admin')

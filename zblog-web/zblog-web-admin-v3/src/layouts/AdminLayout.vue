@@ -2,6 +2,7 @@
   <el-result v-if="session.error" icon="warning" title="暂时无法进入后台" :sub-title="session.error">
     <template #extra>
       <el-button @click="reload">重试</el-button>
+      <a :href="$config.baseUrl">返回工作台</a>
     </template>
   </el-result>
   <template v-else-if="session.user">
@@ -31,7 +32,9 @@
           <router-link v-else to="/">首页</router-link>
           <span v-for="(part, i) in route.meta.trail" :key="i" class="crumb">{{ part }}</span>
           <div class="tools">
+            <notification-bell :to="pages.find(page => page.viewKey === 'admin/system/inbox/index')?.path" />
             <menu-finder
+              ref="finder"
               :pages="pages"
               :recent="recentPages"
               :favorites="favoritePages"
@@ -93,10 +96,7 @@
             :recent="recentPages"
             :favorites="favoritePages"
           />
-          <section v-else-if="$route.name === 'missing'">
-            <h1>页面不可用</h1>
-            <router-link to="/">返回工作台</router-link>
-          </section>
+          <route-fallback v-else-if="$route.meta.status" :status="$route.meta.status" :recent="recentPages" @search="finder?.open()" />
           <router-view v-slot="{ Component }">
             <!-- 每个缓存标签独立持有一个实例，关闭或刷新只销毁对应页面。 -->
             <keep-alive v-for="tab in cachedTabs" :key="[tab.url, tab.revision].join(':')">
@@ -130,6 +130,9 @@ import Dashboard from '@/views/admin/dashboard/index.vue'
 import {useTabCache} from './useTabCache'
 import PageTabs from './PageTabs.vue'
 import MenuFinder from './MenuFinder.vue'
+import RouteFallback from './RouteFallback.vue'
+import NotificationBell from './NotificationBell.vue'
+const finder = ref()
 import {useMenuLinks} from './useMenuLinks'
 import {centreNavigation, findCentre} from './menuCentres'
 import {useMenuBadges} from './useMenuBadges'
@@ -201,7 +204,7 @@ router.isReady().then(() => {
   if (activeTab.value && !restoredTabs.some((tab) => tab.path === route.path)) restoredTabs.push(activeTab.value)
   restored = true
   tabs.value = restoredTabs
-})
+}).catch(() => { /* 首次导航失败由 router.onError 提示 */ })
 watch(
   [tabs, () => prefs.restore],
   ([items, restore]) => {
@@ -325,7 +328,7 @@ async function logout() {
       /* 存储不可用 */
     }
     session.$reset()
-    redirectToLogin()
+    redirectToLogin('', null)
   } catch (error) {
     MusesMessage.error(error.message)
   } finally {
