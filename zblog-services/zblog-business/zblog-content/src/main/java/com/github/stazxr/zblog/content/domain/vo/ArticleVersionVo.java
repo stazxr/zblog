@@ -153,6 +153,8 @@ public class ArticleVersionVo implements Serializable {
     @ApiModelProperty(value = "封面图片")
     private List<String> coverImageList;
 
+    private List<com.github.stazxr.zblog.base.domain.vo.UploadFileVo> coverImages;
+
     /**
      * 总字数
      */

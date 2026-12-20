@@ -9,7 +9,10 @@
             (SELECT USERNAME FROM user u WHERE u.ID = f.CREATE_USER) AS CREATE_USERNAME
         FROM file f
         LEFT JOIN file_storage fs ON fs.ID = f.STORAGE_ID
-        LEFT JOIN file_relation fr ON fr.FILE_ID = f.ID
+        LEFT JOIN (
+            SELECT FILE_ID, MIN(BUSINESS_ID) BUSINESS_ID, MIN(BUSINESS_TYPE) BUSINESS_TYPE
+            FROM file_relation GROUP BY FILE_ID
+        ) fr ON fr.FILE_ID = f.ID
         <where>
             <if test="query.uploadType != null">
                 fs.UPLOAD_TYPE = #{query.uploadType}
@@ -22,7 +25,7 @@
                 AND fs.FILE_MD5 = #{query.fileMd5}
             </if>
             <if test="query.businessType != null">
-                AND fr.BUSINESS_TYPE = #{query.businessType}
+                AND EXISTS (SELECT 1 FROM file_relation r WHERE r.FILE_ID = f.ID AND r.BUSINESS_TYPE = #{query.businessType})
             </if>
             <if test="query.hasBusiness != null">
                 AND
@@ -54,13 +57,21 @@
             (SELECT COUNT(1) FROM file f1 WHERE f1.STORAGE_ID = f.STORAGE_ID) AS REFERENCE_COUNT
         FROM file f
         LEFT JOIN file_storage fs ON fs.ID = f.STORAGE_ID
-        LEFT JOIN file_relation fr ON fr.FILE_ID = f.ID
+        LEFT JOIN (
+            SELECT FILE_ID, MIN(BUSINESS_ID) BUSINESS_ID, MIN(BUSINESS_TYPE) BUSINESS_TYPE
+            FROM file_relation GROUP BY FILE_ID
+        ) fr ON fr.FILE_ID = f.ID
         WHERE f.ID = #{fileId}
     </select>
 
     <delete id="deleteByBusinessInfo">
-        DELETE FROM file WHERE ID IN (
-            SELECT FILE_ID FROM file_relation WHERE BUSINESS_ID = #{businessId} AND BUSINESS_TYPE = #{businessType}
+        DELETE f FROM file f
+        JOIN file_relation r ON r.FILE_ID = f.ID
+        LEFT JOIN file_relation other_ref ON other_ref.FILE_ID = f.ID AND (
+            other_ref.BUSINESS_ID != r.BUSINESS_ID OR other_ref.BUSINESS_TYPE != r.BUSINESS_TYPE
+            OR other_ref.BUSINESS_VERSION_ID != 0
         )
+        WHERE r.BUSINESS_ID = #{businessId} AND r.BUSINESS_TYPE = #{businessType}
+          AND r.BUSINESS_VERSION_ID = 0 AND other_ref.FILE_ID IS NULL
     </delete>
 </mapper>

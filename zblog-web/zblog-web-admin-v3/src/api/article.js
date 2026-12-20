@@ -70,7 +70,7 @@ export default {
     return api.httpRequest().post(`${articlesApi}/publishWeChat`, params)
   },
   uploadFile: (params) => {
-    return api.httpRequest().post(`${articlesApi}/uploadFile`, params)
+    return api.httpRequest().post(`${articlesApi}/uploadFile`, params, { silent: true, timeout: 120000 })
   },
   pageAuditAndPublishList: (params, options) => {
     return api.httpRequest().get(`${articlesApi}/pageAuditAndPublishList`, params, options)

@@ -51,13 +51,6 @@ INSERT INTO `sys_props` VALUES ('zblog.redis.lettuce.pool.maxIdle', '10', 'zblog
 INSERT INTO `sys_props` VALUES ('zblog.redis.lettuce.pool.maxActive', '50', 'zblog.service', '连接池中允许的最大活动连接数，如果活动连接数超过此值，将会有新的连接请求被阻塞或抛出异常');
 INSERT INTO `sys_props` VALUES ('zblog.redis.lettuce.pool.maxWait', '3000ms', 'zblog.service', '从连接池中获取连接时的最大等待时间，单位为毫秒。如果超过此时间仍未获取到连接，将会抛出异常');
 INSERT INTO `sys_props` VALUES ('zblog.redis.lettuce.pool.timeBetweenEvictionRuns', '60000ms', 'zblog.service', '连接池中连接的清理周期，单位为毫秒。用于定义多长时间执行一次空闲连接的检查和清理，以保持连接池的健康');
-INSERT INTO `sys_props` VALUES ('zblog.email.host', 'smtp.qq.com', 'zblog.service', '邮箱服务器');
-INSERT INTO `sys_props` VALUES ('zblog.email.port', '465', 'zblog.service', '邮箱服务器端口');
-INSERT INTO `sys_props` VALUES ('zblog.email.username', 'zblog@qq.com', 'zblog.service', '邮箱用户');
-INSERT INTO `sys_props` VALUES ('zblog.email.password', '', 'zblog.service', '邮箱授权码（非登录密码）');
-INSERT INTO `sys_props` VALUES ('zblog.email.from', 'Z-BLOG', 'zblog.service', '邮箱发件人（名称不规范可能导致邮件发送到对方的垃圾箱中）');
-INSERT INTO `sys_props` VALUES ('zblog.bas.mail.from.website.name', 'Z-BLOG', 'zblog.service', '发件人站点名称');
-INSERT INTO `sys_props` VALUES ('zblog.bas.mail.from.website.url', 'http://localhost:31945', 'zblog.service', '发件人站点地址');
 INSERT INTO `sys_props` VALUES ('zblog.bas.thread.pool.coreSize', '5', 'zblog.service', '核心线程数');
 INSERT INTO `sys_props` VALUES ('zblog.bas.thread.pool.maxSize', '10', 'zblog.service', '最大线程数');
 INSERT INTO `sys_props` VALUES ('zblog.bas.thread.pool.queueSize', '50', 'zblog.service', '任务队列容量');

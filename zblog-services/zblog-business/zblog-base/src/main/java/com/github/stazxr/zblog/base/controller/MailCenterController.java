@@ -1,0 +1,105 @@
+package com.github.stazxr.zblog.base.controller;
+
+import com.github.stazxr.zblog.base.domain.dto.MailConfigDto;
+import com.github.stazxr.zblog.base.domain.vo.MailCenterVo.*;
+import com.github.stazxr.zblog.base.service.MailCenterService;
+import com.github.stazxr.zblog.base.service.MailDeliveryService;
+import com.github.stazxr.zblog.base.service.MailSendService;
+import com.github.stazxr.zblog.core.base.BaseConst;
+import com.github.stazxr.zblog.foundation.router.*;
+import com.github.stazxr.zblog.foundation.ratelimit.annotation.RateLimit;
+import com.github.stazxr.zblog.log.annotation.IgnoreLog;
+import com.github.stazxr.zblog.log.annotation.Log;
+import io.swagger.annotations.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+import javax.validation.Valid;
+import java.util.List;
+
+/**
+ * 邮件配置及发送记录管理
+ *
+ * @author SunTao
+ * @since 2026-12-20
+ */
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/mailCenter")
+@Api(value = "MailCenterController", tags = { "邮件配置及发送记录管理" })
+public class MailCenterController {
+    private final MailCenterService mailCenterService;
+
+    private final MailSendService mailSendService;
+
+    private final MailDeliveryService mailDeliveryService;
+
+    @GetMapping("/detail")
+    @ApiOperation("查看邮件配置")
+    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
+    @Router(name = "查看邮件配置", code = "MAILQ001")
+    public Config queryMailConfig() {
+        return mailCenterService.queryMailConfig();
+    }
+
+    @Log
+    @PostMapping("/save")
+    @ApiOperation("保存邮件配置")
+    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
+    @Router(name = "保存邮件配置", code = "MAILU001")
+    public Config saveMailConfig(@RequestBody @Valid MailConfigDto mailConfigDto) {
+        return mailCenterService.saveMailConfig(mailConfigDto);
+    }
+
+    @IgnoreLog
+    @PostMapping("/check")
+    @ApiOperation("测试邮件连接")
+    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
+    @Router(name = "测试邮件连接", code = "MAILT001")
+    @RateLimit(count = 3, time = 60, enableIp = true)
+    public TestResult testMailConnection(@RequestBody @Valid MailConfigDto mailConfigDto) {
+        return verify(mailConfigDto, false);
+    }
+
+    @IgnoreLog
+    @PostMapping("/test")
+    @ApiOperation("发送测试邮件")
+    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
+    @Router(name = "发送测试邮件", code = "MAILT002")
+    @RateLimit(count = 3, time = 60, enableIp = true)
+    public TestResult sendTestMail(@RequestBody @Valid MailConfigDto mailConfigDto) {
+        return verify(mailConfigDto, true);
+    }
+
+    @IgnoreLog
+    @GetMapping("/history")
+    @ApiOperation("查看邮件记录")
+    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
+    @Router(name = "查看邮件记录", code = "MAILQ002")
+    public List<Delivery> queryMailDeliveryList(@RequestParam("page") int page) {
+        return mailDeliveryService.queryMailDeliveryList(page);
+    }
+
+    @IgnoreLog
+    @PostMapping("/retry")
+    @ApiOperation("重试失败邮件")
+    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
+    @Router(name = "重试失败邮件", code = "MAILU002")
+    @RateLimit(count = 3, time = 60, enableIp = true)
+    public String retryMail(@RequestBody @Valid MailConfigDto mailConfigDto) {
+        return mailSendService.retryMail(mailConfigDto.getId());
+    }
+
+    private TestResult verify(MailConfigDto mailConfigDto, boolean send) {
+        try {
+            return new TestResult(true, send ? mailSendService.sendTestMail(mailConfigDto) : mailSendService.testMailConnection(mailConfigDto));
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            String reason = ex.getMessage();
+            if (reason != null && reason.matches("[\\p{IsHan}A-Z_ ，。0-9]{1,90}")) {
+                return new TestResult(false, reason);
+            }
+            return new TestResult(false, "请检查邮箱地址、SMTP 账号和连接设置");
+        } catch (org.springframework.mail.MailException ex) {
+            return new TestResult(false, "测试邮件发送失败，请先测试连接，再核对发件人和收件人地址");
+        }
+    }
+}

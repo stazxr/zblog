@@ -4,7 +4,6 @@ import com.github.stazxr.zblog.foundation.notify.mail.MailErrorCode;
 import com.github.stazxr.zblog.foundation.notify.mail.MailException;
 import com.github.stazxr.zblog.foundation.notify.mail.MailReceiver;
 import com.github.stazxr.zblog.foundation.notify.mail.MailService;
-import com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailFromProperties;
 import com.github.stazxr.zblog.util.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +16,6 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import javax.mail.MessagingException;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
-import java.io.UnsupportedEncodingException;
 import java.net.MalformedURLException;
 import java.util.List;
 import java.util.Map;
@@ -31,12 +29,9 @@ import java.util.Map;
 public class MailServiceImpl implements MailService {
     private static final Logger log = LoggerFactory.getLogger(MailServiceImpl.class);
 
-    private final MailFromProperties fromProperties;
-
     private final JavaMailSender javaMailSender;
 
-    public MailServiceImpl(MailFromProperties fromProperties, JavaMailSender javaMailSender) {
-        this.fromProperties = fromProperties;
+    public MailServiceImpl(JavaMailSender javaMailSender) {
         this.javaMailSender = javaMailSender;
     }
 
@@ -157,8 +152,7 @@ public class MailServiceImpl implements MailService {
      * @param helper  MimeMessageHelper
      * @throws MessagingException e
      */
-    private void setReceive(MailReceiver receive, MimeMessageHelper helper) throws MessagingException, UnsupportedEncodingException {
-        helper.setFrom(fromProperties.getAddress(), fromProperties.getName());
+    private void setReceive(MailReceiver receive, MimeMessageHelper helper) throws MessagingException {
         helper.setTo(InternetAddress.parse(receive.to()));
         if (StringUtils.isNotBlank(receive.cc())) {
             helper.setCc(InternetAddress.parse(receive.cc()));

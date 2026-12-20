@@ -34,9 +34,7 @@ zblog:
         - org.hibernate.validator.ValidationMessages # Hibernate Validator 内置的默认消息文件
     # 邮件通知配置
     mail:
-      from: # 发件人配置
-        address: ${spring.mail.username} # 发件地址，务必与配置的邮件发送人保持一致
-        name: ${spring.mail.from} # 发件人
+      template: # 邮件模板站点信息
         website:
           name: ${zblog.bas.mail.from.website.name} # 站点名称
           url: ${zblog.bas.mail.from.website.url} # 站点地址

@@ -39,7 +39,7 @@
             <img
               v-for="image in article.coverImages.filter((item) => item?.fileAccessUrl)"
               :key="image.fileAccessUrl"
-              :src="image.fileAccessUrl"
+              :src="previewUrl(image.fileAccessUrl)"
               alt="文章封面"
             />
           </div>
@@ -66,6 +66,7 @@
 
 <script>
 import api from '@/api/article'
+import { previewUrl } from '@/utils/previewUrl'
 import { MusesMessage } from '@/plugins/muses/message'
 import { ElDialog } from 'element-plus'
 import { User as UserIcon, Folder as FolderIcon, Document as DocumentIcon } from '@element-plus/icons-vue'
@@ -90,6 +91,7 @@ export default {
     }
   },
   methods: {
+    previewUrl,
     // 创建默认文章模型
     createEmptyArticle() {
       return {

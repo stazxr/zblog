@@ -1,5 +1,6 @@
 <template>
-  <input ref="video" type="file" hidden accept="video/*" @change="media($event, true)" />
+  <asset-picker v-if="library" ref="picker" headless @choose="insertAsset" />
+  <input ref="video" type="file" hidden accept="video/mp4,video/webm" @change="media($event, true)" />
   <input ref="attachment" type="file" hidden @change="media($event, false)" />
   <md-editor
     :theme="editorTheme"
@@ -8,7 +9,7 @@
     :style="{ height: device === 'mobile' ? '62dvh' : height + 'px' }"
     :preview="device !== 'mobile'"
     :toolbars="tools"
-    :sanitize="sanitize"
+    :sanitize="previewHtml"
     no-prettier
     no-echarts
     code-foldable
@@ -31,6 +32,9 @@
       <normal-toolbar title="下载 Markdown" @on-click="download"
         ><template #trigger><download-icon style="width: 18px" /></template
       ></normal-toolbar>
+      <normal-toolbar v-if="library" title="从素材库插入图片" @on-click="picker.showLibrary()">
+        <template #trigger><picture-filled style="width: 18px" /></template>
+      </normal-toolbar>
     </template>
   </md-editor>
 </template>
@@ -39,11 +43,14 @@ import { editorTheme } from '@/stores/preferences'
 import { ref } from 'vue'
 import { MdEditor, NormalToolbar } from 'md-editor-v3'
 import { Paperclip, VideoCamera, Download as DownloadIcon, DArrowRight } from '@element-plus/icons-vue'
-import { sanitize } from './markdown'
+import { previewHtml } from './markdown'
+import AssetPicker from '@/components/AssetPicker.vue'
+import { PictureFilled } from '@element-plus/icons-vue'
 import { MusesMessage as message } from '../../message'
 import { useDevice } from '@/utils/useDevice'
 
 const props = defineProps({
+  library: Boolean,
   title: String,
   modelValue: String,
   height: Number,
@@ -54,6 +61,11 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'save'])
 const editor = ref()
 const video = ref()
+const picker = ref()
+function insertAsset(item) {
+  const url = item.url.replaceAll(')', '%29').replaceAll('(', '%28')
+  editor.value?.insert(() => ({ targetValue: '![](' + url + ')', select: false }))
+}
 const attachment = ref()
 const device = useDevice()
 const tools = [
@@ -74,6 +86,7 @@ const tools = [
   '-',
   'link',
   'image',
+  ...(props.library ? [4] : []),
   0,
   1,
   'table',

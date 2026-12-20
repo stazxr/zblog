@@ -122,7 +122,7 @@ public class AlbumServiceImpl extends ServiceImpl<AlbumMapper, Album> implements
             List<AlbumPhoto> photos = selected(dto, true);
             albumPhotoMapper.purgePhotos(album.getId(), dto.getIds());
             for (AlbumPhoto photo : photos) {
-                imageService.deleteUnreferenced(photo.getImageId());
+                imageService.unlink(photo.getId(), ContentImageService.PHOTO);
             }
         } else {
             ThrowUtils.service(AlbumErrorCode.EALBUA004);
@@ -138,6 +138,7 @@ public class AlbumServiceImpl extends ServiceImpl<AlbumMapper, Album> implements
             photo.setImageId(imageService.lockOwnedImage(file));
             photo.setId(SequenceUtils.getId());
             photo.setAlbumId(dto.getAlbumId());
+            imageService.bind(photo.getImageId(), photo.getId(), ContentImageService.PHOTO);
             photo.setName(file.getName());
             photo.setCreateUser(SecurityUtils.getLoginId());
             photo.setSort(photos.size() + 1);

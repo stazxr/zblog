@@ -21,6 +21,7 @@ import java.util.List;
  * @since 2021-02-23
  */
 public interface ArticleService extends IService<Article> {
+    void publishScheduled(Long articleId, Integer version);
     /**
      * 分页查询我的文章列表
      *

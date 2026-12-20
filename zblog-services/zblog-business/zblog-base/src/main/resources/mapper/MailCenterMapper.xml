@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.base.mapper.MailCenterMapper">
+    <select id="selectMailConfig" resultType="string">
+        SELECT JSON_SET(BODY, '$.version', REVISION) FROM zb_setting WHERE SETTING_KEY = 'mail'
+    </select>
+
+    <insert id="initMailConfig">
+        INSERT INTO zb_setting (
+            SETTING_KEY, BODY, REVISION, EDITOR
+        )
+        VALUES (
+            'mail', '{}', 0, #{userId}
+       )
+        ON DUPLICATE KEY UPDATE SETTING_KEY = SETTING_KEY
+    </insert>
+
+    <update id="updateMailConfig">
+        UPDATE zb_setting
+        SET BODY = #{body}, REVISION = REVISION + 1, EDITOR = #{userId}
+        WHERE SETTING_KEY = 'mail' AND REVISION = #{version}
+    </update>
+</mapper>

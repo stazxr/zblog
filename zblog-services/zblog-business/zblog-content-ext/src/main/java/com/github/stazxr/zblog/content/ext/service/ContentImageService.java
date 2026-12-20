@@ -15,5 +15,10 @@ public interface ContentImageService {
 
     Long lockOwnedImage(ContentImageDto image);
 
-    void deleteUnreferenced(Long id);
+    void bind(Long fileId, Long businessId, int type);
+
+    void unlink(Long businessId, int type);
+
+    int ESSAY = 17;
+    int PHOTO = 18;
 }

@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.ops.mapper.CenterMapper">
+    <sql id="rev">MD5
+    (CONCAT_WS('|',VERSION,UPDATE_TIME,SEO_TITLE,SEO_KEYWORDS,SEO_DESCRIPTION))</sql>
+    <select id="assets" resultType="com.github.stazxr.zblog.ops.domain.vo.CenterVo$Asset">
+        SELECT CAST(f.ID AS CHAR) id, f.ORIGINAL_FILENAME name, fs.FILE_TYPE mime, fs.FILE_ACCESS_URL url,
+        fs.FILE_SIZE bytes, fs.FILE_MD5 md5, f.CREATE_TIME created, s.TRASH_TIME trash, s.CHECKED checked,s.HEALTH
+        health,
+        (SELECT COUNT(*) FROM file_relation r WHERE r.FILE_ID=f.ID) refs,
+        (SELECT COUNT(*) FROM file_storage x WHERE x.FILE_MD5=fs.FILE_MD5) copies,
+        (f.CREATE_TIME &lt; NOW()-INTERVAL 7 DAY) eligible
+        FROM file f JOIN file_storage fs ON fs.ID=f.STORAGE_ID LEFT JOIN resource_state s ON s.FILE_ID=f.ID
+        WHERE 1=1
+        <if test="keyword != null and keyword != ''">AND f.ORIGINAL_FILENAME LIKE CONCAT('%',#{keyword},'%')</if>
+        <choose>
+            <when test="filter == 'trash'">AND s.TRASH_TIME IS NOT NULL</when>
+            <otherwise>AND s.TRASH_TIME IS NULL</otherwise>
+        </choose>
+        <if test="filter == 'unused'">AND f.CREATE_TIME &lt; NOW()-INTERVAL 7 DAY AND NOT EXISTS(SELECT 1 FROM
+            file_relation r WHERE r.FILE_ID=f.ID)
+        </if>
+        <if test="filter == 'duplicates'">AND EXISTS(SELECT 1 FROM file_storage x WHERE x.FILE_MD5=fs.FILE_MD5 AND
+            x.ID!=fs.ID)
+        </if>
+        <if test="filter == 'issues'">AND s.HEALTH='无法读取'</if>
+        <if test="owner != null">AND f.CREATE_USER=#{owner} AND fs.FILE_TYPE IN
+            ('image/jpeg','image/png','image/gif','image/webp')
+        </if>
+        ORDER BY f.ID DESC LIMIT #{offset},31
+    </select>
+    <select id="stats" resultType="com.github.stazxr.zblog.ops.domain.vo.CenterVo$Stats">
+        SELECT COUNT(*)                                                                           files,
+               (SELECT COALESCE(SUM(FILE_SIZE), 0) FROM file_storage)                             bytes,
+               COALESCE(SUM(s.TRASH_TIME IS NOT NULL), 0)                                         trash,
+               COALESCE(SUM(s.TRASH_TIME IS NULL AND f.CREATE_TIME &lt; NOW() - INTERVAL 7 DAY AND
+                            NOT EXISTS(SELECT 1 FROM file_relation r WHERE r.FILE_ID = f.ID)), 0) unused
+        FROM file f
+                 LEFT JOIN resource_state s ON s.FILE_ID = f.ID
+    </select>
+    <select id="refs" resultType="com.github.stazxr.zblog.ops.domain.vo.CenterVo$Entry">
+        SELECT BUSINESS_TYPE kind, CAST(BUSINESS_ID AS CHAR) target, CAST(BUSINESS_VERSION_ID AS CHAR) detail
+        FROM file_relation
+        WHERE FILE_ID = #{id}
+        ORDER BY BUSINESS_VERSION_ID DESC
+    </select>
+    <select id="lockFile" resultType="long">
+        SELECT ID
+        FROM file
+        WHERE ID = #{id} FOR
+        UPDATE
+    </select>
+    <insert id="trash">
+        INSERT INTO resource_state(FILE_ID, TRASH_TIME)
+        SELECT f.ID, NOW()
+        FROM file f
+        WHERE f.ID = #{id}
+          AND f.CREATE_TIME &lt; NOW() - INTERVAL 7 DAY
+          AND NOT EXISTS(SELECT 1 FROM file_relation WHERE FILE_ID = #{id})
+        ON DUPLICATE KEY UPDATE TRASH_TIME=COALESCE(TRASH_TIME, NOW())
+    </insert>
+    <update id="restore">
+        UPDATE resource_state
+        SET TRASH_TIME=NULL
+        WHERE FILE_ID = #{id}
+          AND TRASH_TIME IS NOT NULL
+    </update>
+    <select id="expired" resultType="long">
+        SELECT FILE_ID
+        FROM resource_state
+        WHERE FILE_ID = #{id}
+          AND TRASH_TIME &lt; NOW() - INTERVAL 30 DAY FOR
+        UPDATE
+    </select>
+    <insert id="inspect">
+        INSERT INTO resource_state(FILE_ID, HEALTH, CHECKED)
+        VALUES (#{id}, #{health}, NOW())
+        ON DUPLICATE KEY UPDATE HEALTH=#{health},
+                                CHECKED=NOW()
+    </insert>
+    <insert id="log">
+        INSERT INTO ops_run(KIND, TARGET, RESULT, DETAIL, OPERATOR_ID)
+        VALUES (#{kind}, #{id}, #{result}, #{detail}, #{uid})
+    </insert>
+    <select id="logs" resultType="com.github.stazxr.zblog.ops.domain.vo.CenterVo$Entry">
+        SELECT CAST(ID AS CHAR) id,KIND kind,CAST(TARGET AS CHAR) target,RESULT result,DETAIL detail,CREATED
+        created,CAST(OPERATOR_ID AS CHAR) operator FROM ops_run WHERE
+        <choose>
+            <when test="filter == 'files'">KIND IN ('trash','restore','purge','inspect','scan')</when>
+            <otherwise>KIND IN ('publish','sample','retry')</otherwise>
+        </choose>
+        ORDER BY ID DESC LIMIT #{offset},31
+    </select>
+    <select id="jobs" resultType="com.github.stazxr.zblog.ops.domain.vo.CenterVo$Entry">
+        SELECT CAST(t.ID AS CHAR) id,'timing' kind,CAST(t.ARTICLE_ID AS CHAR) target,t.STATUS result,CONCAT(a.TITLE,'
+        ',COALESCE(t.ERROR_MSG,'')) detail,t.PUBLISH_TIME created,t.RETRY_COUNT retries FROM article_auto_publish_timing
+        t JOIN article a ON a.ID=t.ARTICLE_ID
+        <if test="filter == 'failed'">WHERE t.STATUS=3</if>
+        ORDER BY FIELD(t.STATUS,3,0,1,-1,2,4),t.PUBLISH_TIME DESC LIMIT #{offset},31
+    </select>
+    <select id="due" resultType="long">
+        SELECT ID
+        FROM article_auto_publish_timing
+        WHERE STATUS = 0
+          AND PUBLISH_TIME &lt;= NOW()
+        ORDER BY PUBLISH_TIME
+        LIMIT 20
+    </select>
+    <select id="claim" resultType="com.github.stazxr.zblog.ops.domain.vo.CenterVo$Job">
+        SELECT t.ID id, t.ARTICLE_ID articleId, t.VERSION version
+        FROM article_auto_publish_timing t
+                 JOIN article a ON a.ID = t.ARTICLE_ID
+        WHERE t.ID = #{id}
+          AND t.STATUS = 0
+          AND t.PUBLISH_TIME &lt;= NOW() FOR
+        UPDATE
+    </select>
+    <update id="done">
+        UPDATE article_auto_publish_timing
+        SET STATUS=2,
+            EXECUTE_TIME=NOW(),
+            FINISH_TIME=NOW(),
+            ERROR_MSG=NULL
+        WHERE ID = #{id}
+          AND STATUS = 0
+    </update>
+    <update id="fail">
+        UPDATE article_auto_publish_timing
+        SET STATUS=3,
+            EXECUTE_TIME=NOW(),
+            FINISH_TIME=NOW(),
+            ERROR_MSG='执行异常，请检查版本与服务日志'
+        WHERE ID = #{id}
+          AND STATUS = 0
+    </update>
+    <update id="retry">
+        UPDATE article_auto_publish_timing t JOIN article a ON a.ID = t.ARTICLE_ID
+        SET t.STATUS=0,
+            t.RETRY_COUNT=t.RETRY_COUNT + 1,
+            t.ERROR_MSG=NULL,
+            t.FINISH_TIME=NULL
+        WHERE t.ID = #{id}
+          AND t.STATUS = 3
+          AND a.ARTICLE_STATUS = 3
+          AND a.VERSION = t.VERSION
+          AND a.DELETE_FLAG = 0
+    </update>
+    <select id="seo" resultType="com.github.stazxr.zblog.ops.domain.vo.CenterVo$Seo">
+        SELECT CAST(ID AS CHAR) id,TITLE title,SLUG slug,SUMMARY summary,ARTICLE_STATUS status,SEO_TITLE
+        seoTitle,SEO_KEYWORDS seoKeywords,SEO_DESCRIPTION seoDescription,
+        <include refid="rev"/>
+        revision FROM article WHERE DELETE_FLAG=0
+        <if test="keyword != null and keyword != ''">AND TITLE LIKE CONCAT('%',#{keyword},'%')</if>
+        <if test="filter == 'missing'">AND (COALESCE(SEO_TITLE,'')='' OR COALESCE(SEO_DESCRIPTION,'')='' OR
+            COALESCE(SLUG,'')='')
+        </if>
+        ORDER BY ID DESC LIMIT #{offset},31
+    </select>
+    <update id="meta">
+        UPDATE article SET
+        SEO_TITLE=#{seoTitle},SEO_KEYWORDS=#{seoKeywords},SEO_DESCRIPTION=#{seoDescription},UPDATE_TIME=NOW(),UPDATER_ID=#{owner}
+        WHERE ID=#{id} AND DELETE_FLAG=0 AND ARTICLE_STATUS IN (1,4,5) AND<include refid="rev"/>=#{revision}
+    </update>
+    <update id="online">
+        UPDATE article_version v JOIN article a ON a.ID = v.ARTICLE_ID AND a.VERSION = v.VERSION
+        SET v.SEO_TITLE=a.SEO_TITLE,
+            v.SEO_KEYWORDS=a.SEO_KEYWORDS,
+            v.SEO_DESCRIPTION=a.SEO_DESCRIPTION
+        WHERE a.ID = #{id}
+          AND a.ARTICLE_STATUS = 5
+    </update>
+    <select id="failedSample" resultType="long">
+        SELECT ID
+        FROM ops_run
+        WHERE ID = #{id}
+          AND KIND = 'sample'
+          AND RESULT = '失败'
+    </select>
+    <select id="candidates" resultType="long">
+        SELECT f.ID
+        FROM file f
+                 LEFT JOIN resource_state s ON s.FILE_ID = f.ID
+        WHERE s.TRASH_TIME IS NULL
+          AND f.CREATE_TIME &lt; NOW() - INTERVAL 7 DAY
+          AND NOT EXISTS(SELECT 1 FROM file_relation r WHERE r.FILE_ID = f.ID)
+        ORDER BY f.ID
+        LIMIT 100
+    </select>
+    <update id="reconcile">
+        UPDATE resource_state s
+        SET TRASH_TIME=NULL
+        WHERE TRASH_TIME IS NOT NULL
+          AND EXISTS(SELECT 1 FROM file_relation r WHERE r.FILE_ID = s.FILE_ID)
+    </update>
+    <delete id="forget">DELETE
+                        FROM resource_state
+                        WHERE FILE_ID = #{id}</delete>
+    <select id="visible" resultType="int">
+        SELECT EXISTS(SELECT 1
+                      FROM file_storage fs
+                               JOIN file f ON f.STORAGE_ID = fs.ID
+                               LEFT JOIN file_relation r ON r.FILE_ID = f.ID
+                               LEFT JOIN resource_state s ON s.FILE_ID = f.ID
+                      WHERE fs.UPLOAD_TYPE = 1
+                        AND BINARY REPLACE(fs.FILE_RELATIVE_PATH, CHAR(92), '/') IN (#{path}, CONCAT('/', #{path}))
+                        AND (s.TRASH_TIME IS NULL OR r.FILE_ID IS NOT NULL)
+                        AND (f.CREATE_USER = #{uid} OR r.BUSINESS_TYPE IN (0, 11, 12, 13, 14)
+                          OR (r.BUSINESS_TYPE = 17 AND EXISTS (SELECT 1
+                                                               FROM essay e
+                                                               WHERE e.ID = r.BUSINESS_ID
+                                                                 AND e.VISIBILITY = 1
+                                                                 AND e.DELETED = 0))
+                          OR (r.BUSINESS_TYPE = 18 AND EXISTS (SELECT 1
+                                                               FROM album_photo p
+                                                                        JOIN album a ON a.ID = p.ALBUM_ID
+                                                               WHERE p.ID = r.BUSINESS_ID
+                                                                 AND p.DELETED = 0
+                                                                 AND a.VISIBILITY = 1))
+                          OR (r.BUSINESS_TYPE IN (15, 16) AND EXISTS (SELECT 1
+                                                                      FROM article a
+                                                                               JOIN article_version v ON v.ARTICLE_ID = a.ID AND v.VERSION = a.VERSION
+                                                                      WHERE a.ID = r.BUSINESS_ID
+                                                                        AND a.DELETE_FLAG = 0
+                                                                        AND v.ID = r.BUSINESS_VERSION_ID
+                                                                        AND a.ARTICLE_STATUS = 5
+                                                                        AND (v.ARTICLE_PERM = 1 OR (v.ARTICLE_PERM = 2 AND #{uid} IS NOT NULL))))))
+    </select>
+</mapper>

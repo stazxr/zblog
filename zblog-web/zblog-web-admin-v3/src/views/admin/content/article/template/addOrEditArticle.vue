@@ -30,8 +30,10 @@
           </div>
 
           <!-- Markdown 编辑器 -->
+          <version-picker v-if="formData.id && checkPerm('ARTIQ008')" ref="versions" :key="formData.id" :article-id="formData.id" @restore="loadVersion" />
           <div class="editor-text-area">
             <muses-markdown-editor
+              :library="checkPerm('RESMQ002')"
               ref="markdownEditor"
               :title="formData.title"
               v-model="formData.contentMd"
@@ -64,6 +66,7 @@
                   ><el-dropdown-menu>
                     <el-dropdown-item v-if="checkPerm('ARTIU003')" command="timing">定时发布</el-dropdown-item>
                     <el-dropdown-item command="history">临时记录</el-dropdown-item>
+                    <el-dropdown-item v-if="formData.id && checkPerm('ARTIQ008')" command="versions">发布历史</el-dropdown-item>
                   </el-dropdown-menu></template
                 >
               </el-dropdown>
@@ -96,6 +99,8 @@
               </el-radio-group>
 
               <!-- 默认封面 -->
+              <asset-picker v-if="[2,3].includes(formData.coverImageType)" label="从素材库选封面"
+                :disabled="formData.coverImages.length >= maxUploadLimit" @choose="chooseCover" />
               <div v-if="formData.coverImageType === 1" class="form-tip">使用网站配置的默认封面</div>
 
               <!-- 单封面 -->
@@ -115,7 +120,7 @@
                   <div v-else class="cover-img-box">
                     <div class="cover-img">
                       <div class="cover-img-over" @mouseenter="showCoverImgIcon(0)" @mouseleave="hideCoverImgIcon(0)">
-                        <img :src="formData.coverImages[0]['fileAccessUrl']" alt="" class="cover-img-img-icon" />
+                        <img :src="previewUrl(formData.coverImages[0].fileAccessUrl)" alt="" class="cover-img-img-icon" />
                         <span class="cover-img-close-icon" @click="removeCoverImg(formData.coverImages[0], 0)">×</span>
                         <span class="cover-img-replace-icon" @click="replaceCoverImg(formData.coverImages[0], 0)"
                           >替换</span
@@ -152,7 +157,7 @@
                         @mouseenter="showCoverImgIcon(index)"
                         @mouseleave="hideCoverImgIcon(index)"
                       >
-                        <img :src="articleImage['fileAccessUrl']" alt="" class="cover-img-img-icon" />
+                        <img :src="previewUrl(articleImage.fileAccessUrl)" alt="" class="cover-img-img-icon" />
                         <span class="cover-img-close-icon" @click="removeCoverImg(articleImage, index)">×</span>
                         <span class="cover-img-replace-icon" @click="replaceCoverImg(articleImage, index)">替换</span>
                       </div>
@@ -358,7 +363,9 @@
 </template>
 
 <script>
-import { renderArticle } from '@/plugins/muses/components/markdown-editor/markdown'
+import AssetPicker from '@/components/AssetPicker.vue'
+import VersionPicker from '@/components/VersionPicker.vue'
+import { renderArticle, previewUrl } from '@/plugins/muses/components/markdown-editor/markdown'
 import api from '@/api/article'
 import { generateSlug } from '@/utils/slug'
 import { MusesMessage } from '@/plugins/muses/message'
@@ -395,6 +402,8 @@ export default {
 
   name: 'AddOrEditArticle',
   components: {
+    AssetPicker,
+    VersionPicker,
     ElInput,
     ElButton,
     ElDropdown,
@@ -570,6 +579,20 @@ export default {
   },
 
   methods: {
+    chooseCover(item) {
+      if (this.formData.coverImages.some(file => String(file.fileId) === item.id)) return
+      this.formData.coverImages.push({ fileId: item.id, fileAccessUrl: item.url, originalFilename: item.name })
+    },
+    loadVersion(version) {
+      for (const field of ['title','summary','contentMd','seoTitle','seoKeywords','seoDescription']) {
+        this.formData[field] = version[field] || ''
+      }
+      this.formData.coverImageType = version.coverImageType
+      this.$nextTick(() => {
+        this.formData.coverImages = version.coverImages || []
+      })
+    },
+    previewUrl,
     hasChanges() {
       return !!this.savedForm && JSON.stringify(this.formData) !== this.savedForm
     },
@@ -591,6 +614,7 @@ export default {
 
     // 保存按钮更多选择
     handleSaveCommand(command) {
+      if (command === 'versions') return this.$refs.versions?.openHistory()
       if (command === 'timing') {
         this.autoPublishArticle()
       } else if (command === 'history') {
@@ -1523,9 +1547,8 @@ export default {
 }
 
 .set-remark-btn {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
+  position: static;
+  margin: 8px 0 0 auto;
   min-height: 30px !important;
   padding: 0 10px !important;
 }

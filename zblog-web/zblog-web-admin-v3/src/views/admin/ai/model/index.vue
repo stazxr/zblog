@@ -19,7 +19,7 @@
             <el-input v-model="secret" type="password" autocomplete="new-password" :disabled="!editable"
               maxlength="512" :placeholder="state.configured ? '已配置，输入新密钥以替换' : '输入对应业务空间的 API Key'" />
           </el-form-item>
-          <p v-if="!state.writable">请先在服务端设置 ZBLOG_AI_MASTER_KEY，再启用加密保存。</p>
+          <p v-if="!state.writable">系统密钥不可用，请检查服务端密钥配置。</p>
           <p v-else>密钥加密保存，不会回显。更换业务空间时需同时填写密钥。</p>
           <el-button type="primary" native-type="submit" :loading="busy"
             :disabled="!editable || !workspace || !secret.trim()">保存 AI 配置</el-button>

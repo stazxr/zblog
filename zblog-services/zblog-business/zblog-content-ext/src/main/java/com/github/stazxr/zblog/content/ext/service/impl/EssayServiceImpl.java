@@ -62,6 +62,7 @@ public class EssayServiceImpl extends ServiceImpl<EssayMapper, Essay> implements
         ThrowUtils.throwIf(baseMapper.updateEssay(item, SecurityUtils.getLoginId(), dto.getUpdated()) != 1,
                 EssayErrorCode.EESSYA001);
         essayImageMapper.deleteImages(item.getId());
+        imageService.unlink(item.getId(), ContentImageService.ESSAY);
         saveImages(item, dto.getImages());
         EssayVo result = new EssayVo();
         result.setId(item.getId());
@@ -73,6 +74,7 @@ public class EssayServiceImpl extends ServiceImpl<EssayMapper, Essay> implements
     public void deleteEssay(EssayDeleteDto dto) {
         ThrowUtils.throwIf(baseMapper.deleteEssay(dto.getId(), SecurityUtils.getLoginId()) != 1, BaseErrorCode.ECOREA001);
         essayImageMapper.deleteImages(dto.getId());
+        imageService.unlink(dto.getId(), ContentImageService.ESSAY);
     }
 
     private void saveImages(Essay essay, List<ContentImageDto> images) {
@@ -89,6 +91,7 @@ public class EssayServiceImpl extends ServiceImpl<EssayMapper, Essay> implements
             item.setId(SequenceUtils.getId());
             item.setEssayId(essay.getId());
             item.setImageId(imageId);
+            imageService.bind(imageId, essay.getId(), ContentImageService.ESSAY);
             item.setName(image.getName());
             item.setSort(items.size() + 1);
             items.add(item);

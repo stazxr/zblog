@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.base.mapper.MailDeliveryMapper">
+    <insert id="insertMailDelivery">
+        INSERT INTO mail_delivery (
+            RECIPIENT, CATEGORY, RESULT, DETAIL, PAYLOAD, PARENT_ID
+        )
+        VALUES (
+            #{recipient}, #{category}, #{result}, #{detail}, #{payload}, #{parent}
+        )
+    </insert>
+
+    <select id="selectMailDeliveryList" resultType="com.github.stazxr.zblog.base.domain.vo.MailCenterVo$Delivery">
+        SELECT
+            CAST(ID AS CHAR) id, RECIPIENT, CATEGORY, RESULT, DETAIL, CAST(PARENT_ID AS CHAR) parentId,
+            CREATE_TIME AS created, (PAYLOAD IS NOT NULL AND CREATE_TIME > NOW() - INTERVAL 24 HOUR) retryable
+        FROM mail_delivery ORDER BY ID DESC LIMIT #{offset}, 21
+    </select>
+
+    <select id="selectRetryPayload" resultType="string">
+        SELECT PAYLOAD FROM mail_delivery WHERE ID = #{id} AND PAYLOAD IS NOT NULL AND CREATE_TIME > NOW() - INTERVAL 24 HOUR
+    </select>
+
+    <update id="claimRetryPayload">
+        UPDATE mail_delivery SET PAYLOAD = NULL WHERE ID = #{id} AND PAYLOAD IS NOT NULL AND CREATE_TIME > NOW() - INTERVAL 24 HOUR
+    </update>
+
+    <update id="clearExpiredPayload">
+        UPDATE mail_delivery SET PAYLOAD = NULL WHERE CREATE_TIME &lt;= NOW() - INTERVAL 24 HOUR AND PAYLOAD IS NOT NULL
+    </update>
+</mapper>

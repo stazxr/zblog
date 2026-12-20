@@ -12,6 +12,20 @@ import DOMPurify from 'dompurify'
 import { createIndentPlugin } from './markdown-container'
 import 'md-editor-v3/lib/style.css'
 import './media.css'
+import { previewUrl } from '@/utils/previewUrl'
+export { previewUrl }
+
+export function previewHtml(html) {
+  const clean = sanitize(html)
+  if (!clean.includes('/file/')) return clean
+  const template = document.createElement('template')
+  template.innerHTML = clean
+  for (const node of template.content.querySelectorAll('img[src],video[src],source[src]')) {
+    const src = node.getAttribute('src')
+    node.setAttribute('src', previewUrl(src))
+  }
+  return template.innerHTML
+}
 
 // 只解析工具栏支持的内联标签。禁用 HTML 块，避免视频吞掉紧随其后的 Markdown。
 function configureArticle(md) {

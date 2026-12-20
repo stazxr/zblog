@@ -20,7 +20,7 @@
 import { editorTheme } from '@/stores/preferences'
 import { ref, useId } from 'vue'
 import { MdPreview, MdCatalog } from 'md-editor-v3'
-import { sanitize } from './markdown'
+import { previewHtml as sanitize } from './markdown'
 
 defineProps({ markdown: String, html: String })
 const editorId = 'article-' + useId()

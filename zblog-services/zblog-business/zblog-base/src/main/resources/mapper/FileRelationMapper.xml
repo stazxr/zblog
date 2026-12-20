@@ -8,10 +8,30 @@
         FROM file_storage fs
         INNER JOIN file f ON f.STORAGE_ID = fs.ID
         INNER JOIN file_relation fr ON fr.FILE_ID = f.ID
-        WHERE fr.BUSINESS_ID = #{businessId} AND fr.BUSINESS_TYPE = #{businessType}
+        WHERE fr.BUSINESS_ID = #{businessId} AND fr.BUSINESS_TYPE = #{businessType} AND BUSINESS_VERSION_ID = 0
     </select>
 
     <delete id="deleteByBusinessInfo">
-        DELETE FROM file_relation WHERE BUSINESS_ID = #{businessId} AND BUSINESS_TYPE = #{businessType}
+        DELETE FROM file_relation WHERE BUSINESS_ID = #{businessId} AND BUSINESS_TYPE = #{businessType} AND BUSINESS_VERSION_ID = 0
     </delete>
+
+    <insert id="snapshotArticle">
+        INSERT INTO file_relation (FILE_ID, BUSINESS_ID, BUSINESS_TYPE, BUSINESS_VERSION_ID)
+        SELECT FILE_ID, BUSINESS_ID, BUSINESS_TYPE, #{version} FROM file_relation
+        WHERE BUSINESS_ID = #{id} AND BUSINESS_TYPE IN (15,16) AND BUSINESS_VERSION_ID = 0
+    </insert>
+
+    <insert id="bindUrls">
+        INSERT INTO file_relation (FILE_ID, BUSINESS_ID, BUSINESS_TYPE)
+        SELECT COALESCE(MAX(CASE WHEN f.CREATE_USER = #{owner} THEN f.ID END), MIN(f.ID)), #{id}, #{type} FROM file f JOIN file_storage fs ON f.STORAGE_ID = fs.ID
+        WHERE BINARY fs.FILE_ACCESS_URL IN
+        <foreach collection="urls" item="url" open="(" close=")" separator=",">#{url}</foreach>
+        GROUP BY fs.ID
+    </insert>
+    <select id="versionCovers" resultType="com.github.stazxr.zblog.base.domain.vo.UploadFileVo">
+        SELECT f.ID fileId, f.ORIGINAL_FILENAME originalFilename, fs.FILE_ACCESS_URL fileAccessUrl
+        FROM file_relation r JOIN file f ON r.FILE_ID=f.ID JOIN file_storage fs ON f.STORAGE_ID=fs.ID
+        WHERE r.BUSINESS_ID=#{articleId} AND r.BUSINESS_TYPE=15 AND r.BUSINESS_VERSION_ID=#{versionId}
+        ORDER BY f.ID
+    </select>
 </mapper>

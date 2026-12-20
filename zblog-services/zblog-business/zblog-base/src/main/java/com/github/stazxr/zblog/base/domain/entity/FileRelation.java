@@ -32,4 +32,7 @@ public class FileRelation implements Serializable {
      * 业务类型
      */
     private Integer businessType;
+
+    /** 当前引用使用 0，历史引用使用版本主键 */
+    private Long businessVersionId = 0L;
 }

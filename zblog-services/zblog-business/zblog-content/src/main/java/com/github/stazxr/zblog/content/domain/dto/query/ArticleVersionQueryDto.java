@@ -26,4 +26,6 @@ public class ArticleVersionQueryDto extends PageParam {
     @NotNull(message = "{TECH_PARAM_MISS}")
     @ApiModelProperty(value = "文章id", required = true)
     private Long articleId;
+
+    private Long versionId;
 }

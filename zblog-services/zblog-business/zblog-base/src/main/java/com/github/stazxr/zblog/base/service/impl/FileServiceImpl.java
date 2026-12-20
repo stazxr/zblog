@@ -109,7 +109,13 @@ public class FileServiceImpl implements FileService {
         int storageType = fileProperties.getStorageType();
 
         // 上传操作
-        return doUploadFile(multipartFiles, storageType);
+        return doUploadFile(multipartFiles, storageType, null);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public UploadFileVo uploadArticleFile(MultipartFile file, Set<String> allowedTypes) throws Exception {
+        return doUploadFile(new MultipartFile[]{file}, fileProperties.getStorageType(), allowedTypes).get(0);
     }
 
     /**
@@ -128,7 +134,7 @@ public class FileServiceImpl implements FileService {
 
         // 上传文件
         MultipartFile[] multipartFiles = new MultipartFile[] { multipartFile };
-        List<UploadFileVo> uploadFileVoList = doUploadFile(multipartFiles, uploadType);
+        List<UploadFileVo> uploadFileVoList = doUploadFile(multipartFiles, uploadType, null);
         return uploadFileVoList.get(0);
     }
 
@@ -200,7 +206,7 @@ public class FileServiceImpl implements FileService {
         }
     }
 
-    private List<UploadFileVo> doUploadFile(MultipartFile[] multipartFiles, int fileUploadType) throws Exception {
+    private List<UploadFileVo> doUploadFile(MultipartFile[] multipartFiles, int fileUploadType, Set<String> allowedTypes) throws Exception {
         long maxSize = 0, totalSize = 0;
         for (MultipartFile part : multipartFiles) {
             maxSize = Math.max(maxSize, part.getSize());
@@ -211,7 +217,7 @@ public class FileServiceImpl implements FileService {
         FileHandler fileHandler = FileHandlerEnum.instance(fileUploadType);
 
         // 前置检查
-        fileUploadPreCheck(multipartFiles);
+        fileUploadPreCheck(multipartFiles, allowedTypes);
 
         // 上传文件到存储服务器
         List<UploadFileVo> uploadFileVoList = new ArrayList<>();
@@ -285,13 +291,14 @@ public class FileServiceImpl implements FileService {
         return uploadFileVo;
     }
 
-    private void fileUploadPreCheck(MultipartFile[] multipartFiles) {
+    private void fileUploadPreCheck(MultipartFile[] multipartFiles, Set<String> allowedTypes) {
         // 开关检查
         boolean enabled = multipartProperties.getEnabled();
         ThrowUtils.throwIf(!enabled, FileErrorCode.EFILEB002);
         // 上传文件检查
         if (multipartFiles != null && multipartFiles.length > 0) {
-            List<String> whiteList = dictMapper.selectDictValuesByDictKey("FILE_UPLOAD_WHITE_LIST");
+            Collection<String> whiteList = allowedTypes == null
+                    ? dictMapper.selectDictValuesByDictKey("FILE_UPLOAD_WHITE_LIST") : allowedTypes;
             for (MultipartFile multipartFile : multipartFiles) {
                 // 文件类型检查
                 String contentType = multipartFile.getContentType();

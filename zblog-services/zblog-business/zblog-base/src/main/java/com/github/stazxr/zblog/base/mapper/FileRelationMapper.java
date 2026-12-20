@@ -14,6 +14,7 @@ import java.util.List;
  * @since 2022-10-21
  */
 public interface FileRelationMapper extends BaseMapper<FileRelation> {
+    List<UploadFileVo> versionCovers(@Param("articleId") Long articleId, @Param("versionId") Long versionId);
     /**
      * 根据业务信息查询数据
      *
@@ -29,4 +30,9 @@ public interface FileRelationMapper extends BaseMapper<FileRelation> {
      * @param businessType 业务类型
      */
     void deleteByBusinessInfo(@Param("businessId") Long businessId, @Param("businessType") Integer businessType);
+
+    void snapshotArticle(@Param("id") Long id, @Param("version") Long version);
+
+    void bindUrls(@Param("id") Long id, @Param("type") int type,
+                  @Param("owner") Long owner, @Param("urls") java.util.Set<String> urls);
 }

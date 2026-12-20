@@ -11,29 +11,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
-import javax.crypto.Cipher;
-import javax.crypto.spec.GCMParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
-import java.security.SecureRandom;
-import java.util.Base64;
+import com.github.stazxr.zblog.foundation.encryption.secret.SecretService;
 
 @Service
 public class AiConfigServiceImpl implements AiConfigService {
     private final AiConfigMapper mapper;
     private final Credentials defaults;
-    private final byte[] master;
-    private final SecureRandom random = new SecureRandom();
+    private final SecretService secrets;
 
     public AiConfigServiceImpl(AiConfigMapper mapper, @Value("${DASHSCOPE_API_KEY:}") String key,
                                @Value("${DASHSCOPE_WORKSPACE_ID:}") String workspace,
-                               @Value("${ZBLOG_AI_MASTER_KEY:}") String masterKey) {
+                               SecretService secrets) {
         this.mapper = mapper;
         defaults = new Credentials(workspace.trim(), key.trim());
-        master = Base64.getDecoder().decode(masterKey.trim());
-        Assert.isTrue(master.length == 0 || master.length == 32, "AI 主密钥须为 32 字节的 Base64 编码");
+        this.secrets = secrets;
     }
 
     @Override
@@ -46,35 +37,11 @@ public class AiConfigServiceImpl implements AiConfigService {
             return defaults;
         }
         try {
-            ByteBuffer buffer = ByteBuffer.wrap(Base64.getDecoder().decode(row.getSecret()));
-            byte[] iv = new byte[12];
-            buffer.get(iv);
-            byte[] encrypted = new byte[buffer.remaining()];
-            buffer.get(encrypted);
-            String value = new String(cipher(Cipher.DECRYPT_MODE, iv).doFinal(encrypted), StandardCharsets.UTF_8);
+            String value = secrets.decrypt("ai", row.getSecret());
             int split = value.indexOf(':');
             return new Credentials(value.substring(0, split), value.substring(split + 1));
-        } catch (GeneralSecurityException | RuntimeException ex) {
+        } catch (RuntimeException ex) {
             throw new IllegalStateException("无法读取千问配置，请检查服务端主密钥");
-        }
-    }
-
-    private Cipher cipher(int mode, byte[] iv) throws GeneralSecurityException {
-        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(mode, new SecretKeySpec(master, "AES"), new GCMParameterSpec(128, iv));
-        return cipher;
-    }
-
-    private String encrypt(String workspace, String key) {
-        byte[] iv = new byte[12];
-        random.nextBytes(iv);
-        try {
-            byte[] encrypted = cipher(Cipher.ENCRYPT_MODE, iv)
-                    .doFinal((workspace + ":" + key).getBytes(StandardCharsets.UTF_8));
-            return Base64.getEncoder().encodeToString(ByteBuffer.allocate(iv.length + encrypted.length)
-                    .put(iv).put(encrypted).array());
-        } catch (GeneralSecurityException ex) {
-            throw new IllegalStateException("无法加密千问配置");
         }
     }
 
@@ -82,21 +49,20 @@ public class AiConfigServiceImpl implements AiConfigService {
     public AiConfigVo detail() {
         Setting row = mapper.find();
         Credentials credentials = resolve(row);
-        return new AiConfigVo(MODEL, credentials.getWorkspace(), credentials.ready(), master.length == 32,
+        return new AiConfigVo(MODEL, credentials.getWorkspace(), credentials.ready(), true,
                 row != null && row.getSecret() != null && !row.getSecret().isEmpty(), row == null ? 0 : row.getRevision());
     }
 
     @Override
     @Transactional
     public AiConfigVo save(AiConfigDto dto) {
-        Assert.state(master.length == 32, "请先配置 ZBLOG_AI_MASTER_KEY");
         String secret = "";
         if (!dto.isReset()) {
             String workspace = dto.getWorkspace();
             String key = dto.getApiKey();
             Assert.isTrue(workspace != null && workspace.matches("[a-zA-Z0-9-]{1,63}"), "业务空间 ID 格式错误");
             Assert.isTrue(key != null && key.matches("[!-~]{12,512}"), "请填写有效的 API Key");
-            secret = encrypt(workspace, key);
+            secret = secrets.encrypt("ai", workspace + ":" + key);
         }
         Long editor = SecurityUtils.getLoginId();
         mapper.init(editor);

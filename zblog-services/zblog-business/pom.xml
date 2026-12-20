@@ -27,6 +27,5 @@
         <module>zblog-portal</module>
         <module>zblog-ai</module>
         <module>zblog-app</module>
-        <module>zblog-service</module>
     </modules>
 </project>

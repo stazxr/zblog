@@ -1,8 +1,10 @@
 <template>
   <el-result v-if="session.error" icon="warning" title="暂时无法进入后台" :sub-title="session.error">
     <template #extra>
-      <el-button @click="reload">重试</el-button>
-      <a :href="$config.baseUrl">返回工作台</a>
+      <div style="display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap">
+        <el-button type="primary" @click="reload">重试</el-button>
+        <el-button tag="a" style="margin:0;text-decoration:none" :href="$config.baseUrl">返回工作台</el-button>
+      </div>
     </template>
   </el-result>
   <template v-else-if="session.user">

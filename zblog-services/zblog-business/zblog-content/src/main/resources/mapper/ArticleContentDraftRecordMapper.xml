@@ -17,6 +17,8 @@
     </select>
 
     <delete id="deleteByArticleId">
-        DELETE FROM article_content_draft_record WHERE ARTICLE_ID = #{articleId}
+        DELETE d, r FROM article_content_draft_record d
+        LEFT JOIN file_relation r ON r.BUSINESS_ID = d.ID AND r.BUSINESS_TYPE = 19
+        WHERE d.ARTICLE_ID = #{articleId}
     </delete>
 </mapper>

@@ -8,6 +8,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 存储管理业务层
@@ -33,6 +34,8 @@ public interface FileService {
      * @throws Exception 文件上传失败
      */
     List<UploadFileVo> uploadFile(MultipartFile multipartFile, MultipartFile[] multipartFiles) throws Exception;
+
+    UploadFileVo uploadArticleFile(MultipartFile file, Set<String> allowedTypes) throws Exception;
 
     /**
      * 测试文件上传

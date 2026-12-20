@@ -31,15 +31,9 @@
       "description": "国际化配置项."
     },
     {
-      "name": "zblog.base.mail.from",
-      "type": "com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailFromProperties",
-      "sourceType": "com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailFromProperties",
-      "description": "邮箱发件人配置项."
-    },
-    {
       "name": "zblog.base.mail.from.website",
-      "type": "com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailFromProperties$Website",
-      "sourceType": "com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailFromProperties",
+      "type": "com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailTemplateProperties$Website",
+      "sourceType": "com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailTemplateProperties",
       "description": "邮箱发件人网站配置项."
     },
     {
@@ -296,29 +290,16 @@
       "defaultValue": "[\"messages/messages\"]"
     },
     {
-      "name": "zblog.base.mail.from.address",
-      "type": "java.lang.String",
-      "sourceType": "com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailFromProperties",
-      "description": "发件地址，务必与配置的邮件发送人保持一致."
-    },
-    {
-      "name": "zblog.base.mail.from.name",
-      "type": "java.lang.String",
-      "sourceType": "com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailFromProperties",
-      "description": "发件人.",
-      "defaultValue": "Z-BLOG"
-    },
-    {
       "name": "zblog.base.mail.from.website.name",
       "type": "java.lang.String",
-      "sourceType": "com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailFromProperties$Website",
+      "sourceType": "com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailTemplateProperties$Website",
       "description": "发件人站点名称.",
       "defaultValue": "Z-BLOG"
     },
     {
       "name": "zblog.base.mail.from.website.url",
       "type": "java.lang.String",
-      "sourceType": "com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailFromProperties$Website",
+      "sourceType": "com.github.stazxr.zblog.foundation.notify.mail.autoconfigure.properties.MailTemplateProperties$Website",
       "description": "发件人站点地址.",
       "defaultValue": "http://localhost:31945"
     },

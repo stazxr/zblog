@@ -3,11 +3,15 @@
 <mapper namespace="com.github.stazxr.zblog.content.mapper.ArticleVersionMapper">
     <select id="selectArticleVersionList" resultType="com.github.stazxr.zblog.content.domain.vo.ArticleVersionVo">
         SELECT
+            <if test="query.versionId != null">
+                av.CONTENT_MD, av.SEO_TITLE, av.SEO_KEYWORDS, av.SEO_DESCRIPTION,
+            </if>
             av.ID, av.ARTICLE_ID, av.VERSION, av.TITLE, av.SLUG, av.SUMMARY, av.CATEGORY_ID, c.NAME AS CATEGORY_NAME,
             av.ARTICLE_TYPE, av.ARTICLE_PERM, av.COMMENT_FLAG, av.COVER_IMAGE_TYPE, av.WORDS_COUNT, av.PUBLISH_TIME
         FROM article_version av
         LEFT JOIN category c ON c.ID = av.CATEGORY_ID
         WHERE av.ARTICLE_ID = #{query.articleId}
+        <if test="query.versionId != null">AND av.ID=#{query.versionId}</if>
         ORDER BY PUBLISH_TIME DESC
     </select>
 

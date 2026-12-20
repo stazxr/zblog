@@ -8,13 +8,8 @@ import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
 import com.github.stazxr.zblog.foundation.exception.ServiceException;
 import com.github.stazxr.zblog.foundation.exception.ThrowUtils;
 import com.github.stazxr.zblog.foundation.exception.code.CommonErrorCode;
-import com.github.stazxr.zblog.foundation.file.UploadContext;
-import com.github.stazxr.zblog.foundation.file.UploadContextFactory;
-import com.github.stazxr.zblog.foundation.file.autoconfigure.properties.FileProperties;
 import com.github.stazxr.zblog.foundation.file.handler.FileHandler;
 import com.github.stazxr.zblog.foundation.file.handler.FileHandlerEnum;
-import com.github.stazxr.zblog.foundation.file.model.FileInfo;
-import com.github.stazxr.zblog.foundation.file.path.FilePathContext;
 import com.github.stazxr.zblog.foundation.file.util.MockMultipartFile;
 import com.github.stazxr.zblog.foundation.security.SecurityUtils;
 import com.github.stazxr.zblog.foundation.sequence.util.SequenceUtils;
@@ -100,10 +95,6 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
     private final ArticleWechatSyncConfigMapper articleWechatSyncConfigMapper;
 
-    private final ArticleFileStorageMapper articleFileStorageMapper;
-
-    private final ArticleFileMapper articleFileMapper;
-
     private final UserWechatAccountMapper userWechatAccountMapper;
 
     private final FileMapper fileMapper;
@@ -113,8 +104,6 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     private final FileService fileService;
 
     private final ArticleWechatSyncConfigConverter articleWechatSyncConfigConverter;
-
-    private final FileProperties fileProperties;
 
     private final ArticleUploadProperties articleUploadProperties;
 
@@ -332,6 +321,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         } else {
             article.setCoverImageType(articleDto.getCoverImageType());
         }
+        bindContent(article.getId(), ServiceUploadBusinessType.ARTICLE_CONTENT_IMG, article.getContentMd(), article.getContentHtml());
         checkArticleCoverImagesWeak(articleDto.getId(), article.getCoverImageType(), articleDto.getCoverImages());
 
         // 只要触发保存，文章状态就变为草稿态
@@ -372,6 +362,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
         // 填充文章信息
         fillArticle(article, articleDto);
+        bindContent(article.getId(), ServiceUploadBusinessType.ARTICLE_CONTENT_IMG, article.getContentMd(), article.getContentHtml());
         if (ArticlePerm.SELF.getValue().equals(article.getArticlePerm()) || !policies.system().path("articleReview").asBoolean(true)) {
             // 私密文章或无需人工审核时直接发布
             article.setArticleStatus(ArticleStatus.PUBLISHED.getValue());
@@ -429,6 +420,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
         // 填充文章信息
         fillArticle(article, articleDto);
+        bindContent(article.getId(), ServiceUploadBusinessType.ARTICLE_CONTENT_IMG, article.getContentMd(), article.getContentHtml());
         article.setArticleStatus(ArticleStatus.PENDING_REVIEW.getValue());
 
         // 保存文章内容
@@ -555,9 +547,11 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
                 record.setWordCount(autoSaveDto.getWordCount());
                 record.setSaveTime(saveTime);
                 articleContentDraftRecordMapper.insert(record);
+                bindContent(record.getId(), 19, record.getContent(), null);
                 return saveTime;
             }
         } catch (Exception e) {
+            org.springframework.transaction.interceptor.TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
             log.error("文章内容自动保存功能异常", e);
         }
 
@@ -666,6 +660,9 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
             for (ArticleVersionVo articleVersion : records) {
                 articleVersion.setTagNames(tagMap.getOrDefault(articleVersion.getId(), Collections.emptyList()));
                 articleVersion.setCoverImageList(imageMap.getOrDefault(articleVersion.getId(), Collections.emptyList()));
+                if (queryDto.getVersionId() != null) {
+                    articleVersion.setCoverImages(fileRelationMapper.versionCovers(article.getId(), articleVersion.getId()));
+                }
             }
         }
 
@@ -799,36 +796,13 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         // 校验上传文件类型
         checkUploadFileType(multipartFile, type);
 
-        // 获取文件上传处理器
-        int fileUploadType = fileProperties.getStorageType();
-        FileHandler fileHandler = FileHandlerEnum.instance(fileUploadType);
-
-        String uploadFilePath = null; // 上传成功的文件路径
-
         try {
-            try (UploadContext ctx = UploadContextFactory.from(multipartFile, FilePathContext.empty())) {
-                ArticleFileStorage dbFileStorage = articleFileStorageMapper.selectFileByMd5(ctx.getMd5(), fileUploadType);
-                if (dbFileStorage != null) {
-                    // 复用已上传的文件
-                    return insertFileInfoToDb(articleId, false, dbFileStorage, ctx);
-                } else {
-                    // 上传文件
-                    FileInfo fileInfo = fileHandler.upload(ctx);
-                    uploadFilePath = fileInfo.getStorageLocation();
-                    ArticleFileStorage fileStorage = new ArticleFileStorage(fileInfo);
-                    return insertFileInfoToDb(articleId, true, fileStorage, ctx);
-                }
-            }
-        } catch (Exception e) {
-            // 文件信息入库失败，需要删除已上传成功的文件
-            if (uploadFilePath != null) {
-                try {
-                    fileHandler.delete(uploadFilePath);
-                } catch (Exception _e) {
-                    log.error("文件删除失败：{}", uploadFilePath, _e);
-                }
-            }
-            throw new ServiceException(ArticleErrorCode.EARTIA017, e);
+            return fileService.uploadArticleFile(multipartFile, articleUploadProperties.getAllowedContentTypes(type));
+        } catch (com.github.stazxr.zblog.foundation.exception.BaseException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            log.error("文章上传失败 articleId={}, type={}, bytes={}", articleId, type, multipartFile.getSize(), ex);
+            throw new ServiceException(ArticleErrorCode.EARTIA017, ex);
         }
     }
 
@@ -1002,40 +976,24 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         }
     }
 
-    private UploadFileVo insertFileInfoToDb(Long articleId, boolean firstUpload, ArticleFileStorage fileStorage, UploadContext uploadContext) {
-        // 获取当前登录用户信息，用户只有登录后才能上传图片
-        Long loginId = SecurityUtils.getLoginId();
-
-        if (firstUpload) {
-            // 入库 article_file_storage
-            fileStorage.setUploadUser(loginId);
-            articleFileStorageMapper.insert(fileStorage);
+    // 从正文提取本站资源，代码块中的示例不会生成图片节点。
+    private void bindContent(Long id, int type, String markdown, String html) {
+        java.util.Set<String> urls = new java.util.LinkedHashSet<>();
+        String rendered = StringUtils.isNotBlank(markdown) ? MarkdownHtmlUtils.toHtml(markdown) : "";
+        for (org.jsoup.nodes.Element node : org.jsoup.Jsoup.parse(rendered + (html == null ? "" : html))
+                .select("[src],a[href],[poster]")) {
+            for (String key : new String[]{"src", "href", "poster"}) {
+                String url = node.attr(key).trim();
+                if (!url.isEmpty()) {
+                    urls.add(url);
+                    urls.add(url.split("[?#]", 2)[0]);
+                }
+            }
         }
-
-        // 入库 file
-        ArticleFile articleFile = new ArticleFile();
-        articleFile.setId(SequenceUtils.getId());
-        articleFile.setArticleId(articleId);
-        articleFile.setStorageId(fileStorage.getId());
-        articleFile.setOriginalFilename(uploadContext.getOriginalFilename());
-        articleFile.setFileAccessUrl(fileStorage.getFileAccessUrl());
-        articleFile.setCreateUser(loginId);
-        articleFile.setCreateTime(new Date());
-        articleFileMapper.insert(articleFile);
-
-        // 返回上传文件信息
-        return newUploadFileVo(fileStorage, articleFile);
-    }
-
-    private UploadFileVo newUploadFileVo(ArticleFileStorage articleFileStorage, ArticleFile articleFile) {
-        UploadFileVo uploadFileVo = new UploadFileVo();
-        uploadFileVo.setFileId(articleFile.getId());
-        uploadFileVo.setOriginalFilename(articleFile.getOriginalFilename());
-        uploadFileVo.setFilename(articleFileStorage.getFilename());
-        uploadFileVo.setFileAbsolutePath(articleFileStorage.getFileAbsolutePath());
-        uploadFileVo.setFileRelativePath(articleFileStorage.getFileRelativePath());
-        uploadFileVo.setFileAccessUrl(articleFileStorage.getFileAccessUrl());
-        return uploadFileVo;
+        fileRelationMapper.deleteByBusinessInfo(id, type);
+        if (!urls.isEmpty()) {
+            fileRelationMapper.bindUrls(id, type, SecurityUtils.getLoginId(), urls);
+        }
     }
 
     // 检查文件是否允许编辑
@@ -1131,13 +1089,6 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
             UploadFileDto uploadFile = coverImages.get(0);
             insertArticleCoverImage(articleId, uploadFile);
 
-            // 删除多余上传的封面
-            if (coverImages.size() > 1) {
-                for (int i = 1; i < coverImages.size(); i++) {
-                    UploadFileDto uploadFileDto = coverImages.get(i);
-                    fileMapper.deleteById(uploadFileDto.getFileId());
-                }
-            }
             return;
         }
         if (ArticleCoverImageType.MULTIPLE.getValue().equals(coverImageType)) {
@@ -1165,31 +1116,18 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
             removeArticleCoverImages(articleId, coverImages);
             return;
         }
-        if (coverImages.size() > 0) {
+        if (CollectionUtils.isEmpty(coverImages)) {
+            removeArticleCoverImages(articleId, coverImages);
+            return;
+        } else {
             if (ArticleCoverImageType.SINGLE.getValue().equals(coverImageType)) {
                 UploadFileDto uploadFile = coverImages.get(0);
                 insertArticleCoverImage(articleId, uploadFile);
 
-                // 删除多余上传的封面
-                if (coverImages.size() > 1) {
-                    for (int i = 1; i < coverImages.size(); i++) {
-                        UploadFileDto uploadFileDto = coverImages.get(i);
-                        fileMapper.deleteById(uploadFileDto.getFileId());
-                    }
-                }
                 return;
             }
             if (ArticleCoverImageType.MULTIPLE.getValue().equals(coverImageType)) {
-                List<UploadFileDto> _coverImages = new ArrayList<>();
-                for (UploadFileDto uploadFileDto : coverImages) {
-                    if (_coverImages.size() < Constants.MAX_ARTICLE_COVER_IMAGE_SIZE) {
-                        _coverImages.add(uploadFileDto);
-                    } else {
-                        fileMapper.deleteById(uploadFileDto.getFileId());
-                    }
-                }
-
-                insertArticleCoverImages(articleId, coverImages);
+                insertArticleCoverImages(articleId, coverImages.subList(0, Math.min(coverImages.size(), Constants.MAX_ARTICLE_COVER_IMAGE_SIZE)));
                 return;
             }
         }
@@ -1309,11 +1247,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     private void removeArticleCoverImages(Long articleId, List<UploadFileDto> coverImages) {
         articleImageMapper.deleteByArticleId(articleId);
         fileRelationMapper.deleteByBusinessInfo(articleId, ServiceUploadBusinessType.ARTICLE_COVER_IMG);
-        if (coverImages != null && coverImages.size() > 0) {
-            for (UploadFileDto coverImage : coverImages) {
-                fileMapper.deleteById(coverImage.getFileId());
-            }
-        }
+
     }
 
     private UploadFileVo generateArticleCoverImageByTitle(String title) {
@@ -1334,6 +1268,21 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         }
     }
 
+    // 调用方已锁定任务和文章，文章与版本、封面及正文引用一起提交。
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void publishScheduled(Long articleId, Integer version) {
+        Article article = baseMapper.selectById(articleId);
+        if (article == null || !version.equals(article.getVersion())
+                || !ArticleStatus.SCHEDULED.getValue().equals(article.getArticleStatus())
+                || !ArticleDeleteFlag.DEFAULT.getValue().equals(article.getDeleteFlag())) {
+            throw new IllegalStateException("文章已变更");
+        }
+        article.setVersion(version + 1);
+        publishArticleVersion(article);
+        baseMapper.updateArticleStatus(articleId, ArticleStatus.PUBLISHED.getValue());
+    }
+
     // 发布文章版本
     private void publishArticleVersion(Article article) {
         // 获取发布版本ID
@@ -1349,6 +1298,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
         // 记录正式发布的文章封面
         articleVersionImageMapper.insertVersionImage(versionId, article.getId());
+        fileRelationMapper.snapshotArticle(article.getId(), versionId);
 
         // 保存文章版本信息
         baseMapper.updateArticleVersion(article.getId(), article.getVersion());
