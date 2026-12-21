@@ -1,9 +1,11 @@
 package com.github.stazxr.zblog.foundation.mask.filter;
 
 import com.alibaba.fastjson2.filter.ValueFilter;
+import com.github.stazxr.zblog.foundation.mask.MaskScene;
 import com.github.stazxr.zblog.foundation.mask.MaskUtil;
 import com.github.stazxr.zblog.foundation.mask.core.FieldMask;
 import com.github.stazxr.zblog.util.collection.CollectionUtils;
+import org.springframework.lang.NonNull;
 
 import java.lang.reflect.Field;
 import java.util.*;
@@ -29,44 +31,42 @@ public class MaskFilter implements ValueFilter {
      */
     @Override
     public Object apply(Object obj, String name, Object value) {
-        Field field = null;
-        Class<?> objClazz = obj.getClass();
-        while (!Object.class.getName().equalsIgnoreCase(objClazz.getName())) {
+        if (value != null && obj != null) {
             try {
-                field = objClazz.getDeclaredField(name);
-                break;
-            } catch (NoSuchFieldException e) {
-                objClazz = objClazz.getSuperclass();
-            }
-        }
-
-        if (field != null && field.getName().equals(name)) {
-            try {
-                return maskValue(field, value);
+                FieldMask mask = getFieldMask(obj, name);
+                if (mask != null && shouldMask(mask)) {
+                    return doMaskValue(mask, value);
+                }
             } catch (Exception e) {
-                return value;
+                return "***error***";
             }
         }
 
         return value;
     }
 
-    /**
-     * Masks the field value.
-     *
-     * @param field Field
-     * @param value Field value
-     * @return Masked field value
-     */
-    private Object maskValue(Field field, Object value) {
-        if (field.isAnnotationPresent(FieldMask.class)) {
-            FieldMask fieldMask = field.getAnnotation(FieldMask.class);
-            if (value != null && fieldMask != null) {
-                return doMaskValue(fieldMask, value);
+    private static final ClassValue<Map<String, FieldMask>> FIELD_MASKS = new ClassValue<Map<String, FieldMask>>() {
+        @Override
+        protected Map<String, FieldMask> computeValue(@NonNull Class<?> type) {
+            Map<String, FieldMask> masks = new HashMap<>();
+            for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+                for (Field field : current.getDeclaredFields()) {
+                    FieldMask mask = field.getAnnotation(FieldMask.class);
+                    if (mask != null) {
+                        masks.putIfAbsent(field.getName(), mask);
+                    }
+                }
             }
+            return masks;
         }
+    };
 
-        return value;
+    protected FieldMask getFieldMask(Object object, String name) {
+        return FIELD_MASKS.get(object.getClass()).get(name);
+    }
+
+    protected boolean shouldMask(FieldMask mask) {
+        return mask.scene() != MaskScene.RESPONSE;
     }
 
     /**

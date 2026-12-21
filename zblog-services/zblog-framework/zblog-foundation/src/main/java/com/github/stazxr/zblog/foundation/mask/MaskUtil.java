@@ -30,8 +30,9 @@ public class MaskUtil {
             }
             return JSON.toJSONString(data, MASK_FILTER);
         } catch (Exception e) {
-            log.error(MASK_LOG_LABEL, e);
-            return JSON.toJSONString(data);
+            // 脱敏失败时不再序列化原始对象，异常消息中也可能包含敏感数据。
+            log.warn("{}: {}", MASK_LOG_LABEL, e.getClass().getSimpleName());
+            return "[已省略]";
         }
     }
 

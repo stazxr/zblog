@@ -1,10 +1,15 @@
 package com.github.stazxr.zblog.foundation.security.core;
 
+import com.github.stazxr.zblog.foundation.mask.MaskScene;
 import com.github.stazxr.zblog.foundation.mask.MaskType;
 import com.github.stazxr.zblog.foundation.mask.core.FieldMask;
+import com.github.stazxr.zblog.foundation.mask.core.ResponseIgnore;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * SecurityUser 类实现了 Spring Security 的 UserDetails 接口，表示认证系统中的用户信息。
@@ -31,7 +36,8 @@ public class SecurityUser implements UserDetails {
     /**
      * 密码
      */
-    @FieldMask(type = MaskType.PASSWORD)
+    @ResponseIgnore
+    @FieldMask(type = MaskType.PASSWORD, scene = MaskScene.ALL)
     private String password;
 
     /**
@@ -51,7 +57,13 @@ public class SecurityUser implements UserDetails {
     /**
      * 角色列表
      */
-    private List<? extends SecurityRole> authorities;
+    private List<? extends SecurityRole> authorities = Collections.emptyList();
+
+    /**
+     * 当前用户可访问的权限编码，保留原始编码供服务端判断
+     */
+    @ResponseIgnore
+    private Set<String> perms = new HashSet<>();
 
     /**
      * 获取用户唯一标识
@@ -162,6 +174,19 @@ public class SecurityUser implements UserDetails {
      */
     public void setAuthorities(List<? extends SecurityRole> authorities) {
         this.authorities = authorities;
+    }
+
+    public Set<String> getPerms() {
+        return perms;
+    }
+
+    /**
+     * 设置用户的权限列表
+     *
+     * @param perms 用户的权限列表
+     */
+    public void setPerms(Set<String> perms) {
+        this.perms = perms == null ? new HashSet<>() : new HashSet<>(perms);
     }
 
     /**

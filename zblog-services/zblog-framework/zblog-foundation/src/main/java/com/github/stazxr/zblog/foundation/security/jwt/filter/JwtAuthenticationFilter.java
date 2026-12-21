@@ -208,7 +208,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             throw new JwtAuthenticationException(TokenError.TE006);
         }
         // 校验踢人
-        if (Boolean.TRUE.equals(tokenPayload.isKickOut())) {
+        if (tokenPayload.isKickOut()) {
             throw new JwtAuthenticationException(TokenError.TE007);
         }
         // 校验访问IP
@@ -239,7 +239,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private void setContextAuthentication(HttpServletRequest request, SecurityUser user) {
         UsernamePasswordAuthenticationToken authenticationToken =
-                new UsernamePasswordAuthenticationToken(user, user.getPassword(), user.getAuthorities());
+                new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
         authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authenticationToken);
         Context.put(new ContextTag(TagConstants.LOGIN_ID_TAG, String.valueOf(user.getId())));

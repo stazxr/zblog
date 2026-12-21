@@ -115,7 +115,7 @@ public class SecurityUserServiceImpl implements SecurityUserService, Initializin
     @Override
     public void afterPropertiesSet() {
         SecurityProperties.User user = securityProperties.getUser();
-        log.info("默认用户信息为：" + user.getName() + " / " + user.getPassword());
+        log.info("默认用户信息为：{} / {}", user.getName(), user.getPassword());
     }
 }
 

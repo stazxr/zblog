@@ -2,7 +2,6 @@ package com.github.stazxr.zblog.base.service.impl;
 
 import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
 import com.github.stazxr.zblog.foundation.security.SecurityUtils;
-import com.github.stazxr.zblog.foundation.security.core.UserType;
 import com.github.stazxr.zblog.foundation.security.jwt.JwtConstants;
 import com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.properties.JwtCookieProperties;
 import com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.properties.JwtProperties;
@@ -14,7 +13,6 @@ import com.github.stazxr.zblog.foundation.sequence.util.SequenceUtils;
 import com.github.stazxr.zblog.base.domain.bo.LoginUser;
 import com.github.stazxr.zblog.base.domain.entity.User;
 import com.github.stazxr.zblog.base.domain.vo.MenuVo;
-import com.github.stazxr.zblog.base.mapper.UserMapper;
 import com.github.stazxr.zblog.base.service.AuthService;
 import com.github.stazxr.zblog.base.service.MenuService;
 import com.github.stazxr.zblog.util.StringUtils;
@@ -27,14 +25,17 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
+import org.springframework.util.DigestUtils;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * 认证管理业务实现层
@@ -49,8 +50,6 @@ public class AuthServiceImpl implements AuthService {
     private static final Logger log = LoggerFactory.getLogger(AuthServiceImpl.class);
 
     private final MenuService menuService;
-
-    private final UserMapper userMapper;
 
     private final JwtEncoder jwtEncoder;
 
@@ -75,12 +74,10 @@ public class AuthServiceImpl implements AuthService {
         User user = SecurityUtils.getLoginUser();
         loginUser.setUser(user);
 
-        // 查询用户权限列表
-        if (UserType.ADMIN_USER.getType().equals(user.getUserType())) {
-            loginUser.setPerms(userMapper.selectAllMd5PermCodes());
-        } else {
-            loginUser.setPerms(userMapper.selectMd5PermCodesByUserId(user.getId()));
-        }
+        // 沿用管理端的 MD5 权限编码格式，服务端保留原始权限编码
+        loginUser.setPerms(user.getPerms().stream()
+                .map(code -> DigestUtils.md5DigestAsHex(code.getBytes(StandardCharsets.UTF_8)))
+                .collect(Collectors.toList()));
 
         // 查询用户菜单列表
         List<MenuVo> menus = menuService.queryUserMenuTree();

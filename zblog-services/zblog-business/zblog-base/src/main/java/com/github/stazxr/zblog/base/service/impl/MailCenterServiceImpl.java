@@ -49,17 +49,11 @@ public class MailCenterServiceImpl implements MailCenterService {
     @Value("${ZBLOG_MAIL_HOSTS:}")
     private String customHosts;
 
-    @Override
-    public void validateMailAddress(String value) {
-        try {
-            InternetAddress parsed = new InternetAddress(value, true);
-            parsed.validate();
-            Assert.isTrue(value.equals(parsed.getAddress()) && !parsed.isGroup(), "邮箱格式不正确");
-        } catch (Exception ex) {
-            throw new IllegalArgumentException("邮箱格式不正确");
-        }
-    }
-
+    /**
+     * 读取当前生效的邮件配置，授权码保持密文
+     *
+     * @return MailConfigDto
+     */
     @Override
     public MailConfigDto getCurrentMailConfig() {
         String body = mailCenterMapper.selectMailConfig();
@@ -76,18 +70,11 @@ public class MailCenterServiceImpl implements MailCenterService {
         return mailConfigDto;
     }
 
-    private String buildPasswordContext(MailConfigDto mailConfigDto) {
-        return "smtp|" + mailConfigDto.getHost() + "|" + mailConfigDto.getPort() + "|" + mailConfigDto.getMode() + "|" + mailConfigDto.getUsername();
-    }
-
-    @Override
-    public String decryptMailPassword(MailConfigDto mailConfigDto) {
-        if (mailConfigDto.getVersion() == 0) {
-            return null;
-        }
-        return mailConfigDto.getPassword() == null ? null : secretService.decrypt("mail", mailConfigDto.getPassword(), buildPasswordContext(mailConfigDto));
-    }
-
+    /**
+     * 查询邮件配置（授权码脱敏）
+     *
+     * @return Config
+     */
     @Override
     public Config queryMailConfig() {
         MailConfigDto mailConfigDto = getCurrentMailConfig();
@@ -98,6 +85,29 @@ public class MailCenterServiceImpl implements MailCenterService {
         mailConfigDto.setPassword(null);
         mailConfigVo.setForm(mailConfigDto);
         return mailConfigVo;
+    }
+
+    @Override
+    public void validateMailAddress(String value) {
+        try {
+            InternetAddress parsed = new InternetAddress(value, true);
+            parsed.validate();
+            Assert.isTrue(value.equals(parsed.getAddress()) && !parsed.isGroup(), "邮箱格式不正确");
+        } catch (Exception ex) {
+            throw new IllegalArgumentException("邮箱格式不正确");
+        }
+    }
+
+    private String buildPasswordContext(MailConfigDto mailConfigDto) {
+        return "smtp|" + mailConfigDto.getHost() + "|" + mailConfigDto.getPort() + "|" + mailConfigDto.getMode() + "|" + mailConfigDto.getUsername();
+    }
+
+    @Override
+    public String decryptMailPassword(MailConfigDto mailConfigDto) {
+        if (mailConfigDto.getVersion() == 0) {
+            return null;
+        }
+        return mailConfigDto.getPassword() == null ? null : secretService.decrypt("mail", mailConfigDto.getPassword(), buildPasswordContext(mailConfigDto));
     }
 
     @Override

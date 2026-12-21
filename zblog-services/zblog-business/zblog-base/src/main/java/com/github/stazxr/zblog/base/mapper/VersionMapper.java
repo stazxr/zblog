@@ -6,6 +6,7 @@ import com.github.stazxr.zblog.base.domain.dto.query.VersionQueryDto;
 import com.github.stazxr.zblog.base.domain.entity.Version;
 import com.github.stazxr.zblog.base.domain.vo.VersionVo;
 import com.github.stazxr.zblog.core.base.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -14,6 +15,7 @@ import org.apache.ibatis.annotations.Param;
  * @author SunTao
  * @since 2022-10-14
  */
+@Mapper
 public interface VersionMapper extends BaseMapper<Version> {
     /**
      * 分页查询版本列表

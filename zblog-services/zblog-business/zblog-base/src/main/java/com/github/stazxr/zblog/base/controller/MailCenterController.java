@@ -33,6 +33,11 @@ public class MailCenterController {
 
     private final MailDeliveryService mailDeliveryService;
 
+    /**
+     * 查询邮件配置（授权码脱敏）
+     *
+     * @return Config
+     */
     @GetMapping("/detail")
     @ApiOperation("查看邮件配置")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
@@ -41,6 +46,11 @@ public class MailCenterController {
         return mailCenterService.queryMailConfig();
     }
 
+    /**
+     * 保存邮件配置
+     *
+     * @return Config
+     */
     @Log
     @PostMapping("/save")
     @ApiOperation("保存邮件配置")
@@ -50,6 +60,11 @@ public class MailCenterController {
         return mailCenterService.saveMailConfig(mailConfigDto);
     }
 
+    /**
+     * 测试邮件连接
+     *
+     * @return mailConfigDto 邮件配置
+     */
     @IgnoreLog
     @PostMapping("/check")
     @ApiOperation("测试邮件连接")
@@ -60,6 +75,11 @@ public class MailCenterController {
         return verify(mailConfigDto, false);
     }
 
+    /**
+     * 发送测试邮件
+     *
+     * @return mailConfigDto 邮件配置
+     */
     @IgnoreLog
     @PostMapping("/test")
     @ApiOperation("发送测试邮件")
@@ -70,6 +90,11 @@ public class MailCenterController {
         return verify(mailConfigDto, true);
     }
 
+    /**
+     * 查看邮件记录
+     *
+     * @return List<Delivery>
+     */
     @IgnoreLog
     @GetMapping("/history")
     @ApiOperation("查看邮件记录")
@@ -79,6 +104,11 @@ public class MailCenterController {
         return mailDeliveryService.queryMailDeliveryList(page);
     }
 
+    /**
+     * 重试失败邮件
+     *
+     * @return List<Delivery>
+     */
     @IgnoreLog
     @PostMapping("/retry")
     @ApiOperation("重试失败邮件")

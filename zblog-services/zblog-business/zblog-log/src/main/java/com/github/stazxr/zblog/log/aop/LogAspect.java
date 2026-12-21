@@ -2,7 +2,7 @@ package com.github.stazxr.zblog.log.aop;
 
 import cn.hutool.http.useragent.UserAgent;
 import cn.hutool.http.useragent.UserAgentUtil;
-import com.alibaba.fastjson2.JSON;
+import com.github.stazxr.zblog.foundation.mask.MaskUtil;
 import com.github.stazxr.zblog.foundation.exception.BaseException;
 import com.github.stazxr.zblog.foundation.router.Router;
 import com.github.stazxr.zblog.foundation.security.SecurityUtils;
@@ -153,7 +153,7 @@ public class LogAspect {
 
             // 返回结果
             if (logProperties.isRecordResult()) {
-                String resultJson = JSON.toJSONString(result);
+                String resultJson = MaskUtil.toMaskString(result);
                 int maxLen = logProperties.getMaxResultLength();
                 if (resultJson.length() > maxLen) {
                     resultJson = resultJson.substring(0, maxLen - 6) + "......";
@@ -246,10 +246,10 @@ public class LogAspect {
         }
 
         if (argList.size() == 1) {
-            return JSON.toJSONString(argList.get(0));
+            return MaskUtil.toMaskString(argList.get(0));
         }
 
-        return JSON.toJSONString(argList);
+        return MaskUtil.toMaskString(argList);
     }
 
     private String getLoginUser() {

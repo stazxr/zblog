@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.stazxr.zblog.base.domain.dto.query.InterfaceQueryDto;
 import com.github.stazxr.zblog.base.domain.vo.InterfaceVo;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -12,6 +13,7 @@ import org.apache.ibatis.annotations.Param;
  * @author SunTao
  * @since 2025-11-03
  */
+@Mapper
 public interface InterfaceMapper {
     /**
      * 分页查询接口列表

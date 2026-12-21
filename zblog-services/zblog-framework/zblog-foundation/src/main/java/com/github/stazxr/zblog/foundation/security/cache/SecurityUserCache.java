@@ -5,7 +5,10 @@ import com.github.stazxr.zblog.foundation.security.core.SecurityUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
@@ -13,7 +16,7 @@ import java.util.function.Function;
  * 用户信息缓存处理类。
  * <p>
  * 该类用于缓存和管理用户的详细信息（{@link SecurityUser}），以便在不需要频繁访问数据库或其他慢速存储的情况下，
- * 快速获取用户的相关数据。缓存采用线程安全的 {@link ConcurrentHashMap} 来存储用户信息。
+ * 快速获取用户的相关数据。
  * </p>
  *
  * <strong>注意：</strong>缓存中的用户信息在应用程序生命周期内有效，在清空缓存或重启应用时会丢失。
@@ -27,6 +30,11 @@ public final class SecurityUserCache {
     private static final String KEY_PREFIX = "USER:";
 
     /**
+     * 公开权限变更会影响未绑定角色的用户，使用共享版本切换缓存
+     */
+    private static final String VERSION_KEY = "SECURITY:USER_VERSION";
+
+    /**
      * 默认缓存时间（30分钟）
      */
     private static final long DEFAULT_TIMEOUT = 30;
@@ -34,7 +42,7 @@ public final class SecurityUserCache {
     /**
      * 空用户默认缓存时间（30分钟）
      */
-    private static final long DEFAULT_EMPTY_TIMEOUT = 2;
+    private static final long DEFAULT_EMPTY_TIMEOUT = 30;
 
     private static final TimeUnit DEFAULT_UNIT = TimeUnit.MINUTES;
 
@@ -99,12 +107,34 @@ public final class SecurityUserCache {
      */
     public static void remove(String userId) {
         if (userId != null) {
-            GlobalCache.remove(buildKey(userId));
+            afterCommit(() -> GlobalCache.remove(buildKey(userId)));
             log.debug("remove user cache: {}", userId);
         }
     }
 
+    public static void invalidateAll() {
+        afterCommit(() -> GlobalCache.put(VERSION_KEY, UUID.randomUUID().toString(), 1, TimeUnit.DAYS));
+    }
+
+    private static void afterCommit(Runnable action) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()
+                || !TransactionSynchronizationManager.isActualTransactionActive()) {
+            action.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                action.run();
+            }
+        });
+    }
+
     private static String buildKey(String userId) {
-        return KEY_PREFIX + userId;
+        String version = GlobalCache.getOrLoad(VERSION_KEY, () -> UUID.randomUUID().toString(), 1, TimeUnit.DAYS);
+        if (version == null) {
+            throw new IllegalStateException("无法获取用户权限缓存版本");
+        }
+        return KEY_PREFIX + version + ":" + userId;
     }
 }

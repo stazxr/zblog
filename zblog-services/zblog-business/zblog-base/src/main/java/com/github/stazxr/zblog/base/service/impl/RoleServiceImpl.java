@@ -138,9 +138,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         // 编辑角色
         ThrowUtils.when(!updateById(role)).system(BaseErrorCode.SCOREA002);
         // 获取当前角色涉及的用户ID列表并清空缓存
-        if (!roleDto.getRoleCode().equals(dbRole.getRoleCode())) {
-            removeCache(role.getId());
-        }
+        removeCache(role.getId());
     }
 
     /**

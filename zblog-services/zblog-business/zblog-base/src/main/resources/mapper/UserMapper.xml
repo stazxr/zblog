@@ -85,24 +85,29 @@
         )
     </select>
 
-    <select id="selectAllMd5PermCodes" resultType="java.lang.String">
-        SELECT DISTINCT MD5(RESOURCE_CODE) FROM resource WHERE RESOURCE_CODE IS NOT NULL
-    </select>
-
-    <select id="selectMd5PermCodesByUserId" resultType="java.lang.String">
-        SELECT MD5(PERM_CODE) FROM permission WHERE DELETED = 0 AND ENABLED = 1 AND PERM_CODE IS NOT NULL AND (
-            PERM_LEVEL IN (1, 2) OR ID IN (
-                SELECT PERM_ID FROM role_permission_relation WHERE DELETED = 0 AND ROLE_ID IN (
-                    SELECT ID FROM role WHERE DELETED = 0 AND ENABLED = 1 AND ID IN (
-                        SELECT ROLE_ID FROM user_role_relation WHERE DELETED = 0 AND USER_ID = #{userId}
-                    )
-                )
+    <select id="selectPermCodesByUserId" resultType="java.lang.String">
+        SELECT p.PERM_CODE FROM permission p
+        WHERE p.DELETED = 0 AND p.PERM_CODE IS NOT NULL AND p.PERM_CODE != ''
+        <if test="!admin">
+            AND p.ENABLED = 1 AND (
+                (p.PERM_LEVEL IN (1, 2) AND p.PERM_CODE != 'USERQ010')
+                OR (p.PERM_LEVEL = 4 AND EXISTS (
+                    SELECT 1 FROM role_permission_relation rp
+                    INNER JOIN role r ON r.ID = rp.ROLE_ID AND r.ENABLED = 1 AND r.DELETED = 0
+                    INNER JOIN user_role_relation ur ON ur.ROLE_ID = r.ID AND ur.DELETED = 0
+                    WHERE rp.PERM_ID = p.ID AND rp.DELETED = 0 AND ur.USER_ID = #{userId}
+                ))
             )
-        )
-        UNION ALL
-        SELECT DISTINCT MD5(RESOURCE_CODE) FROM resource WHERE RESOURCE_LEVEL IN (1, 2) AND RESOURCE_CODE NOT IN (
-            SELECT PERM_CODE FROM permission WHERE DELETED = 0 AND PERM_CODE IS NOT NULL
-        )
+        </if>
+        UNION
+        SELECT res.RESOURCE_CODE FROM resource res
+        WHERE res.RESOURCE_CODE IS NOT NULL AND res.RESOURCE_CODE != ''
+        <if test="!admin">
+            AND res.RESOURCE_LEVEL IN (1, 2) AND res.RESOURCE_CODE != 'USERQ010'
+            AND NOT EXISTS (
+                SELECT 1 FROM permission p WHERE p.DELETED = 0 AND p.PERM_CODE = res.RESOURCE_CODE
+            )
+        </if>
     </select>
 
     <update id="updateLoginInfoWhenSuccess">

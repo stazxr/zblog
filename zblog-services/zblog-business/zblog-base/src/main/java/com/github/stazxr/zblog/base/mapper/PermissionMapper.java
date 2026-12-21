@@ -6,6 +6,7 @@ import com.github.stazxr.zblog.base.domain.entity.Permission;
 import com.github.stazxr.zblog.base.domain.vo.PermCodeVo;
 import com.github.stazxr.zblog.base.domain.vo.PermissionVo;
 import com.github.stazxr.zblog.core.base.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.List;
  * @author SunTao
  * @since 2020-11-15
  */
+@Mapper
 public interface PermissionMapper extends BaseMapper<Permission> {
     /**
      * 查询权限列表
@@ -56,12 +58,4 @@ public interface PermissionMapper extends BaseMapper<Permission> {
      * @return List<String> 角色编码列表
      */
     List<String> selectRoleCodesByPermId(@Param("permId") Long permId);
-
-    /**
-     * 根据权限id查询用户id列表
-     *
-     * @param permId 权限id
-     * @return List<Long> 用户id列表
-     */
-    List<Long> selectUserIdsByPermId(@Param("permId") Long permId);
 }

@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.base.mapper;
 
 import com.github.stazxr.zblog.base.domain.vo.MailCenterVo.Delivery;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.List;
  * @author SunTao
  * @since 2026-12-20
  */
+@Mapper
 public interface MailDeliveryMapper {
     void insertMailDelivery(@Param("recipient") String recipient, @Param("category") String category,
                             @Param("result") String result, @Param("detail") String detail,

@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.base.mapper;
 
 import com.github.stazxr.zblog.base.domain.entity.Permission;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.List;
  * @author SunTao
  * @since 2025-07-06
  */
+@Mapper
 public interface MenuMapper {
     /**
      * 查询所有的菜单

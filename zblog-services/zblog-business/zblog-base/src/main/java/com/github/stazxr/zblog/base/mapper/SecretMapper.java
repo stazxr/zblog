@@ -1,5 +1,6 @@
 package com.github.stazxr.zblog.base.mapper;
 
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -8,6 +9,7 @@ import org.apache.ibatis.annotations.Param;
  * @author SunTao
  * @since 2026-12-20
  */
+@Mapper
 public interface SecretMapper {
     /**
      * 创建主密钥校验占位记录，已存在时保留原值。

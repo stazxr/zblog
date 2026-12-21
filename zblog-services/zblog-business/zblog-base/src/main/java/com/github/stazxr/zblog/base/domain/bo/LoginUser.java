@@ -1,5 +1,6 @@
 package com.github.stazxr.zblog.base.domain.bo;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.stazxr.zblog.base.domain.entity.User;
 import com.github.stazxr.zblog.base.domain.vo.MenuVo;
 import io.swagger.annotations.ApiModel;
@@ -40,5 +41,5 @@ public class LoginUser implements Serializable {
     @ApiModelProperty("用户菜单列表")
     private List<MenuVo> menus;
 
-    private com.fasterxml.jackson.databind.node.ObjectNode adminConfig;
+    private ObjectNode adminConfig;
 }

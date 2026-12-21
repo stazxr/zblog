@@ -12,11 +12,13 @@ import com.github.stazxr.zblog.base.domain.entity.User;
 import com.github.stazxr.zblog.base.domain.vo.UserVo;
 import com.github.stazxr.zblog.core.base.BaseMapper;
 import com.github.stazxr.zblog.log.domain.vo.LogVo;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 用户管理数据层
@@ -24,6 +26,7 @@ import java.util.List;
  * @author SunTao
  * @since 2020-11-15
  */
+@Mapper
 public interface UserMapper extends BaseMapper<User> {
     /**
      * 根据 {@code userId} 查询用户信息。
@@ -50,19 +53,13 @@ public interface UserMapper extends BaseMapper<User> {
     List<Role> selectRolesByUserId(@Param("userId") Long userId);
 
     /**
-     * 查询所有的权限编码信息。
-     *
-     * @return List<String> 权限编码列表
-     */
-    List<String> selectAllMd5PermCodes();
-
-    /**
-     * 根据 {@code userId} 查询用户权限信息。
+     * 查询用户有效权限编码，系统最高管理员包含全部资源及独立权限
      *
      * @param userId 用户 ID
-     * @return List<String> 用户权限列表
+     * @param admin 是否为系统最高管理员
+     * @return 权限编码集合
      */
-    List<String> selectMd5PermCodesByUserId(@Param("userId") Long userId);
+    Set<String> selectPermCodesByUserId(@Param("userId") Long userId, @Param("admin") boolean admin);
 
     /**
      * 更新用户登录信息-成功

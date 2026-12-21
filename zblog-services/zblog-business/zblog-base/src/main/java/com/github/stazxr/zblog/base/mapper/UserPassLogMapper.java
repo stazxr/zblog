@@ -2,6 +2,7 @@ package com.github.stazxr.zblog.base.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.github.stazxr.zblog.base.domain.entity.UserPassLog;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.List;
  * @author SunTao
  * @since 2022-08-03
  */
+@Mapper
 public interface UserPassLogMapper extends BaseMapper<UserPassLog> {
     /**
      * 查询用户历史密码修改记录

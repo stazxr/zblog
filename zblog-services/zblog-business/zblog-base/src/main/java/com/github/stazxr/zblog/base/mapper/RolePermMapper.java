@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.base.mapper;
 
 import com.github.stazxr.zblog.base.domain.entity.RolePermissionRelation;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.Set;
  * @author SunTao
  * @since 2022-01-14
  */
+@Mapper
 public interface RolePermMapper {
     /**
      * 批量插入角色权限关联信息

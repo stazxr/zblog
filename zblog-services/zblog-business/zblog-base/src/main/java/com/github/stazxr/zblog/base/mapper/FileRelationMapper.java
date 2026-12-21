@@ -3,6 +3,7 @@ package com.github.stazxr.zblog.base.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.github.stazxr.zblog.base.domain.entity.FileRelation;
 import com.github.stazxr.zblog.base.domain.vo.UploadFileVo;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.List;
  * @author SunTao
  * @since 2022-10-21
  */
+@Mapper
 public interface FileRelationMapper extends BaseMapper<FileRelation> {
     List<UploadFileVo> versionCovers(@Param("articleId") Long articleId, @Param("versionId") Long versionId);
     /**

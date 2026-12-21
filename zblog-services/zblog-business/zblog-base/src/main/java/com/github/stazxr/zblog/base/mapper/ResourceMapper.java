@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.base.mapper;
 
 import com.github.stazxr.zblog.foundation.router.Resource;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -11,6 +12,7 @@ import java.util.List;
  * @author SunTao
  * @since 2025-07-06
  */
+@Mapper
 public interface ResourceMapper {
     /**
      * 根据资源请求地址和资源请求方式查找资源

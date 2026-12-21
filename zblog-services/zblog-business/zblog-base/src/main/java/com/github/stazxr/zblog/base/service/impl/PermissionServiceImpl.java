@@ -23,7 +23,7 @@ import com.github.stazxr.zblog.core.base.BaseErrorCode;
 import com.github.stazxr.zblog.util.RegexUtils;
 import com.github.stazxr.zblog.util.StringUtils;
 import com.github.stazxr.zblog.util.math.MathUtils;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,15 +37,14 @@ import java.util.stream.Collectors;
  * @since 2020-11-16
  */
 @Service
-@RequiredArgsConstructor
 public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permission> implements PermissionService {
-    private final PermissionMapper permissionMapper;
+    private PermissionMapper permissionMapper;
 
-    private final PermissionConverter permissionConverter;
+    private PermissionConverter permissionConverter;
 
-    private final RolePermMapper rolePermMapper;
+    private RolePermMapper rolePermMapper;
 
-    private final ResourceCacheService resourceCacheService;
+    private ResourceCacheService resourceCacheService;
 
     /**
      * 查询权限树列表
@@ -137,7 +136,7 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
         ThrowUtils.when(!save(permission)).system(BaseErrorCode.SCOREA001);
         // 删除相关缓存
         if (StringUtils.isNotBlank(permission.getPermCode())) {
-            removeCache(permission.getId(), null, permission.getPermCode());
+            removeCache(null, permission.getPermCode());
         }
     }
 
@@ -161,8 +160,8 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
         // 编辑权限
         ThrowUtils.when(!updateById(permission)).system(BaseErrorCode.SCOREA002);
         // 删除相关缓存
-        if (!StringUtils.hasBlank(dbPermission.getPermCode(), permission.getPermCode())) {
-            removeCache(permission.getId(), dbPermission.getPermCode(), permission.getPermCode());
+        if (StringUtils.isNotBlank(dbPermission.getPermCode()) || StringUtils.isNotBlank(permission.getPermCode())) {
+            removeCache(dbPermission.getPermCode(), permission.getPermCode());
         }
     }
 
@@ -190,7 +189,7 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
         rolePermMapper.deleteByPermIdSoft(permId);
         // 删除相关缓存
         if (StringUtils.isNotBlank(dbPermission.getPermCode())) {
-            removeCache(dbPermission.getId(), dbPermission.getPermCode(), null);
+            removeCache(dbPermission.getPermCode(), null);
         }
     }
 
@@ -327,11 +326,9 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
         }
     }
 
-    private void removeCache(Long permId, String oldPermCode, String newPermCode) {
+    private void removeCache(String oldPermCode, String newPermCode) {
+        SecurityUserCache.invalidateAll();
         try {
-            // 清除用户缓存的权限信息
-            List<Long> userIds = permissionMapper.selectUserIdsByPermId(permId);
-            userIds.forEach(userId -> SecurityUserCache.remove(String.valueOf(userId)));
             // 清除资源缓存信息
             clearResourceCache(oldPermCode);
             clearResourceCache(newPermCode);
@@ -354,5 +351,25 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
 
     private LambdaQueryWrapper<Permission> queryBuild() {
         return Wrappers.lambdaQuery();
+    }
+
+    @Autowired
+    public void setPermissionMapper(PermissionMapper permissionMapper) {
+        this.permissionMapper = permissionMapper;
+    }
+
+    @Autowired
+    public void setPermissionConverter(PermissionConverter permissionConverter) {
+        this.permissionConverter = permissionConverter;
+    }
+
+    @Autowired
+    public void setRolePermMapper(RolePermMapper rolePermMapper) {
+        this.rolePermMapper = rolePermMapper;
+    }
+
+    @Autowired
+    public void setResourceCacheService(ResourceCacheService resourceCacheService) {
+        this.resourceCacheService = resourceCacheService;
     }
 }

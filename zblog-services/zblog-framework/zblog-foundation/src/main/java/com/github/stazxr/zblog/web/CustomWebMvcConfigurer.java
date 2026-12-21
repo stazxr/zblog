@@ -2,6 +2,8 @@ package com.github.stazxr.zblog.web;
 
 import com.alibaba.fastjson2.JSONFactory;
 import com.alibaba.fastjson2.JSONWriter;
+import com.alibaba.fastjson2.filter.PropertyFilter;
+import com.github.stazxr.zblog.foundation.mask.filter.ResponseMaskFilter;
 import com.alibaba.fastjson2.support.config.FastJsonConfig;
 import com.alibaba.fastjson2.writer.ObjectWriterProvider;
 import com.alibaba.fastjson2.support.spring.http.converter.FastJsonHttpMessageConverter;
@@ -56,6 +58,7 @@ public class CustomWebMvcConfigurer implements WebMvcConfigurer {
     @Resource
     private ReqLogControlAdvice reqLogControlAdvice;
 
+
     private static final String[] CLASSPATH_RESOURCE_LOCATIONS = {
         "classpath:/META-INF/resources/", "classpath:/resources/", "classpath:/static/", "classpath:/public/"
     };
@@ -83,6 +86,8 @@ public class CustomWebMvcConfigurer implements WebMvcConfigurer {
         );
 
         // 应用 FastJson 配置
+        ResponseMaskFilter responseMaskFilter = new ResponseMaskFilter();
+        config.setWriterFilters(responseMaskFilter, (PropertyFilter) responseMaskFilter::includeField);
         converter.setFastJsonConfig(config);
 
         // 加入 Spring MVC Converter 列表

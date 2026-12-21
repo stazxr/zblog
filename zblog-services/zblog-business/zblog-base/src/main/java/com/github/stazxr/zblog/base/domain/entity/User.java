@@ -22,7 +22,7 @@ import java.util.Objects;
  */
 @Getter
 @Setter
-@TableName("user")
+@TableName(value = "user", excludeProperty = {"authorities", "perms"})
 public class User extends SecurityUser {
     private static final long serialVersionUID = 4174772175234327859L;
 
@@ -199,7 +199,7 @@ public class User extends SecurityUser {
      */
     @Override
     public boolean isEnabled() {
-        return !UserStatus.FORBID.getStatus().equals(getUserStatus());
+        return super.isEnabled();
     }
 
     @Override

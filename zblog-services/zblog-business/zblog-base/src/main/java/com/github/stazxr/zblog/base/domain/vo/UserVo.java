@@ -1,5 +1,6 @@
 package com.github.stazxr.zblog.base.domain.vo;
 
+import com.github.stazxr.zblog.foundation.mask.MaskScene;
 import com.github.stazxr.zblog.foundation.mask.MaskType;
 import com.github.stazxr.zblog.foundation.mask.core.FieldMask;
 import com.github.stazxr.zblog.core.base.BaseVo;
@@ -75,7 +76,7 @@ public class UserVo extends BaseVo {
     /**
      * 邮箱
      */
-    @FieldMask(type = MaskType.EMAIL_WEAK)
+    @FieldMask(type = MaskType.EMAIL, scene = MaskScene.ALL, permission = {"USERA001", "USERU001"})
     @ApiModelProperty(value = "邮箱")
     private String email;
 

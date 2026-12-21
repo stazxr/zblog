@@ -94,7 +94,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         ThrowUtils.when(StringUtils.isBlank(userId)).system(BaseErrorCode.SCOREB000);
         User user = userMapper.selectUserById(Long.parseLong(userId));
         ThrowUtils.throwIfNull(user, UserErrorCode.EUSERA008);
-        setOtherUserInfo(user);
+        loadUserAuthorities(user);
         return user;
     }
 
@@ -106,8 +106,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
      */
     @Override
     public SecurityUser loginWithUsername(String username) {
-        // 根据用户ID查询用户信息
-        return userMapper.selectUserByUsername(username);
+        // 登录认证必须读取最新的密码和账号状态
+        User user = userMapper.selectUserByUsername(username);
+        if (user != null) {
+            loadUserAuthorities(user);
+        }
+        return user;
     }
 
     /**
@@ -417,10 +421,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         mailTemplateSender.send(receiver, emailCode, variables);
     }
 
-    private void setOtherUserInfo(User user) {
+    // 登录和 JWT 缓存未命中时共用同一套角色、权限装配逻辑
+    private void loadUserAuthorities(User user) {
         // 查询用户角色列表
         List<Role> roles = userMapper.selectRolesByUserId(user.getId());
         user.setAuthorities(roles);
+        boolean admin = UserType.ADMIN_USER.getType().equals(user.getUserType());
+        user.setPerms(userMapper.selectPermCodesByUserId(user.getId(), admin));
     }
 
     private LambdaQueryWrapper<User> queryBuild() {

@@ -2,6 +2,7 @@ package com.github.stazxr.zblog.base.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.github.stazxr.zblog.base.domain.entity.FileStorage;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -10,6 +11,7 @@ import org.apache.ibatis.annotations.Param;
  * @author SunTao
  * @since 2026-01-02
  */
+@Mapper
 public interface FileStorageMapper extends BaseMapper<FileStorage> {
     /**
      * 根据 MD5 值查询物理文件存储信息

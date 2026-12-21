@@ -3,6 +3,7 @@ package com.github.stazxr.zblog.base.mapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.github.stazxr.zblog.base.domain.dto.UserRoleDto;
 import com.github.stazxr.zblog.base.domain.entity.UserRoleRelation;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.List;
  * @author SunTao
  * @since 2022-01-14
  */
+@Mapper
 public interface UserRoleMapper extends BaseMapper<UserRoleRelation> {
     /**
      * 根据角色序列删除中间数据

@@ -7,6 +7,7 @@ import com.github.stazxr.zblog.base.domain.dto.query.DictQueryDto;
 import com.github.stazxr.zblog.base.domain.entity.Dict;
 import com.github.stazxr.zblog.base.domain.vo.DictVo;
 import com.github.stazxr.zblog.core.base.BaseMapper;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -17,6 +18,7 @@ import java.util.List;
  * @author SunTao
  * @since 2021-02-20
  */
+@Mapper
 public interface DictMapper extends BaseMapper<Dict> {
     /**
      * 分页查询字典列表

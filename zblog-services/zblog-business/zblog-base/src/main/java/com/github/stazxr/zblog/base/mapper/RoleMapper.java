@@ -9,6 +9,7 @@ import com.github.stazxr.zblog.foundation.router.Resource;
 import com.github.stazxr.zblog.base.domain.dto.query.RoleQueryDto;
 import com.github.stazxr.zblog.base.domain.entity.Role;
 import com.github.stazxr.zblog.base.domain.vo.RoleVo;
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
@@ -21,6 +22,7 @@ import java.util.Set;
  * @author SunTao
  * @since 2020-11-15
  */
+@Mapper
 public interface RoleMapper extends BaseMapper<Role> {
     /**
      * 分页查询角色列表
