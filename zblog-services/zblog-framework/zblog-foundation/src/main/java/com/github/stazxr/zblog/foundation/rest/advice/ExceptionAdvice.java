@@ -7,9 +7,14 @@ import com.github.stazxr.zblog.foundation.exception.code.ErrorCode;
 import com.github.stazxr.zblog.foundation.exception.support.MessageSupportLoader;
 import com.github.stazxr.zblog.foundation.order.FilterOrder;
 import com.github.stazxr.zblog.foundation.rest.Result;
+import com.github.stazxr.zblog.foundation.rest.ResultType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -21,6 +26,15 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class ExceptionAdvice implements Ordered {
     private static final Logger log = LoggerFactory.getLogger(ExceptionAdvice.class);
+
+    /**
+     * 获取登录用户信息失败异常
+     */
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    @ExceptionHandler(InsufficientAuthenticationException.class)
+    public Result<Void> handleMissingLogin(InsufficientAuthenticationException e) {
+        return Result.<Void>failure("401", "登录状态已失效，请重新登录").type(ResultType.JWT_FAILED_WITHOUT_REFRESH);
+    }
 
     /**
      * 业务异常

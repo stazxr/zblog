@@ -2,10 +2,10 @@ import './assets/styles/index.css'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import App from './App.vue'
-import router from './router'
-import Muses from './plugins/muses'
 
-import api from './api'
+import api from '@/api'
+import router from '@/router'
+import muses from '@/plugins/muses'
 
 const app = createApp(App)
 
@@ -22,4 +22,4 @@ app.config.globalProperties.$config = Object.freeze({
 })
 
 // 注册插件并挂载应用
-app.use(createPinia()).use(Muses).use(router).mount('#app')
+app.use(createPinia()).use(muses).use(router).mount('#app')

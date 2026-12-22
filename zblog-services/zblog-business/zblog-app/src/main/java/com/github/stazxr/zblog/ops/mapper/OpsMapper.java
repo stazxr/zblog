@@ -6,10 +6,6 @@ import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 public interface OpsMapper {
-    List<Notice> inbox(@Param("uid") Long uid, @Param("unread") boolean unread, @Param("offset") int offset);
-    long unread(@Param("uid") Long uid);
-    void mark(@Param("uid") Long uid, @Param("dto") OpsDto.Read dto);
-    void notifyUsers(@Param("kind") String kind, @Param("title") String title, @Param("content") String content, @Param("uid") long uid);
     List<Block> blocks();
     void block(@Param("ip") String ip, @Param("dto") OpsDto.Block dto, @Param("uid") long uid);
     int unblock(@Param("ip") String ip);

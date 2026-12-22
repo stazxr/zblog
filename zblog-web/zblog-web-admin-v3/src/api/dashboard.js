@@ -1,22 +1,12 @@
 import api from '@/utils/request'
 
-const articlesApi = '/api/articles'
-const commentsApi = '/api/comments'
-const visitorLogApi = '/api/visitorLog'
+const get = path => api.httpRequest().get('/api/home/' + path, {}, { silent: true, dataOnly: true })
 
 export default {
-  pageMyList: (params) => {
-    return api.httpRequest().get(`${articlesApi}/pageMyList`, params, { silent: true, dataOnly: true })
-  },
-  queryAuditAndPublishCountInfo: (params) => {
-    return api
-      .httpRequest()
-      .get(`${articlesApi}/queryAuditAndPublishCountInfo`, params, { silent: true, dataOnly: true })
-  },
-  pageCommentList: (params) => {
-    return api.httpRequest().get(`${commentsApi}/pageList`, params, { silent: true, dataOnly: true })
-  },
-  pageVisitorLogList: (params) => {
-    return api.httpRequest().get(`${visitorLogApi}/pageList`, params, { silent: true, dataOnly: true })
-  }
+  myArticles: () => get('myArticles'),
+  articleReview: () => get('articleReview'),
+  comments: () => get('comments'),
+  pendingComments: () => get('pendingComments'),
+  visits: () => get('visits'),
+  users: () => get('users')
 }

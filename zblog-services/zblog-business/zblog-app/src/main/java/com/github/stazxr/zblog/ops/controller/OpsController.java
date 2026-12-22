@@ -21,37 +21,11 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/ops")
-@Api(tags = "消息与系统运维")
+@Api(tags = "系统运维")
 public class OpsController {
     private final OpsService ops;
     private final BackupService backup;
     private final ProbeService probes;
-
-    @GetMapping("/inbox")
-    @ApiOperation("消息通知中心")
-    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "消息通知中心", code = "NTFCQ001", level = RouterLevel.PERM)
-    @IgnoreLog
-    public Inbox inbox(@RequestParam("page") int page, @RequestParam("unread") boolean unread) {
-        return ops.inbox(page, unread);
-    }
-
-    @PostMapping("/read")
-    @ApiOperation("标记消息已读")
-    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "标记消息已读", code = "NTFCU001", level = RouterLevel.PERM)
-    public boolean read(@Valid @RequestBody OpsDto.Read dto) {
-        return ops.mark(dto);
-    }
-
-    @PostMapping("/publish")
-    @ApiOperation("发布后台公告")
-    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-    @Router(name = "发布后台公告", code = "NTFCA001", level = RouterLevel.PERM)
-    @RateLimit(count = 6, time = 60, enableIp = true)
-    public boolean publish(@Valid @RequestBody OpsDto.Notice dto) {
-        return ops.publish(dto);
-    }
 
     @GetMapping("/access")
     @ApiOperation("访问防护")

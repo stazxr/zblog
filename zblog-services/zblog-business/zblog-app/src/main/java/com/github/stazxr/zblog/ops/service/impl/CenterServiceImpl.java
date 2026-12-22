@@ -1,9 +1,10 @@
 package com.github.stazxr.zblog.ops.service.impl;
 
+import com.github.stazxr.zblog.base.service.NoticeService;
+
 import com.github.stazxr.zblog.ops.domain.dto.CenterDto;
 import com.github.stazxr.zblog.ops.domain.vo.CenterVo.*;
 import com.github.stazxr.zblog.ops.mapper.CenterMapper;
-import com.github.stazxr.zblog.ops.mapper.OpsMapper;
 import com.github.stazxr.zblog.ops.service.CenterService;
 import com.github.stazxr.zblog.base.operations.RankingService;
 import com.github.stazxr.zblog.base.mapper.FileMapper;
@@ -27,7 +28,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CenterServiceImpl implements CenterService {
     private final CenterMapper db;
-    private final OpsMapper notices;
+    private final NoticeService notices;
     private final ArticleService articles;
     private final RankingService ranking;
     private final FileMapper files;

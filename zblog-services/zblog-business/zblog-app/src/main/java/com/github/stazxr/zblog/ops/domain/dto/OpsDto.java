@@ -5,21 +5,6 @@ import javax.validation.constraints.*;
 
 public class OpsDto {
     @Data
-    public static class Notice {
-        @NotBlank @Size(max = 100)
-        private String title;
-        @NotBlank @Size(max = 500)
-        private String content;
-    }
-
-    @Data
-    public static class Read {
-        @NotNull @Min(1)
-        private Long id;
-        private boolean through;
-    }
-
-    @Data
     public static class Rule {
         @NotNull
         private Boolean enabled;

@@ -1,28 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.github.stazxr.zblog.ops.mapper.OpsMapper">
-    <sql id="noticeJoin">
-        FROM ops_notice n LEFT JOIN ops_notice_read r ON r.NOTICE_ID=n.ID AND r.USER_ID=#{uid}
-    </sql>
-    <select id="inbox" resultType="com.github.stazxr.zblog.ops.domain.vo.OpsVo$Notice">
-        SELECT CAST(n.ID AS CHAR) AS id, n.KIND, n.TITLE, n.CONTENT, r.USER_ID IS NOT NULL AS seen,
-               DATE_FORMAT(n.CREATE_TIME,'%Y-%m-%d %H:%i:%s') AS created
-        <include refid="noticeJoin"/>
-        <if test="unread">WHERE r.USER_ID IS NULL</if>
-        ORDER BY n.ID DESC LIMIT 21 OFFSET #{offset}
-    </select>
-    <select id="unread" resultType="long">
-        SELECT COUNT(*) <include refid="noticeJoin"/> WHERE r.USER_ID IS NULL
-    </select>
-    <insert id="mark">
-        INSERT INTO ops_notice_read (USER_ID, NOTICE_ID)
-        SELECT #{uid}, ID FROM ops_notice WHERE ID
-        <choose><when test="dto.through">&lt;=</when><otherwise>=</otherwise></choose> #{dto.id}
-        ON DUPLICATE KEY UPDATE READ_TIME=READ_TIME
-    </insert>
-    <insert id="notifyUsers">
-        INSERT INTO ops_notice(KIND,TITLE,CONTENT,CREATE_USER) VALUES(#{kind},#{title},#{content},#{uid})
-    </insert>
     <select id="blocks" resultType="com.github.stazxr.zblog.ops.domain.vo.OpsVo$Block">
         SELECT IP, REASON, DATE_FORMAT(CREATE_TIME,'%Y-%m-%d %H:%i:%s') AS created,
                DATE_FORMAT(EXPIRES,'%Y-%m-%d %H:%i:%s') AS expires

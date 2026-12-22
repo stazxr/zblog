@@ -52,6 +52,9 @@
   </section>
 </template>
 <script setup>
+defineOptions({
+  name: 'MusesList'
+})
 import { onMounted, ref } from 'vue'
 import { ElTable, ElButton, ElSkeleton } from 'element-plus'
 const props = defineProps({

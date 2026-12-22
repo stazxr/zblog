@@ -1,1 +1,7 @@
-export { default } from './MusesList.vue'
+import MusesList from './muses-list.vue'
+
+MusesList.install = app => {
+  app.component('MusesList', MusesList)
+}
+
+export default MusesList

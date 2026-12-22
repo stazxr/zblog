@@ -70,6 +70,7 @@ async function handle401(error) {
   const type = response.data?.type
   if (config.skipRenewal || type === 'ST000001') throw error
   if (type === 'ST000002') {
+    if (!redirecting) MusesMessage.error(STATUS_MESSAGES[401])
     redirectToLogin()
     throw error
   }

@@ -46,10 +46,12 @@ public class SessionController {
     public List<TokenPayload> scan() {
         List<TokenPayload> tokenPayloads = new ArrayList<>();
         List<CacheInfo> users = GlobalCache.scan(LOGIN_USER_KEY + "*", true);
-        if (users.size() > 0) {
+        if (!users.isEmpty()) {
             for (CacheInfo user : users) {
                 if (user.getValue() instanceof TokenPayload) {
-                    tokenPayloads.add((TokenPayload) user.getValue());
+                    TokenPayload token = (TokenPayload) user.getValue();
+                    jwtTokenStorage.loadLastAccessTime(token);
+                    tokenPayloads.add(token);
                 }
             }
         }

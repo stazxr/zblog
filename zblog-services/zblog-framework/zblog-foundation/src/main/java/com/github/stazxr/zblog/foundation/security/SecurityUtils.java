@@ -4,6 +4,7 @@ import com.github.stazxr.zblog.foundation.security.core.SecurityRole;
 import com.github.stazxr.zblog.foundation.security.core.SecurityUser;
 import com.github.stazxr.zblog.foundation.security.core.UserType;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -38,25 +39,21 @@ public final class SecurityUtils {
      * 获取当前登录的用户信息
      * <p>
      * 该方法会从Spring Security的上下文中获取当前认证的用户信息（UserDetails）。如果用户未登录，
-     * 会抛出IllegalStateException异常。
+     * 会抛出InsufficientAuthenticationException异常。
      * </p>
      *
      * @param <T> 用户类型，必须是实现了 {@link SecurityUser} 的类型
      * @return 当前登录用户的UserDetails对象
-     * @throws IllegalStateException 如果用户未登录
+     * @throws InsufficientAuthenticationException 如果用户未登录
      */
     @SuppressWarnings("unchecked")
     public static <T extends SecurityUser> T getLoginUser() {
-        // TODO 待优化，获取失败直接抛出401
-        if (!isAuthenticated()) {
-            throw new IllegalStateException("用户未登录");
+        SecurityUser user = getAuthenticatedUser();
+        if (user == null || user.getId() == null || user.getId() <= 0
+                || user.getUsername() == null || user.getUsername().trim().isEmpty()) {
+            throw new InsufficientAuthenticationException("登录状态已失效，请重新登录");
         }
-        Authentication authentication = getAuthentication();
-        Object principal = authentication.getPrincipal();
-        if (!(principal instanceof SecurityUser)) {
-            throw new IllegalStateException("用户信息异常");
-        }
-        return (T) principal;
+        return (T) user;
     }
 
     /**

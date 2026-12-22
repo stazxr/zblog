@@ -14,7 +14,6 @@ const components = {
   MusesDialog,
   MusesTableToolbar,
   MusesSearchForm,
-  MusesSearchFormItem,
   MusesPagination,
   MusesEmpty,
   MusesMarkdownEditor,
@@ -26,7 +25,9 @@ const components = {
 
 export default {
   ...components,
+  MusesSearchFormItem,
   install(app) {
+    app.use(MusesSearchFormItem)
     for (const [name, component] of Object.entries(components)) {
       app.component(name, component)
     }

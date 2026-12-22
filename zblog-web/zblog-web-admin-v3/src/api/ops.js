@@ -4,11 +4,14 @@ const opsApi = '/api/ops'
 
 export default {
   // 消息通知中心
-  inbox: params => api.httpRequest().get(`${opsApi}/inbox`, params, { dataOnly: true, silent: true }),
+  inbox: params => api.httpRequest().get(`/api/notices/inbox`, params, { dataOnly: true, silent: true }),
   // 标记消息已读
-  read: params => api.httpRequest().post(`${opsApi}/read`, params, { dataOnly: true }),
+  read: params => api.httpRequest().post(`/api/notices/read`, params, { dataOnly: true }),
   // 发布后台公告
-  publish: params => api.httpRequest().post(`${opsApi}/publish`, params, { dataOnly: true }),
+  publish: params => api.httpRequest().post(`/api/notices/publish`, params, { dataOnly: true }),
+  reports: params => api.httpRequest().get('/api/notices/reports', params, { dataOnly: true }),
+  recipients: params => api.httpRequest().get('/api/notices/recipients', params, { dataOnly: true }),
+  retry: params => api.httpRequest().post('/api/notices/retry', params, { dataOnly: true }),
   // 访问防护
   access: params => api.httpRequest().get(`${opsApi}/access`, params, { dataOnly: true }),
   // 保存防刷策略

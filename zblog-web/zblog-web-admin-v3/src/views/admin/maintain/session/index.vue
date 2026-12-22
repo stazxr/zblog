@@ -1,38 +1,38 @@
 <template>
   <muses-list :tools="tools" ref="list" :query="query">
     <template #filters="{ filters }">
-      <muses-search-form-item
-        ><el-input v-model="filters.username" placeholder="用户名" clearable
-      /></muses-search-form-item>
+      <muses-search-form-item>
+        <el-input v-model="filters.username" placeholder="用户名" clearable />
+      </muses-search-form-item>
     </template>
     <template #actions="{ row }">
       <el-button v-if="can('SESSD001')" type="danger" :disabled="!row || busy" @click="remove(row)">踢出</el-button>
     </template>
     <el-table-column
-      :width="tools.widths['用户名']"
-      v-if="tools.show('用户名')"
+      :width="tools.widths['username']"
+      v-if="tools.show('username')"
       prop="username"
       label="用户名"
       min-width="120"
     />
     <el-table-column
-      :width="tools.widths['短令牌']"
-      v-if="tools.show('短令牌')"
+      :width="tools.widths['accessTokenId']"
+      v-if="tools.show('accessTokenId')"
       prop="accessTokenId"
       label="短令牌"
       min-width="180"
       show-overflow-tooltip
     />
     <el-table-column
-      :width="tools.widths['长令牌']"
-      v-if="tools.show('长令牌')"
+      :width="tools.widths['refreshTokenId']"
+      v-if="tools.show('refreshTokenId')"
       prop="refreshTokenId"
       label="长令牌"
       min-width="180"
       show-overflow-tooltip
     />
     <el-table-column
-      v-for="(label, key) in tools.visible({ loginTime: '登录时间', renewTime: '续签时间' })"
+      v-for="(label, key) in tools.visible({ loginTime: '登录时间', renewTime: '续签时间', lastAccessTime: '上次访问时间' })"
       :key="key"
       :label="label"
       :width="tools.widths[label] ?? 170"
@@ -58,7 +58,8 @@ const query = localPage(sessions, (rows, filters) =>
 )
 function format(value) {
   if (!value) return '—'
-  return new Date(Number(value)).toLocaleString('zh-CN', { hour12: false })
+  const date = new Date(/^\d+$/.test(String(value)) ? Number(value) : String(value).replace(' ', 'T'))
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('zh-CN', { hour12: false })
 }
 async function remove(row) {
   busy.value = true
@@ -75,10 +76,11 @@ async function remove(row) {
 }
 
 const tools = useTableTools('session', {
-  用户名: '用户名',
-  短令牌: '短令牌',
-  长令牌: '长令牌',
+  username: '用户名',
+  accessTokenId: '短令牌',
+  refreshTokenId: '长令牌',
   loginTime: '登录时间',
-  renewTime: '续签时间'
+  renewTime: '续签时间',
+  lastAccessTime: '上次访问时间'
 })
 </script>

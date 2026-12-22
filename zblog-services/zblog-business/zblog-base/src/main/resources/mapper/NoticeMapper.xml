@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.base.mapper.NoticeMapper">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ops_notice(KIND, TITLE, CONTENT, CREATE_USER, LINK_URL, REQUIRE_ACK, DELIVERY_STATUS)
+        VALUES(#{kind}, #{title}, #{content}, #{uid}, #{link}, #{requireAck}, 'PENDING')
+    </insert>
+
+    <insert id="deliver">
+        INSERT INTO ops_notice_read (NOTICE_ID, USER_ID, READ_TIME)
+        SELECT #{id}, u.ID, NULL FROM user u
+        WHERE u.DELETED = 0 AND u.USER_STATUS = 0 AND u.USER_TYPE != 0
+          AND (u.USER_TYPE = 2 OR EXISTS (
+            SELECT 1 FROM permission p WHERE p.PERM_CODE = 'NTFCQ001' AND p.ENABLED = 1 AND p.DELETED = 0
+            AND (p.PERM_LEVEL IN (1, 2) OR (p.PERM_LEVEL = 4 AND EXISTS (
+                SELECT 1 FROM user_role_relation ur
+                JOIN role r ON r.ID = ur.ROLE_ID AND r.ENABLED = 1 AND r.DELETED = 0
+                JOIN role_permission_relation rp ON rp.ROLE_ID = r.ID AND rp.DELETED = 0
+                WHERE ur.USER_ID = u.ID AND ur.DELETED = 0 AND rp.PERM_ID = p.ID
+            )))
+          ))
+        ON DUPLICATE KEY UPDATE NOTICE_ID = VALUES(NOTICE_ID)
+    </insert>
+
+    <update id="finish">
+        UPDATE ops_notice SET DELIVERY_STATUS = #{status}, DELIVERY_TIME = NOW()
+        WHERE ID = #{id} AND DELIVERY_STATUS = 'PENDING'
+    </update>
+
+    <update id="retry">
+        UPDATE ops_notice SET DELIVERY_STATUS = 'PENDING', DELIVERY_TIME = NOW()
+        WHERE ID = #{id} AND (DELIVERY_STATUS IN ('FAILED','EMPTY')
+            OR (DELIVERY_STATUS = 'PENDING' AND COALESCE(DELIVERY_TIME, CREATE_TIME) &lt; NOW() - INTERVAL 5 MINUTE))
+    </update>
+
+    <sql id="noticeFields">
+        CAST(n.ID AS CHAR) AS id, n.KIND AS kind, n.TITLE AS title, n.CONTENT AS content,
+        n.LINK_URL AS link, CAST(n.REQUIRE_ACK AS UNSIGNED) AS requireAck,
+        DATE_FORMAT(n.CREATE_TIME,'%Y-%m-%d %H:%i:%s') AS created
+    </sql>
+
+    <select id="inbox" resultType="map">
+        SELECT <include refid="noticeFields"/>, r.READ_TIME IS NOT NULL AS seen, r.ACK_TIME IS NOT NULL AS confirmed
+        FROM ops_notice_read r JOIN ops_notice n ON n.ID = r.NOTICE_ID
+        WHERE r.USER_ID = #{uid}
+        <if test="unread">AND r.READ_TIME IS NULL</if>
+        ORDER BY r.NOTICE_ID DESC LIMIT 21 OFFSET #{offset}
+    </select>
+
+    <select id="unread" resultType="long">
+        SELECT COUNT(*) FROM ops_notice_read WHERE USER_ID = #{uid} AND READ_TIME IS NULL
+    </select>
+
+    <update id="mark">
+        UPDATE ops_notice_read r JOIN ops_notice n ON n.ID = r.NOTICE_ID
+        SET r.READ_TIME = COALESCE(r.READ_TIME, NOW())
+        <if test="confirm">, r.ACK_TIME = COALESCE(r.ACK_TIME, NOW())</if>
+        WHERE r.USER_ID = #{uid} AND r.NOTICE_ID
+        <choose><when test="through">&lt;=</when><otherwise>=</otherwise></choose> #{id}
+        <if test="confirm">AND n.REQUIRE_ACK = 1</if>
+    </update>
+
+    <select id="reports" resultType="map">
+        SELECT <include refid="noticeFields"/>, n.DELIVERY_STATUS AS deliveryStatus,
+            DATE_FORMAT(n.DELIVERY_TIME,'%Y-%m-%d %H:%i:%s') AS delivered,
+            COUNT(r.USER_ID) AS total, COUNT(r.READ_TIME) AS readCount, COUNT(r.ACK_TIME) AS ackCount,
+            COUNT(r.USER_ID) - COUNT(r.READ_TIME) AS unreadCount
+        FROM ops_notice n LEFT JOIN ops_notice_read r ON r.NOTICE_ID = n.ID
+        GROUP BY n.ID ORDER BY n.ID DESC LIMIT 21 OFFSET #{offset}
+    </select>
+
+    <select id="recipients" resultType="map">
+        SELECT CAST(r.USER_ID AS CHAR) AS userId, u.USERNAME AS username, u.NICKNAME AS nickname,
+            DATE_FORMAT(r.READ_TIME,'%Y-%m-%d %H:%i:%s') AS readTime,
+            DATE_FORMAT(r.ACK_TIME,'%Y-%m-%d %H:%i:%s') AS ackTime
+        FROM ops_notice_read r LEFT JOIN user u ON r.USER_ID = u.ID
+        WHERE r.NOTICE_ID = #{id}
+        <if test="state == 'unread'">AND r.READ_TIME IS NULL</if>
+        <if test="state == 'read'">AND r.READ_TIME IS NOT NULL</if>
+        <if test="state == 'pending'">AND r.ACK_TIME IS NULL</if>
+        ORDER BY r.USER_ID LIMIT 21 OFFSET #{offset}
+    </select>
+</mapper>

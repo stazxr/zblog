@@ -1,5 +1,7 @@
 package com.github.stazxr.zblog.ops.service.impl;
 
+import com.github.stazxr.zblog.base.service.NoticeService;
+
 import com.github.stazxr.zblog.ops.domain.vo.OpsVo.Check;
 import com.github.stazxr.zblog.ops.mapper.OpsMapper;
 import com.github.stazxr.zblog.ops.service.ProbeService;
@@ -29,6 +31,7 @@ import java.util.concurrent.*;
 @RequiredArgsConstructor
 public class ProbeServiceImpl implements ProbeService {
     private final OpsMapper mapper;
+    private final NoticeService notices;
     private final FileProperties files;
     private final AiConfigService ai;
     private final ObjectProvider<JavaMailSender> mail;
@@ -76,7 +79,7 @@ public class ProbeServiceImpl implements ProbeService {
             if (item.getStatus().equals(previous)) continue;
             if ("error".equals(item.getStatus()) || ("error".equals(previous) && "ok".equals(item.getStatus()))) {
                 try {
-                    mapper.notifyUsers("服务", item.getName() + ("ok".equals(item.getStatus()) ? "已恢复" : "检查异常"),
+                    notices.notifyUsers("服务", item.getName() + ("ok".equals(item.getStatus()) ? "已恢复" : "检查异常"),
                             item.getDetail(), 0);
                 } catch (RuntimeException ex) {
                     last.remove(item.getName());

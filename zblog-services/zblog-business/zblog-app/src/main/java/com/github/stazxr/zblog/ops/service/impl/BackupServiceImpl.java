@@ -1,5 +1,7 @@
 package com.github.stazxr.zblog.ops.service.impl;
 
+import com.github.stazxr.zblog.base.service.NoticeService;
+
 import com.github.stazxr.zblog.ops.domain.vo.OpsVo.*;
 import com.github.stazxr.zblog.ops.mapper.OpsMapper;
 import com.github.stazxr.zblog.ops.service.BackupService;
@@ -22,6 +24,7 @@ import java.util.zip.GZIPOutputStream;
 @Service
 public class BackupServiceImpl implements BackupService {
     private final OpsMapper mapper;
+    private final NoticeService notices;
     private final Path dir;
     private final Path options;
     private final Path binary;
@@ -30,11 +33,12 @@ public class BackupServiceImpl implements BackupService {
     private final ScheduledExecutorService pool = Executors.newScheduledThreadPool(2);
     private volatile Process process;
 
-    public BackupServiceImpl(OpsMapper mapper, @Value("${ZBLOG_BACKUP_DIR:}") String dir,
+    public BackupServiceImpl(OpsMapper mapper, NoticeService notices, @Value("${ZBLOG_BACKUP_DIR:}") String dir,
                              @Value("${ZBLOG_MYSQL_CNF:}") String options,
                              @Value("${ZBLOG_MYSQLDUMP:}") String binary,
                              @Value("${ZBLOG_BACKUP_CRON:-}") String cron) {
         this.mapper = mapper;
+        this.notices = notices;
         this.dir = Paths.get(dir).normalize();
         this.options = Paths.get(options).normalize();
         this.binary = Paths.get(binary).normalize();
@@ -62,7 +66,7 @@ public class BackupServiceImpl implements BackupService {
     @Scheduled(cron = "${ZBLOG_BACKUP_CRON:-}")
     public void scheduled() {
         if (ready()) submit(0L);
-        else mapper.notifyUsers("备份", "定时备份未执行", "请检查服务端备份配置。", 0);
+        else notices.notifyUsers("备份", "定时备份未执行", "请检查服务端备份配置。", 0);
     }
 
     @Override
@@ -104,7 +108,7 @@ public class BackupServiceImpl implements BackupService {
             }
             String detail = success ? "逻辑备份已完成" : "导出失败，请检查 mysqldump、数据库权限及磁盘空间";
             mapper.finish(id, success ? "SUCCESS" : "FAILED", detail, size, sum);
-            mapper.notifyUsers("备份", success ? "数据库备份成功" : "数据库备份失败", detail, uid);
+            notices.notifyUsers("备份", success ? "数据库备份成功" : "数据库备份失败", detail, uid);
         } catch (IOException e) {
             mapper.finish(id, "FAILED", "临时文件清理失败，请检查目录权限", 0, "");
         } finally {

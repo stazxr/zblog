@@ -38,6 +38,7 @@
   </el-form-item>
 </template>
 <script setup>
+defineOptions({ name: 'MusesSearchFormItem' })
 import { computed, inject, onBeforeUnmount } from 'vue'
 import { ElFormItem, ElButton } from 'element-plus'
 const props = defineProps({
