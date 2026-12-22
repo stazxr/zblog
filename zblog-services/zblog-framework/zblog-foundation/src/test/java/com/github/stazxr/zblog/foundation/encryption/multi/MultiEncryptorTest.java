@@ -1,4 +1,4 @@
-package com.github.stazxr.zblog.bas.encryption.multi;
+package com.github.stazxr.zblog.foundation.encryption.multi;
 
 import com.github.stazxr.zblog.foundation.encryption.EncryptorContext;
 import com.github.stazxr.zblog.foundation.encryption.multi.MultiEncryptor;

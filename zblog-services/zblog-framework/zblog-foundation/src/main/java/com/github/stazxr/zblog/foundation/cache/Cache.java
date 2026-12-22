@@ -147,4 +147,25 @@ public interface Cache<K, V> {
 	 * | -2  | key 不存在 |
 	 */
 	Long getTtl(K key);
+
+    /**
+     * 键不存在或新值更大时，原子写入十进制字符串并设置有效期。
+     * 新值相同或更小时，保留原值和剩余有效期。同一键应统一使用本方法更新。
+     *
+     * @param key     缓存键
+     * @param value   待比较的有符号长整数
+     * @param timeout 写入成功后的有效期，换算后至少为 1 毫秒
+     * @param unit    有效期的时间单位
+     * @return 本次比较后实际保留的数值
+     * @throws IllegalArgumentException 有效期或时间单位无效
+     */
+    long putIfGreater(K key, long value, long timeout, TimeUnit unit);
+
+    /** 统一校验并换算有效期，防止不足一毫秒的值被当作永久缓存。 */
+    static long toPositiveMillis(long timeout, TimeUnit unit) {
+        if (unit == null || unit.toMillis(timeout) <= 0) {
+            throw new IllegalArgumentException("缓存有效期至少为 1 毫秒，请指定时间单位");
+        }
+        return unit.toMillis(timeout);
+    }
 }

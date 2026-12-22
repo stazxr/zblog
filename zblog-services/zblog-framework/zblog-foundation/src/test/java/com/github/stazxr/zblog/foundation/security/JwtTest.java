@@ -1,4 +1,4 @@
-package com.github.stazxr.zblog.bas.security;
+package com.github.stazxr.zblog.foundation.security;
 
 import com.nimbusds.jose.JWSAlgorithm;
 import org.junit.Ignore;

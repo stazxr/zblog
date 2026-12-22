@@ -122,7 +122,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     /** 从 Cookie 中获取 jwt token */
     private String getTokenFromCookie(HttpServletRequest request) {
         Cookie[] cookies = request.getCookies();
-        if (cookies != null && cookies.length > 0) {
+        if (cookies != null) {
             for (Cookie cookie : cookies) {
                 String name = cookie.getName();
                 String value = cookie.getValue();
@@ -158,14 +158,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             // 检查 access token 信息
             checkAccessToken(request, tokenPayload, claimsSet, requestTime);
 
-            // 设置 token 上次访问时间
-            updateLastAccessTime(userId, tokenPayload, requestTime);
-
             // 获取用户信息
             SecurityUser loginUser = loadUserFromClaimSet(userId);
 
             // 设置 Authentication 上下文
             setContextAuthentication(request, loginUser);
+
+            // 更新 access token 访问时间
+            updateLastAccessTime(tokenPayload, requestTime);
         } catch (JwtAuthenticationException ex) {
             throw ex;
         } catch (JwtDecodingException ex) {
@@ -179,7 +179,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             if (StringUtils.isNotBlank(userId)) {
                 SecurityUser user = SecurityUserCache.getOrLoad(userId, securityUserService::loadUserInfo);
-                if (user != null) {
+                if (user != null && user.getId() != null && userId.equals(user.getId().toString())
+                        && StringUtils.isNotBlank(user.getUsername())) {
                     if (UserStatus.FORBID.getStatus().equals(user.getUserStatus())) {
                         throw new JwtAuthenticationException(TokenError.TE003);
                     }
@@ -232,9 +233,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
     }
 
-    private void updateLastAccessTime(String userId, TokenPayload tokenPayload, Date requestTime) {
-        // 废弃，待替换 tokenPayload.setLastAccessTime(requestTime);
-        // jwtTokenStorage.update(userId, tokenPayload);
+    private void updateLastAccessTime(TokenPayload tokenPayload, Date requestTime) {
+        try {
+            jwtTokenStorage.updateAccessTime(tokenPayload, requestTime);
+        } catch (RuntimeException ex) {
+            log.warn("更新会话访问时间失败，用户ID: {}", tokenPayload.getUserId(), ex);
+        }
     }
 
     private void setContextAuthentication(HttpServletRequest request, SecurityUser user) {

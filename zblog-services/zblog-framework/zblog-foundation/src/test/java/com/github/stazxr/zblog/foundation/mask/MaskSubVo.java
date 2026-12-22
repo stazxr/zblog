@@ -1,4 +1,4 @@
-package com.github.stazxr.zblog.bas.mask;
+package com.github.stazxr.zblog.foundation.mask;
 
 import com.github.stazxr.zblog.foundation.mask.MaskType;
 import com.github.stazxr.zblog.foundation.mask.core.FieldMask;

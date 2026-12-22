@@ -70,6 +70,22 @@ public final class GlobalCache {
         }
     }
 
+    /**
+     * 键不存在或新值更大时，原子写入十进制字符串并设置有效期。
+     * 新值相同或更小时，保留原值和剩余有效期。同一键应统一使用本方法更新。
+     *
+     * @param key     缓存键
+     * @param value   待比较的有符号长整数
+     * @param timeout 写入成功后的有效期，换算后至少为 1 毫秒
+     * @param unit    有效期的时间单位
+     * @return 本次比较后实际保留的数值
+     * @throws IllegalArgumentException 有效期或时间单位无效
+     */
+    public static long putIfGreater(String key, long value, long timeout, TimeUnit unit) {
+        checkInitialized();
+        return CACHE.putIfGreater(key, value, timeout, unit);
+    }
+
     public static long expire(String key) {
         checkInitialized();
         return CACHE.getTtl(key);
@@ -79,7 +95,7 @@ public final class GlobalCache {
         checkInitialized();
         List<CacheInfo> cacheInfoList = new ArrayList<>();
         Map<String, Object> dataList = CACHE.scan(pattern);
-        if (dataList != null && dataList.size() > 0) {
+        if (dataList != null && !dataList.isEmpty()) {
             String simpleName = CACHE.getClass().getSimpleName();
             for (String key : dataList.keySet()) {
                 CacheInfo cacheInfo = new CacheInfo();

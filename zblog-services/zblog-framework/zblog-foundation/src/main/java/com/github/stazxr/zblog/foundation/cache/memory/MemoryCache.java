@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.foundation.cache.memory;
 
 import com.github.stazxr.zblog.foundation.cache.BaseCache;
+import com.github.stazxr.zblog.foundation.cache.Cache;
 import com.github.stazxr.zblog.util.collection.TimeMap;
 
 import java.util.Map;
@@ -181,6 +182,34 @@ public class MemoryCache<K, V> extends BaseCache<K, V> {
     @Override
     public Long getTtl(K key) {
         return cacheMap.getExpire(key);
+    }
+
+    /**
+     * 键不存在或新值更大时，原子写入十进制字符串并设置有效期。
+     * 新值相同或更小时，保留原值和剩余有效期。同一键应统一使用本方法更新。
+     * 同一缓存键的读取、比较和写入共用一把锁。
+     *
+     * @param key     缓存键
+     * @param value   待比较的有符号长整数
+     * @param timeout 写入成功后的有效期，换算后至少为 1 毫秒
+     * @param unit    有效期的时间单位
+     * @return 本次比较后实际保留的数值
+     */
+    @Override
+    @SuppressWarnings("unchecked")
+    public long putIfGreater(K key, long value, long timeout, TimeUnit unit) {
+        long ttlMillis = Cache.toPositiveMillis(timeout, unit);
+        synchronized (getLock(key)) {
+            V previous = get(key);
+            if (previous != null) {
+                long current = Long.parseLong(previous.toString());
+                if (current >= value) {
+                    return current;
+                }
+            }
+            put(key, (V) Long.toString(value), ttlMillis, TimeUnit.MILLISECONDS);
+            return value;
+        }
     }
 
     private Object getLock(K key) {

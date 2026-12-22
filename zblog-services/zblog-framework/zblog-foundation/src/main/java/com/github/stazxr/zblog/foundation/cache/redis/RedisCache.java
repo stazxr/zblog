@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.foundation.cache.redis;
 
 import com.github.stazxr.zblog.foundation.cache.BaseCache;
+import com.github.stazxr.zblog.foundation.cache.Cache;
 import com.github.stazxr.zblog.foundation.exception.SystemException;
 import com.github.stazxr.zblog.util.StringUtils;
 import org.springframework.data.redis.core.Cursor;
@@ -8,12 +9,10 @@ import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.data.redis.serializer.RedisSerializer;
 
 import java.time.Duration;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
@@ -241,6 +240,34 @@ public class RedisCache<K, V> extends BaseCache<K, V> {
      */
     protected String buildKey(K key) {
         return String.valueOf(key);
+    }
+
+    /**
+     * 单键 Lua 脚本保证多实例并发更新时比较与写入不可分割。
+     * 按符号、长度和字典序比较，负数反向排序，避免 Lua 浮点数丢失 long 精度。
+     * 缓存保存 JSON 字符串以兼容 Jackson，脚本返回原始十进制字符串。
+     */
+    private static final DefaultRedisScript<String> PUT_IF_GREATER = new DefaultRedisScript<>(
+            "local raw = redis.call('GET', KEYS[1]); "
+            + "local value = ARGV[1]; "
+            + "if raw then "
+            + "  local old = cjson.decode(raw); "
+            + "  local neg = string.sub(old, 1, 1) == '-'; "
+            + "  if neg ~= (string.sub(value, 1, 1) == '-') then "
+            + "    if not neg then return old end; "
+            + "  elseif #old ~= #value then "
+            + "    if (#old > #value) ~= neg then return old end; "
+            + "  elseif old == value or (old > value) ~= neg then return old end; "
+            + "end; "
+            + "redis.call('PSETEX', KEYS[1], ARGV[2], cjson.encode(value)); return value;", String.class);
+
+    @Override
+    public long putIfGreater(K key, long value, long timeout, TimeUnit unit) {
+        long ttlMillis = Cache.toPositiveMillis(timeout, unit);
+        RedisSerializer<String> serializer = RedisSerializer.string();
+        String result = redisTemplate.execute(PUT_IF_GREATER, serializer, serializer,
+                Collections.singletonList(buildKey(key)), Long.toString(value), Long.toString(ttlMillis));
+        return Long.parseLong(Objects.requireNonNull(result, "缓存数值更新失败"));
     }
 
     private void sleep50() {

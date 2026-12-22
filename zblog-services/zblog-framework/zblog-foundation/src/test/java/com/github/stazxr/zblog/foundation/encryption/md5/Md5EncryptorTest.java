@@ -1,4 +1,4 @@
-package com.github.stazxr.zblog.bas.encryption.md5;
+package com.github.stazxr.zblog.foundation.encryption.md5;
 
 import com.github.stazxr.zblog.foundation.encryption.md5.Md5Encryptor;
 import org.junit.Assert;

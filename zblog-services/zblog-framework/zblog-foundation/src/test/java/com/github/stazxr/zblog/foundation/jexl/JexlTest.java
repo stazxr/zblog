@@ -1,4 +1,4 @@
-package com.github.stazxr.zblog.bas.jexl;
+package com.github.stazxr.zblog.foundation.jexl;
 
 import cn.hutool.core.math.Calculator;
 import com.github.stazxr.zblog.foundation.jexl.ExpressionUtils;

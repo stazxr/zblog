@@ -1,7 +1,5 @@
-package com.github.stazxr.zblog.bas.mask;
+package com.github.stazxr.zblog.foundation.mask;
 
-import com.github.stazxr.zblog.foundation.mask.MaskType;
-import com.github.stazxr.zblog.foundation.mask.MaskUtil;
 import org.junit.Ignore;
 import org.junit.Test;
 

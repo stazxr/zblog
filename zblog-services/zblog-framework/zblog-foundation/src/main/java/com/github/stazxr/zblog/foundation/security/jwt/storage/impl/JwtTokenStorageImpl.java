@@ -4,6 +4,7 @@ import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
 import com.github.stazxr.zblog.foundation.security.jwt.storage.JwtTokenStorage;
 import com.github.stazxr.zblog.foundation.security.jwt.storage.TokenPayload;
 
+import java.util.Date;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
@@ -20,6 +21,7 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
      * 令牌信息缓存键模板。
      */
     private static final String TOKEN_CACHE_KEY = "TOKEN:%s";
+    private static final String TOKEN_ACCESS_TIME_CACHE_KEY = "TOKEN_ACCESS_TIME:%s:%s";
 
     private final ConcurrentHashMap<String, ReentrantLock> updateLockMap = new ConcurrentHashMap<>();
 
@@ -32,7 +34,7 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
      */
     @Override
     public void put(String uid, TokenPayload token, int duration) {
-        GlobalCache.put(buildKey(uid), token, duration, TimeUnit.SECONDS);
+        GlobalCache.put(tokenKey(uid), token, duration, TimeUnit.SECONDS);
     }
 
     /**
@@ -46,8 +48,12 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
         ReentrantLock lock = getLock(uid);
         lock.lock();
         try {
-            String cacheKey = buildKey(uid);
-            GlobalCache.put(buildKey(uid), token, GlobalCache.expire(cacheKey), TimeUnit.MILLISECONDS);
+            String cacheKey = tokenKey(uid);
+            long ttl = GlobalCache.expire(cacheKey);
+            if (ttl <= 0) {
+                throw new IllegalStateException("会话已过期");
+            }
+            GlobalCache.put(cacheKey, token, ttl, TimeUnit.MILLISECONDS);
         } finally {
             lock.unlock();
         }
@@ -61,7 +67,11 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
      */
     @Override
     public TokenPayload get(String uid) {
-        return GlobalCache.get(buildKey(uid));
+        TokenPayload token = GlobalCache.get(tokenKey(uid));
+        if (token != null) {
+            loadLastAccessTime(token);
+        }
+        return token;
     }
 
     /**
@@ -71,11 +81,52 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
      */
     @Override
     public void remove(String uid) {
-        GlobalCache.remove(buildKey(uid));
+        GlobalCache.remove(tokenKey(uid));
     }
 
-    private String buildKey(String uid) {
+    /**
+     * 记录令牌访问时间。
+     *
+     * @param token      令牌信息
+     * @param accessTime 访问时间
+     */
+    @Override
+    public void updateAccessTime(TokenPayload token, Date accessTime) {
+        Date lastAccessTime = token.getLastAccessTime();
+        if (lastAccessTime != null && !accessTime.after(lastAccessTime)) {
+            return;
+        }
+
+        long ttl = GlobalCache.expire(tokenKey(token.getUserId()));
+        if (ttl > 0) {
+            // 只更新独立的访问时间，沿用令牌剩余有效期，避免迟到的请求覆盖较新的时间。
+            long latest = GlobalCache.putIfGreater(tokenAccessTimeKey(token), accessTime.getTime(), ttl, TimeUnit.MILLISECONDS);
+            token.setLastAccessTime(new Date(latest));
+        }
+    }
+
+    /**
+     * 加载令牌访问时间
+     *
+     * @param token 令牌信息
+     */
+    @Override
+    public void loadLastAccessTime(TokenPayload token) {
+        String millis = GlobalCache.get(tokenAccessTimeKey(token));
+        if (millis != null) {
+            token.setLastAccessTime(new Date(Long.parseLong(millis)));
+        } else if (token.getLastAccessTime() == null) {
+            token.setLastAccessTime(token.getLoginTime());
+        }
+    }
+
+    private String tokenKey(String uid) {
         return String.format(TOKEN_CACHE_KEY, uid);
+    }
+
+    // 续签仅更换短令牌，同一登录周期复用访问时间。
+    private String tokenAccessTimeKey(TokenPayload token) {
+        return String.format(TOKEN_ACCESS_TIME_CACHE_KEY, token.getUserId(), token.getRefreshTokenId());
     }
 
     private ReentrantLock getLock(String uid) {

@@ -1,4 +1,4 @@
-package com.github.stazxr.zblog.bas.sequence;
+package com.github.stazxr.zblog.foundation.sequence;
 
 import com.github.stazxr.zblog.foundation.sequence.core.id.IdGeneratorImpl;
 import com.github.stazxr.zblog.foundation.sequence.core.snowflake.SnowflakeSequenceGenerator;

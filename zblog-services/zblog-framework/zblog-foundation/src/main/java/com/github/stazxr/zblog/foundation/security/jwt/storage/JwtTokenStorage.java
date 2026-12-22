@@ -1,5 +1,7 @@
 package com.github.stazxr.zblog.foundation.security.jwt.storage;
 
+import java.util.Date;
+
 /**
  * 该接口定义了存储和管理 JSON Web Token (JWT) 的操作
  *
@@ -38,4 +40,19 @@ public interface JwtTokenStorage {
      * @param uid 用户的唯一标识符（通常是用户 ID）
      */
     void remove(String uid);
+
+    /**
+     * 记录令牌访问时间。
+     *
+     * @param token 令牌信息
+     * @param time  访问时间
+     */
+    void updateAccessTime(TokenPayload token, Date time);
+
+    /**
+     * 加载令牌访问时间
+     *
+     * @param token 令牌信息
+     */
+    void loadLastAccessTime(TokenPayload token);
 }

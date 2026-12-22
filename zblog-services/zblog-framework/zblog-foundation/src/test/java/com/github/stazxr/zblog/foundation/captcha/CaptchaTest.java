@@ -1,4 +1,4 @@
-package com.github.stazxr.zblog.bas.captcha;
+package com.github.stazxr.zblog.foundation.captcha;
 
 import com.github.stazxr.zblog.foundation.captcha.CaptchaType;
 
