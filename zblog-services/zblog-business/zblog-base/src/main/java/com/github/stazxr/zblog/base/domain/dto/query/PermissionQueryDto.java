@@ -31,9 +31,9 @@ public class PermissionQueryDto extends PageParam {
     private Long roleId;
 
     /**
-     * 模糊查询（标题、权限标识、组件名称、组件路径）
+     * 模糊查询（标题、权限标识、组件名称）
      */
-    @ApiModelProperty(value = "标题、权限标识、组件名称、组件路径查询", notes = "模糊查询")
+    @ApiModelProperty(value = "标题、权限标识、组件名称查询", notes = "模糊查询")
     private String blurry;
 
     /**

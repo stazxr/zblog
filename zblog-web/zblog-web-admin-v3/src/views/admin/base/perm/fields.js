@@ -3,7 +3,6 @@ export const columns = {
   permCode: '权限编码',
   routerPath: '路由地址',
   componentName: '组件名称',
-  componentPath: '组件路径',
   hidden: '可见性',
   cacheable: '缓存',
   permType: '类型',

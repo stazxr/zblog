@@ -4,14 +4,14 @@
     <select id="selectPermList" resultType="com.github.stazxr.zblog.base.domain.vo.PermissionVo">
         SELECT
             p.ID, p.PID, p.PERM_NAME, p.PERM_CODE, p.PERM_TYPE, p.PERM_LEVEL,
-            p.COMPONENT_NAME, p.COMPONENT_PATH, p.ROUTER_PATH,
+            p.COMPONENT_NAME, p.ROUTER_PATH,
             p.ICON, p.SORT, p.CACHEABLE, p.HIDDEN, p.ENABLED
         FROM permission p WHERE p.DELETED = 0
         <if test="blurry != null and blurry != ''">
             <bind name="blurryBind" value="'%' + blurry + '%'"/>
             AND (
                 p.PERM_NAME LIKE #{blurryBind} OR p.PERM_CODE LIKE #{blurryBind} OR
-                p.COMPONENT_NAME LIKE #{blurryBind} OR p.COMPONENT_PATH LIKE #{blurryBind}
+                p.COMPONENT_NAME LIKE #{blurryBind}
             )
         </if>
         <if test="enabled != null">
@@ -26,7 +26,7 @@
     <select id="selectPermDetail" resultType="com.github.stazxr.zblog.base.domain.vo.PermissionVo">
         SELECT
             p.ID, p.PID, p.PERM_NAME, p.PERM_CODE, p.PERM_TYPE, p.PERM_LEVEL,
-            p.COMPONENT_NAME, p.COMPONENT_PATH, p.ROUTER_PATH, p.ICON, p.SORT,
+            p.COMPONENT_NAME, p.ROUTER_PATH, p.ICON, p.SORT,
             p.CACHEABLE, p.HIDDEN, p.ENABLED, p.CREATE_TIME, p.UPDATE_TIME,
             (SELECT u.USERNAME FROM user u WHERE u.ID = p.CREATE_USER) AS CREATE_USERNAME,
             (SELECT u.USERNAME FROM user u WHERE u.ID = p.UPDATE_USER) AS UPDATE_USERNAME

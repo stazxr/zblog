@@ -214,6 +214,14 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
             Permission parentPermission = permissionMapper.selectById(permission.getPid());
             ThrowUtils.throwIfNull(parentPermission, PermErrorCode.EPERMA015);
             parentType = parentPermission.getPermType();
+            // 移动目录时禁止将自身或子孙节点设为上级。
+            Set<Long> visited = new java.util.HashSet<>();
+            while (parentPermission != null) {
+                Long parentId = parentPermission.getId();
+                ThrowUtils.throwIf(parentId.equals(permission.getId()) || !visited.add(parentId), PermErrorCode.EPERMA011);
+                Long pid = parentPermission.getPid();
+                parentPermission = pid == null ? null : permissionMapper.selectById(pid);
+            }
         }
 
         // 赋默认值
@@ -222,12 +230,7 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
             permission.setPermCode(null);
             permission.setCacheable(null);
             permission.setComponentName(null);
-            permission.setComponentPath(null);
-            // 参数校验
-            String routerPath = permission.getRouterPath();
-            ThrowUtils.throwIfBlank(routerPath, PermErrorCode.EPERMA002);
-            ThrowUtils.throwIf(!routerPath.matches(RegexUtils.Regex.ROUTE_REGEX), PermErrorCode.EPERMA003);
-            ThrowUtils.throwIf(checkRouterPathExist(permission), PermErrorCode.EPERMA004);
+            permission.setRouterPath(null);
             ThrowUtils.throwIfNull(permission.getHidden(), PermErrorCode.EPERMA000);
             // 上级信息校验，要求上级只能是目录
             ThrowUtils.throwIf(!PermissionType.DIR.getType().equals(parentType), PermErrorCode.EPERMA011);
@@ -240,13 +243,15 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
 
             String routerPath = permission.getRouterPath();
             ThrowUtils.throwIfBlank(routerPath, PermErrorCode.EPERMA002);
-            ThrowUtils.throwIf(!routerPath.matches(RegexUtils.Regex.ROUTE_REGEX), PermErrorCode.EPERMA003);
+            ThrowUtils.throwIf(java.util.Arrays.asList("/", "/login", "/dashboard", "/403", "/404", "/forceUpdatePass", "/user/center", "/user/search").contains(routerPath)
+                || routerPath.startsWith("/redirect/") || !routerPath.startsWith("/") || !routerPath.substring(1).matches(RegexUtils.Regex.ROUTE_REGEX), PermErrorCode.EPERMA003);
             ThrowUtils.throwIf(checkRouterPathExist(permission), PermErrorCode.EPERMA004);
             if (permission.getPermCode() != null) {
                 ThrowUtils.throwIf(checkPermCodeExist(permission), PermErrorCode.EPERMA008);
             }
             ThrowUtils.throwIfBlank(permission.getComponentName(), PermErrorCode.EPERMA009);
-            ThrowUtils.throwIfBlank(permission.getComponentPath(), PermErrorCode.EPERMA010);
+            ThrowUtils.throwIf(permissionMapper.exists(queryBuild().eq(Permission::getComponentName, permission.getComponentName())
+                .ne(permission.getId() != null, Permission::getId, permission.getId())), PermErrorCode.EPERMA010);
             // 上级信息校验，要求上级只能是目录或空
             ThrowUtils.throwIf(!PermissionType.DIR.getType().equals(parentType), PermErrorCode.EPERMA013);
         } else if (PermissionType.LINK.getType().equals(permission.getPermType())) {
@@ -254,11 +259,10 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
             permission.setPermCode(null);
             permission.setCacheable(null);
             permission.setComponentName(null);
-            permission.setComponentPath(null);
             // 参数校验
             String routerPath = permission.getRouterPath();
             ThrowUtils.throwIfBlank(routerPath, PermErrorCode.EPERMA005);
-            ThrowUtils.throwIf(routerPath.matches(RegexUtils.Regex.LINK_REGEX), PermErrorCode.EPERMA006);
+            ThrowUtils.throwIf(!routerPath.matches("^https?://.+$"), PermErrorCode.EPERMA006);
             ThrowUtils.throwIfNull(permission.getHidden(), PermErrorCode.EPERMA000);
             // 上级信息校验，要求上级只能是目录
             ThrowUtils.throwIf(!PermissionType.DIR.getType().equals(parentType), PermErrorCode.EPERMA012);
@@ -269,7 +273,6 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
             permission.setCacheable(null);
             permission.setRouterPath(null);
             permission.setComponentName(null);
-            permission.setComponentPath(null);
             // 参数校验，权限编码校验，权限编码不能重复
             ThrowUtils.throwIfBlank(permission.getPermCode(), PermErrorCode.EPERMA007);
             ThrowUtils.throwIf(checkPermCodeExist(permission), PermErrorCode.EPERMA008);

@@ -126,7 +126,7 @@ const index = computed(() =>
   props.pages.map((page) => {
     const text = page.trail.join('')
     const syllables = pinyin.value?.(text, { toneType: 'none', type: 'array' }) || []
-    const keywords = [text, page.path, syllables.join(''), syllables.map((word) => word[0]).join('')]
+    const keywords = [text, page.path, page.viewKey, syllables.join(''), syllables.map((word) => word[0]).join('')]
     return { page, keywords: keywords.join(' ').toLowerCase() }
   })
 )

@@ -22,7 +22,7 @@
           <el-skeleton v-else animated :rows="5" />
         </article>
         <article v-if="showArticles" class="panel">
-          <h2>最近文章<router-link :to="page('content/article')">查看全部</router-link></h2>
+          <h2>最近文章<router-link :to="page('MyArticle')">查看全部</router-link></h2>
           <el-button v-if="failed.myArticles" @click="load('myArticles')">重新加载文章</el-button>
           <el-skeleton v-else-if="!data.myArticles" animated :rows="4" />
           <small v-else-if="!data.myArticles.records?.length">还没有文章</small>
@@ -30,7 +30,7 @@
             v-for="item in data.myArticles?.records"
             :key="item.id"
             class="row"
-            :to="editor && !item.deleteFlag ? { path: editor, query: { articleId: item.id } } : page('content/article')"
+            :to="editor && !item.deleteFlag ? { path: editor, query: { articleId: item.id } } : page('MyArticle')"
           >
             <span>{{ item.title || '未命名文章' }}</span>
             <el-tag :type="item.articleStatus === 5 ? 'success' : 'info'">{{
@@ -126,36 +126,36 @@ const views = computed(() => {
   props.menu.forEach(visit)
   return result
 })
-const page = (key) => views.value['admin/' + key + '/index']?.path
+const page = (key) => views.value[key]?.path
 const editor = computed(
   () =>
     ['ARTIA001', 'ARTIU001', 'ARTIU002', 'ARTIU003', 'ARTIQ003'].every(has) &&
-    views.value['admin/content/article/template/addOrEditArticle']?.path
+    views.value.AddOrEditArticle?.path
 )
 const shortcuts = computed(() =>
   [
-    ['content/article', '我的文章', Document, 'ARTIQ001'],
-    ['content/category', '分类管理', Folder, 'CATEQ001'],
-    ['content/tag', '标签管理', CollectionTag, 'TAGSQ001'],
-    ['audit/comment', '评论管理', ChatDotRound, 'COMNQ001'],
-    ['system/user', '用户管理', User, 'USERQ001'],
-    ['website/websiteConfig', '前台配置', Setting, 'WEBCQ001']
-  ].filter(([key, , , code]) => has(code) && page(key) && !views.value['admin/' + key + '/index'].hidden)
+    ['MyArticle', '我的文章', Document, 'ARTIQ001'],
+    ['Category', '分类管理', Folder, 'CATEQ001'],
+    ['Tag', '标签管理', CollectionTag, 'TAGSQ001'],
+    ['Comment', '评论管理', ChatDotRound, 'COMNQ001'],
+    ['User', '用户管理', User, 'USERQ001'],
+    ['WebsiteConfig', '前台配置', Setting, 'WEBCQ001']
+  ].filter(([key, , , code]) => has(code) && page(key) && !views.value[key].hidden)
 )
 const metrics = computed(() =>
   [
-    ['myArticles', '我的文章', 'content/article', 'ARTIQ001', Document],
-    ['visits', '今日访问', 'analytics/visitorLog', 'VISLQ001', TrendCharts],
-    ['comments', '评论总数', 'audit/comment', 'COMNQ001', ChatDotRound],
-    ['users', '用户总数', 'system/user', 'USERQ001', User]
+    ['myArticles', '我的文章', 'MyArticle', 'ARTIQ001', Document],
+    ['visits', '今日访问', 'VisitorLog', 'VISLQ001', TrendCharts],
+    ['comments', '评论总数', 'Comment', 'COMNQ001', ChatDotRound],
+    ['users', '用户总数', 'User', 'USERQ001', User]
   ].filter(([, , key, code]) => page(key) && has(code))
 )
 const todos = computed(() =>
   !show('todos')
     ? []
     : [
-        ['articleReview', '待审核文章', 'audit/article', 'ARTIQ011'],
-        ['pendingComments', '待审核评论', 'audit/comment', 'COMNQ001']
+        ['articleReview', '待审核文章', 'Article', 'ARTIQ011'],
+        ['pendingComments', '待审核评论', 'Comment', 'COMNQ001']
       ].filter(([, , key, code]) => page(key) && has(code))
 )
 const data = reactive({})

@@ -91,7 +91,6 @@ const groups = [
       { key: 'permCode', label: '权限编码' },
       { key: 'routerPath', label: '路由地址' },
       { key: 'componentName', label: '组件名称' },
-      { key: 'componentPath', label: '组件路径', full: true },
       { key: 'hidden', label: '可见性' },
       { key: 'cacheable', label: '缓存' },
       { key: 'permType', label: '类型' },

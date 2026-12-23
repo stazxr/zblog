@@ -63,12 +63,6 @@ public class PermissionVo extends BaseVo {
     private String componentName;
 
     /**
-     * 组件路径
-     */
-    @ApiModelProperty("组件路径")
-    private String componentPath;
-
-    /**
      * 路由地址
      */
     @ApiModelProperty("前端路由地址")

@@ -98,7 +98,7 @@ import authApi from '@/api/auth'
 const { getSession } = authApi
 import { saveProfile, saveAvatar, getWechat, saveWechat } from '@/services/userCenter'
 import { useSession } from '@/stores/session'
-import { choices } from '@/views/admin/system/user/fields'
+import { choices } from '@/views/admin/base/user/fields'
 import AccountSecurity from './AccountSecurity.vue'
 import PersonalLogs from './PersonalLogs.vue'
 defineOptions({ name: 'UserCenter' })

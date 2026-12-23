@@ -119,7 +119,9 @@ public class MenuServiceImpl implements MenuService {
             List<Permission> childrenList = perm.getChildren();
             if (CollectionUtils.isEmpty(childrenList)) {
                 menuVo.setAlwaysShow(false); // 上层目录不展示
-                addSubMenuForTopLevelMenu(menuVo, perm);
+                if (PermissionType.DIR.getType().equals(perm.getPermType())) {
+                    menuVo.setShow(false);
+                }
             } else {
                 menuVo.setChildren(parsePermToMenu(childrenList));
             }
@@ -150,12 +152,8 @@ public class MenuServiceImpl implements MenuService {
             menuVo.setRedirect("noredirect");
         }
 
-        // 设置路由路径
-        if (perm.getPid() == null && !PermissionType.LINK.getType().equals(perm.getPermType())) {
-            menuVo.setPath("/" + perm.getRouterPath());
-        } else {
-            menuVo.setPath(perm.getRouterPath());
-        }
+        // 目录仅用于分组，页面直接使用独立地址。
+        menuVo.setPath(PermissionType.DIR.getType().equals(perm.getPermType()) ? "dir-" + perm.getId() : perm.getRouterPath());
 
         // 设置菜单是否显示
         menuVo.setShow(!Boolean.TRUE.equals(perm.getHidden()));
@@ -164,75 +162,12 @@ public class MenuServiceImpl implements MenuService {
         //     menuVo.setShow(true);
         // }
 
-        // 设置菜单组件
-        menuVo.setComponent(determineComponentForMenu(perm));
-
         // 设置元数据（菜单标题，菜单图标，菜单是否缓存）
         boolean cache = perm.getCacheable() != null && perm.getCacheable();
         boolean breadcrumb = !PermissionType.LINK.getType().equals(perm.getPermType());
         menuVo.setMeta(new MenuMetaVo(perm.getPermName(), perm.getIcon(), cache, breadcrumb));
 
         return menuVo;
-    }
-
-    /**
-     * 获取组件路径
-     *
-     * @param perm 权限对象
-     * @return 组件路径
-     */
-    private String determineComponentForMenu(Permission perm) {
-        if (perm.getPid() == null) {
-            return "Layout";
-        } else if (!PermissionType.MENU.getType().equals(perm.getPermType())) {
-            return "ParentView";
-        } else {
-            return perm.getComponentPath();
-        }
-    }
-
-    /**
-     * 为一级菜单没有子菜单的情况添加子菜单项
-     * <p>
-     * 如果一级菜单没有子菜单，创建一个子菜单并设置其相关属性。
-     * </p>
-     *
-     * @param menuVo 菜单VO
-     * @param perm 权限对象
-     */
-    private void addSubMenuForTopLevelMenu(MenuVo menuVo, Permission perm) {
-        if (PermissionType.DIR.getType().equals(perm.getPermType())) {
-            // 目录
-            menuVo.setShow(false);
-        } else {
-            if (perm.getPid() != null) {
-                return;
-            }
-
-            MenuVo subMenuVo = new MenuVo();
-            MenuMetaVo metaVo = menuVo.getMeta();
-            if (PermissionType.LINK.getType().equals(perm.getPermType())) {
-                // 外链
-                subMenuVo.setPath(perm.getRouterPath());
-            } else {
-                // 菜单
-                subMenuVo.setPath("index");
-                subMenuVo.setName(menuVo.getName());
-                subMenuVo.setComponent(perm.getComponentPath());
-            }
-
-            // 设置其他信息
-            menuVo.setComponent("Layout");
-            subMenuVo.setShow(!Boolean.TRUE.equals(perm.getHidden()));
-            menuVo.setName(null);
-            menuVo.setMeta(null);
-            subMenuVo.setMeta(metaVo);
-
-            // 构建新的菜单对象
-            List<MenuVo> subMenus = new ArrayList<>();
-            subMenus.add(subMenuVo);
-            menuVo.setChildren(subMenus);
-        }
     }
 
     @Autowired

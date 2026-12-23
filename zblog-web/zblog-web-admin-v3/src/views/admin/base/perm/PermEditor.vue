@@ -35,18 +35,24 @@
             <el-option v-for="icon in icons" :key="icon" :value="icon"><menu-icon :name="icon" /> {{ icon }}</el-option>
           </el-select></el-form-item
         >
-        <el-form-item prop="routerPath" :label="form.permType === 4 ? '外链地址' : '路由地址'"
-          ><el-input v-model.trim="form.routerPath"
+        <el-form-item
+          v-if="form.permType !== 1"
+          prop="routerPath"
+          :label="form.permType === 4 ? '外链地址' : '路由地址'"
+          ><el-input
+            v-model.trim="form.routerPath"
+            :placeholder="form.permType === 2 ? '/模块/页面' : form.permType === 4 ? 'https://' : '目录标识'"
         /></el-form-item>
         <el-form-item prop="hidden" label="隐藏菜单"><el-switch v-model="form.hidden" /></el-form-item>
       </template>
       <template v-if="form.permType === 2">
-        <el-form-item prop="componentName" label="组件名称"
-          ><el-input v-model.trim="form.componentName"
-        /></el-form-item>
-        <el-form-item prop="componentPath" label="组件路径"
-          ><el-input v-model.trim="form.componentPath"
-        /></el-form-item>
+        <el-form-item prop="componentName" label="页面组件"
+          ><el-select v-model="form.componentName" filterable clearable placeholder="搜索组件名称"
+            ><el-option v-for="name in pageNames" :key="name" :value="name" :label="name" /></el-select
+          ><small v-if="form.componentName">{{
+            paths[form.componentName] || '页面未注册，请重新选择'
+          }}</small></el-form-item
+        >
         <el-form-item prop="cacheable" label="缓存菜单"
           ><el-switch v-model="form.cacheable" aria-label="缓存菜单" />
           <small>开启后切换标签保留页面状态，保存后自动同步。</small></el-form-item
@@ -68,6 +74,8 @@
   </muses-dialog>
 </template>
 <script setup>
+import { paths } from 'virtual:admin-pages'
+const pageNames = Object.keys(paths).sort()
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesForm from '@/plugins/muses/components/form'
 import { systemApi, menus, codes, resource } from '@/services/system'
@@ -84,7 +92,6 @@ const defaults = {
   permLevel: 4,
   routerPath: '',
   componentName: null,
-  componentPath: null,
   sort: 99999,
   icon: null,
   enabled: true,
@@ -155,7 +162,7 @@ function changeType(type) {
   form.permCode = null
   form.hidden = type === 3 ? null : false
   form.cacheable = type === 2 ? true : null
-  if (type !== 2) form.componentName = form.componentPath = null
+  if (type !== 2) form.componentName = null
   if (type === 3) form.routerPath = form.icon = null
 }
 const initial = ref('')
@@ -166,9 +173,20 @@ const rules = computed(() => ({
   permType: required('请选择权限类型'),
   permName: text('请输入名称'),
   permCode: form.permType === 3 ? required('请选择按钮权限编码') : [],
-  routerPath: text('请输入路由或外链地址'),
-  componentName: text('请输入组件名称'),
-  componentPath: text('请输入组件路径'),
+  routerPath:
+    form.permType === 2
+      ? [
+          {
+            required: true,
+            pattern: /^\/[A-Za-z][\w-]*(?:\/:?[A-Za-z][\w-]*)*$/,
+            message: '请输入绝对路径，如 /system/user'
+          }
+        ]
+      : text('请输入外链地址'),
+  componentName: {
+    validator: (_, value, done) => done(Object.hasOwn(paths, value) ? undefined : new Error('请选择已注册页面')),
+    trigger: 'change'
+  },
   permLevel: required('请选择访问级别'),
   sort: required('请填写排序')
 }))

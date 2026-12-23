@@ -421,42 +421,6 @@ html.admin-navigating::before {
   overflow-wrap: anywhere;
 }
 
-.centre-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  overflow-x: auto;
-  white-space: nowrap;
-  background: var(--el-bg-color);
-  border-bottom: 1px solid var(--el-border-color-lighter);
-}
-.centre-nav strong {
-  margin-right: 6px;
-  font-size: 14px;
-}
-.centre-nav a {
-  display: flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 6px;
-  color: var(--el-text-color-regular);
-}
-.centre-nav a:hover,
-.centre-nav a.current {
-  background: var(--admin-tint);
-  color: var(--admin-active);
-}
-@media (max-width: 760px) {
-  .centre-nav {
-    padding-inline: 8px;
-  }
-  .centre-nav a {
-    min-height: 44px;
-  }
-}
-
 .sidebar .menu-badge {
   flex: none;
   min-width: 18px;

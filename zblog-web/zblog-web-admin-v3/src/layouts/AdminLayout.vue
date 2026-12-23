@@ -34,7 +34,7 @@
           <router-link v-else to="/">首页</router-link>
           <span v-for="(part, i) in route.meta.trail" :key="i" class="crumb">{{ part }}</span>
           <div class="tools">
-            <notification-bell :to="pages.find(page => page.viewKey === 'admin/system/inbox/index')?.path" />
+            <notification-bell :to="pages.find(page => page.viewKey === 'OpsInbox')?.path" />
             <menu-finder
               ref="finder"
               :pages="pages"
@@ -79,17 +79,7 @@
           :content="config.watermarkText || session.user.nickname || session.user.username"
           :font="{ color: 'rgba(128,138,154,.16)', fontSize: 14 }"
         />
-        <nav v-if="centre" class="centre-nav" :aria-label="centre.title">
-          <strong>{{ centre.title }}</strong>
-          <router-link
-            v-for="page in centre.pages"
-            :key="page.path"
-            :to="page.path"
-            :class="{ current: route.path === page.path }"
-          >{{ page.title }}
-          </router-link
-          >
-        </nav>
+
         <main ref="content" class="page-content">
           <dashboard
             v-if="$route.name === 'home'"
@@ -134,7 +124,6 @@ import RouteFallback from './RouteFallback.vue'
 import NotificationBell from './NotificationBell.vue'
 const finder = ref()
 import {useMenuLinks} from './useMenuLinks'
-import {centreNavigation, findCentre} from './menuCentres'
 import {useMenuBadges} from './useMenuBadges'
 import AdminSidebar from './AdminSidebar.vue'
 import authApi from '@/api/auth'
@@ -158,8 +147,7 @@ const session = useSession()
 const menu = computed(() => buildMenu(session.menus, session.perms))
 const route = useRoute()
 const badge = useMenuBadges(menu, route)
-const navigation = computed(() => centreNavigation(menu.value, route.path))
-const centre = computed(() => findCentre(menu.value, route.path))
+const navigation = menu
 const viewport = window.matchMedia('(max-width:760px)')
 const mobile = ref(viewport.matches)
 const showMenu = computed({

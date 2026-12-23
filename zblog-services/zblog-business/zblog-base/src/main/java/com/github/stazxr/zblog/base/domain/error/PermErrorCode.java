@@ -29,8 +29,8 @@ public enum PermErrorCode implements ErrorCode {
     EPERMA008("PERM_PERMCODE_EXISTS"),
     /** 权限组件名称不能为空 */
     EPERMA009("PERM_COMPONENTNAME_REQUIRED"),
-    /** 权限组件路径不能为空 */
-    EPERMA010("PERM_COMPONENTPATH_REQUIRED"),
+    /** 权限组件名称已存在 */
+    EPERMA010("PERM_COMPONENTNAME_EXISTS"),
     /** 目录的上级只能是目录 */
     EPERMA011("PERM_DIR_PARENT"),
     /** 外链的上级只能是目录 */

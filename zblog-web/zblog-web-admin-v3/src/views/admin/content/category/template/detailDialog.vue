@@ -42,7 +42,7 @@
 </template>
 
 <script>
-import { auditGroup } from '@/views/admin/system/audit'
+import { auditGroup } from '@/views/admin/base/audit'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
 import api from '@/api/content'
 import { useDevice } from '@/utils/useDevice'

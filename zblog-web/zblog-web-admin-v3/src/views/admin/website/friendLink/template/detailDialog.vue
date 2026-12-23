@@ -58,7 +58,7 @@
 </template>
 
 <script>
-import { auditGroup } from '@/views/admin/system/audit'
+import { auditGroup } from '@/views/admin/base/audit'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
 import website from '@/api/website'
 import { useDevice } from '@/utils/useDevice'

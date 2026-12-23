@@ -107,24 +107,6 @@ public class Permission extends BaseEntity {
     private String componentName;
 
     /**
-     * 组件路径
-     *
-     * <li>如果是 {@link com.github.stazxr.zblog.base.domain.enums.PermissionType#DIR}:
-     *  组件路径为 NULL
-     * </li>
-     * <li>如果是 {@link com.github.stazxr.zblog.base.domain.enums.PermissionType#MENU}:
-     *  组件路径为前端 Vue 组件在 views 目录下的相对路径，eg: admin/system/user/index
-     * </li>
-     * <li>如果是 {@link com.github.stazxr.zblog.base.domain.enums.PermissionType#BTN}:
-     *  组件路径为 NULL
-     * </li>
-     * <li>如果是 {@link com.github.stazxr.zblog.base.domain.enums.PermissionType#LINK}:
-     *  组件路径为 NULL
-     * </li>
-     */
-    private String componentPath;
-
-    /**
      * 路由地址 eg: xxx 或 xxx:${val} (非斜杠开头) TODO ${val} 待测试可行性 20250912
      *
      * <li>如果是 {@link com.github.stazxr.zblog.base.domain.enums.PermissionType#DIR}

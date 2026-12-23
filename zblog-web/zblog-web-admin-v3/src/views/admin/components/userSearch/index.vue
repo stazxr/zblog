@@ -38,7 +38,7 @@ import { useRoute } from 'vue-router'
 import api from '@/api/system'
 import monitorApi from '@/api/monitor'
 const { getOptions } = monitorApi
-import { filters as searchKeys, dicts as dictionaryKeys, columns, choices } from '@/views/admin/system/user/fields'
+import { filters as searchKeys, dicts as dictionaryKeys, columns, choices } from '@/views/admin/base/user/fields'
 defineOptions({ name: 'RoleMembers' })
 const route = useRoute()
 const roleId = route.query.businessId

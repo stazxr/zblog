@@ -14,7 +14,7 @@
 <script setup>
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
-import { auditGroup } from '@/views/admin/system/audit'
+import { auditGroup } from '@/views/admin/base/audit'
 import api from '@/api/content'
 
 defineProps({ dialogVisible: Boolean })

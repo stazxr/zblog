@@ -56,15 +56,6 @@ public class MenuVo implements Serializable {
     private String redirect;
 
     /**
-     * 组件路径
-     *  <li>Layout</li>
-     *  <li>ParentView</li>
-     *  <li>return (resolve) => require([`@/views/${component}`], resolve)</li>
-     */
-    @ApiModelProperty("组件路径")
-    private String component;
-
-    /**
      * 菜单元数据（菜单标题，菜单图标，是否展示等）
      */
     @ApiModelProperty("菜单元数据")

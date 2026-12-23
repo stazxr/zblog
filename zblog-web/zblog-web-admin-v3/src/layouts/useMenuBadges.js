@@ -4,8 +4,8 @@ import { prefs } from '@/stores/preferences'
 import { articleReview, pendingComments } from '@/services/dashboard'
 
 const rules = [
-  ['admin/audit/article/index', 'ARTIQ011', articleReview, 'pendingAuditCount'],
-  ['admin/audit/comment/index', 'COMNQ001', pendingComments, 'total']
+  ['Article', 'ARTIQ011', articleReview, 'pendingAuditCount'],
+  ['Comment', 'COMNQ001', pendingComments, 'total']
 ]
 
 export function useMenuBadges(menu, route) {

@@ -1,3 +1,4 @@
+<!-- @page -->
 <template>
   <div v-loading="pageLoading" element-loading-text="数据加载中..." class="editor-container">
     <div class="editor-content">
