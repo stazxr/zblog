@@ -55,7 +55,7 @@ export function buildMenu(nodes, perms, parent = '', ancestors = [], paths = new
         trail,
         viewKey: node.component,
         cache: [true, 1, '1', 'true'].includes(node.meta?.cache),
-        name: names[node.component],
+        name: names[node.component] || (typeof node.name === 'string' ? node.name.trim() : undefined),
         icon: node.meta?.icon || node.icon,
         component,
         hidden,
@@ -71,7 +71,9 @@ export function registerMenu(router, entries) {
   function add(entry) {
     if (entry.component) {
       const meta = { trail: entry.trail, cache: entry.cache, view: entry.component }
-      removers.push(router.addRoute({ name: entry.name, path: entry.path, component: entry.component, meta }))
+      // 权限配置重名时保留已有路由，后续页面仍可通过路径访问。
+      const name = entry.name && !router.hasRoute(entry.name) ? entry.name : undefined
+      removers.push(router.addRoute({ name, path: entry.path, component: entry.component, meta }))
     }
     entry.children.forEach(add)
   }

@@ -9,17 +9,17 @@
       </muses-search-form-item>
     </template>
     <template #actions="{ row }">
-      <el-button v-if="has('USERA001')" type="primary" :icon="Plus" :disabled="busy" @click="open('add')"
+      <el-button v-perm="'USERA001'" type="primary" :icon="Plus" :disabled="busy" @click="open('add')"
         >新增</el-button
       >
-      <el-button v-if="has('USERQ003')" :icon="View" :disabled="!row || busy" @click="open('detail', row)"
+      <el-button v-perm="'USERQ003'" :icon="View" :disabled="!row || busy" @click="open('detail', row)"
         >详情</el-button
       >
-      <el-button v-if="has('USERU001')" plain :icon="Edit" :disabled="!editable(row) || busy" @click="open('edit', row)"
+      <el-button v-perm="'USERU001'" plain :icon="Edit" :disabled="!editable(row) || busy" @click="open('edit', row)"
         >编辑</el-button
       >
       <el-button
-        v-if="has('USERD001')"
+        v-perm="'USERD001'"
         type="danger"
         plain
         :icon="Delete"
@@ -29,7 +29,7 @@
       >
     </template>
     <el-table-column
-      :width="tools.widths[label]"
+      :width="tools.widths[key]"
       v-for="(label, key) in tools.visible(columns)"
       :key="key"
       :label="label"
@@ -63,7 +63,7 @@
     <muses-descriptions :data="detail" :groups="groups" :format="display" />
     <template #footer>
       <el-button @click="mode = ''">关闭</el-button>
-      <el-button v-if="has('USERU001') && editable(target)" @click="mode = 'edit'" plain>编辑</el-button>
+      <el-button v-if="editable(target)" v-perm="'USERU001'" @click="mode = 'edit'" plain>编辑</el-button>
     </template>
   </muses-dialog>
   <user-editor
@@ -76,19 +76,13 @@
   />
 </template>
 <script setup>
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
 import { Plus, Edit, Delete, View } from '@element-plus/icons-vue'
-import { ElAvatar, ElTag } from 'element-plus'
-import { inject, onActivated, ref, reactive, onMounted } from 'vue'
-import { ElButton, ElInput, ElSelect, ElOption, ElTableColumn } from 'element-plus'
 import { systemApi } from '@/services/system'
 import monitorApi from '@/api/monitor'
 const { getOptions } = monitorApi
-import { usePermission } from '@/utils/usePermission'
 import { useSession } from '@/stores/session'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import { columns, filters as searchKeys, dicts, choices, allowedTypes } from './fields'
 import { auditGroup } from '../audit'
 import UserEditor from './UserEditor.vue'
@@ -102,10 +96,9 @@ onActivated(() => {
   seen = listChanges.users
   list.value.load()
 })
-defineOptions({ name: 'UserManagement' })
+defineOptions({ name: 'User' })
 const api = systemApi('user')
 const session = useSession()
-const has = usePermission()
 const list = ref()
 const busy = ref(false)
 const options = reactive({})
@@ -168,10 +161,10 @@ async function open(action, row) {
   target.value = row
   try {
     if (action === 'delete') {
-      await message.confirmDelete('确认删除用户「' + row.username + '」？', '删除用户')
+      await MusesMessage.confirmDelete('确认删除用户「' + row.username + '」？', '删除用户')
       await api.remove(row.id)
       refreshAccess()
-      message.success('删除成功')
+      MusesMessage.success('删除成功')
       await list.value.load()
       return
     }
@@ -180,7 +173,7 @@ async function open(action, row) {
     } else detail.value = {}
     mode.value = action
   } catch (e) {
-    if (e instanceof Error) message.error(e.message)
+    if (e instanceof Error) MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }
@@ -191,7 +184,7 @@ onMounted(() => {
       .then((data) => {
         options[key] = data
       })
-      .catch((e) => message.error(e.message))
+      .catch((e) => MusesMessage.error(e.message))
   }
 })
 

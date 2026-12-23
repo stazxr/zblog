@@ -7,8 +7,6 @@
   />
 </template>
 <script setup>
-import { ElPagination } from 'element-plus'
-import { onBeforeUnmount, ref } from 'vue'
 defineOptions({ inheritAttrs: false })
 const viewport = window.matchMedia('(max-width:760px)')
 const compact = ref(viewport.matches)

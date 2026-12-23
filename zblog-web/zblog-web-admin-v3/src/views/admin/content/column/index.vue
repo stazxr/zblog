@@ -9,10 +9,10 @@
       /></muses-search-form-item>
     </template>
     <template #actions="{ row }">
-      <el-button v-if="has('COLUA001')" :disabled="busy" type="primary" :icon="Plus" @click="open()">新增</el-button>
-      <el-button v-if="has('COLUQ002')" :disabled="busy || !row" :icon="View" @click="open(row, true)">详情</el-button>
-      <el-button v-if="has('COLUU001')" :disabled="busy || !row" :icon="Edit" @click="open(row)">编辑</el-button>
-      <el-button v-if="has('COLUD001')" :disabled="busy || !row" :icon="Delete" plain type="danger" @click="remove(row)"
+      <el-button v-perm="'COLUA001'" :disabled="busy" type="primary" :icon="Plus" @click="open()">新增</el-button>
+      <el-button v-perm="'COLUQ002'" :disabled="busy || !row" :icon="View" @click="open(row, true)">详情</el-button>
+      <el-button v-perm="'COLUU001'" :disabled="busy || !row" :icon="Edit" @click="open(row)">编辑</el-button>
+      <el-button v-perm="'COLUD001'" :disabled="busy || !row" :icon="Delete" plain type="danger" @click="remove(row)"
         >删除</el-button
       >
     </template>
@@ -21,7 +21,7 @@
       :key="key"
       :prop="key"
       :label="label"
-      :width="tools.widths[label]"
+      :width="tools.widths[key]"
       :min-width="key === 'name' ? 180 : key === 'description' ? 240 : 95"
       show-overflow-tooltip
     >
@@ -36,17 +36,11 @@
   <column-editor v-if="current" :record="current" :readonly="readonly" @close="current = null" @saved="list.load()" />
 </template>
 <script setup>
-import { ref } from 'vue'
-import { ElButton, ElInput, ElTableColumn, ElTag } from 'element-plus'
 import { Plus, View, Edit, Delete } from '@element-plus/icons-vue'
-import { usePermission } from '@/utils/usePermission'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import columns from '@/api/column'
 import ColumnEditor from './ColumnEditor.vue'
 
-defineOptions({ name: 'ColumnManagement' })
-const has = usePermission()
+defineOptions({ name: 'Column' })
 const tools = useTableTools('columns', {
   name: '专栏名称',
   slug: '路径标识',
@@ -67,7 +61,7 @@ async function open(row, view = false) {
       : { name: '', slug: '', description: '', sort: 1, enabled: false, articleList: [] }
     readonly.value = view
   } catch (e) {
-    message.error(e.message)
+    MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }
@@ -75,12 +69,12 @@ async function open(row, view = false) {
 async function remove(row) {
   busy.value = true
   try {
-    await message.confirmDelete('删除专栏「' + row.name + '」及其目录？原文章将保留。', '删除专栏')
+    await MusesMessage.confirmDelete('删除专栏「' + row.name + '」及其目录？原文章将保留。', '删除专栏')
     await columns.deleteColumn({ columnId: row.id })
-    message.success('专栏已删除')
+    MusesMessage.success('专栏已删除')
     await list.value.load()
   } catch (e) {
-    if (e instanceof Error) message.error(e.message)
+    if (e instanceof Error) MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }

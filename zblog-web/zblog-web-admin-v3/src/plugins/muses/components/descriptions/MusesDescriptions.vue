@@ -33,11 +33,7 @@
   </div>
 </template>
 <script setup>
-import { onMounted, onBeforeUnmount, ref } from 'vue'
 import { CopyDocument } from '@element-plus/icons-vue'
-import { MusesMessage } from '../../message'
-import { ElButton, ElDescriptions, ElDescriptionsItem } from 'element-plus'
-
 defineProps({ groups: Array, data: Object, format: Function, mode: { type: String, default: 'bordered' } })
 
 function groupColumns(group) {

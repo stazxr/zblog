@@ -45,15 +45,15 @@
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <el-button v-if="checkPerm('CATEA001')" @click="addCategory" type="primary" :icon="btnPlus">新增</el-button>
-          <el-button v-if="checkPerm('CATEQ003')" :disabled="row === null" @click="showDetail" :icon="btnView"
+          <el-button v-perm="'CATEA001'" @click="addCategory" type="primary" :icon="btnPlus">新增</el-button>
+          <el-button v-perm="'CATEQ003'" :disabled="row === null" @click="showDetail" :icon="btnView"
             >详情</el-button
           >
-          <el-button v-if="checkPerm('CATEU001')" :disabled="row === null" @click="editCategory" plain :icon="btnEdit"
+          <el-button v-perm="'CATEU001'" :disabled="row === null" @click="editCategory" plain :icon="btnEdit"
             >编辑</el-button
           >
           <el-button
-            v-if="checkPerm('CATED001')"
+            v-perm="'CATED001'"
             :disabled="row === null"
             @click="deleteCategory"
             type="danger"
@@ -186,15 +186,9 @@
 
 <script>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import api from '@/api/content'
 import managementApi from '@/api/management'
 const { queryConfListByDictKey } = managementApi
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElInput, ElSelect, ElOption, ElButton, ElTable, ElTableColumn, ElImage, ElTag } from 'element-plus'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
-
 import detailDialog from '@/views/admin/content/category/template/detailDialog.vue'
 import addOrEditDialog from '@/views/admin/content/category/template/addOrEditDialog.vue'
 export default {
@@ -215,12 +209,11 @@ export default {
         '分类状态',
         '排序'
       ]),
-      checkPerm: usePermission()
     }
   },
   directives: { loading: ElLoading.directive },
 
-  name: 'CategoryManagement',
+  name: 'Category',
   components: {
     ElInput,
     ElSelect,

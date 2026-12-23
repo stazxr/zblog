@@ -20,7 +20,7 @@
       </muses-search-form-item>
     </template>
     <el-table-column
-      :width="tools.widths[label]"
+      :width="tools.widths[key]"
       v-for="(label, key) in tools.visible(fields)"
       :key="key"
       :label="label"
@@ -38,13 +38,9 @@
   </muses-list>
 </template>
 <script setup>
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
-import { ref, onMounted } from 'vue'
-import { ElInput, ElSelect, ElOption, ElDatePicker, ElTableColumn } from 'element-plus'
 import { personalLogs } from '@/services/userCenter'
 import monitorApi from '@/api/monitor'
 const { getOptions } = monitorApi
-import { MusesMessage } from '@/plugins/muses/message'
 const props = defineProps({ login: Boolean })
 const result = props.login ? 'loginResult' : 'execResult'
 const prefix = props.login ? 'login' : 'event'

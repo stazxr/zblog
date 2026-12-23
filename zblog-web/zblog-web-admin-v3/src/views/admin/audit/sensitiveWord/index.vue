@@ -26,11 +26,11 @@
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <el-button v-if="checkPerm('SEWDA001')" @click="addSensitiveWord" type="primary" :icon="btnPlus"
+          <el-button v-perm="'SEWDA001'" @click="addSensitiveWord" type="primary" :icon="btnPlus"
             >新增</el-button
           >
           <el-button
-            v-if="checkPerm('SEWDU001')"
+            v-perm="'SEWDU001'"
             :disabled="row === null"
             @click="editSensitiveWord"
             plain
@@ -38,7 +38,7 @@
             >编辑</el-button
           >
           <el-button
-            v-if="checkPerm('SEWDD001')"
+            v-perm="'SEWDD001'"
             :disabled="row === null"
             @click="deleteSensitiveWord"
             type="danger"
@@ -159,15 +159,9 @@
 
 <script>
 import { Plus as btnPlus, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import api from '@/api/audit'
 import managementApi from '@/api/management'
 const { queryConfListByDictKey } = managementApi
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElInput, ElSelect, ElOption, ElButton, ElTable, ElTableColumn, ElTag } from 'element-plus'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
-
 import addOrEditDialog from '@/views/admin/audit/sensitiveWord/template/addOrEditDialog.vue'
 export default {
   setup() {
@@ -186,12 +180,11 @@ export default {
         '更新用户',
         '更新时间'
       ]),
-      checkPerm: usePermission()
     }
   },
   directives: { loading: ElLoading.directive },
 
-  name: 'SensitiveWordManagement',
+  name: 'SensitiveWord',
   components: {
     ElInput,
     ElSelect,

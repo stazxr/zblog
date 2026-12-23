@@ -40,13 +40,11 @@
 </template>
 <script setup>
 import { editorTheme } from '@/stores/preferences'
-import { ref } from 'vue'
 import { MdEditor, NormalToolbar } from 'md-editor-v3'
 import { Paperclip, VideoCamera, Download as DownloadIcon, DArrowRight } from '@element-plus/icons-vue'
 import { previewHtml } from './markdown'
 import AssetPicker from '@/components/AssetPicker.vue'
 import { PictureFilled } from '@element-plus/icons-vue'
-import { MusesMessage as message } from '../../message'
 import { useDevice } from '@/utils/useDevice'
 
 const props = defineProps({
@@ -130,7 +128,7 @@ async function images(files, insert) {
       const result = await props.uploadImage(file)
       if (result.url) urls.push(result.url)
     } catch (e) {
-      message.error(e.message)
+      MusesMessage.error(e.message)
     }
   }
   if (urls.length) insert(urls)
@@ -147,7 +145,7 @@ async function media(event, isVideo) {
     const targetValue = isVideo ? '\n<video controls src="' + url + '"></video>\n' : '[' + name + '](' + url + ')'
     editor.value?.insert(() => ({ targetValue, select: false }))
   } catch (e) {
-    message.error(e.message)
+    MusesMessage.error(e.message)
   }
 }
 </script>

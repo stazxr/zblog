@@ -3,7 +3,6 @@
   <component v-else :is="group ? Folder : Document" aria-hidden="true" class="menu-icon" />
 </template>
 <script setup>
-import { computed } from 'vue'
 import { Folder, Document } from '@element-plus/icons-vue'
 
 const props = defineProps({ name: String, group: Boolean })

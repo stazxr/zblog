@@ -9,7 +9,7 @@
     </muses-search-form>
     <div class="actions">
       <slot name="actions" :row="loading ? null : selected" />
-      <muses-table-toolbar v-if="tools" resizable :loading="loading" :tools="tools" @refresh="load" />
+      <muses-table-toolbar v-if="tools" resizable :loading="loading" :tools="tools" @refresh="refresh" />
     </div>
     <div class="table-frame" :class="{ refreshing: loading && rows.length }">
       <span v-if="loading" class="sr-only" role="status">正在加载列表</span>
@@ -55,8 +55,6 @@
 defineOptions({
   name: 'MusesList'
 })
-import { onMounted, ref } from 'vue'
-import { ElTable, ElButton, ElSkeleton } from 'element-plus'
 const props = defineProps({
   query: { type: Function, required: true },
   tools: Object,
@@ -98,6 +96,11 @@ async function load() {
     if (current === sequence) loading.value = false
   }
 }
+function refresh() {
+  // 使用新的条件对象让 localPage 重新请求全量数据，保留当前页和已提交的筛选条件。
+  applied = { ...applied }
+  return load()
+}
 function search() {
   applied = Object.fromEntries(Object.entries(filters.value).filter(([, v]) => v != null && v !== ''))
   page.value = 1
@@ -108,7 +111,7 @@ function reset() {
   return search()
 }
 onMounted(load)
-defineExpose({ load, search, reset })
+defineExpose({ load, refresh, search, reset })
 </script>
 <style scoped>
 .muses-list {

@@ -517,7 +517,7 @@
       </el-form>
     </div>
 
-    <div v-if="can('WEBCU001')" class="submit-bar">
+    <div v-perm="'WEBCU001'" class="submit-bar">
       <div class="submit-inner">
         <div class="submit-tip">修改完成后请保存配置</div>
         <div class="submit-actions">
@@ -533,24 +533,6 @@
 
 <script>
 import website from '@/api/website'
-import { MusesMessage } from '@/plugins/muses/message'
-import {
-  ElForm,
-  ElRow,
-  ElCol,
-  ElFormItem,
-  ElInput,
-  ElDatePicker,
-  ElSelect,
-  ElOption,
-  ElAvatar,
-  ElSwitch,
-  ElInputNumber,
-  ElButton,
-  ElUpload,
-  ElAlert,
-  ElMessageBox
-} from 'element-plus'
 import {
   Monitor,
   Bell,
@@ -565,7 +547,6 @@ import {
   OfficeBuilding
 } from '@element-plus/icons-vue'
 
-import { usePermission } from '@/utils/usePermission'
 export default {
   setup() {
     return { can: usePermission() }
@@ -598,7 +579,7 @@ export default {
     OfficeBuilding
   },
 
-  name: 'SiteWebsiteConfig',
+  name: 'WebsiteConfig',
   data() {
     return {
       userList: [],

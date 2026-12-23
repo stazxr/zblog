@@ -67,9 +67,7 @@
   </teleport>
 </template>
 <script setup>
-import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { ArrowLeft, ArrowRight, Lock, MoreFilled } from '@element-plus/icons-vue'
-import { ElIcon } from 'element-plus'
 import { useRoute, useRouter } from 'vue-router'
 
 import { confirmChanges } from '@/router/pageChanges'

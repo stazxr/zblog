@@ -32,7 +32,6 @@
 
 <script setup>
 import { ArrowDown } from '@element-plus/icons-vue'
-import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import MenuIcon from './MenuIcon.vue'
 

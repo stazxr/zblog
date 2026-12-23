@@ -26,7 +26,7 @@
     </el-table-column>
     <el-table-column label="分类（展开查看热门文章）" min-width="220">
       <template #default="{ row }">
-        <el-button v-if="has('HARTQ001') && router.hasRoute('HotArticle')" link type="primary" @click="drill(row.title)"
+        <el-button v-if="router.hasRoute('HotArticle')" v-perm="'HARTQ001'" link type="primary" @click="drill(row.title)"
           >{{ row.title }} ›</el-button
         >
         <span v-else>{{ row.title }}</span>
@@ -35,15 +35,11 @@
   </stats-panel>
 </template>
 <script setup>
-import { computed, ref } from 'vue'
-import { ElButton, ElTableColumn, ElInput, ElSwitch } from 'element-plus'
 import { useRouter } from 'vue-router'
-import { usePermission } from '@/utils/usePermission'
 import { metrics, articleUrl, useStats } from '../ranking'
 import StatsPanel from '../StatsPanel.vue'
 
 defineOptions({ name: 'HotCategory' })
-const has = usePermission()
 const router = useRouter()
 const { rows, range, dates, loading, error, allowed, load } = useStats('HCATQ001')
 const name = ref('')

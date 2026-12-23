@@ -214,17 +214,6 @@
 
 <script>
 import api from '@/api/audit'
-import {
-  ElButton,
-  ElDescriptions,
-  ElDescriptionsItem,
-  ElTag,
-  ElAvatar,
-  ElDivider,
-  ElCollapse,
-  ElCollapseItem,
-  ElCard
-} from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 import { cleanComment } from '@/utils/cleanComment'
 

@@ -148,11 +148,7 @@
 </template>
 
 <script>
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import api from '@/api/article'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElButton, ElTable, ElTableColumn, ElImage, ElTag } from 'element-plus'
-import { ElLoading } from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {

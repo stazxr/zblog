@@ -51,10 +51,7 @@
   </el-checkbox-group>
 </template>
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { ElButton, ElCheckbox, ElCheckboxGroup, ElImage, ElSelect, ElOption, ElSegmented } from 'element-plus'
 import { photos } from '@/services/journal'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import ImagePicker from '../ImagePicker.vue'
 
 const props = defineProps({ album: Object, albums: Array, can: Function })
@@ -81,25 +78,25 @@ async function update(action, files) {
   try {
     const destination = others.value.find((a) => a.id === target.value)
     if (action === 'move') {
-      if (!destination) return message.warning('请选择目标相册')
-      await message.confirm(
+      if (!destination) return MusesMessage.warning('请选择目标相册')
+      await MusesMessage.confirm(
         '将 ' + ids.length + ' 张照片移至' + destination.visibility + '相册「' + destination.name + '」？',
         '移动照片'
       )
     }
-    if (action === 'trash') await message.confirmDelete('将选中的 ' + ids.length + ' 张照片移至回收站？', '移入回收站')
+    if (action === 'trash') await MusesMessage.confirmDelete('将选中的 ' + ids.length + ' 张照片移至回收站？', '移入回收站')
     if (action === 'purge')
-      await message.confirmDelete('永久删除 ' + ids.length + ' 张照片后将无法恢复，确认继续？', '永久删除')
+      await MusesMessage.confirmDelete('永久删除 ' + ids.length + ' 张照片后将无法恢复，确认继续？', '永久删除')
     await photos(
       props.album.id,
       action,
       action === 'add' ? { files } : { ids, targetId: action === 'move' ? target.value : undefined }
     )
     selected.value = []
-    message.success('相册已更新')
+    MusesMessage.success('相册已更新')
     emit('changed')
   } catch (e) {
-    if (e instanceof Error) message.error(e.message)
+    if (e instanceof Error) MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }

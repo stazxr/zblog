@@ -121,7 +121,7 @@
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <template v-if="['ARTIA001', 'ARTIU001', 'ARTIU002', 'ARTIU003', 'ARTIQ003'].every(checkPerm)">
+          <template v-perm="['ARTIA001', 'ARTIU001', 'ARTIU002', 'ARTIU003', 'ARTIQ003']">
             <el-button @click="addArticle" type="primary" :icon="btnPlus">新增</el-button>
             <el-button
               v-show="filters.tagStatus !== '8'"
@@ -133,15 +133,15 @@
             >
             <el-button :disabled="row === null" @click="previewArticle" :icon="btnView">预览</el-button>
           </template>
-          <el-button v-if="checkPerm('ARTIQ007')" type="info" :disabled="row === null" @click="showArticleLog"
+          <el-button v-perm="'ARTIQ007'" type="info" :disabled="row === null" @click="showArticleLog"
             >操作日志</el-button
           >
-          <el-button v-if="checkPerm('ARTIQ008')" type="info" :disabled="row === null" @click="showArticleVersion"
+          <el-button v-perm="'ARTIQ008'" type="info" :disabled="row === null" @click="showArticleVersion"
             >版本记录</el-button
           >
           <el-button
             v-show="filters.tagStatus !== '8'"
-            v-if="checkPerm('ARTIA003') && checkPerm('ARTIQ009')"
+            v-perm="['ARTIA003', 'ARTIQ009']"
             :loading="wechatPublishLoading"
             :disabled="row === null || row['deleteFlag'] !== 0 || row['articleStatus'] !== 5"
             type="primary"
@@ -151,7 +151,7 @@
           </el-button>
           <el-button
             v-show="filters.tagStatus !== '8'"
-            v-if="checkPerm('ARTID001')"
+            v-perm="'ARTID001'"
             :disabled="row === null || row['deleteFlag'] !== 0"
             type="danger"
             @click="deleteArticle"
@@ -160,7 +160,7 @@
           </el-button>
           <el-button
             v-show="filters.tagStatus === '8'"
-            v-if="checkPerm('ARTID002')"
+            v-perm="'ARTID002'"
             :disabled="row === null || row['deleteFlag'] !== 1"
             type="danger"
             @click="deleteArticle2"
@@ -169,7 +169,7 @@
           </el-button>
           <el-button
             v-show="filters.tagStatus === '8' && tableData.length > 0"
-            v-if="checkPerm('ARTID003')"
+            v-perm="'ARTID003'"
             type="danger"
             @click="deleteArticle3"
           >
@@ -177,7 +177,7 @@
           </el-button>
           <el-button
             v-show="filters.tagStatus === '8'"
-            v-if="checkPerm('ARTIU004')"
+            v-perm="'ARTIU004'"
             :disabled="row === null || row['deleteFlag'] !== 1"
             type="primary"
             @click="resetArticle"
@@ -352,24 +352,9 @@
 
 <script>
 import { Plus as btnPlus, Edit as btnEdit, View as btnView } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import api from '@/api/article'
 import managementApi from '@/api/management'
 const { queryConfListByDictKey } = managementApi
-import { MusesMessage } from '@/plugins/muses/message'
-import {
-  ElInput,
-  ElSelect,
-  ElOptionGroup,
-  ElOption,
-  ElButton,
-  ElTable,
-  ElTableColumn,
-  ElImage,
-  ElTag
-} from 'element-plus'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
 import { useDevice } from '@/utils/useDevice'
 
 import previewDialog from '@/views/admin/content/article/template/previewDialog.vue'
@@ -401,13 +386,12 @@ export default {
         '发布时间',
         '更新时间'
       ]),
-      checkPerm: usePermission(),
       device: useDevice()
     }
   },
   directives: { loading: ElLoading.directive },
 
-  name: 'MyArticleManagement',
+  name: 'MyArticle',
   components: {
     ElInput,
     ElSelect,

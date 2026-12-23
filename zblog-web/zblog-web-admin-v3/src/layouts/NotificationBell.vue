@@ -5,7 +5,6 @@
 </template>
 <script setup>
 import { Bell } from '@element-plus/icons-vue'
-import { onBeforeUnmount, watch } from 'vue'
 import { unread, inbox, resetUnread } from '@/services/ops'
 
 const props = defineProps({ to: String })

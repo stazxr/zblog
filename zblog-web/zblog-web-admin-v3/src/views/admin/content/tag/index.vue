@@ -40,15 +40,15 @@
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <el-button v-if="checkPerm('TAGSA001')" @click="addTag" type="primary" :icon="btnPlus">新增</el-button>
-          <el-button v-if="checkPerm('TAGSQ002')" :disabled="row === null" @click="showDetail" :icon="btnView"
+          <el-button v-perm="'TAGSA001'" @click="addTag" type="primary" :icon="btnPlus">新增</el-button>
+          <el-button v-perm="'TAGSQ002'" :disabled="row === null" @click="showDetail" :icon="btnView"
             >详情</el-button
           >
-          <el-button v-if="checkPerm('TAGSU001')" :disabled="row === null" @click="editTag" plain :icon="btnEdit"
+          <el-button v-perm="'TAGSU001'" :disabled="row === null" @click="editTag" plain :icon="btnEdit"
             >编辑</el-button
           >
           <el-button
-            v-if="checkPerm('TAGSD001')"
+            v-perm="'TAGSD001'"
             :disabled="row === null"
             @click="deleteTag"
             type="danger"
@@ -151,15 +151,9 @@
 
 <script>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import api from '@/api/content'
 import managementApi from '@/api/management'
 const { queryConfListByDictKey } = managementApi
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElInput, ElSelect, ElOption, ElButton, ElTable, ElTableColumn, ElTag } from 'element-plus'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
-
 import detailDialog from '@/views/admin/content/tag/template/detailDialog.vue'
 import addOrEditDialog from '@/views/admin/content/tag/template/addOrEditDialog.vue'
 export default {
@@ -179,12 +173,11 @@ export default {
         'SEO收录状态',
         '标签状态'
       ]),
-      checkPerm: usePermission()
     }
   },
   directives: { loading: ElLoading.directive },
 
-  name: 'TagManagement',
+  name: 'Tag',
   components: {
     ElInput,
     ElSelect,

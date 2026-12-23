@@ -1,3 +1,8 @@
+import Components from 'unplugin-vue-components/vite'
+import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
+import AutoImport from 'unplugin-auto-import/vite'
+import imports from './tooling/imports.js'
+import permissions from './tooling/permissions.js'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath } from 'node:url'
@@ -11,7 +16,16 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [vue()],
+    plugins: [
+      permissions(),
+      vue(),
+      Components({
+        dirs: [],
+        resolvers: [ElementPlusResolver({ importStyle: false })],
+        dts: 'src/types/components.d.ts'
+      }),
+      AutoImport({ imports: [imports], dts: 'src/types/auto-imports.d.ts' })
+    ],
 
     base: env.VITE_BASE_URL,
 
@@ -23,23 +37,23 @@ export default defineConfig(({ mode }) => {
 
     ...(mode === 'development'
       ? {
-        server: {
-          port: Number(env.DEV_PORT),
-          strictPort: true,
-          proxy: {
-            '/api': backend,
-            '/doc.html': backend,
-            '/webjars/': backend,
-            '/swagger-resources': backend,
-            '/v2/api-docs': backend,
-            '/v3/api-docs': backend,
-            '/druid/': {
-              ...backend,
-              autoRewrite: true
+          server: {
+            port: Number(env.DEV_PORT),
+            strictPort: true,
+            proxy: {
+              '/api': backend,
+              '/doc.html': backend,
+              '/webjars/': backend,
+              '/swagger-resources': backend,
+              '/v2/api-docs': backend,
+              '/v3/api-docs': backend,
+              '/druid/': {
+                ...backend,
+                autoRewrite: true
+              }
             }
           }
         }
-      }
       : {})
   }
 })

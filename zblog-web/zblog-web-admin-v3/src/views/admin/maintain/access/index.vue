@@ -10,11 +10,11 @@
         <el-form-item label="启用防刷"><el-switch v-model="rule.enabled" /></el-form-item>
         <el-form-item label="统计窗口（秒）"><el-input-number v-model="rule.seconds" :min="5" :max="3600" :precision="0" /></el-form-item>
         <el-form-item label="每个 IP 最多请求次数"><el-input-number v-model="rule.requests" :min="1" :max="10000" :precision="0" /></el-form-item>
-        <el-form-item v-if="has('GUARU001')"><el-button type="primary" :disabled="!dirty || !rule.seconds || !rule.requests" @click="save">保存策略</el-button></el-form-item>
+        <el-form-item v-perm="'GUARU001'"><el-button type="primary" :disabled="!dirty || !rule.seconds || !rule.requests" @click="save">保存策略</el-button></el-form-item>
       </el-form>
       <el-divider />
       <div class="op-head"><h3>访问黑名单 · {{ data.items.length }}</h3>
-        <el-button v-if="has('GUARA001')" type="primary" :disabled="busy" @click="show">添加 IP</el-button>
+        <el-button v-perm="'GUARA001'" type="primary" :disabled="busy" @click="show">添加 IP</el-button>
       </div>
       <p>仅支持单个 IPv4 或 IPv6 地址。相同地址会更新规则，约 5 秒后生效。请先确认反向代理传递的客户端地址正确。</p>
       <el-input v-model="query" placeholder="筛选地址或原因" clearable style="max-width:320px;margin-bottom:12px" />
@@ -23,7 +23,7 @@
         <el-table-column prop="reason" label="原因" min-width="180" />
         <el-table-column prop="created" label="添加时间" width="175" />
         <el-table-column label="解封时间" width="175"><template #default="{row}">{{ row.expires || '永久' }}</template></el-table-column>
-        <el-table-column v-if="has('GUARD001')" label="操作" width="90"><template #default="{row}">
+        <el-table-column v-perm="'GUARD001'" label="操作" width="90"><template #default="{row}">
           <el-button link type="danger" :disabled="busy" @click="remove(row.ip)">解封</el-button>
         </template></el-table-column>
       </el-table>
@@ -42,11 +42,7 @@
   </section>
 </template>
 <script setup>
-import { computed, ref, onMounted, watch } from 'vue'
-import { ElButton, ElForm, ElFormItem, ElSwitch, ElInputNumber, ElInput, ElTable, ElTableColumn, ElPagination, ElDialog, ElDivider } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
 import { usePageChanges } from '@/router/pageChanges'
-import { MusesMessage } from '@/plugins/muses/message'
 import { useTask, confirmAction } from '@/services/ops'
 import api from '@/api/ops'
 defineOptions({ name: 'OpsAccess' })

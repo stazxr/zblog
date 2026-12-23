@@ -36,10 +36,10 @@
         </muses-search-form-item>
       </template>
       <template #actions="{ row }">
-        <el-button v-if="can('FILEA002')" type="primary" :disabled="busy" @click="picker.click()">上传</el-button>
+        <el-button v-perm="'FILEA002'" type="primary" :disabled="busy" @click="picker.click()">上传</el-button>
         <el-button :disabled="!row || busy" @click="download(row)">下载</el-button>
         <el-button
-          v-if="can('FILED002')"
+          v-perm="'FILED002'"
           :disabled="row?.businessId !== null || busy"
           @click="remove(row)"
           type="danger"
@@ -78,7 +78,7 @@
         </template>
       </el-table-column>
       <el-table-column
-        :width="tools.widths[label]"
+        :width="tools.widths[key]"
         v-for="(label, key) in tools.visible(columns)"
         :key="key"
         :label="label"
@@ -95,26 +95,10 @@
 </template>
 <script setup>
 import { Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
-import { ref, onMounted } from 'vue'
-import {
-  ElInput,
-  ElButton,
-  ElSelect,
-  ElOption,
-  ElDatePicker,
-  ElTableColumn,
-  ElImage,
-  ElTabs,
-  ElTabPane
-} from 'element-plus'
 import { files, uploadFile, downloadFile, deleteFile } from '@/services/maintain'
 import monitorApi from '@/api/monitor'
 const { getOptions } = monitorApi
-import { MusesMessage as message } from '@/plugins/muses/message'
-import { usePermission } from '@/utils/usePermission'
-defineOptions({ name: 'StorageManagement' })
-const can = usePermission()
+defineOptions({ name: 'Storage' })
 const providers = ['本地存储', '阿里云（OSS）', '七牛云（Kodo）', '腾讯云（COS）']
 const provider = ref(1)
 const list = ref()
@@ -134,7 +118,7 @@ onMounted(async () => {
   try {
     types.value = await getOptions('FILE_BUSINESS_TYPE_CONFIG')
   } catch (e) {
-    message.error(e.message)
+    MusesMessage.error(e.message)
   }
 })
 async function execute(task) {
@@ -143,7 +127,7 @@ async function execute(task) {
   try {
     await task()
   } catch (e) {
-    if (e instanceof Error) message.error(e.message)
+    if (e instanceof Error) MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }
@@ -152,11 +136,11 @@ function upload(event) {
   const [file] = event.target.files
   event.target.value = ''
   if (!file) return
-  if (file.size >= 10 * 1024 * 1024) return message.warning('请选择小于 10 MB 的文件')
+  if (file.size >= 10 * 1024 * 1024) return MusesMessage.warning('请选择小于 10 MB 的文件')
   execute(async () => {
-    await message.confirm('将「' + file.name + '」上传至' + providers[provider.value - 1] + '？', '上传文件')
+    await MusesMessage.confirm('将「' + file.name + '」上传至' + providers[provider.value - 1] + '？', '上传文件')
     await uploadFile(provider.value, file)
-    message.success('上传成功')
+    MusesMessage.success('上传成功')
     await list.value.search()
   })
 }
@@ -173,9 +157,9 @@ function download(row) {
 function remove(row) {
   if (row.businessId !== null) return
   execute(async () => {
-    await message.confirmDelete('永久删除文件「' + row.originalFilename + '」？', '删除文件')
+    await MusesMessage.confirmDelete('永久删除文件「' + row.originalFilename + '」？', '删除文件')
     await deleteFile(row.fileId)
-    message.success('文件已删除')
+    MusesMessage.success('文件已删除')
     await list.value.load()
   })
 }

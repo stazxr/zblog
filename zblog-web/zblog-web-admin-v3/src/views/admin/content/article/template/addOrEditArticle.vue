@@ -30,7 +30,7 @@
           </div>
 
           <!-- Markdown 编辑器 -->
-          <version-picker v-if="formData.id && checkPerm('ARTIQ008')" ref="versions" :key="formData.id" :article-id="formData.id" @restore="loadVersion" />
+          <version-picker v-if="formData.id" v-perm="'ARTIQ008'" ref="versions" :key="formData.id" :article-id="formData.id" @restore="loadVersion" />
           <div class="editor-text-area">
             <muses-markdown-editor
               :library="checkPerm('RESMQ002')"
@@ -64,9 +64,9 @@
                 保存
                 <template #dropdown
                   ><el-dropdown-menu>
-                    <el-dropdown-item v-if="checkPerm('ARTIU003')" command="timing">定时发布</el-dropdown-item>
+                    <el-dropdown-item v-perm="'ARTIU003'" command="timing">定时发布</el-dropdown-item>
                     <el-dropdown-item command="history">临时记录</el-dropdown-item>
-                    <el-dropdown-item v-if="formData.id && checkPerm('ARTIQ008')" command="versions">发布历史</el-dropdown-item>
+                    <el-dropdown-item v-if="formData.id" v-perm="'ARTIQ008'" command="versions">发布历史</el-dropdown-item>
                   </el-dropdown-menu></template
                 >
               </el-dropdown>
@@ -368,26 +368,7 @@ import VersionPicker from '@/components/VersionPicker.vue'
 import { renderArticle, previewUrl } from '@/plugins/muses/components/markdown-editor/markdown'
 import api from '@/api/article'
 import { generateSlug } from '@/utils/slug'
-import { MusesMessage } from '@/plugins/muses/message'
-import {
-  ElInput,
-  ElButton,
-  ElDropdown,
-  ElDropdownMenu,
-  ElDropdownItem,
-  ElForm,
-  ElFormItem,
-  ElRadioGroup,
-  ElRadio,
-  ElSelect,
-  ElOptionGroup,
-  ElOption,
-  ElCard
-} from 'element-plus'
 import { CircleCheck as CircleCheckIcon } from '@element-plus/icons-vue'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
-
 import addArticleImageIcon from '@/assets/images/add-article-image-icon.png'
 import uploadImgDialog from '@/views/admin/content/article/template/uploadImgDialog.vue'
 import publishTimeDialog from '@/views/admin/content/article/template/publishTimeDialog.vue'

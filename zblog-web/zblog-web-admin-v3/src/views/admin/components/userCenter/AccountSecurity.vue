@@ -39,14 +39,11 @@
   </muses-dialog>
 </template>
 <script setup>
-import { ref, reactive, onBeforeUnmount, watch } from 'vue'
-import { ElButton, ElInput } from 'element-plus'
 import { savePassword, saveEmail, sendCode } from '@/services/userCenter'
 import authApi from '@/api/auth'
 const { logoutSession } = authApi
 import { redirectToLogin } from '@/utils/request'
 import { useSession } from '@/stores/session'
-import { MusesMessage as message } from '@/plugins/muses/message'
 
 const props = defineProps({ mode: String })
 const emit = defineEmits(['close', 'updated'])
@@ -66,7 +63,7 @@ watch(
 async function send() {
   if (busy.value || seconds.value) return
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.email) || mail.email === session.user.email) {
-    return message.warning('请填写有效的新邮箱')
+    return MusesMessage.warning('请填写有效的新邮箱')
   }
   busy.value = true
   try {
@@ -75,9 +72,9 @@ async function send() {
     timer = setInterval(() => {
       if (--seconds.value === 0) clearInterval(timer)
     }, 1000)
-    message.success('验证码已发送，5 分钟内有效')
+    MusesMessage.success('验证码已发送，5 分钟内有效')
   } catch (e) {
-    message.error(e.message)
+    MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }
@@ -87,21 +84,21 @@ async function submit() {
   busy.value = true
   try {
     if (props.mode === 'email') {
-      if (!mail.uuid || !mail.code) return message.warning('请获取并填写验证码')
+      if (!mail.uuid || !mail.code) return MusesMessage.warning('请获取并填写验证码')
       await saveEmail({ ...mail })
-      message.success('邮箱已更新')
+      MusesMessage.success('邮箱已更新')
       emit('updated')
       emit('close')
     } else {
       const { oldPass, newPass, confirmPass } = password
       if (!oldPass || newPass !== confirmPass || oldPass === newPass)
-        return message.warning('请检查原密码及两次新密码输入')
+        return MusesMessage.warning('请检查原密码及两次新密码输入')
       const classes = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^a-zA-Z0-9]/]
       if (newPass.length < 6 || newPass.length > 20 || classes.filter((re) => re.test(newPass)).length < 2) {
-        return message.warning('新密码需为 6～20 位，并包含至少两类字符')
+        return MusesMessage.warning('新密码需为 6～20 位，并包含至少两类字符')
       }
       await savePassword({ ...password })
-      message.success('密码已修改，请重新登录')
+      MusesMessage.success('密码已修改，请重新登录')
       try {
         await logoutSession()
       } finally {
@@ -110,7 +107,7 @@ async function submit() {
       }
     }
   } catch (e) {
-    message.error(e.message)
+    MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }

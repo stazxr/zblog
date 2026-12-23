@@ -9,12 +9,12 @@
       /></muses-search-form-item>
     </template>
     <template #actions="{ row }">
-      <el-button v-if="can('VERSA001')" :disabled="busy" @click="edit()" type="primary" :icon="btnPlus">新增</el-button>
-      <el-button v-if="can('VERSU001')" :disabled="!row || busy" @click="edit(row)" plain :icon="btnEdit"
+      <el-button v-perm="'VERSA001'" :disabled="busy" @click="edit()" type="primary" :icon="btnPlus">新增</el-button>
+      <el-button v-perm="'VERSU001'" :disabled="!row || busy" @click="edit(row)" plain :icon="btnEdit"
         >编辑</el-button
       >
       <el-button
-        v-if="can('VERSD001')"
+        v-perm="'VERSD001'"
         :disabled="!row || busy"
         @click="submit(row)"
         type="danger"
@@ -24,7 +24,7 @@
       >
     </template>
     <el-table-column
-      :width="tools.widths[label]"
+      :width="tools.widths[key]"
       v-for="(label, key) in tools.visible(columns)"
       :key="key"
       :prop="key"
@@ -68,14 +68,8 @@
 <script setup>
 import { Plus as btnPlus, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
 import MusesForm from '@/plugins/muses/components/form'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
-import { ref } from 'vue'
-import { ElFormItem, ElButton, ElInput, ElInputNumber, ElTableColumn } from 'element-plus'
 import { versions, versionDetail, saveVersion, deleteVersion } from '@/services/maintain'
-import { MusesMessage as message } from '@/plugins/muses/message'
-import { usePermission } from '@/utils/usePermission'
-defineOptions({ name: 'VersionManagement' })
-const can = usePermission()
+defineOptions({ name: 'Version' })
 const list = ref()
 const busy = ref(false)
 const visible = ref(false)
@@ -102,7 +96,7 @@ async function edit(row) {
     }
     visible.value = true
   } catch (e) {
-    message.error(e.message)
+    MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }
@@ -113,19 +107,19 @@ async function submit(row) {
   busy.value = true
   try {
     if (row) {
-      await message.confirmDelete('永久删除版本「' + row.versionName + '」？', '删除版本')
+      await MusesMessage.confirmDelete('永久删除版本「' + row.versionName + '」？', '删除版本')
       await deleteVersion(row.id)
     } else {
       const data = form.value
       if (!data.versionName?.trim() || !data.updateContent?.trim() || !data.sort)
-        return message.warning('请填写版本名称、排序和修订内容')
+        return MusesMessage.warning('请填写版本名称、排序和修订内容')
       await saveVersion(data)
       visible.value = false
     }
-    message.success(row ? '版本已删除' : '版本已保存')
+    MusesMessage.success(row ? '版本已删除' : '版本已保存')
     await list.value.load()
   } catch (e) {
-    if (e instanceof Error) message.error(e.message)
+    if (e instanceof Error) MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }

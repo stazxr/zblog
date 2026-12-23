@@ -36,15 +36,15 @@
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <el-button v-if="checkPerm('PAGEA001')" @click="addPage" type="primary" :icon="btnPlus">新增</el-button>
-          <el-button v-if="checkPerm('PAGEQ002')" :disabled="row === null" @click="showDetail" :icon="btnView"
+          <el-button v-perm="'PAGEA001'" @click="addPage" type="primary" :icon="btnPlus">新增</el-button>
+          <el-button v-perm="'PAGEQ002'" :disabled="row === null" @click="showDetail" :icon="btnView"
             >详情</el-button
           >
-          <el-button v-if="checkPerm('PAGEU001')" :disabled="row === null" @click="editPage" plain :icon="btnEdit"
+          <el-button v-perm="'PAGEU001'" :disabled="row === null" @click="editPage" plain :icon="btnEdit"
             >编辑</el-button
           >
           <el-button
-            v-if="checkPerm('PAGED001')"
+            v-perm="'PAGED001'"
             :disabled="row === null"
             @click="deletePage"
             type="danger"
@@ -159,20 +159,12 @@
 
 <script>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import website from '@/api/website'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElInput, ElButton, ElTable, ElTableColumn, ElTag } from 'element-plus'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
-
 import nodataImg from '@/assets/images/nodata.png'
 import detailDialog from '@/views/admin/website/page/template/detailDialog.vue'
 import addOrEditDialog from '@/views/admin/website/page/template/addOrEditDialog.vue'
 export default {
   setup() {
-    const can = usePermission()
-    const checkPerm = (value) => (Array.isArray(value) ? value.some(can) : can(value))
     return {
       btnPlus,
       btnView,
@@ -187,13 +179,12 @@ export default {
         '创建时间',
         '更新用户',
         '更新时间'
-      ]),
-      checkPerm
+      ])
     }
   },
   directives: { loading: ElLoading.directive },
 
-  name: 'SitePage',
+  name: 'Page',
   components: {
     ElInput,
     ElButton,

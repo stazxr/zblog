@@ -34,7 +34,7 @@
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <el-button v-if="checkPerm('AUDTQ002')" :disabled="row === null" @click="showDetail" :icon="btnView"
+          <el-button v-perm="'AUDTQ002'" :disabled="row === null" @click="showDetail" :icon="btnView"
             >详情</el-button
           >
           <muses-table-toolbar :tools="tools" @refresh="listTableData" />
@@ -157,15 +157,9 @@
 
 <script>
 import { View as btnView } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import api from '@/api/audit'
 import managementApi from '@/api/management'
 const { queryConfListByDictKey } = managementApi
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElSelect, ElOption, ElButton, ElTable, ElTableColumn, ElTag } from 'element-plus'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
-
 import detailDialog from '@/views/admin/audit/autoAudit/template/detailDialog.vue'
 export default {
   setup() {
@@ -184,12 +178,11 @@ export default {
         '耗时',
         '审核时间'
       ]),
-      checkPerm: usePermission()
     }
   },
   directives: { loading: ElLoading.directive },
 
-  name: 'AuditRecords',
+  name: 'AutoAudit',
   components: {
     ElSelect,
     ElOption,

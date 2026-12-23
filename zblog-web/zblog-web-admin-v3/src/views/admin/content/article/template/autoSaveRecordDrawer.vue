@@ -53,10 +53,6 @@
 
 <script>
 import api from '@/api/article'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElDrawer, ElTable, ElTableColumn, ElButtonGroup, ElButton } from 'element-plus'
-import { ElLoading } from 'element-plus'
-
 import previewDialog from '@/views/admin/content/article/template/previewDialog.vue'
 export default {
   directives: { loading: ElLoading.directive },

@@ -70,10 +70,7 @@
 <script setup>
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesForm from '@/plugins/muses/components/form'
-import { computed, onMounted, reactive, ref } from 'vue'
-import { ElFormItem, ElButton, ElInput, ElInputNumber, ElSelect, ElOption, ElSwitch, ElTreeSelect } from 'element-plus'
 import { systemApi, menus, codes, resource } from '@/services/system'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import { choices } from './fields'
 import MenuIcon from '@/layouts/MenuIcon.vue'
 
@@ -126,7 +123,7 @@ async function init() {
     initial.value = JSON.stringify(form)
     ready.value = true
   } catch (e) {
-    message.error(e.message)
+    MusesMessage.error(e.message)
     emit('close')
   }
 }
@@ -146,7 +143,7 @@ async function selectCode(code) {
   } catch (e) {
     if (id === lookup) {
       form.permCode = null
-      message.error(e.message)
+      MusesMessage.error(e.message)
     }
   } finally {
     if (id === lookup) lookingUp.value = false
@@ -183,7 +180,7 @@ async function save() {
   try {
     if (!(await formRef.value.validate())) return
     await systemApi('perm').save({ ...form })
-    message.success('保存成功')
+    MusesMessage.success('保存成功')
     emit('saved')
     emit('close')
   } catch (e) {

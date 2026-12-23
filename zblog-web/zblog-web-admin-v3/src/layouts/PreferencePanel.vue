@@ -64,8 +64,6 @@
   </el-drawer>
 </template>
 <script setup>
-import { ref } from 'vue'
-import { ElButton, ElCheckbox, ElDrawer, ElSwitch, ElSegmented } from 'element-plus'
 import { Setting, Check } from '@element-plus/icons-vue'
 import { accents, cacheLimits, dashboardPanels, prefs, resetPreferences } from '@/stores/preferences'
 

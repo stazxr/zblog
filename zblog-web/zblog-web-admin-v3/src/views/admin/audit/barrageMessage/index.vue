@@ -50,18 +50,18 @@
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <el-button v-if="checkPerm('BMESQ002')" :disabled="row === null" @click="showDetail" :icon="btnView"
+          <el-button v-perm="'BMESQ002'" :disabled="row === null" @click="showDetail" :icon="btnView"
             >详情</el-button
           >
           <el-button
-            v-if="checkPerm('BMESU001')"
+            v-perm="'BMESU001'"
             :disabled="row === null || row.auditStatus === 1 || row.auditStatus === 2"
             type="primary"
             @click="auditBarrageMessage"
             >审核</el-button
           >
           <el-button
-            v-if="checkPerm('BMESD001')"
+            v-perm="'BMESD001'"
             :disabled="row === null"
             @click="deleteBarrageMessage"
             type="danger"
@@ -161,15 +161,9 @@
 
 <script>
 import { View as btnView, Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import api from '@/api/audit'
 import managementApi from '@/api/management'
 const { queryConfListByDictKey } = managementApi
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElInput, ElSelect, ElOption, ElButton, ElTable, ElTableColumn, ElAvatar, ElTag } from 'element-plus'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
-
 import detailDialog from '@/views/admin/audit/barrageMessage/template/detailDialog.vue'
 import auditDialog from '@/views/admin/audit/barrageMessage/template/auditDialog.vue'
 export default {
@@ -187,12 +181,11 @@ export default {
         '审核时间',
         '创建时间'
       ]),
-      checkPerm: usePermission()
     }
   },
   directives: { loading: ElLoading.directive },
 
-  name: 'BarrageMessageManagement',
+  name: 'BarrageMessage',
   components: {
     ElInput,
     ElSelect,

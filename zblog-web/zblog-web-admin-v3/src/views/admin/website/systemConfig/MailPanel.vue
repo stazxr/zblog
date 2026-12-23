@@ -23,7 +23,7 @@
             ></template
           ></el-table-column
         >
-        <el-table-column v-if="has('MAILU002')" label="操作" width="82"
+        <el-table-column v-perm="'MAILU002'" label="操作" width="82"
           ><template #default="{ row }"
             ><el-button v-if="row.retryable" type="primary" link :disabled="busy" @click="retry(row)"
               >重试</el-button
@@ -118,12 +118,12 @@
         <strong>验证当前表单</strong>
         <p>测试不保存配置。更换服务器、端口、加密方式或账号后请重新输入授权码。</p>
         <div class="actions">
-          <el-form-item v-if="has('MAILT002')" style="flex: 1; min-width: 190px; margin-bottom: 0"
+          <el-form-item v-perm="'MAILT002'" style="flex: 1; min-width: 190px; margin-bottom: 0"
             ><template #label>测试收件邮箱<mail-hint field="测试收件邮箱" /></template
             ><el-input v-model.trim="form.recipient" placeholder="测试收件邮箱" style="flex: 1; min-width: 190px"
           /></el-form-item>
-          <el-button v-if="has('MAILT001')" :disabled="!form.enabled" @click="submit('check')">测试连接</el-button>
-          <el-button v-if="has('MAILT002')" :disabled="!form.enabled || !form.recipient" @click="submit('test')"
+          <el-button v-perm="'MAILT001'" :disabled="!form.enabled" @click="submit('check')">测试连接</el-button>
+          <el-button v-perm="'MAILT002'" :disabled="!form.enabled || !form.recipient" @click="submit('test')"
             >发送测试邮件</el-button
           >
         </div>
@@ -141,7 +141,7 @@
       <el-alert v-if="error" type="error" :title="error" :closable="false" />
       <div class="actions">
         <el-button @click="load()">重新读取</el-button>
-        <el-button v-if="has('MAILU001')" type="primary" @click="submit('save')">保存配置</el-button>
+        <el-button v-perm="'MAILU001'" type="primary" @click="submit('save')">保存配置</el-button>
       </div>
     </el-form>
     <el-button v-else :loading="busy" @click="load()">重新读取</el-button>
@@ -149,32 +149,12 @@
 </template>
 <script setup>
 import MailHint from './MailHint.vue'
-import { ref, onMounted, watch, nextTick } from 'vue'
-import {
-  ElAlert,
-  ElTag,
-  ElTable,
-  ElTableColumn,
-  ElButton,
-  ElForm,
-  ElFormItem,
-  ElInput,
-  ElInputNumber,
-  ElRadioGroup,
-  ElRadioButton,
-  ElSwitch,
-  ElSelect,
-  ElOption
-} from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
 import { confirmAction, useTask } from '@/services/ops'
-import { MusesMessage } from '@/plugins/muses/message'
 import api from '@/api/mailCenter'
 const props = defineProps({ history: Boolean })
 const result = ref(null)
 const feedback = ref()
-const has = usePermission(),
-  { busy, error, run } = useTask()
+const { busy, error, run } = useTask()
 const form = ref(),
   stored = ref(false),
   ready = ref(false),

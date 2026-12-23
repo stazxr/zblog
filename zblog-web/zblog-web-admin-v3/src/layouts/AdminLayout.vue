@@ -120,12 +120,10 @@
 
 <script setup>
 import {config} from '@/services/adminConfig'
-import {ElWatermark, ElButton, ElResult, ElDropdown, ElDropdownMenu, ElDropdownItem} from 'element-plus'
 import {useSession} from '@/stores/session'
 import {confirmChanges} from '@/router/pageChanges'
 import {useRouter, useRoute} from 'vue-router'
 import {Fold, Expand, FullScreen, Refresh, ArrowDown, LocationInformation} from '@element-plus/icons-vue'
-import {provide, computed, ref, watch, onBeforeUnmount} from 'vue'
 import {prefs} from '@/stores/preferences'
 import PreferencePanel from './PreferencePanel.vue'
 import Dashboard from '@/views/admin/dashboard/index.vue'
@@ -146,7 +144,6 @@ import {registerMenu, buildMenu} from '@/router/menu'
 import {redirectToLogin} from '@/utils/request'
 
 const {logoutSession} = authApi
-import {MusesMessage} from '@/plugins/muses/message'
 
 defineProps({size: String})
 

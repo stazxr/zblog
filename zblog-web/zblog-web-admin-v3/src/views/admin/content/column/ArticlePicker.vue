@@ -37,8 +37,6 @@
   </section>
 </template>
 <script setup>
-import { computed, ref } from 'vue'
-import { ElButton, ElInput, ElPagination } from 'element-plus'
 import articleApi from '@/api/article'
 const props = defineProps({ selected: Array })
 defineEmits(['add'])

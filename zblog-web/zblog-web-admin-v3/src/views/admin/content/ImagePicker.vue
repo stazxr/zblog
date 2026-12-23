@@ -1,16 +1,11 @@
 <template>
   <input ref="input" type="file" hidden multiple accept="image/jpeg,image/png,image/webp,image/gif" @change="pick" />
-  <el-button v-if="has('JRNLA001')" :disabled="disabled" :loading="busy" @click="input.click()">上传图片</el-button>
+  <el-button v-perm="'JRNLA001'" :disabled="disabled" :loading="busy" @click="input.click()">上传图片</el-button>
   <asset-picker :disabled="disabled || busy" @choose="item => emit('picked', [{url:'/api/journal/image?id='+item.id,name:item.name}])"/>
 </template>
 <script setup>
 import AssetPicker from '@/components/AssetPicker.vue'
-import { ref } from 'vue'
-import { ElButton } from 'element-plus'
 import { image } from '@/services/journal'
-import { usePermission } from '@/utils/usePermission'
-const has = usePermission()
-import { MusesMessage } from '@/plugins/muses/message'
 defineProps({ disabled: Boolean })
 const emit = defineEmits(['picked', 'busy'])
 const input = ref()

@@ -29,10 +29,7 @@
 <script setup>
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesForm from '@/plugins/muses/components/form'
-import { reactive, ref } from 'vue'
-import { ElFormItem, ElButton, ElInput, ElSwitch } from 'element-plus'
 import { systemApi } from '@/services/system'
-import { MusesMessage as message } from '@/plugins/muses/message'
 
 const props = defineProps({ mode: String, row: Object, detail: Object })
 const emit = defineEmits(['saved', 'close'])
@@ -68,7 +65,7 @@ async function save() {
   try {
     if (!(await formRef.value.validate())) return
     await systemApi('role').save({ ...form })
-    message.success('保存成功')
+    MusesMessage.success('保存成功')
     emit('saved')
     emit('close')
   } catch (e) {

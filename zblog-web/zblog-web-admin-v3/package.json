@@ -1,4 +1,5 @@
 {
+  "web-types": "./web-types.json",
   "name": "zblog-web-admin-v3",
   "private": true,
   "version": "5.0.0",
@@ -45,6 +46,8 @@
     "globals": "17.15.0",
     "prettier": "3.10.3",
     "sass": "1.109.0",
+    "unplugin-auto-import": "19.3.0",
+    "unplugin-vue-components": "28.8.0",
     "vite": "6.4.6"
   },
   "engines": {

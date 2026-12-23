@@ -73,18 +73,18 @@
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <el-button v-if="checkPerm('COMNQ002')" :disabled="row === null" @click="showDetail" :icon="btnView"
+          <el-button v-perm="'COMNQ002'" :disabled="row === null" @click="showDetail" :icon="btnView"
             >详情</el-button
           >
           <el-button
-            v-if="checkPerm('COMNU001')"
+            v-perm="'COMNU001'"
             :disabled="row === null || (row.status !== 0 && row.status !== 4)"
             type="primary"
             @click="auditComment"
             >审核</el-button
           >
           <el-button
-            v-if="checkPerm('COMND001')"
+            v-perm="'COMND001'"
             :disabled="row === null"
             @click="deleteComment"
             type="danger"
@@ -193,14 +193,9 @@
 
 <script>
 import { View as btnView, Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import api from '@/api/audit'
 import managementApi from '@/api/management'
 const { queryConfListByDictKey } = managementApi
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElSelect, ElOption, ElInput, ElDatePicker, ElButton, ElTable, ElTableColumn, ElAvatar } from 'element-plus'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
 import { cleanComment } from '@/utils/cleanComment'
 
 import detailDialog from '@/views/admin/audit/comment/template/detailDialog.vue'
@@ -221,13 +216,12 @@ export default {
         '审核状态',
         '创建时间'
       ]),
-      checkPerm: usePermission(),
       cleanComment
     }
   },
   directives: { loading: ElLoading.directive },
 
-  name: 'CommentManagement',
+  name: 'Comment',
   components: {
     ElSelect,
     ElOption,

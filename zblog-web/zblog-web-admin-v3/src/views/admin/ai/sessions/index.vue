@@ -8,7 +8,7 @@
       <el-table-column prop="turns" label="总轮数" width="90" />
       <el-table-column prop="knowledgeTurns" label="博客问答" width="105" />
       <el-table-column prop="updated" label="最后对话时间" width="185" />
-      <el-table-column v-if="has('XIAOD002')" label="操作" width="90">
+      <el-table-column v-perm="'XIAOD002'" label="操作" width="90">
         <template #default="{ row }"><el-button :disabled="busy" link type="danger" @click="remove(row)">删除</el-button></template>
       </el-table-column>
     </el-table>
@@ -17,13 +17,8 @@
   </section>
 </template>
 <script setup>
-import { ref, onMounted } from 'vue'
-import { ElAlert, ElButton, ElTable, ElTableColumn } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
-import { MusesMessage } from '@/plugins/muses/message'
 import api from '@/api/aiAdmin'
 defineOptions({ name: 'AiSessions' })
-const has = usePermission()
 const rows = ref([])
 const page = ref(1)
 const busy = ref(false)

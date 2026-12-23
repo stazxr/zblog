@@ -35,7 +35,7 @@
         :src="url"
         alt="待裁剪头像"
         @error="
-          message.error('无法读取图片');
+          MusesMessage.error('无法读取图片');
           clear()
         "
       />
@@ -50,11 +50,8 @@
   </el-dialog>
 </template>
 <script setup>
-import { ref, onBeforeUnmount } from 'vue'
-import { ElDialog, ElButton } from 'element-plus'
 import Cropper from 'cropperjs'
 import 'cropperjs/dist/cropper.css'
-import { MusesMessage as message } from '../../message'
 
 import { uploadImage } from '../../utils/uploadImage'
 const emit = defineEmits(['update:modelValue', 'success'])
@@ -92,8 +89,8 @@ function choose(event) {
   event.target.value = ''
   if (!file) return
   if (!props.acceptImageTypes.includes(file.type))
-    return message.warning('请选择 ' + props.acceptImageTypes.join('、') + ' 图片')
-  if (props.maxSize && file.size > props.maxSize * 1024 * 1024) return message.warning('图片超过大小限制')
+    return MusesMessage.warning('请选择 ' + props.acceptImageTypes.join('、') + ' 图片')
+  if (props.maxSize && file.size > props.maxSize * 1024 * 1024) return MusesMessage.warning('图片超过大小限制')
   url.value = URL.createObjectURL(file)
 }
 function start() {
@@ -112,7 +109,7 @@ async function submit() {
   try {
     const source = cropper.getImageData()
     if (source.naturalWidth < props.minWidth || source.naturalHeight < props.minHeight)
-      return message.warning('原图尺寸过小')
+      return MusesMessage.warning('原图尺寸过小')
     const canvas = cropper.getCroppedCanvas(
       props.upload
         ? { width: 400, height: 400, fillColor: '#fff' }
@@ -128,7 +125,7 @@ async function submit() {
     }
     clear()
   } catch (e) {
-    message.error(e.message)
+    MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }

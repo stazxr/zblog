@@ -102,7 +102,6 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Search, Star, StarFilled, Close, ArrowUp, ArrowDown } from '@element-plus/icons-vue'
 import MenuIcon from './MenuIcon.vue'

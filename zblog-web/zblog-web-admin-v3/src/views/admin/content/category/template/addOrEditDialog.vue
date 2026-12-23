@@ -91,8 +91,6 @@
 
 <script>
 import api from '@/api/content'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElInputNumber, ElButton } from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {

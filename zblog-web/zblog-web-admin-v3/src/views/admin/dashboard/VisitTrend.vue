@@ -21,8 +21,6 @@
   }}</small>
 </template>
 <script setup>
-import { computed, ref } from 'vue'
-import { ElSegmented } from 'element-plus'
 import { dailyVisits } from './visits'
 const props = defineProps({ log: Object, now: Date })
 const days = ref(7)

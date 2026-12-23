@@ -81,7 +81,18 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
      */
     @Override
     public void remove(String uid) {
-        GlobalCache.remove(tokenKey(uid));
+        // 与续签共用用户锁，避免当前节点的续签请求在注销后写回令牌。
+        ReentrantLock lock = getLock(uid);
+        lock.lock();
+        try {
+            TokenPayload token = GlobalCache.get(tokenKey(uid));
+            GlobalCache.remove(tokenKey(uid));
+            if (token != null) {
+                GlobalCache.remove(tokenAccessTimeKey(token));
+            }
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**

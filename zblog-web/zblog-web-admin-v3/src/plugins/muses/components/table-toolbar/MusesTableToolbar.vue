@@ -37,7 +37,6 @@
 </template>
 <script setup>
 import { Refresh, Operation, SetUp } from '@element-plus/icons-vue'
-import { ElButton, ElPopover, ElCheckbox, ElRadioGroup, ElRadioButton } from 'element-plus'
 defineProps({ loading: Boolean, resizable: Boolean, tools: { type: Object, required: true } })
 defineEmits(['refresh'])
 </script>

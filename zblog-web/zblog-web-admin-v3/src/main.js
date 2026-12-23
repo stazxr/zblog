@@ -1,3 +1,4 @@
+import { checkPermission } from '@/utils/usePermission'
 import './assets/styles/index.css'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
@@ -11,6 +12,7 @@ const app = createApp(App)
 
 // 注册全局 API
 app.config.globalProperties.$mapi = api
+app.config.globalProperties.$perm = checkPermission
 
 // 注册全局环境配置
 app.config.globalProperties.$config = Object.freeze({

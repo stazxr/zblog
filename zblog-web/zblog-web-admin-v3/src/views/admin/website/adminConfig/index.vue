@@ -94,12 +94,8 @@
   </section>
 </template>
 <script setup>
-import { computed, reactive, ref } from 'vue'
-import { ElButton, ElForm, ElFormItem, ElInput, ElSwitch, ElSegmented, ElAlert } from 'element-plus'
 import { Check } from '@element-plus/icons-vue'
-import { usePermission } from '@/utils/usePermission'
 import { usePageChanges } from '@/router/pageChanges'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import { accents } from '@/stores/preferences'
 import { config, defaults, imageUrl, saveConfig } from '@/services/adminConfig'
 import defaultLogo from '@/assets/images/sidebar-logo.png'
@@ -143,7 +139,7 @@ async function save() {
   error.value = ''
   try {
     await saveConfig({ ...form })
-    message.success('后台配置已保存')
+    MusesMessage.success('后台配置已保存')
   } catch (cause) {
     error.value = cause.message || '保存失败，请重试'
   } finally {

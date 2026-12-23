@@ -85,9 +85,9 @@
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <el-button v-if="checkPerm('THEMA001')" @click="addPage" type="primary" :icon="btnPlus">新增</el-button>
-          <el-button v-if="checkPerm('THEMQ002')" :disabled="!row" @click="showDetail" :icon="btnView">详情</el-button>
-          <el-button v-if="checkPerm('THEMU001')" :disabled="!row" @click="editPage" plain :icon="btnEdit"
+          <el-button v-perm="'THEMA001'" @click="addPage" type="primary" :icon="btnPlus">新增</el-button>
+          <el-button v-perm="'THEMQ002'" :disabled="!row" @click="showDetail" :icon="btnView">详情</el-button>
+          <el-button v-perm="'THEMU001'" :disabled="!row" @click="editPage" plain :icon="btnEdit"
             >编辑</el-button
           >
           <el-dropdown trigger="click" :disabled="!row" @command="handleEditCommand">
@@ -99,11 +99,11 @@
                 <el-dropdown-item v-if="canUpgradeTheme" command="upgradeTheme">转为系统主题</el-dropdown-item>
                 <el-dropdown-item v-if="canSetDefault" command="defaultTheme">设为默认</el-dropdown-item>
                 <el-dropdown-item v-if="canCancelDefault" command="cancelDefaultTheme">取消默认</el-dropdown-item>
-                <el-dropdown-item v-if="hasPerm('THEMQ003')" divided command="showPageConfig"
+                <el-dropdown-item v-perm="'THEMQ003'" divided command="showPageConfig"
                   >页面预览</el-dropdown-item
                 >
-                <el-dropdown-item v-if="hasPerm('THEMQ003')" command="editPageConfig">页面配置</el-dropdown-item>
-                <el-dropdown-item v-if="hasPerm('THEMD001')" divided command="delete">删除</el-dropdown-item>
+                <el-dropdown-item v-perm="'THEMQ003'" command="editPageConfig">页面配置</el-dropdown-item>
+                <el-dropdown-item v-perm="'THEMD001'" divided command="delete">删除</el-dropdown-item>
               </el-dropdown-menu></template
             >
           </el-dropdown>
@@ -227,33 +227,13 @@
 
 <script>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import website from '@/api/website'
-import { MusesMessage } from '@/plugins/muses/message'
-import {
-  ElInput,
-  ElSelect,
-  ElOption,
-  ElButton,
-  ElDropdown,
-  ElDropdownMenu,
-  ElDropdownItem,
-  ElTable,
-  ElTableColumn,
-  ElImage,
-  ElTag
-} from 'element-plus'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
-
 import nodataImg from '@/assets/images/nodata.png'
 import detailDialog from '@/views/admin/website/theme/template/detailDialog.vue'
 import addOrEditDialog from '@/views/admin/website/theme/template/addOrEditDialog.vue'
 import { useSession } from '@/stores/session'
 export default {
   setup() {
-    const can = usePermission()
-    const checkPerm = (value) => (Array.isArray(value) ? value.some(can) : can(value))
     return {
       btnPlus,
       btnView,
@@ -266,13 +246,12 @@ export default {
         '所属用户',
         '状态',
         '主题描述'
-      ]),
-      checkPerm
+      ])
     }
   },
   directives: { loading: ElLoading.directive },
 
-  name: 'SiteTheme',
+  name: 'Theme',
   components: {
     ElInput,
     ElSelect,
@@ -320,7 +299,7 @@ export default {
     },
     canActiveTheme() {
       return (
-        this.hasPerm('THEMU002') &&
+        this.$perm('THEMU002') &&
         this.row &&
         this.row.ownerType === 'USER' &&
         this.row.ownerId === this.user.id &&
@@ -329,7 +308,7 @@ export default {
     },
     canInactiveTheme() {
       return (
-        this.hasPerm('THEMU002') &&
+        this.$perm('THEMU002') &&
         this.row &&
         this.row.ownerType === 'USER' &&
         this.row.ownerId === this.user.id &&
@@ -337,13 +316,13 @@ export default {
       )
     },
     canUpgradeTheme() {
-      return this.hasPerm('THEMU004') && this.row && this.row.ownerType === 'USER'
+      return this.$perm('THEMU004') && this.row && this.row.ownerType === 'USER'
     },
     canSetDefault() {
-      return this.hasPerm('THEMU003') && this.row && this.row.ownerType === 'SYSTEM' && !this.row.isDefault
+      return this.$perm('THEMU003') && this.row && this.row.ownerType === 'SYSTEM' && !this.row.isDefault
     },
     canCancelDefault() {
-      return this.hasPerm('THEMU003') && this.row && this.row.ownerType === 'SYSTEM' && this.row.isDefault
+      return this.$perm('THEMU003') && this.row && this.row.ownerType === 'SYSTEM' && this.row.isDefault
     }
   },
   mounted() {
@@ -354,9 +333,6 @@ export default {
     this.listTableData()
   },
   methods: {
-    hasPerm(value) {
-      return this.checkPerm(value)
-    },
     handleCurrentChange(row) {
       this.row = row
     },

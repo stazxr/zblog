@@ -3,14 +3,14 @@
     <div class="op-head">
       <h1>消息通知中心 <el-tag round>{{ unread }} 条未读</el-tag></h1>
       <div>
-        <el-button v-if="has('NTFCQ002')" @click="reports = true">投递记录</el-button>
+        <el-button v-perm="'NTFCQ002'" @click="reports = true">投递记录</el-button>
         <el-button :loading="busy" @click="load(page)">刷新</el-button>
-        <el-button v-if="has('NTFCA001')" type="primary" @click="editing = true">发布公告</el-button>
+        <el-button v-perm="'NTFCA001'" type="primary" @click="editing = true">发布公告</el-button>
       </div>
     </div>
     <div class="op-tools">
       <el-switch v-model="only" active-text="只看未读" :disabled="busy" @change="load(1)" />
-      <el-button v-if="has('NTFCU001')" text :disabled="busy || !unread" @click="markAll">全部已读</el-button>
+      <el-button v-perm="'NTFCU001'" text :disabled="busy || !unread" @click="markAll">全部已读</el-button>
     </div>
     <p v-if="error" role="alert">{{ error }}</p>
     <el-empty v-else-if="!busy && !rows.length" :description="only ? '未读消息已清空' : '暂无通知'" />
@@ -20,7 +20,7 @@
         <el-tag v-if="Number(row.requireAck)" :type="Number(row.confirmed) ? 'success' : 'warning'">
           {{ Number(row.confirmed) ? '已确认' : '待确认' }}
         </el-tag><small>{{ row.created }}</small>
-        <el-button v-if="!row.seen && has('NTFCU001')" link type="primary" :disabled="busy" @click="mark(row.id)">标为已读</el-button>
+        <el-button v-if="!row.seen" v-perm="'NTFCU001'" link type="primary" :disabled="busy" @click="mark(row.id)">标为已读</el-button>
       </div>
       <p class="preview">{{ row.content }}</p>
       <el-button link type="primary" :disabled="busy" @click="open(row)">查看详情</el-button>
@@ -43,7 +43,7 @@
       </template>
       <template #footer>
         <el-button @click="showDetail = false">关闭</el-button>
-        <el-button v-if="Number(selected?.requireAck) && !Number(selected?.confirmed) && has('NTFCU001')"
+        <el-button v-if="Number(selected?.requireAck) && !Number(selected?.confirmed)" v-perm="'NTFCU001'"
           type="primary" :loading="busy" @click="acknowledge">确认收到</el-button>
       </template>
     </el-dialog>
@@ -62,9 +62,6 @@
 </template>
 <script setup>
 import DeliveryReport from './DeliveryReport.vue'
-import { ref, onMounted } from 'vue'
-import { ElTag, ElButton, ElDialog, ElInput, ElEmpty, ElSwitch } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
 import { inbox, unread, useTask } from '@/services/ops'
 import api from '@/api/ops'
 defineOptions({ name: 'OpsInbox' })

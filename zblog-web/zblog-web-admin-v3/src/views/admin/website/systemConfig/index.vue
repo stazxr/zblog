@@ -4,10 +4,10 @@
       <h1>系统配置</h1>
       <el-tag type="info">服务端配置</el-tag>
     </header>
-    <el-radio-group v-if="has('MAILQ001') || has('MAILQ002')" v-model="tab" style="margin-bottom: 20px">
+    <el-radio-group v-perm.any="['MAILQ001', 'MAILQ002']" v-model="tab" style="margin-bottom: 20px">
       <el-radio-button value="system">常规设置</el-radio-button>
-      <el-radio-button v-if="has('MAILQ001')" value="mail">邮件配置</el-radio-button>
-      <el-radio-button v-if="has('MAILQ002')" value="history">发送记录</el-radio-button>
+      <el-radio-button v-perm="'MAILQ001'" value="mail">邮件配置</el-radio-button>
+      <el-radio-button v-perm="'MAILQ002'" value="history">发送记录</el-radio-button>
     </el-radio-group>
     <mail-panel v-if="tab !== 'system'" :key="tab" :history="tab === 'history'" />
     <template v-else>
@@ -118,14 +118,9 @@
   </section>
 </template>
 <script setup>
-import { ElRadioGroup, ElRadioButton } from 'element-plus'
 import MailPanel from './MailPanel.vue'
-import { computed, ref, watch, onBeforeUnmount } from 'vue'
-import { ElAlert, ElButton, ElInput, ElInputNumber, ElSkeleton, ElSwitch, ElTag } from 'element-plus'
 import { Lock, Upload, DocumentChecked, Tools } from '@element-plus/icons-vue'
-import { usePermission } from '@/utils/usePermission'
 import { usePageChanges } from '@/router/pageChanges'
-import { MusesMessage } from '@/plugins/muses/message'
 import { loadPolicy, savePolicy, validate } from '@/services/systemConfig'
 
 defineOptions({ name: 'SystemConfig' })

@@ -122,19 +122,19 @@
       <div class="crud-opts">
         <span class="crud-opts-left">
           <el-button
-            v-if="checkPerm('ARTIQ007')"
+            v-perm="'ARTIQ007'"
             type="info"
             :disabled="row === null"
             @click="previewArticle"
             :icon="btnView"
             >预览</el-button
           >
-          <el-button v-if="checkPerm('ARTIQ007')" type="info" :disabled="row === null" @click="showArticleLog"
+          <el-button v-perm="'ARTIQ007'" type="info" :disabled="row === null" @click="showArticleLog"
             >操作日志</el-button
           >
           <el-button
             v-show="filters.tagStatus === '2'"
-            v-if="checkPerm('ARTIU005')"
+            v-perm="'ARTIU005'"
             type="primary"
             :disabled="row === null"
             @click="reviewArticle"
@@ -302,24 +302,9 @@
 
 <script>
 import { View as btnView } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import api from '@/api/article'
 import managementApi from '@/api/management'
 const { queryConfListByDictKey } = managementApi
-import { MusesMessage } from '@/plugins/muses/message'
-import {
-  ElInput,
-  ElSelect,
-  ElOptionGroup,
-  ElOption,
-  ElButton,
-  ElTable,
-  ElTableColumn,
-  ElImage,
-  ElTag
-} from 'element-plus'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
 import { useDevice } from '@/utils/useDevice'
 
 import previewDialog from '@/views/admin/content/article/template/previewDialog.vue'
@@ -347,13 +332,12 @@ export default {
         '发布时间',
         '更新时间'
       ]),
-      checkPerm: usePermission(),
       device: useDevice()
     }
   },
   directives: { loading: ElLoading.directive },
 
-  name: 'ArticleManagement',
+  name: 'Article',
   components: {
     ElInput,
     ElSelect,

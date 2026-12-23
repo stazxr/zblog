@@ -67,11 +67,7 @@
 <script>
 import api from '@/api/article'
 import { previewUrl } from '@/utils/previewUrl'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElDialog } from 'element-plus'
 import { User as UserIcon, Folder as FolderIcon, Document as DocumentIcon } from '@element-plus/icons-vue'
-import { ElLoading } from 'element-plus'
-
 export default {
   directives: { loading: ElLoading.directive },
   components: { ElDialog, UserIcon, FolderIcon, DocumentIcon },

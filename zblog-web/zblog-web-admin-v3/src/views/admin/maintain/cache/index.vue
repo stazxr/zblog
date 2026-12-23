@@ -9,11 +9,11 @@
       <muses-search-form-item><el-input v-model="filters.key" placeholder="KEY" clearable /></muses-search-form-item>
     </template>
     <template #actions="{ row }">
-      <el-button v-if="can('CACHQ002')" :disabled="!row || busy" type="primary" @click="action(row.key)"
+      <el-button v-perm="'CACHQ002'" :disabled="!row || busy" type="primary" @click="action(row.key)"
         >查看内容</el-button
       >
       <el-button
-        v-if="can('CACHD001')"
+        v-perm="'CACHD001'"
         :disabled="!row || busy"
         @click="action(row.key, true)"
         type="danger"
@@ -56,22 +56,16 @@
 </template>
 <script setup>
 import { Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
-import { onMounted, ref } from 'vue'
-import { ElInput, ElButton, ElSelect, ElOption, ElTableColumn } from 'element-plus'
 import { scan, cacheValue, deleteCache } from '@/services/maintain'
 import monitorApi from '@/api/monitor'
 const { getOptions } = monitorApi
 import { localPage } from '@/utils/localPage'
-import { usePermission } from '@/utils/usePermission'
-import { MusesMessage as message } from '@/plugins/muses/message'
-defineOptions({ name: 'CacheManagement' })
+defineOptions({ name: 'Cache' })
 const list = ref()
 const patterns = ref([])
 const visible = ref(false)
 const content = ref('')
 const busy = ref(false)
-const can = usePermission()
 let order
 const query = localPage(
   (filters) => scan(filters.pattern),
@@ -103,9 +97,9 @@ async function action(key, remove = false) {
   busy.value = true
   try {
     if (remove) {
-      await message.confirmDelete('确认删除缓存「' + key + '」？', '删除缓存')
+      await MusesMessage.confirmDelete('确认删除缓存「' + key + '」？', '删除缓存')
       await deleteCache(key)
-      message.success('缓存已删除')
+      MusesMessage.success('缓存已删除')
       await list.value.search()
     } else {
       const value = await cacheValue(key)
@@ -113,7 +107,7 @@ async function action(key, remove = false) {
       visible.value = true
     }
   } catch (e) {
-    if (e instanceof Error) message.error(e.message)
+    if (e instanceof Error) MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }
@@ -122,7 +116,7 @@ onMounted(async () => {
   try {
     patterns.value = await getOptions('CACHE_PATTERN_CONFIG')
   } catch (e) {
-    message.error(e.message)
+    MusesMessage.error(e.message)
   }
 })
 

@@ -1,5 +1,5 @@
 <template>
-  <el-button v-if="has('RESMQ002') && !headless" :disabled="disabled" @click="showLibrary">{{ label }}</el-button>
+  <el-button v-if="!headless" v-perm="'RESMQ002'" :disabled="disabled" @click="showLibrary">{{ label }}</el-button>
   <el-dialog v-model="open" title="我的图片素材" append-to-body width="min(780px,94vw)">
     <el-input v-model="keyword" clearable placeholder="按文件名搜索，回车查询" @keyup.enter="load()" @clear="load()" />
     <p v-if="error">{{ error }}</p>
@@ -21,15 +21,11 @@ function showLibrary() {
   open.value = true
   load()
 }
-import { ref } from 'vue'
-import { ElButton, ElDialog, ElInput } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
 import { useCenter } from '@/services/center'
 import { previewUrl } from '@/utils/previewUrl'
 defineProps({ label: { type: String, default: '素材库' }, disabled: Boolean, headless: Boolean })
 const emit = defineEmits(['choose'])
-const has = usePermission(),
-  open = ref(false)
+const open = ref(false)
 const { items, keyword, load, busy, error, page, more } = useCenter('library', false)
 function choose(item) {
   open.value = false

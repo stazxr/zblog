@@ -22,8 +22,6 @@
   </section>
 </template>
 <script setup>
-import { ref } from 'vue'
-import { ElButton, ElTag, ElIcon, ElAlert } from 'element-plus'
 import { Coin, Lightning, Message, FolderOpened, ChatDotRound } from '@element-plus/icons-vue'
 import api from '@/api/ops'
 import { useTask } from '@/services/ops'

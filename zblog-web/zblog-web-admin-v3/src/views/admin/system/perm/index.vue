@@ -9,17 +9,17 @@
       </muses-search-form-item>
     </template>
     <template #actions="{ row }">
-      <el-button v-if="has('PERMA001')" :disabled="busy" @click="open('add')" type="primary" :icon="btnPlus"
+      <el-button v-perm="'PERMA001'" :disabled="busy" @click="open('add')" type="primary" :icon="btnPlus"
         >新增</el-button
       >
-      <el-button v-if="has('PERMQ003')" :disabled="!row || busy" @click="open('detail', row)" :icon="btnView"
+      <el-button v-perm="'PERMQ003'" :disabled="!row || busy" @click="open('detail', row)" :icon="btnView"
         >详情</el-button
       >
-      <el-button v-if="has('PERMU001')" :disabled="!row || busy" @click="open('edit', row)" plain :icon="btnEdit"
+      <el-button v-perm="'PERMU001'" :disabled="!row || busy" @click="open('edit', row)" plain :icon="btnEdit"
         >编辑</el-button
       >
       <el-button
-        v-if="has('PERMD001')"
+        v-perm="'PERMD001'"
         :disabled="busy || !row || !!row.children?.length"
         @click="open('delete', row)"
         type="danger"
@@ -29,7 +29,7 @@
       >
     </template>
     <el-table-column
-      :width="tools.widths[label]"
+      :width="tools.widths[key]"
       v-for="(label, key) in tools.visible(columns)"
       :key="key"
       :label="label"
@@ -47,7 +47,7 @@
     <muses-descriptions :data="detail" :groups="groups" :format="display" />
     <template #footer>
       <el-button @click="mode = ''">关闭</el-button>
-      <el-button v-if="has('PERMU001') && target" @click="mode = 'edit'" plain :icon="btnEdit">编辑</el-button>
+      <el-button v-if="target" v-perm="'PERMU001'" @click="mode = 'edit'" plain :icon="btnEdit">编辑</el-button>
     </template>
   </muses-dialog>
   <perm-editor
@@ -64,25 +64,19 @@
 </template>
 <script setup>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
-import { inject, ref, reactive, onMounted } from 'vue'
-import { ElButton, ElInput, ElSelect, ElOption, ElTableColumn } from 'element-plus'
 import { systemApi } from '@/services/system'
 import monitorApi from '@/api/monitor'
 const { getOptions } = monitorApi
-import { usePermission } from '@/utils/usePermission'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import { columns, filters as searchKeys, dicts, choices } from './fields'
 import { auditGroup } from '../audit'
 import PermEditor from './PermEditor.vue'
 import MenuIcon from '@/layouts/MenuIcon.vue'
 
 const refreshAccess = inject('refreshAccess')
-defineOptions({ name: 'PermissionManagement' })
+defineOptions({ name: 'Perm' })
 const api = systemApi('perm')
-const has = usePermission()
 const list = ref()
 const busy = ref(false)
 const options = reactive({})
@@ -123,10 +117,10 @@ async function open(action, row) {
   target.value = row
   try {
     if (action === 'delete') {
-      await message.confirmDelete('确认删除权限「' + row.permName + '」？', '删除权限')
+      await MusesMessage.confirmDelete('确认删除权限「' + row.permName + '」？', '删除权限')
       await api.remove(row.id)
       refreshAccess()
-      message.success('删除成功')
+      MusesMessage.success('删除成功')
       await list.value.load()
       return
     }
@@ -135,7 +129,7 @@ async function open(action, row) {
     } else detail.value = {}
     mode.value = action
   } catch (e) {
-    if (e instanceof Error) message.error(e.message)
+    if (e instanceof Error) MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }
@@ -146,7 +140,7 @@ onMounted(() => {
       .then((data) => {
         options[key] = data
       })
-      .catch((e) => message.error(e.message))
+      .catch((e) => MusesMessage.error(e.message))
   }
 })
 

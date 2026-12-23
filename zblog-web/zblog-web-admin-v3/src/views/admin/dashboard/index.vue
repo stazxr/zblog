@@ -89,8 +89,6 @@
   </section>
 </template>
 <script setup>
-import { computed, reactive, watch, ref } from 'vue'
-import { ElButton, ElSkeleton, ElTag } from 'element-plus'
 import {
   EditPen,
   Document,
@@ -108,7 +106,6 @@ import {
 import { prefs } from '@/stores/preferences'
 import { config } from '@/services/adminConfig'
 import { useSession } from '@/stores/session'
-import { usePermission } from '@/utils/usePermission'
 import * as api from '@/services/dashboard'
 import VisitTrend from './VisitTrend.vue'
 import { dailyVisits } from './visits'

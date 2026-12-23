@@ -22,8 +22,6 @@
   </section>
 </template>
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { ElAlert, ElButton, ElProgress, ElTag } from 'element-plus'
 import api from '@/api/aiAdmin'
 defineOptions({ name: 'AiOverview' })
 const fields = [['requests','今日请求'], ['successes','今日成功'], ['tokens','今日已计量 Token'], ['sessions','保留会话'], ['users','有会话的账号']]

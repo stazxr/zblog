@@ -36,8 +36,6 @@
 </template>
 <script setup>
 defineOptions({ name: 'AiUsage' })
-import { computed, ref, onMounted } from 'vue'
-import { ElButton } from 'element-plus'
 import api from '@/api/aiConfig'
 
 const days = ref([])

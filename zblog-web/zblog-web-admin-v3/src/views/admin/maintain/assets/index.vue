@@ -22,7 +22,7 @@
         ><el-radio-button value="duplicates">重复存储</el-radio-button
         ><el-radio-button value="issues">读取异常</el-radio-button
         ><el-radio-button value="trash">回收站</el-radio-button
-        ><el-radio-button v-if="has('RESMQ003')" value="logs">清理记录</el-radio-button></el-radio-group
+        ><el-radio-button v-perm="'RESMQ003'" value="logs">清理记录</el-radio-button></el-radio-group
       >
       <el-input
         v-if="filter !== 'logs'"
@@ -85,11 +85,11 @@
         >
         <el-table-column label="操作" min-width="215"
           ><template #default="{ row }">
-            <el-button v-if="has('RESMU001')" link @click="act('inspect', row)">检查</el-button>
+            <el-button v-perm="'RESMU001'" link @click="act('inspect', row)">检查</el-button>
             <template v-if="row.trash"
-              ><el-button v-if="has('RESMU002')" link type="primary" @click="act('restore', row)">恢复</el-button>
+              ><el-button v-perm="'RESMU002'" link type="primary" @click="act('restore', row)">恢复</el-button>
               <el-button
-                v-if="has('RESMD002')"
+                v-perm="'RESMD002'"
                 link
                 type="danger"
                 :disabled="Number(row.refs) > 0"
@@ -98,7 +98,7 @@
               ></template
             >
             <el-button
-              v-else-if="has('RESMD001')"
+              v-else-if="$perm('RESMD001')"
               link
               type="danger"
               :disabled="!row.eligible || Number(row.refs) > 0"
@@ -129,22 +129,8 @@
   </section>
 </template>
 <script setup>
-defineOptions({ name: 'OpsAssets' })
-import { ref } from 'vue'
-import {
-  ElAlert,
-  ElButton,
-  ElTable,
-  ElTableColumn,
-  ElRadioGroup,
-  ElRadioButton,
-  ElInput,
-  ElTag,
-  ElDialog,
-  ElImage
-} from 'element-plus'
+defineOptions({ name: 'Opsassets' })
 import { useCenter } from '@/services/center'
-import { usePermission } from '@/utils/usePermission'
 const has = usePermission()
 const { items, filter, page, busy, more, error, load, act, keyword, stats } = useCenter('assets')
 const kinds = {

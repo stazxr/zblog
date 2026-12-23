@@ -2,9 +2,6 @@
   <el-form ref="form" class="search-form" :label-width="labelWidth"><slot /></el-form>
 </template>
 <script setup>
-import { computed, onMounted, onBeforeUnmount, provide, ref } from 'vue'
-import { ElForm } from 'element-plus'
-
 const props = defineProps({
   itemWidth: { type: Number, default: 100 },
   itemPadding: { type: Number, default: 10 },

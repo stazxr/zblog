@@ -73,22 +73,22 @@
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <el-button v-if="checkPerm('LINKA001')" @click="addFriendLink" type="primary" :icon="btnPlus">新增</el-button>
-          <el-button v-if="checkPerm('LINKQ002')" :disabled="row === null" @click="showDetail" :icon="btnView"
+          <el-button v-perm="'LINKA001'" @click="addFriendLink" type="primary" :icon="btnPlus">新增</el-button>
+          <el-button v-perm="'LINKQ002'" :disabled="row === null" @click="showDetail" :icon="btnView"
             >详情</el-button
           >
           <el-button
-            v-if="checkPerm('LINKU002')"
+            v-perm="'LINKU002'"
             :disabled="row === null || row.status !== 0"
             type="primary"
             @click="auditFriendLink"
             >审核</el-button
           >
-          <el-button v-if="checkPerm('LINKU001')" :disabled="row === null" @click="editFriendLink" plain :icon="btnEdit"
+          <el-button v-perm="'LINKU001'" :disabled="row === null" @click="editFriendLink" plain :icon="btnEdit"
             >编辑</el-button
           >
           <el-button
-            v-if="checkPerm('LINKD001')"
+            v-perm="'LINKD001'"
             :disabled="row === null"
             @click="deleteFriendLink"
             type="danger"
@@ -281,20 +281,12 @@
 
 <script>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import website from '@/api/website'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElInput, ElSelect, ElOption, ElButton, ElTable, ElTableColumn, ElLink, ElTag } from 'element-plus'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
-
 import detailDialog from '@/views/admin/website/friendLink/template/detailDialog.vue'
 import auditDialog from '@/views/admin/website/friendLink/template/auditDialog.vue'
 import addOrEditDialog from '@/views/admin/website/friendLink/template/addOrEditDialog.vue'
 export default {
   setup() {
-    const can = usePermission()
-    const checkPerm = (value) => (Array.isArray(value) ? value.some(can) : can(value))
     return {
       btnPlus,
       btnView,
@@ -312,13 +304,12 @@ export default {
         '热力值',
         '优先级',
         '创建时间'
-      ]),
-      checkPerm
+      ])
     }
   },
   directives: { loading: ElLoading.directive },
 
-  name: 'SiteFriendLink',
+  name: 'FriendLink',
   components: {
     ElInput,
     ElSelect,

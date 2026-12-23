@@ -63,16 +63,6 @@
 
 <script>
 import api from '@/api/audit'
-import {
-  ElDescriptions,
-  ElDescriptionsItem,
-  ElDivider,
-  ElTag,
-  ElCard,
-  ElTimeline,
-  ElTimelineItem,
-  ElButton
-} from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {

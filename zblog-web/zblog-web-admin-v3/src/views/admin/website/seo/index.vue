@@ -75,26 +75,12 @@
   </section>
 </template>
 <script setup>
-defineOptions({ name: 'OpsSeo' })
+defineOptions({ name: 'Opsseo' })
 function fillDefaults() {
   current.value.seoTitle = current.value.title
   current.value.seoDescription = current.value.summary
 }
-import { ref, computed } from 'vue'
-import {
-  ElAlert,
-  ElButton,
-  ElTable,
-  ElTableColumn,
-  ElRadioGroup,
-  ElRadioButton,
-  ElInput,
-  ElDialog,
-  ElForm,
-  ElFormItem
-} from 'element-plus'
 import { useCenter } from '@/services/center'
-import { usePermission } from '@/utils/usePermission'
 const has = usePermission()
 const { items, filter, page, busy, more, error, load, act, keyword } = useCenter('seo')
 

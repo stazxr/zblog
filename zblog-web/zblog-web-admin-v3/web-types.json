@@ -1,0 +1,19 @@
+{
+  "name": "zblog-web-admin-v3",
+  "version": "5.0.0",
+  "framework": "vue",
+  "contributions": {
+    "html": {
+      "attributes": [
+        {
+          "name": "v-perm",
+          "description": "按权限编码控制显示，数组默认全部满足，.any 表示任一满足。",
+          "value": {
+            "kind": "expression",
+            "type": "string | string[]"
+          }
+        }
+      ]
+    }
+  }
+}

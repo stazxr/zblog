@@ -5,10 +5,17 @@ export { default } from './MusesTableToolbar.vue'
 export function useTableTools(key, fields) {
   const columns = Array.isArray(fields) ? Object.fromEntries(fields.map((label) => [label, label])) : fields
   const first = Object.keys(columns)[0]
+  // 列标识优先，兼容按标题保存的列宽。
+  const resolve = (field) =>
+    Object.hasOwn(columns, field) ? field : Object.keys(columns).find((key) => columns[key] === field)
   let widths = {}
   try {
     const saved = JSON.parse(localStorage.getItem(key + '-widths') || '{}')
-    widths = Object.fromEntries(Object.entries(saved).filter(([, width]) => Number.isFinite(width) && width >= 60))
+    widths = Object.fromEntries(
+      Object.entries(saved)
+        .map(([field, width]) => [resolve(field), width])
+        .filter(([field, width]) => field && Number.isFinite(width) && width >= 60)
+    )
   } catch {
     /* 忽略无效的本地配置 */
   }
@@ -16,9 +23,13 @@ export function useTableTools(key, fields) {
     columns,
     first,
     widths,
+    column(field, defaultWidth) {
+      return { prop: field, label: columns[field], width: prefs.widths[field] ?? defaultWidth }
+    },
     rememberWidth(width, column) {
-      if (!column.label) return
-      prefs.widths[column.label] = Math.max(60, Math.round(width))
+      const field = resolve(column.property) || resolve(column.label)
+      if (!field) return
+      prefs.widths[field] = Math.max(60, Math.round(width))
       localStorage.setItem(key + '-widths', JSON.stringify(prefs.widths))
     },
     resetColumns() {

@@ -25,7 +25,6 @@
   </figure>
 </template>
 <script setup>
-import { computed } from 'vue'
 const props = defineProps({ title: String, samples: Array, field: String })
 const points = computed(() =>
   props.samples.map((sample, index) => ({

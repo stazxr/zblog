@@ -56,9 +56,6 @@
   </section>
 </template>
 <script setup>
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
-import { computed, onActivated, onDeactivated, onMounted, onBeforeUnmount, ref } from 'vue'
-import { ElButton, ElProgress, ElTable, ElTableColumn } from 'element-plus'
 import monitorApi from '@/api/monitor'
 const { getHost } = monitorApi
 import UsageTrend from '@/components/UsageTrend.vue'

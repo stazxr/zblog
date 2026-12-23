@@ -18,7 +18,6 @@
 </template>
 <script setup>
 import { editorTheme } from '@/stores/preferences'
-import { ref, useId } from 'vue'
 import { MdPreview, MdCatalog } from 'md-editor-v3'
 import { previewHtml as sanitize } from './markdown'
 

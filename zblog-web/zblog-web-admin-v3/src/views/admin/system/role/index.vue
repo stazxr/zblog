@@ -9,10 +9,10 @@
       </muses-search-form-item>
     </template>
     <template #actions="{ row }">
-      <el-button v-if="has('ROLEA001')" :disabled="busy" @click="open('add')" type="primary" :icon="btnPlus"
+      <el-button v-perm="'ROLEA001'" :disabled="busy" @click="open('add')" type="primary" :icon="btnPlus"
         >新增</el-button
       >
-      <el-button v-if="has('ROLEQ003')" :disabled="!row || busy" @click="open('detail', row)" :icon="btnView"
+      <el-button v-perm="'ROLEQ003'" :disabled="!row || busy" @click="open('detail', row)" :icon="btnView"
         >详情</el-button
       >
       <el-button
@@ -23,14 +23,14 @@
         "
         >用户</el-button
       >
-      <el-button v-if="has('ROLEU001')" :disabled="!row || busy" @click="open('edit', row)" plain :icon="btnEdit"
+      <el-button v-perm="'ROLEU001'" :disabled="!row || busy" @click="open('edit', row)" plain :icon="btnEdit"
         >编辑</el-button
       >
-      <el-button v-if="has('ROLEU002')" type="warning" :disabled="!row || busy" @click="open('auth', row)"
+      <el-button v-perm="'ROLEU002'" type="warning" :disabled="!row || busy" @click="open('auth', row)"
         >授权</el-button
       >
       <el-button
-        v-if="has('ROLED001')"
+        v-perm="'ROLED001'"
         :disabled="busy || !row"
         @click="open('delete', row)"
         type="danger"
@@ -40,7 +40,7 @@
       >
     </template>
     <el-table-column
-      :width="tools.widths[label]"
+      :width="tools.widths[key]"
       v-for="(label, key) in tools.visible(columns)"
       :key="key"
       :label="label"
@@ -57,7 +57,7 @@
     <muses-descriptions :data="detail" :groups="groups" :format="display" />
     <template #footer>
       <el-button @click="mode = ''">关闭</el-button>
-      <el-button v-if="has('ROLEU001') && target" @click="mode = 'edit'" plain :icon="btnEdit">编辑</el-button>
+      <el-button v-if="target" v-perm="'ROLEU001'" @click="mode = 'edit'" plain :icon="btnEdit">编辑</el-button>
     </template>
   </muses-dialog>
   <muses-dialog
@@ -94,17 +94,12 @@
 </template>
 <script setup>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
-import { inject, onActivated, ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElButton, ElInput, ElSelect, ElOption, ElTableColumn, ElTree } from 'element-plus'
 import { systemApi, publicTree, assigned, authorize } from '@/services/system'
 import monitorApi from '@/api/monitor'
 const { getOptions } = monitorApi
-import { usePermission } from '@/utils/usePermission'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import { columns, filters as searchKeys, dicts, choices } from './fields'
 import { auditGroup } from '../audit'
 import RoleEditor from './RoleEditor.vue'
@@ -118,10 +113,9 @@ onActivated(() => {
   seen = listChanges.roles
   list.value.load()
 })
-defineOptions({ name: 'RoleManagement' })
+defineOptions({ name: 'Role' })
 const api = systemApi('role')
 const router = useRouter()
-const has = usePermission()
 const list = ref()
 const busy = ref(false)
 const options = reactive({})
@@ -155,10 +149,10 @@ async function open(action, row) {
   target.value = row
   try {
     if (action === 'delete') {
-      await message.confirmDelete('确认删除角色「' + row.roleName + '」？', '删除角色')
+      await MusesMessage.confirmDelete('确认删除角色「' + row.roleName + '」？', '删除角色')
       await api.remove(row.id)
       refreshAccess()
-      message.success('删除成功')
+      MusesMessage.success('删除成功')
       await list.value.load()
       return
     }
@@ -171,7 +165,7 @@ async function open(action, row) {
     } else detail.value = {}
     mode.value = action
   } catch (e) {
-    if (e instanceof Error) message.error(e.message)
+    if (e instanceof Error) MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }
@@ -196,13 +190,13 @@ async function saveAuth() {
   busy.value = true
   try {
     const selected = tree.value.getCheckedKeys()
-    if (!selected.length) await message.confirm('确认清空该角色的所有权限？', '角色授权')
+    if (!selected.length) await MusesMessage.confirm('确认清空该角色的所有权限？', '角色授权')
     await authorize(target.value.id, selected)
     refreshAccess()
     mode.value = ''
-    message.success('授权已保存')
+    MusesMessage.success('授权已保存')
   } catch (e) {
-    if (e instanceof Error) message.error(e.message)
+    if (e instanceof Error) MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }
@@ -213,7 +207,7 @@ onMounted(() => {
       .then((data) => {
         options[key] = data
       })
-      .catch((e) => message.error(e.message))
+      .catch((e) => MusesMessage.error(e.message))
   }
 })
 

@@ -114,12 +114,8 @@
 </template>
 
 <script>
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import api from '@/api/article'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElButton, ElTable, ElTableColumn, ElTag } from 'element-plus'
 import { Right as RightIcon } from '@element-plus/icons-vue'
-import { ElLoading } from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
 
 export default {

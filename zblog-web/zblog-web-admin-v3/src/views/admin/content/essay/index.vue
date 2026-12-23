@@ -2,9 +2,9 @@
   <section class="journal">
     <header>
       <h1>随笔管理</h1>
-      <el-button v-if="can('A001')" :icon="Plus" type="primary" @click="editing = {}">写随笔</el-button>
+      <el-button v-perm="'ESSYA001'" :icon="Plus" type="primary" @click="editing = {}">写随笔</el-button>
     </header>
-    <p v-if="!can('Q001')">无查看权限</p>
+    <p v-if="!$perm('ESSYQ001')">无查看权限</p>
     <template v-else>
       <div class="filters">
         <el-segmented v-model="status" :options="['全部', '公开', '私密', '草稿']" />
@@ -19,8 +19,8 @@
           <el-tag v-if="row.pinned">置顶</el-tag>
           <el-tag :type="row.visibility === '公开' ? 'success' : 'info'">{{ row.visibility }}</el-tag>
           <small>{{ new Date(row.updated).toLocaleString() }}</small>
-          <el-button v-if="can('U001')" type="primary" link @click="editing = row">编辑</el-button>
-          <el-button v-if="can('D001')" type="danger" link @click="discard(row)">删除</el-button>
+          <el-button v-perm="'ESSYU001'" type="primary" link @click="editing = row">编辑</el-button>
+          <el-button v-perm="'ESSYD001'" type="danger" link @click="discard(row)">删除</el-button>
         </header>
         <p class="thought">{{ row.content }}</p>
         <div v-if="row.images.length" class="pictures">
@@ -49,7 +49,7 @@
       />
     </template>
     <essay-editor
-      v-if="editing && can(editing.id ? 'U001' : 'A001')"
+      v-if="editing" v-perm="editing.id ? 'ESSYU001' : 'ESSYA001'"
       :record="editing"
       @close="editing = null"
       @saved="load"
@@ -57,15 +57,11 @@
   </section>
 </template>
 <script setup>
-import { ref, computed, watch } from 'vue'
-import { ElButton, ElInput, ElImage, ElTag, ElSegmented, ElSkeleton } from 'element-plus'
 import { Plus, Refresh } from '@element-plus/icons-vue'
-import { usePermission } from '@/utils/usePermission'
 import { list, remove } from '@/services/journal'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import EssayEditor from './EssayEditor.vue'
 
-defineOptions({ name: 'EssayManagement' })
+defineOptions({ name: 'Essay' })
 const has = usePermission()
 const can = (action) => has('ESSY' + action)
 const rows = ref([])
@@ -102,11 +98,11 @@ async function load() {
 }
 async function discard(row) {
   try {
-    await message.confirmDelete('确定永久删除这条随笔？', '删除随笔')
+    await MusesMessage.confirmDelete('确定永久删除这条随笔？', '删除随笔')
     await remove('essays', row.id)
     await load()
   } catch (e) {
-    if (e instanceof Error) message.error(e.message)
+    if (e instanceof Error) MusesMessage.error(e.message)
   }
 }
 watch(() => can('Q001'), load, { immediate: true })

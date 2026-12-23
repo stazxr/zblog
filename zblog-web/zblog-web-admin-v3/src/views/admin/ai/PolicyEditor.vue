@@ -43,12 +43,8 @@
   </section>
 </template>
 <script setup>
-import { computed, ref, onMounted } from 'vue'
-import { ElAlert, ElButton, ElTag, ElForm, ElFormItem, ElInput, ElInputNumber, ElSwitch, ElCheckbox } from 'element-plus'
 import api from '@/api/aiAdmin'
-import { usePermission } from '@/utils/usePermission'
 import { usePageChanges } from '@/router/pageChanges'
-import { MusesMessage } from '@/plugins/muses/message'
 
 const props = defineProps({ kind: String, title: String, permission: String })
 const has = usePermission()

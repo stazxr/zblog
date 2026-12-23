@@ -28,17 +28,13 @@
       </el-form>
     </template>
   </div>
-  <policy-editor v-if="has('XIAOQ015')" kind="Generation" title="模型参数" permission="XIAOU015" />
+  <policy-editor v-perm="'XIAOQ015'" kind="Generation" title="模型参数" permission="XIAOU015" />
 </template>
 
 <script setup>
 import PolicyEditor from '../PolicyEditor.vue'
 defineOptions({ name: 'AiModel' })
-import { computed, ref, onMounted, onDeactivated } from 'vue'
-import { ElButton, ElForm, ElFormItem, ElInput, ElTag } from 'element-plus'
 import api from '@/api/aiConfig'
-import { MusesMessage } from '@/plugins/muses/message'
-import { usePermission } from '@/utils/usePermission'
 import { usePageChanges } from '@/router/pageChanges'
 
 const has = usePermission()

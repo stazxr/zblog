@@ -51,8 +51,6 @@
 
 <script>
 import { articleUrl as portalArticleUrl } from '@/utils/portal'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElButton, ElLink } from 'element-plus'
 import { CircleCheck, Clock, Document, ArrowRight as ArrowRightIcon } from '@element-plus/icons-vue'
 
 import previewDialog from '@/views/admin/content/article/template/previewDialog.vue'

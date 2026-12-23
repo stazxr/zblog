@@ -6,6 +6,7 @@ import com.github.stazxr.zblog.foundation.exception.ThrowUtils;
 import com.github.stazxr.zblog.foundation.router.ApiVersion;
 import com.github.stazxr.zblog.foundation.router.Router;
 import com.github.stazxr.zblog.foundation.security.SecurityUtils;
+import com.github.stazxr.zblog.foundation.security.service.SecurityLogoutService;
 import com.github.stazxr.zblog.foundation.security.jwt.storage.JwtTokenStorage;
 import com.github.stazxr.zblog.foundation.security.jwt.storage.TokenPayload;
 import com.github.stazxr.zblog.base.domain.error.SessionErrorCode;
@@ -33,6 +34,8 @@ public class SessionController {
     private static final String LOGIN_USER_KEY = "TOKEN:";
 
     private final JwtTokenStorage jwtTokenStorage;
+
+    private final SecurityLogoutService securityLogoutService;
 
     /**
      * 查询在线用户列表
@@ -69,10 +72,7 @@ public class SessionController {
     public void kickout(@RequestParam String userId) {
         Long loginId = SecurityUtils.getLoginId();
         ThrowUtils.throwIf(userId.equals(String.valueOf(loginId)), SessionErrorCode.ESESSA000);
-        TokenPayload tokenPayload = jwtTokenStorage.get(userId);
-        if (tokenPayload != null) {
-            tokenPayload.setKickOut(true);
-            jwtTokenStorage.update(userId, tokenPayload);
-        }
+        // 立即注销目标会话，同步清除令牌和用户缓存。
+        securityLogoutService.clearUserLoginInfo(userId);
     }
 }

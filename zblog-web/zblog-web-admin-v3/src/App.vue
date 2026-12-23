@@ -6,7 +6,6 @@
 <script setup>
 import { applyPreferences, prefs, sizes } from '@/stores/preferences'
 import AdminLayout from './layouts/AdminLayout.vue'
-import { ElConfigProvider } from 'element-plus'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
 applyPreferences()

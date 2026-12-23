@@ -17,7 +17,6 @@
 </template>
 <script setup>
 import { House, Search } from '@element-plus/icons-vue'
-import { ElButton } from 'element-plus'
 import cat from '../../../zblog-web-ai/poses.png'
 defineProps({ status: Number, recent: Array })
 defineEmits(['search'])

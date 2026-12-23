@@ -94,13 +94,10 @@
 </template>
 <script setup>
 import { listChanges } from '@/stores/listChanges'
-import { ref, reactive, computed } from 'vue'
-import { ElButton, ElInput, ElRadio, ElRadioGroup, ElTabs, ElTabPane } from 'element-plus'
 import authApi from '@/api/auth'
 const { getSession } = authApi
 import { saveProfile, saveAvatar, getWechat, saveWechat } from '@/services/userCenter'
 import { useSession } from '@/stores/session'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import { choices } from '@/views/admin/system/user/fields'
 import AccountSecurity from './AccountSecurity.vue'
 import PersonalLogs from './PersonalLogs.vue'
@@ -123,13 +120,13 @@ async function refresh() {
   try {
     session.user = (await getSession()).user
   } catch {
-    message.warning('修改已保存，刷新个人资料失败，请重新加载')
+    MusesMessage.warning('修改已保存，刷新个人资料失败，请重新加载')
   }
 }
 async function upload(file) {
   await saveAvatar(user.value.id, file)
   listChanges.users++
-  message.success('头像已更新')
+  MusesMessage.success('头像已更新')
   await refresh()
 }
 async function loadWechat() {
@@ -143,7 +140,7 @@ async function loadWechat() {
     }
     loaded.value = true
   } catch (e) {
-    message.error(e.message)
+    MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }
@@ -156,14 +153,14 @@ async function save(isWechat) {
       await saveWechat({ ...wechat })
       loaded.value = false
     } else {
-      if (!profile.nickname.trim()) return message.warning('请填写昵称')
+      if (!profile.nickname.trim()) return MusesMessage.warning('请填写昵称')
       await saveProfile({ userId: user.value.id, ...profile })
       await refresh()
     }
     listChanges.users++
-    message.success('配置已保存')
+    MusesMessage.success('配置已保存')
   } catch (e) {
-    message.error(e.message)
+    MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }

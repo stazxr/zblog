@@ -124,24 +124,8 @@
   </section>
 </template>
 <script setup>
-import { ref, computed, watch, onBeforeUnmount, onActivated, onDeactivated } from 'vue'
-import {
-  ElButton,
-  ElInput,
-  ElInputNumber,
-  ElSelect,
-  ElOption,
-  ElSwitch,
-  ElSegmented,
-  ElTable,
-  ElTableColumn,
-  ElDatePicker,
-  ElSkeleton
-} from 'element-plus'
 import { ArrowUp, ArrowDown } from '@element-plus/icons-vue'
-import { usePermission } from '@/utils/usePermission'
 import { usePageChanges } from '@/router/pageChanges'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import MusesDialog from '@/plugins/muses/components/dialog'
 import { articleStats, readPosition, writePosition } from '@/services/operations'
 import { normalize, articleUrl } from '../../analytics/ranking'
@@ -201,7 +185,7 @@ async function load() {
   if (!allowed.value || busy.value) return
   if (dirty.value) {
     try {
-      await message.confirm('重新读取会放弃未保存的推荐修改，继续吗？', '重新读取')
+      await MusesMessage.confirm('重新读取会放弃未保存的推荐修改，继续吗？', '重新读取')
     } catch {
       return
     }
@@ -244,12 +228,12 @@ function edit(i) {
 function accept() {
   const item = editing.value
   if (!writable.value || !candidates.value.some((a) => a.id === item.articleId))
-    return message.warning('请选择可用的已发布文章')
+    return MusesMessage.warning('请选择可用的已发布文章')
   item.start = Number(item.start) || null
   item.end = Number(item.end) || null
-  if (item.start && item.end && item.start >= item.end) return message.warning('结束时间必须晚于开始时间')
+  if (item.start && item.end && item.start >= item.end) return MusesMessage.warning('结束时间必须晚于开始时间')
   if (item.cover && !/^(https?:\/\/|\/(?!\/))/i.test(item.cover))
-    return message.warning('封面请使用 HTTP、HTTPS 或站内绝对路径')
+    return MusesMessage.warning('封面请使用 HTTP、HTTPS 或站内绝对路径')
   const items = position.value.items
   if (index.value < 0) items.push(item)
   else items[index.value] = item
@@ -261,11 +245,11 @@ function move(i, step) {
 }
 async function save() {
   if (!writable.value || busy.value) return
-  if (!Number.isInteger(position.value.limit)) return message.warning('请填写展示数量')
+  if (!Number.isInteger(position.value.limit)) return MusesMessage.warning('请填写展示数量')
   busy.value = true
   try {
     try {
-      await message.confirm('保存后将更新首页精选配置，确认继续？', '保存推荐')
+      await MusesMessage.confirm('保存后将更新首页精选配置，确认继续？', '保存推荐')
     } catch {
       return
     }
@@ -273,7 +257,7 @@ async function save() {
     position.value = await writePosition(position.value)
     initial.value = JSON.stringify(position.value)
     error.value = ''
-    message.success('推荐配置已保存')
+    MusesMessage.success('推荐配置已保存')
   } catch (e) {
     error.value = e.message
   } finally {

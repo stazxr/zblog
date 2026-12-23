@@ -94,8 +94,6 @@
   </section>
 </template>
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { ElButton, ElDatePicker, ElOption, ElSelect, ElSkeleton, ElTable, ElTableColumn } from 'element-plus'
 import { metrics, exportRows } from './ranking'
 const props = defineProps({
   title: String,

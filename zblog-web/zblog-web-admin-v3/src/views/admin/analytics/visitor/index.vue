@@ -30,7 +30,7 @@
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <el-button v-if="checkPerm('VISIQ002')" :disabled="row === null" @click="showDetail" :icon="btnView"
+          <el-button v-perm="'VISIQ002'" :disabled="row === null" @click="showDetail" :icon="btnView"
             >详情</el-button
           >
           <muses-table-toolbar :tools="tools" @refresh="listTableData" />
@@ -140,13 +140,7 @@
 
 <script>
 import { View as btnView } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import api from '@/api/analytics'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElInput, ElButton, ElTable, ElTableColumn, ElAvatar } from 'element-plus'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
-
 import detailDialog from '@/views/admin/analytics/visitor/template/detailDialog.vue'
 export default {
   setup() {
@@ -163,12 +157,11 @@ export default {
         '首次访问时间',
         '最近访问日期'
       ]),
-      checkPerm: usePermission()
     }
   },
   directives: { loading: ElLoading.directive },
 
-  name: 'VisitorManagement',
+  name: 'Visitor',
   components: {
     ElInput,
     ElButton,

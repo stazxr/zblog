@@ -38,11 +38,11 @@
     <div class="panes" :class="{ split: !readonly }">
       <template v-if="!readonly">
         <article-picker
-          v-if="has('ARTIQ011')"
+          v-perm="'ARTIQ011'"
           :selected="items"
           @add="items.push({ ...$event, originalTitle: $event.articleTitle })"
         />
-        <p v-else>选文需要文章管理列表查询权限（ARTIQ011）。</p>
+        <p v-if="!$perm('ARTIQ011')">选文需要文章管理列表查询权限（ARTIQ011）。</p>
       </template>
       <section>
         <h3>专栏目录 · {{ items.length }} 篇</h3>
@@ -97,18 +97,13 @@
   </muses-dialog>
 </template>
 <script setup>
-import { computed, ref } from 'vue'
-import { ElButton, ElInput, ElInputNumber, ElSwitch } from 'element-plus'
 import { ArrowUp, ArrowDown, Close } from '@element-plus/icons-vue'
 import MusesDialog from '@/plugins/muses/components/dialog'
-import { MusesMessage as message } from '@/plugins/muses/message'
-import { usePermission } from '@/utils/usePermission'
 import columns from '@/api/column'
 import ArticlePicker from './ArticlePicker.vue'
 
 const props = defineProps({ record: Object, readonly: Boolean })
 const emit = defineEmits(['saved', 'close'])
-const has = usePermission()
 const form = ref({
   ...props.record,
   articleList: props.record.articleList.map((item) => ({ ...item })).sort((a, b) => a.sort - b.sort)
@@ -137,7 +132,7 @@ async function submit() {
     if (invalid >= 0) return (error.value = '第 ' + (invalid + 1) + ' 篇目录标题不能超过 150 字')
     const submitColumn = id ? columns.editColumn : columns.addColumn
     await submitColumn({ id, version, name: name.trim(), slug, description, sort, enabled, articleList })
-    message.success('专栏已保存')
+    MusesMessage.success('专栏已保存')
     emit('saved')
     emit('close')
   } catch (e) {

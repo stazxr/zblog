@@ -43,12 +43,9 @@
   </muses-dialog>
 </template>
 <script setup>
-import { ref, computed } from 'vue'
-import { ElButton, ElInput, ElSegmented, ElSwitch } from 'element-plus'
 import MusesDialog from '@/plugins/muses/components/dialog'
 import ImagePicker from '../ImagePicker.vue'
 import { save } from '@/services/journal'
-import { MusesMessage as message } from '@/plugins/muses/message'
 const props = defineProps({ record: Object })
 const emit = defineEmits(['close', 'saved'])
 const form = ref({
@@ -79,7 +76,7 @@ async function submit() {
   busy.value = true
   try {
     await save('essays', form.value)
-    message.success('随笔已保存')
+    MusesMessage.success('随笔已保存')
     emit('saved')
     emit('close')
   } catch (e) {

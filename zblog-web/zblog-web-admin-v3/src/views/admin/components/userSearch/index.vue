@@ -18,7 +18,7 @@
       </template>
       <el-table-column type="selection" :selectable="selectable" width="50" />
       <el-table-column
-        :width="tools.widths[label]"
+        :width="tools.widths[key]"
         v-for="(label, key) in tools.visible(columns)"
         :key="key"
         :prop="key"
@@ -33,16 +33,12 @@
   <section v-else>请从角色管理选择角色后进入。</section>
 </template>
 <script setup>
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import { listChanges } from '@/stores/listChanges'
-import { inject, ref, computed, reactive, onMounted } from 'vue'
-import { ElButton, ElTableColumn, ElInput, ElOption, ElSelect } from 'element-plus'
 import { useRoute } from 'vue-router'
 import api from '@/api/system'
 import monitorApi from '@/api/monitor'
 const { getOptions } = monitorApi
 import { filters as searchKeys, dicts as dictionaryKeys, columns, choices } from '@/views/admin/system/user/fields'
-import { MusesMessage as message } from '@/plugins/muses/message'
 defineOptions({ name: 'RoleMembers' })
 const route = useRoute()
 const roleId = route.query.businessId
@@ -73,17 +69,17 @@ async function submit() {
   const userIds = selected.value.map((row) => row.id)
   try {
     const verb = adding.value ? '添加' : '移除'
-    await message.confirm('确认' + verb + '选中的 ' + userIds.length + ' 位成员？', verb + '角色成员')
+    await MusesMessage.confirm('确认' + verb + '选中的 ' + userIds.length + ' 位成员？', verb + '角色成员')
     const submit = adding.value ? api.batchAddUserRole : api.batchDeleteUserRole
     await submit({ roleId, userIds })
     listChanges.users++
     listChanges.roles++
     refreshAccess()
-    message.success('成员已更新')
+    MusesMessage.success('成员已更新')
     switchMode(false)
     generation.value++
   } catch (e) {
-    if (e instanceof Error) message.error(e.message)
+    if (e instanceof Error) MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }
@@ -95,7 +91,7 @@ onMounted(() => {
       .then((rows) => {
         dicts[key] = rows
       })
-      .catch((e) => message.error(e.message))
+      .catch((e) => MusesMessage.error(e.message))
 })
 
 const tools = useTableTools('components-userSearch', columns)

@@ -12,8 +12,6 @@
   </muses-dialog>
 </template>
 <script setup>
-import { ref } from 'vue'
-import { ElButton, ElTag } from 'element-plus'
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
 import { auditGroup } from '@/views/admin/system/audit'

@@ -75,7 +75,6 @@
 
 <script>
 import api from '@/api/analytics'
-import { ElButton, ElDescriptions, ElDescriptionsItem, ElAvatar } from 'element-plus'
 import {
   View as ViewIcon,
   Document as DocumentIcon,

@@ -28,7 +28,7 @@
           }}</el-tag></template
         ></el-table-column
       ><el-table-column v-if="filter !== 'runs'" prop="retries" label="重试次数" width="100" />
-      <el-table-column v-if="has('TASKU001')" label="操作" width="110"
+      <el-table-column v-perm="'TASKU001'" label="操作" width="110"
         ><template #default="{ row }">
           <el-button
             v-if="row.result === '3' || (row.kind === 'sample' && row.result === '失败')"
@@ -50,11 +50,8 @@
   </section>
 </template>
 <script setup>
-defineOptions({ name: 'OpsJobs' })
-import { ElAlert, ElButton, ElTable, ElTableColumn, ElRadioGroup, ElRadioButton, ElTag } from 'element-plus'
+defineOptions({ name: 'Opsjobs' })
 import { useCenter } from '@/services/center'
-import { usePermission } from '@/utils/usePermission'
-const has = usePermission()
 const { items, filter, page, busy, more, error, load, act } = useCenter('jobs')
 const kinds = {
   timing: '定时发布',

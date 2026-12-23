@@ -41,9 +41,6 @@
 
 <script>
 import api from '@/api/article'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElDrawer, ElUpload, ElCol, ElButton, ElDialog } from 'element-plus'
-
 import * as imageConversion from 'image-conversion'
 export default {
   components: { ElDrawer, ElUpload, ElCol, ElButton, ElDialog },

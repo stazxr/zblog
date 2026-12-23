@@ -3,7 +3,7 @@
     <el-card class="main-card" shadow="never">
       <header>
         <div class="card-title">{{ pageTitle }}</div>
-        <div v-if="isEdit && hasPerm('THEMA002')" class="card-operation">
+        <div v-if="isEdit" v-perm="'THEMA002'" class="card-operation">
           <el-button type="primary" @click="addThemePage()">新建页面</el-button>
         </div>
       </header>
@@ -11,13 +11,13 @@
         <muses-empty v-if="tableData.length === 0" />
         <el-col v-for="item of tableData" :key="item.id" :sm="12" :md="8" :lg="6">
           <div class="page-item">
-            <div v-if="isEdit && hasPerm(['THEMU005', 'THEMD002'])" class="page-operation">
+            <div v-if="isEdit" v-perm.any="['THEMU005', 'THEMD002']" class="page-operation">
               <el-dropdown @command="handleCommand">
                 <button aria-label="页面操作"><more-filled style="width: 16px" /></button>
                 <template #dropdown
                   ><el-dropdown-menu>
-                    <el-dropdown-item v-if="checkPerm('THEMU005')" :command="'1,' + item.id">编辑</el-dropdown-item>
-                    <el-dropdown-item v-if="checkPerm('THEMD002')" :command="'2,' + item.id">删除</el-dropdown-item>
+                    <el-dropdown-item v-perm="'THEMU005'" :command="'1,' + item.id">编辑</el-dropdown-item>
+                    <el-dropdown-item v-perm="'THEMD002'" :command="'2,' + item.id">删除</el-dropdown-item>
                   </el-dropdown-menu></template
                 >
               </el-dropdown>
@@ -47,22 +47,12 @@
 
 <script>
 import website from '@/api/website'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElCard, ElButton, ElRow, ElCol, ElDropdown, ElDropdownMenu, ElDropdownItem, ElImage } from 'element-plus'
 import { MoreFilled } from '@element-plus/icons-vue'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
-
 import addOrEditDialog from '@/views/admin/website/theme/config/template/addOrEditDialog.vue'
 export default {
-  setup() {
-    const can = usePermission()
-    const checkPerm = (value) => (Array.isArray(value) ? value.some(can) : can(value))
-    return { checkPerm }
-  },
   directives: { loading: ElLoading.directive },
 
-  name: 'SiteThemePages',
+  name: 'ThemePageConfig',
   components: {
     ElCard,
     ElButton,
@@ -109,9 +99,6 @@ export default {
     this.listTableData()
   },
   methods: {
-    hasPerm(value) {
-      return this.checkPerm(value)
-    },
     queryThemeDetail() {
       website.queryThemeDetail({ themeId: this.themeId }).then((res) => {
         const { data } = res

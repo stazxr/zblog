@@ -66,9 +66,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElScrollbar } from 'element-plus'
 import { config, imageUrl } from '@/services/adminConfig'
 import { prefs } from '@/stores/preferences'
 import defaultLogo from '@/assets/images/sidebar-logo.png'

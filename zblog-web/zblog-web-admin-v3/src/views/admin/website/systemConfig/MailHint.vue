@@ -19,8 +19,6 @@
   </el-tooltip>
 </template>
 <script setup>
-import { ref } from 'vue'
-import { ElTooltip } from 'element-plus'
 defineProps({ field: { type: String, required: true } })
 const hover = ref(false)
 function toggle() {

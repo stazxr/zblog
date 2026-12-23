@@ -21,7 +21,7 @@
         ><a :href="articleUrl(row.id)" target="_blank" rel="noopener">{{ row.title }}</a></template
       >
     </el-table-column>
-    <el-table-column v-if="has('RECOQ001') && has('RECOU001')" label="操作" width="110">
+    <el-table-column v-perm="['RECOQ001', 'RECOU001']" label="操作" width="110">
       <template #default="{ row }"
         ><el-button link type="primary" :disabled="saving" @click="recommend(row)">加入精选</el-button></template
       >
@@ -31,11 +31,7 @@
   </stats-panel>
 </template>
 <script setup>
-import { computed, ref } from 'vue'
-import { ElButton, ElTableColumn, ElInput, ElOption, ElSelect } from 'element-plus'
 import { useRoute } from 'vue-router'
-import { usePermission } from '@/utils/usePermission'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import { readPosition, writePosition } from '@/services/operations'
 import { articleUrl, useStats } from '../ranking'
 import StatsPanel from '../StatsPanel.vue'
@@ -68,10 +64,10 @@ async function recommend(row) {
   saving.value = true
   try {
     const position = await readPosition()
-    if (position.items.some((item) => item.articleId === row.id)) return message.warning('文章已在推荐名单中')
-    if (position.mode === 'auto') return message.warning('请先在推荐管理中切换到手动或混合模式')
+    if (position.items.some((item) => item.articleId === row.id)) return MusesMessage.warning('文章已在推荐名单中')
+    if (position.mode === 'auto') return MusesMessage.warning('请先在推荐管理中切换到手动或混合模式')
     try {
-      await message.confirm('将「' + row.title + '」加入首页精选首位？' + '', '加入精选')
+      await MusesMessage.confirm('将「' + row.title + '」加入首页精选首位？' + '', '加入精选')
     } catch {
       return
     }
@@ -87,9 +83,9 @@ async function recommend(row) {
       end: null
     })
     await writePosition(position)
-    message.success('已加入首页精选')
+    MusesMessage.success('已加入首页精选')
   } catch (e) {
-    message.error(e.message)
+    MusesMessage.error(e.message)
   } finally {
     saving.value = false
   }

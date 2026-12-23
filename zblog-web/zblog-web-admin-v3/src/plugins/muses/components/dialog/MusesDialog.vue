@@ -23,8 +23,6 @@
 <script setup>
 import { usePageChanges } from '@/router/pageChanges'
 import { WarningFilled } from '@element-plus/icons-vue'
-import { ElDialog } from 'element-plus'
-import { MusesMessage } from '../../message'
 const props = defineProps({
   error: String,
   busy: Boolean,

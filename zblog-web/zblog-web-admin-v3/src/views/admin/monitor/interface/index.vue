@@ -22,7 +22,7 @@
     </muses-search-form>
     <div class="toolbar">
       <el-button
-        v-if="can('INTEE001')"
+        v-perm="'INTEE001'"
         type="primary"
         :loading="exporting"
         :disabled="busy || !!error"
@@ -109,14 +109,9 @@
 </template>
 <script setup>
 import { Download as btnDownload } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
-import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
-import { ElInput, ElSelect, ElOption, ElTable, ElTableColumn, ElButton, ElTag } from 'element-plus'
 import monitorApi from '@/api/monitor'
 const { getOptions, getInterfaces, exportInterfaces } = monitorApi
-import { MusesMessage } from '@/plugins/muses/message'
-import { usePermission } from '@/utils/usePermission'
-defineOptions({ name: 'InterfaceMonitor' })
+defineOptions({ name: 'Interface' })
 
 const container = ref()
 const freeze = ref(false)
@@ -126,7 +121,6 @@ const observer = new ResizeObserver(([entry]) => {
 onMounted(() => observer.observe(container.value))
 onBeforeUnmount(() => observer.disconnect())
 
-const can = usePermission()
 const fields = { interfaceName: '接口名称', interfaceCode: '接口编码', interfaceUri: '请求地址' }
 const selects = [
   ['interfaceMethod', '请求方式', 'REQUEST_METHOD_CONFIG'],

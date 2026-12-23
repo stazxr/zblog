@@ -64,7 +64,6 @@
 
 <script>
 import api from '@/api/analytics'
-import { ElButton, ElAvatar, ElDescriptions, ElDescriptionsItem } from 'element-plus'
 import {
   User as UserIcon,
   Location as LocationIcon,

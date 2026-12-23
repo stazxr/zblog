@@ -50,7 +50,7 @@
     </muses-search-form>
     <div class="toolbar">
       <el-button
-        v-if="can(permissions.export)"
+        v-perm="permissions.export"
         type="primary"
         :disabled="!!action || loading || !!error"
         @click="runAction('export')"
@@ -58,7 +58,7 @@
         >导出</el-button
       >
       <el-button
-        v-if="permissions.remove && can(permissions.remove)"
+        v-if="permissions.remove" v-perm="permissions.remove"
         :disabled="!!action || loading || !!error"
         @click="runAction('delete')"
         type="danger"
@@ -126,7 +126,7 @@
         >
         <el-table-column v-if="tools.show('请求结果')" label="请求结果" align="center" width="96"
           ><template #default="{ row }">
-            <el-button v-if="!row.execResult && can(permissions.detail)" type="danger" link @click="showDetail(row.id)"
+            <el-button v-if="!row.execResult" v-perm="permissions.detail" type="danger" link @click="showDetail(row.id)"
               >失败详情</el-button
             >
             <span v-else class="badge" :class="row.execResult ? 'ok' : 'slow'">{{
@@ -172,13 +172,7 @@
 </template>
 <script setup>
 import { Download as btnDownload, Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
-import { reactive, ref, onMounted } from 'vue'
-import { ElInput, ElButton, ElTable, ElTableColumn } from 'element-plus'
-import { MusesMessage } from '@/plugins/muses/message'
 import api from '@/api/monitor'
-import { usePermission } from '@/utils/usePermission'
-import { ElDatePicker, ElSelect, ElOption, ElDrawer } from 'element-plus'
 const props = defineProps({ interfaceLog: Boolean, loginLog: Boolean })
 const loginTypes = ref([])
 const loginNames = { LT00: '访客', LT01: '密码', LT02: 'QQ互信', LT99: '未知' }
@@ -208,7 +202,6 @@ const fields = props.loginLog
   ? { username: '登录用户' }
   : { traceId: '流水号', description: '操作描述', interfaceCode: '接口编码', username: '操作用户' }
 const filters = reactive({})
-const can = usePermission()
 const columns = {
   description: '操作描述',
   interfaceCode: '接口编码',

@@ -16,11 +16,8 @@
 </template>
 <script setup>
 defineExpose({ openHistory: () => show(1) })
-import { ref } from 'vue'
-import { ElButton, ElDialog } from 'element-plus'
 import api from '@/api/article'
 import { confirmAction } from '@/services/ops'
-import { MusesMessage } from '@/plugins/muses/message'
 const props = defineProps({ articleId: [String, Number] })
 const emit = defineEmits(['restore'])
 const open = ref(false),

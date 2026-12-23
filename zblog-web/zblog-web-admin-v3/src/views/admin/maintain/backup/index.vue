@@ -3,7 +3,7 @@
     <div class="op-head"><h1>数据库备份</h1>
       <div>
         <el-button :loading="busy" @click="load">刷新</el-button>
-        <el-button v-if="has('BKUPA001')" type="primary" :disabled="!data?.ready || busy || data.running" @click="start">
+        <el-button v-perm="'BKUPA001'" type="primary" :disabled="!data?.ready || busy || data.running" @click="start">
           {{ data?.running ? '正在备份' : '立即备份' }}
         </el-button>
       </div>
@@ -30,7 +30,7 @@
         </el-table-column>
         <el-table-column prop="detail" label="执行结果" min-width="150" />
         <el-table-column prop="ended" label="结束时间" width="175" />
-        <el-table-column v-if="has('BKUPQ002')" label="操作" width="82">
+        <el-table-column v-perm="'BKUPQ002'" label="操作" width="82">
           <template #default="{ row }">
             <el-button link type="primary" :disabled="busy || row.status !== 'SUCCESS'" @click="verify(row)">校验</el-button>
           </template>
@@ -40,14 +40,9 @@
   </section>
 </template>
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { ElButton, ElTable, ElTableColumn, ElAlert, ElTag } from 'element-plus'
-import { MusesMessage } from '@/plugins/muses/message'
-import { usePermission } from '@/utils/usePermission'
 import { useTask, confirmAction } from '@/services/ops'
 import api from '@/api/ops'
 defineOptions({ name: 'OpsBackup' })
-const has = usePermission()
 const labels = { RUNNING:'执行中', FAILED:'失败', SUCCESS:'成功' }
 const { busy, error, run } = useTask()
 const data = ref()

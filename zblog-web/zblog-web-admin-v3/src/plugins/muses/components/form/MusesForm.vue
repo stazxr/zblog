@@ -10,8 +10,6 @@
   /></el-form>
 </template>
 <script setup>
-import { ref, nextTick } from 'vue'
-import { ElForm } from 'element-plus'
 const form = ref()
 async function validate() {
   try {

@@ -15,10 +15,7 @@
   </div>
 </template>
 <script setup>
-import { ref } from 'vue'
-import { ElButton } from 'element-plus'
 import { uploadImage } from '../../utils/uploadImage'
-import { MusesMessage } from '../../message'
 const props = defineProps({
   modelValue: String,
   accept: { type: String, default: 'image/png,image/jpeg,image/webp,image/gif' }

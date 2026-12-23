@@ -76,7 +76,7 @@
     <template #footer
       ><div>
         <el-button @click="doClose">取消</el-button>
-        <el-button v-if="has('ARTIA005')" type="primary" :loading="submitLoading1" @click="handleSubmit1">保存同步配置</el-button>
+        <el-button v-perm="'ARTIA005'" type="primary" :loading="submitLoading1" @click="handleSubmit1">保存同步配置</el-button>
         <el-button type="primary" :loading="submitLoading2" :disabled="!step1Finish" @click="handleSubmit2"
           >提交同步动作</el-button
         >
@@ -87,10 +87,7 @@
 
 <script>
 import api from '@/api/article'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElForm, ElFormItem, ElInput, ElSelect, ElOption, ElButton } from 'element-plus'
 import { useDevice } from '@/utils/useDevice'
-import { usePermission } from '@/utils/usePermission'
 
 export default {
   setup() {

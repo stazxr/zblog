@@ -9,25 +9,25 @@
       </muses-search-form-item>
     </template>
     <template #actions="{ row }">
-      <el-button v-if="has('DICTA001')" :disabled="busy" @click="open('add')" type="primary" :icon="btnPlus"
+      <el-button v-perm="'DICTA001'" :disabled="busy" @click="open('add')" type="primary" :icon="btnPlus"
         >新增组</el-button
       >
       <el-button
-        v-if="has('DICTA001')"
+        v-perm="'DICTA001'"
         :disabled="busy || row?.dictType !== 1"
         @click="open('item', row)"
         type="primary"
         :icon="btnPlus"
         >新增项</el-button
       >
-      <el-button v-if="has('DICTQ003')" :disabled="!row || busy" @click="open('detail', row)" :icon="btnView"
+      <el-button v-perm="'DICTQ003'" :disabled="!row || busy" @click="open('detail', row)" :icon="btnView"
         >详情</el-button
       >
-      <el-button v-if="has('DICTU001')" :disabled="!row || busy" @click="open('edit', row)" plain :icon="btnEdit"
+      <el-button v-perm="'DICTU001'" :disabled="!row || busy" @click="open('edit', row)" plain :icon="btnEdit"
         >编辑</el-button
       >
       <el-button
-        v-if="has('DICTD001')"
+        v-perm="'DICTD001'"
         :disabled="busy || !row"
         @click="open('delete', row)"
         type="danger"
@@ -37,7 +37,7 @@
       >
     </template>
     <el-table-column
-      :width="tools.widths[label]"
+      :width="tools.widths[key]"
       v-for="(label, key) in tools.visible(columns)"
       :key="key"
       :label="label"
@@ -54,7 +54,7 @@
     <muses-descriptions :data="detail" :groups="groups" :format="display" />
     <template #footer>
       <el-button @click="mode = ''">关闭</el-button>
-      <el-button v-if="has('DICTU001') && target" @click="mode = 'edit'" plain :icon="btnEdit">编辑</el-button>
+      <el-button v-if="target" v-perm="'DICTU001'" @click="mode = 'edit'" plain :icon="btnEdit">编辑</el-button>
     </template>
   </muses-dialog>
   <dict-editor
@@ -68,23 +68,17 @@
 </template>
 <script setup>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
-import { ref, reactive, onMounted } from 'vue'
-import { ElButton, ElInput, ElSelect, ElOption, ElTableColumn } from 'element-plus'
 import { systemApi, childItems } from '@/services/system'
 import monitorApi from '@/api/monitor'
 const { getOptions } = monitorApi
-import { usePermission } from '@/utils/usePermission'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import { columns, filters as searchKeys, dicts, choices } from './fields'
 import { auditGroup } from '../audit'
 import DictEditor from './DictEditor.vue'
 
-defineOptions({ name: 'DictionaryManagement' })
+defineOptions({ name: 'Dict' })
 const api = systemApi('dict')
-const has = usePermission()
 const list = ref()
 const busy = ref(false)
 const options = reactive({})
@@ -115,7 +109,7 @@ table.load = async (row, node, resolve) => {
     resolve(await childItems(row.id))
   } catch (e) {
     resolve([])
-    message.error(e.message)
+    MusesMessage.error(e.message)
   }
 }
 async function query(params) {
@@ -136,9 +130,9 @@ async function open(action, row) {
   target.value = row
   try {
     if (action === 'delete') {
-      await message.confirmDelete('确认删除字典「' + row.dictName + '」？', '删除字典')
+      await MusesMessage.confirmDelete('确认删除字典「' + row.dictName + '」？', '删除字典')
       await api.remove(row.id)
-      message.success('删除成功')
+      MusesMessage.success('删除成功')
       await list.value.load()
       return
     }
@@ -147,7 +141,7 @@ async function open(action, row) {
     } else detail.value = {}
     mode.value = action
   } catch (e) {
-    if (e instanceof Error) message.error(e.message)
+    if (e instanceof Error) MusesMessage.error(e.message)
   } finally {
     busy.value = false
   }
@@ -158,7 +152,7 @@ onMounted(() => {
       .then((data) => {
         options[key] = data
       })
-      .catch((e) => message.error(e.message))
+      .catch((e) => MusesMessage.error(e.message))
   }
 })
 

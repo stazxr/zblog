@@ -47,14 +47,14 @@
       </div>
       <div class="crud-opts">
         <span class="crud-opts-left">
-          <el-button v-if="checkPerm('WEBLA001')" @click="addWebsiteLink" type="primary" :icon="btnPlus"
+          <el-button v-perm="'WEBLA001'" @click="addWebsiteLink" type="primary" :icon="btnPlus"
             >新增</el-button
           >
-          <el-button v-if="checkPerm('WEBLQ002')" :disabled="row === null" @click="showDetail" :icon="btnView"
+          <el-button v-perm="'WEBLQ002'" :disabled="row === null" @click="showDetail" :icon="btnView"
             >详情</el-button
           >
           <el-button
-            v-if="checkPerm('WEBLU001')"
+            v-perm="'WEBLU001'"
             :disabled="row === null"
             @click="editWebsiteLink"
             plain
@@ -62,7 +62,7 @@
             >编辑</el-button
           >
           <el-button
-            v-if="checkPerm('WEBLD001')"
+            v-perm="'WEBLD001'"
             :disabled="row === null"
             @click="deleteWebsiteLink"
             type="danger"
@@ -152,31 +152,22 @@
 
 <script>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import { useTableTools } from '@/plugins/muses/components/table-toolbar'
 import website from '@/api/website'
-import { MusesMessage } from '@/plugins/muses/message'
-import { ElInput, ElSelect, ElOption, ElButton, ElTable, ElTableColumn, ElLink, ElTag } from 'element-plus'
-import { ElLoading } from 'element-plus'
-import { usePermission } from '@/utils/usePermission'
-
 import detailDialog from '@/views/admin/website/websiteLink/template/detailDialog.vue'
 import addOrEditDialog from '@/views/admin/website/websiteLink/template/addOrEditDialog.vue'
 export default {
   setup() {
-    const can = usePermission()
-    const checkPerm = (value) => (Array.isArray(value) ? value.some(can) : can(value))
     return {
       btnPlus,
       btnView,
       btnEdit,
       btnDelete,
-      tools: useTableTools('website-websiteLink', ['链接名称', '链接类型', '链接地址', '链接排序', '链接状态']),
-      checkPerm
+      tools: useTableTools('website-websiteLink', ['链接名称', '链接类型', '链接地址', '链接排序', '链接状态'])
     }
   },
   directives: { loading: ElLoading.directive },
 
-  name: 'SiteWebsiteLink',
+  name: 'WebsiteLink',
   components: {
     ElInput,
     ElSelect,

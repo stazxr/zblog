@@ -57,11 +57,8 @@
 <script setup>
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesForm from '@/plugins/muses/components/form'
-import { onMounted, reactive, ref } from 'vue'
-import { ElFormItem, ElButton, ElInput, ElDatePicker, ElSelect, ElOption } from 'element-plus'
 import { systemApi, roles } from '@/services/system'
 import { useSession } from '@/stores/session'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import { choices, allowedTypes } from './fields'
 
 const props = defineProps({ mode: String, row: Object, detail: Object })
@@ -98,7 +95,7 @@ async function init() {
     initial.value = JSON.stringify(form)
     ready.value = true
   } catch (e) {
-    message.error(e.message)
+    MusesMessage.error(e.message)
     emit('close')
   }
 }
@@ -128,7 +125,7 @@ async function save() {
   try {
     if (!(await formRef.value.validate())) return
     await systemApi('user').save({ ...form })
-    message.success('保存成功')
+    MusesMessage.success('保存成功')
     emit('saved')
     emit('close')
   } catch (e) {

@@ -5,8 +5,7 @@
   </section>
 </template>
 <script setup>
-import { onMounted } from 'vue'
-defineOptions({ name: 'ApiDocumentation' })
+defineOptions({ name: 'Swagger' })
 const url = import.meta.env.VITE_DOC_URL || '/doc.html'
 onMounted(() => window.open(url, '_blank', 'noopener'))
 </script>

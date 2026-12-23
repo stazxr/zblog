@@ -2,10 +2,10 @@
   <section class="journal">
     <header>
       <h1>相册管理</h1>
-      <el-button v-if="!active && can('A001')" type="primary" :icon="Plus" @click="edit()">新建相册</el-button>
+      <el-button v-if="!active" v-perm="'ALBUA001'" type="primary" :icon="Plus" @click="edit()">新建相册</el-button>
       <el-button :icon="Refresh" aria-label="刷新相册" :loading="busy" @click="load" />
     </header>
-    <p v-if="!can('Q001')">无查看权限</p>
+    <p v-if="!$perm('ALBUQ001')">无查看权限</p>
     <p v-else-if="error" role="alert">{{ error }}</p>
     <album-photos
       v-else-if="album"
@@ -31,14 +31,14 @@
           </button>
           <div class="meta">
             <el-tag type="info">{{ row.visibility }}</el-tag><small>{{ count }} 张</small>
-            <el-button v-if="can('U001')" link type="primary" @click="edit(row)">编辑</el-button>
-            <el-button v-if="can('D001')" link type="danger" @click="discard(row)">删除</el-button>
+            <el-button v-perm="'ALBUU001'" link type="primary" @click="edit(row)">编辑</el-button>
+            <el-button v-perm="'ALBUD001'" link type="danger" @click="discard(row)">删除</el-button>
           </div>
         </article>
       </div>
     </template>
     <muses-dialog
-      v-if="editing && can(editing.id ? 'U001' : 'A001')"
+      v-if="editing" v-perm="editing.id ? 'ALBUU001' : 'ALBUA001'"
       :title="editing.id ? '编辑相册' : '新建相册'"
       :width="480"
       editing
@@ -67,16 +67,12 @@
   </section>
 </template>
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { ElButton, ElInput, ElSegmented, ElImage, ElTag, ElSkeleton } from 'element-plus'
 import { Picture as PictureIcon, Plus, Refresh } from '@element-plus/icons-vue'
-import { usePermission } from '@/utils/usePermission'
 import { list, remove, save } from '@/services/journal'
-import { MusesMessage as message } from '@/plugins/muses/message'
 import MusesDialog from '@/plugins/muses/components/dialog'
 import AlbumPhotos from './AlbumPhotos.vue'
 
-defineOptions({ name: 'AlbumManagement' })
+defineOptions({ name: 'Album' })
 const has = usePermission()
 const can = (action) => has('ALBU' + action)
 const rows = ref([])
@@ -127,7 +123,7 @@ async function submit() {
   try {
     await save('albums', editing.value)
     editing.value = null
-    message.success('相册已保存')
+    MusesMessage.success('相册已保存')
     await load()
   } catch (e) {
     saveError.value = e.message
@@ -136,13 +132,13 @@ async function submit() {
   }
 }
 async function discard(row) {
-  if (row.photos.length) return message.warning('请先移出照片并清空该相册的回收站')
+  if (row.photos.length) return MusesMessage.warning('请先移出照片并清空该相册的回收站')
   try {
-    await message.confirmDelete('确定删除空相册「' + row.name + '」？', '删除相册')
+    await MusesMessage.confirmDelete('确定删除空相册「' + row.name + '」？', '删除相册')
     await remove('albums', row.id)
     await load()
   } catch (e) {
-    if (e instanceof Error) message.error(e.message)
+    if (e instanceof Error) MusesMessage.error(e.message)
   }
 }
 </script>

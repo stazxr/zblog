@@ -40,8 +40,8 @@
         </el-table-column>
         <el-table-column label="操作" width="120">
           <template #default="{ row }">
-            <el-button v-if="has('NTFCQ003')" link type="primary" :disabled="busy" @click="load(row, 1)">明细</el-button>
-            <el-button v-if="has('NTFCU002') && ['FAILED','EMPTY','PENDING'].includes(row.deliveryStatus)"
+            <el-button v-perm="'NTFCQ003'" link type="primary" :disabled="busy" @click="load(row, 1)">明细</el-button>
+            <el-button v-if="['FAILED','EMPTY','PENDING'].includes(row.deliveryStatus)" v-perm="'NTFCU002'"
               link type="warning" :disabled="busy" @click="retry(row)">重试</el-button>
           </template>
         </el-table-column>
@@ -55,13 +55,9 @@
   </el-dialog>
 </template>
 <script setup>
-import { ref, onMounted } from 'vue'
-import { ElButton, ElDialog, ElTable, ElTableColumn, ElRadioGroup, ElRadioButton } from 'element-plus'
 import { useTask, confirmAction } from '@/services/ops'
-import { usePermission } from '@/utils/usePermission'
 import api from '@/api/ops'
 defineEmits(['close'])
-const has = usePermission()
 const { run, busy, error } = useTask()
 const labels = { SENT: '投递成功', EMPTY: '无接收人', PENDING: '待投递', FAILED: '投递失败', LEGACY: '历史消息' }
 const page = ref(1)
