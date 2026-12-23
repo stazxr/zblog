@@ -15,6 +15,7 @@ import monitor from './monitor'
 import system from './system'
 import userCenter from './userCenter'
 import website from './website'
+import session from './session'
 
 export default {
   journal,
@@ -33,5 +34,6 @@ export default {
   monitor,
   system,
   userCenter,
-  website
+  website,
+  session
 }

@@ -14,7 +14,6 @@ import com.github.stazxr.zblog.core.base.BaseConst;
 import com.github.stazxr.zblog.log.annotation.Log;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -27,7 +26,6 @@ import java.util.List;
  * @since 2026-03-24
  */
 @RestController
-@RequiredArgsConstructor
 @RequestMapping("/api/sessions")
 @Api(value = "SessionController", tags = { "会话管理" })
 public class SessionController {
@@ -36,6 +34,11 @@ public class SessionController {
     private final JwtTokenStorage jwtTokenStorage;
 
     private final SecurityLogoutService securityLogoutService;
+
+    public SessionController(JwtTokenStorage jwtTokenStorage, SecurityLogoutService securityLogoutService) {
+        this.jwtTokenStorage = jwtTokenStorage;
+        this.securityLogoutService = securityLogoutService;
+    }
 
     /**
      * 查询在线用户列表

@@ -6,45 +6,30 @@
       </muses-search-form-item>
     </template>
     <template #actions="{ row }">
-      <el-button v-perm="'SESSD001'" type="danger" :disabled="!canKickout(row) || kickoutLoading" @click="remove(row)"
-        >踢出</el-button
-      >
+      <el-button v-perm="'SESSD001'" type="danger" :disabled="!canKickout(row) || kickoutLoading" @click="remove(row)">踢出</el-button>
     </template>
     <el-table-column v-if="tools.show('username')" v-bind="tools.column('username')" min-width="120" />
+    <el-table-column v-if="tools.show('accessTokenId')" v-bind="tools.column('accessTokenId')" min-width="180" show-overflow-tooltip />
+    <el-table-column v-if="tools.show('refreshTokenId')" v-bind="tools.column('refreshTokenId')" min-width="180" show-overflow-tooltip />
     <el-table-column
-      v-if="tools.show('accessTokenId')"
-      v-bind="tools.column('accessTokenId')"
-      min-width="180"
-      show-overflow-tooltip
-    />
-    <el-table-column
-      v-if="tools.show('refreshTokenId')"
-      v-bind="tools.column('refreshTokenId')"
-      min-width="180"
-      show-overflow-tooltip
-    />
-    <el-table-column
-      v-for="(label, key) in tools.visible({
-        loginTime: '登录时间',
-        renewTime: '续签时间',
-        lastAccessTime: '上次访问时间'
-      })"
+      v-for="(label, key) in tools.visible({ loginTime: '登录时间', renewTime: '续签时间', lastAccessTime: '上次访问时间' })"
       :key="key"
       :label="label"
       :width="tools.widths[key] ?? 170"
     >
       <template #default="{ row }">
-        {{ format(row[key]) }}
+        {{ formatDate(row[key]) }}
       </template>
     </el-table-column>
   </muses-list>
 </template>
+
 <script setup>
 defineOptions({ name: 'Session' })
 
-import { sessions, kickout } from '@/services/maintain'
-import { localPage } from '@/utils/localPage'
+import { sessions, kickout } from '@/services/session'
 import { useSession } from '@/stores/session'
+import { localPage } from '@/utils/localPage'
 
 const session = useSession()
 const list = ref()
@@ -59,16 +44,19 @@ const tools = useTableTools('session', {
   lastAccessTime: '上次访问时间'
 })
 
+// 查询会话列表
 const query = localPage(sessions, (rows, filters) =>
   rows.filter((row) => (row.username || '').includes(filters.username || ''))
 )
 
-function format(value) {
+// 格式化时间
+function formatDate(value) {
   if (!value) return '—'
   const date = new Date(/^\d+$/.test(String(value)) ? Number(value) : String(value).replace(' ', 'T'))
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('zh-CN', { hour12: false })
 }
 
+// 是否允许踢出用户
 function canKickout(row) {
   return row?.userId != null && session.user?.id != null && String(row.userId) !== String(session.user.id)
 }
@@ -83,7 +71,9 @@ async function remove(row) {
     MusesMessage.success('会话已结束')
     await list.value.refresh()
   } catch (e) {
-    if (e instanceof Error) MusesMessage.error(e.message)
+    if (e instanceof Error) {
+      MusesMessage.error(e.message)
+    }
   } finally {
     kickoutLoading.value = false
   }

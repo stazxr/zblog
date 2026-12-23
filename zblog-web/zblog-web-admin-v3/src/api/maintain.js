@@ -1,7 +1,6 @@
 import api from '@/utils/request'
 
 const versionApi = '/api/version'
-const sessionsApi = '/api/sessions'
 const cacheApi = '/api/cache'
 const fileApi = '/api/file'
 
@@ -17,9 +16,6 @@ export default {
   },
   versionDetail: (versionId) => {
     return api.httpRequest().get(`${versionApi}/queryVersionDetail`, { versionId }, { silent: true, dataOnly: true })
-  },
-  sessions: () => {
-    return api.httpRequest().get(`${sessionsApi}/list`, undefined, { silent: true, dataOnly: true })
   },
   scan: (pattern) => {
     return api.httpRequest().get(`${cacheApi}/scan`, { pattern }, { silent: true, dataOnly: true })
@@ -39,11 +35,6 @@ export default {
     return api
       .httpRequest()
       .post(`${versionApi}/deleteVersion`, new URLSearchParams({ versionId }), { silent: true, dataOnly: true })
-  },
-  kickout: (userId) => {
-    return api
-      .httpRequest()
-      .post(`${sessionsApi}/kickout`, new URLSearchParams({ userId }), { silent: true, dataOnly: true })
   },
   deleteCache: (key) => {
     return api.httpRequest().post(`${cacheApi}/delete`, new URLSearchParams({ key }), { silent: true, dataOnly: true })

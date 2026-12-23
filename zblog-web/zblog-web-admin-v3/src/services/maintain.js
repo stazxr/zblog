@@ -4,8 +4,6 @@ export const {
   versions,
   versionDetail,
   deleteVersion,
-  sessions,
-  kickout,
   scan,
   cacheValue,
   deleteCache,
