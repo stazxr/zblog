@@ -6,8 +6,8 @@ import com.github.stazxr.zblog.util.thread.ThreadUtils;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.temporal.TemporalUnit;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
@@ -72,6 +72,8 @@ public class TimeMap<K, V> {
                 if (expireTime >= 0) {
                     Instant expireDate = Instant.now().plus(Duration.ofMillis(expireTime));
                     expiredDateMap.put(key, expireDate);
+                } else {
+                    expiredDateMap.remove(key);
                 }
                 dataMap.put(key, value);
                 return value;
@@ -157,7 +159,7 @@ public class TimeMap<K, V> {
             long ttlMills = Duration.between(Instant.now(), expireAt).toMillis();
             // TTL 小于等于 0 表示已经过期
             if (ttlMills <= 0) {
-                return -1L;
+                return -2L;
             } else {
                 return ttlMills;
             }
@@ -210,5 +212,12 @@ public class TimeMap<K, V> {
                 });
             }
         }
+    }
+
+    /**
+     * 查询遍历键。
+     */
+    public Iterator<K> keyIterator() {
+        return dataMap.keySet().iterator();
     }
 }

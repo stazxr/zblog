@@ -2,6 +2,7 @@ package com.github.stazxr.zblog.foundation.cache.memory;
 
 import com.github.stazxr.zblog.foundation.cache.BaseCache;
 import com.github.stazxr.zblog.foundation.cache.Cache;
+import com.github.stazxr.zblog.foundation.cache.CacheSample;
 import com.github.stazxr.zblog.util.collection.TimeMap;
 
 import java.util.Map;
@@ -215,4 +216,40 @@ public class MemoryCache<K, V> extends BaseCache<K, V> {
     private Object getLock(K key) {
         return lockMap.computeIfAbsent(key, k -> new Object());
     }
+
+    /**
+     * 遍历当前进程中的缓存键，仅对通过筛选的键查询剩余有效期。
+     *
+     * @param filter 缓存键筛选条件
+     * @return 包含引擎名称、扫描数量、截断标记和匹配键剩余有效期的样本
+     */
+    @Override
+    public CacheSample sample(java.util.function.Predicate<String> filter) {
+        CacheSample sample = new CacheSample("Memory");
+        java.util.Iterator<K> keys = cacheMap.keyIterator();
+        while (keys.hasNext() && sample.hasCapacity()) {
+            K key = keys.next();
+            String name = String.valueOf(key);
+            if (sample.accept(name, filter)) {
+                sample.getEntries().put(name, getTtl(key));
+            }
+        }
+        return sample;
+    }
+
+    /**
+     * 先检查键是否存在，再执行删除。检查和删除分两步完成。
+     *
+     * @param key 缓存键
+     * @return 检查时键不存在返回 false，否则执行删除并返回 true
+     */
+    @Override
+    public boolean evict(K key) {
+        if (getTtl(key) == -2L) {
+            return false;
+        }
+        remove(key);
+        return true;
+    }
+
 }

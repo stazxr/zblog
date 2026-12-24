@@ -161,11 +161,43 @@ public interface Cache<K, V> {
      */
     long putIfGreater(K key, long value, long timeout, TimeUnit unit);
 
-    /** 统一校验并换算有效期，防止不足一毫秒的值被当作永久缓存。 */
+    /**
+     * 将有效期换算为毫秒，避免不足一毫秒的值被当作永久有效。
+     *
+     * @param timeout 缓存有效期
+     * @param unit    有效期的时间单位
+     * @return 换算后的有效期（毫秒）
+     * @throws IllegalArgumentException 时间单位为空或换算结果小于 1 毫秒
+     */
     static long toPositiveMillis(long timeout, TimeUnit unit) {
         if (unit == null || unit.toMillis(timeout) <= 0) {
             throw new IllegalArgumentException("缓存有效期至少为 1 毫秒，请指定时间单位");
         }
         return unit.toMillis(timeout);
+    }
+
+    /**
+     * 按条件采集缓存键及剩余有效期，不读取缓存值。扫描和收集上限见 {@link CacheSample#hasCapacity()}。
+     *
+     * @param filter 缓存键筛选条件
+     * @return 包含引擎名称、扫描数量、截断标记和匹配键剩余有效期的样本
+     */
+    CacheSample sample(java.util.function.Predicate<String> filter);
+
+    /**
+     * 删除指定缓存并返回操作结果，适用于需要反馈删除状态的管理操作。
+     *
+     * @param key 缓存键
+     * @return 删除成功返回 true，键不存在时返回 false
+     */
+    boolean evict(K key);
+
+    /**
+     * 获取缓存引擎运行指标，默认实现不提供统计数据。
+     *
+     * @return 可用的运行指标，未提供指标时返回空映射
+     */
+    default Map<String, Object> metrics() {
+        return java.util.Collections.emptyMap();
     }
 }

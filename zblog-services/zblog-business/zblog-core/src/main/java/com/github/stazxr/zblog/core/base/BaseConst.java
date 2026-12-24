@@ -37,18 +37,16 @@ public class BaseConst {
     public enum GlobalCacheKey {
         /**
          * 资源信息
-         *
          * 1、当资源等级变更时（权限的新增，编辑和删除），需要更新缓存的资源信息
-         * 2、当修改源码时，需要注意清理缓存中的资源信息
+         * 2、资源类包名或序列化结构变更时，同步升级资源及角色映射的缓存版本
          */
-        resource("RESOURCE:%s_%s", 24 * 60 * 60 * 1000),
+        resource("RESOURCE:v5:%s_%s", 24 * 60 * 60),
 
         /**
          * 资源对应的角色清单
-         *
          * 角色授权，权限变更需要更新缓存
          */
-        resourceRoles("RESOURCE_ROLES:%s_%s", 24 * 60 * 60 * 1000);
+        resourceRoles("RESOURCE_ROLES:v5:%s_%s", 24 * 60 * 60);
 
         /**
          * 缓存Key

@@ -51,18 +51,20 @@
     />
   </section>
 </template>
+
 <script setup>
 defineOptions({
   name: 'MusesList'
 })
 const props = defineProps({
+  initialFilters: Object,
   query: { type: Function, required: true },
   tools: Object,
   tableProps: Object,
   unpaged: Boolean
 })
 defineEmits(['sort'])
-const filters = ref({})
+const filters = ref({ ...props.initialFilters })
 const selected = ref(null)
 const rows = ref([])
 const page = ref(1)
@@ -70,7 +72,7 @@ const size = ref(10)
 const total = ref(0)
 const loading = ref(true)
 const error = ref('')
-let applied = {}
+let applied = { ...props.initialFilters }
 let sequence = 0
 async function load() {
   const current = ++sequence
@@ -111,8 +113,13 @@ function reset() {
   return search()
 }
 onMounted(load)
-defineExpose({ load, refresh, search, reset })
+function searchWith(criteria) {
+  filters.value = { ...criteria }
+  return search()
+}
+defineExpose({ load, refresh, search, reset, searchWith })
 </script>
+
 <style scoped>
 .muses-list {
   min-width: 0;

@@ -2,8 +2,10 @@ package com.github.stazxr.zblog.foundation.cache.redis;
 
 import com.github.stazxr.zblog.foundation.cache.BaseCache;
 import com.github.stazxr.zblog.foundation.cache.Cache;
+import com.github.stazxr.zblog.foundation.cache.CacheSample;
 import com.github.stazxr.zblog.foundation.exception.SystemException;
 import com.github.stazxr.zblog.util.StringUtils;
+import org.springframework.data.redis.connection.RedisServerCommands;
 import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -261,6 +263,16 @@ public class RedisCache<K, V> extends BaseCache<K, V> {
             + "end; "
             + "redis.call('PSETEX', KEYS[1], ARGV[2], cjson.encode(value)); return value;", String.class);
 
+    /**
+     * 通过 Lua 脚本原子比较并写入较大值。按十进制字符串比较，避免大整数转换为浮点数时丢失精度。
+     *
+     * @param key     缓存键
+     * @param value   待比较的有符号长整数
+     * @param timeout 写入成功后的有效期，换算后至少为 1 毫秒
+     * @param unit    有效期的时间单位
+     * @return 比较后实际保留的数值
+     * @throws IllegalArgumentException 时间单位为空或有效期不足 1 毫秒
+     */
     @Override
     public long putIfGreater(K key, long value, long timeout, TimeUnit unit) {
         long ttlMillis = Cache.toPositiveMillis(timeout, unit);
@@ -268,6 +280,90 @@ public class RedisCache<K, V> extends BaseCache<K, V> {
         String result = redisTemplate.execute(PUT_IF_GREATER, serializer, serializer,
                 Collections.singletonList(buildKey(key)), Long.toString(value), Long.toString(ttlMillis));
         return Long.parseLong(Objects.requireNonNull(result, "缓存数值更新失败"));
+    }
+
+    /**
+     * 使用 SCAN 筛选键，再按每批最多 200 个键批量查询 PTTL。两次操作之间已过期的键记为 -2。
+     *
+     * @param filter 缓存键筛选条件
+     * @return 包含引擎名称、扫描数量、截断标记和匹配键剩余有效期的样本
+     */
+    @Override
+    public CacheSample sample(java.util.function.Predicate<String> filter) {
+        CacheSample sample = new CacheSample("Redis");
+        ScanOptions options = ScanOptions.scanOptions().count(256).build();
+        redisTemplate.execute((RedisCallback<Void>) connection -> {
+            try (Cursor<byte[]> cursor = connection.scan(options)) {
+                while (cursor.hasNext() && sample.hasCapacity()) {
+                    byte[] raw = cursor.next();
+                    String key = redisTemplate.getStringSerializer().deserialize(raw);
+                    if (sample.accept(key, filter)) {
+                        sample.getEntries().put(key, -2L);
+                    }
+                }
+            }
+            return null;
+        });
+        // 分批读取 PTTL，不对缓存内容执行 GET 或反序列化。
+        List<String> keys = new ArrayList<>(sample.getEntries().keySet());
+        for (int offset = 0; offset < keys.size(); offset += 200) {
+            List<String> batch = keys.subList(offset, Math.min(offset + 200, keys.size()));
+            List<Object> values = redisTemplate.executePipelined((RedisCallback<Object>) connection -> {
+                for (String key : batch) {
+                    connection.pTtl(Objects.requireNonNull(redisTemplate.getStringSerializer().serialize(key)));
+                }
+                return null;
+            });
+            for (int i = 0; i < batch.size(); i++) {
+                sample.getEntries().put(batch.get(i), ((Number) values.get(i)).longValue());
+            }
+        }
+        return sample;
+    }
+
+    /**
+     * 根据 Redis 删除命令的执行结果判断是否移除了指定键。
+     *
+     * @param key 缓存键
+     * @return 删除成功返回 true，键不存在时返回 false
+     */
+    @Override
+    public boolean evict(K key) {
+        return redisTemplate.delete(buildKey(key));
+    }
+
+
+    /**
+     * 通过 DBSIZE 查询当前数据库的键数，通过 INFO 查询整个实例的已用内存和命中率。命令受限时保留已获取的指标。
+     *
+     * @return 可用的运行指标，未提供指标时返回空映射
+     */
+    @Override
+    public Map<String, Object> metrics() {
+        Map<String, Object> result = new LinkedHashMap<>();
+        try {
+            Long count = redisTemplate.execute(RedisServerCommands::dbSize);
+            result.put("databaseSize", count);
+        } catch (org.springframework.dao.DataAccessException ignored) {
+            // 受管 Redis 可能限制 DBSIZE，继续尝试读取 INFO。
+        }
+        try {
+            Properties memory = redisTemplate.execute((RedisCallback<Properties>) connection -> connection.info("memory"));
+            if (memory != null) {
+                result.put("usedMemory", memory.getProperty("used_memory_human"));
+            }
+            Properties stats = redisTemplate.execute((RedisCallback<Properties>) connection -> connection.info("stats"));
+            if (stats != null) {
+                double hits = Double.parseDouble(stats.getProperty("keyspace_hits", "0"));
+                double misses = Double.parseDouble(stats.getProperty("keyspace_misses", "0"));
+                if (hits + misses > 0) {
+                    result.put("hitRate", 100 * hits / (hits + misses));
+                }
+            }
+        } catch (org.springframework.dao.DataAccessException | NumberFormatException ignored) {
+            // INFO 不可用时保留已读取的指标，不影响管理查询。
+        }
+        return result;
     }
 
     private void sleep50() {

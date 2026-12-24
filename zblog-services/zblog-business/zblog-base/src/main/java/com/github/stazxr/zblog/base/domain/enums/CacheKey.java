@@ -10,7 +10,7 @@ public enum CacheKey {
     /**
      * 邮箱验证码，
      */
-    EMAIL_CODE("emailCode:%s", 5 * 60 * 1000);
+    EMAIL_CODE("EMAIL_CODE:%s", 5 * 60 * 1000);
 
     /**
      * 缓存键

@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.foundation.cache.util;
 
 import com.github.stazxr.zblog.foundation.cache.Cache;
+import com.github.stazxr.zblog.foundation.cache.CacheSample;
 import com.github.stazxr.zblog.foundation.cache.CacheInfo;
 
 import java.util.ArrayList;
@@ -86,6 +87,12 @@ public final class GlobalCache {
         return CACHE.putIfGreater(key, value, timeout, unit);
     }
 
+    /**
+     * 查询剩余有效期，不修改过期时间。
+     *
+     * @param key 缓存键
+     * @return 剩余毫秒数，-1 表示永久有效，-2 表示键不存在
+     */
     public static long expire(String key) {
         checkInitialized();
         return CACHE.getTtl(key);
@@ -127,5 +134,53 @@ public final class GlobalCache {
     public static long jitter(long timeout) {
         long delta = Math.max(1, timeout / 10);
         return timeout + ThreadLocalRandom.current().nextLong(delta);
+    }
+
+    /**
+     * 按条件采集当前缓存引擎的键和剩余有效期，不读取缓存值。
+     *
+     * @param filter 缓存键筛选条件
+     * @return 包含引擎名称、扫描数量、截断标记和匹配键剩余有效期的样本
+     */
+    public static CacheSample sample(java.util.function.Predicate<String> filter) {
+        checkInitialized();
+        return CACHE.sample(filter);
+    }
+
+    /**
+     * 删除指定缓存，并将底层缓存的删除结果返回给调用方。
+     *
+     * @param key 缓存键
+     * @return 删除成功返回 true，键不存在时返回 false
+     */
+    public static boolean evict(String key) {
+        checkInitialized();
+        return CACHE.evict(key);
+    }
+
+    /**
+     * 精确查询单个键的剩余有效期，不遍历缓存池。调用方负责判断是否允许查询该键。
+     *
+     * @param key     完整缓存键
+     * @param allowed 是否允许查询，传入 false 时跳过有效期查询
+     * @return 未获允许或键无效时返回空样本，键不存在时剩余有效期为 -2
+     */
+    public static CacheSample sampleKey(String key, boolean allowed) {
+        checkInitialized();
+        CacheSample sample = new CacheSample(CACHE.getClass().getSimpleName().replace("Cache", ""));
+        if (allowed && sample.accept(key, name -> true)) {
+            sample.getEntries().put(key, CACHE.getTtl(key));
+        }
+        return sample;
+    }
+
+    /**
+     * 获取当前缓存引擎提供的运行指标，统计范围由具体引擎决定。
+     *
+     * @return 可用的运行指标，未提供指标时返回空映射
+     */
+    public static Map<String, Object> metrics() {
+        checkInitialized();
+        return CACHE.metrics();
     }
 }

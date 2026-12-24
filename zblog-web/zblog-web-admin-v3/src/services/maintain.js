@@ -4,9 +4,6 @@ export const {
   versions,
   versionDetail,
   deleteVersion,
-  scan,
-  cacheValue,
-  deleteCache,
   files,
   downloadFile,
   deleteFile

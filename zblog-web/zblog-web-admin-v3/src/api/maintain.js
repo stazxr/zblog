@@ -1,7 +1,6 @@
 import api from '@/utils/request'
 
 const versionApi = '/api/version'
-const cacheApi = '/api/cache'
 const fileApi = '/api/file'
 
 export default {
@@ -17,12 +16,6 @@ export default {
   versionDetail: (versionId) => {
     return api.httpRequest().get(`${versionApi}/queryVersionDetail`, { versionId }, { silent: true, dataOnly: true })
   },
-  scan: (pattern) => {
-    return api.httpRequest().get(`${cacheApi}/scan`, { pattern }, { silent: true, dataOnly: true })
-  },
-  cacheValue: (key) => {
-    return api.httpRequest().get(`${cacheApi}/value`, { key }, { silent: true, dataOnly: true })
-  },
   files: (params) => {
     return api.httpRequest().get(`${fileApi}/pageFileList`, params, { silent: true, dataOnly: true })
   },
@@ -35,9 +28,6 @@ export default {
     return api
       .httpRequest()
       .post(`${versionApi}/deleteVersion`, new URLSearchParams({ versionId }), { silent: true, dataOnly: true })
-  },
-  deleteCache: (key) => {
-    return api.httpRequest().post(`${cacheApi}/delete`, new URLSearchParams({ key }), { silent: true, dataOnly: true })
   },
   deleteFile: (fileId) => {
     return api

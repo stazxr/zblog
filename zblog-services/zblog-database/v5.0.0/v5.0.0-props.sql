@@ -43,7 +43,7 @@ INSERT INTO `sys_props` VALUES ('zblog.database.druid.page.loginPassword', 'admi
 INSERT INTO `sys_props` VALUES ('zblog.redis.database', '0', 'zblog.service', '指定 Redis 使用的数据库索引，Redis 默认有 16 个数据库，索引从 0 到 15');
 INSERT INTO `sys_props` VALUES ('zblog.redis.host', '127.0.0.1', 'zblog.service', 'Redis 服务器地址');
 INSERT INTO `sys_props` VALUES ('zblog.redis.port', '6379', 'zblog.service', 'Redis 服务器的端口号');
-INSERT INTO `sys_props` VALUES ('zblog.redis.password', 'requiredPwd', 'zblog.service', 'Redis 服务器的密码');
+INSERT INTO `sys_props` VALUES ('zblog.redis.password', 'redisPwd', 'zblog.service', 'Redis 服务器的密码');
 INSERT INTO `sys_props` VALUES ('zblog.redis.connect.timeout', '3000ms', 'zblog.service', '建立 TCP 连接超时时间，单位为毫秒，用于定义客户端连接到 Redis 服务器的最大等待时间');
 INSERT INTO `sys_props` VALUES ('zblog.redis.read.timeout', '5000ms', 'zblog.service', 'Redis 命令执行等待时间');
 INSERT INTO `sys_props` VALUES ('zblog.redis.lettuce.pool.minIdle', '5', 'zblog.service', '连接池中保持的最小空闲连接数');
