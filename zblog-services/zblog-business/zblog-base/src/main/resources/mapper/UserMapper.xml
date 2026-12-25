@@ -53,29 +53,33 @@
 
     <select id="selectUserById" resultType="com.github.stazxr.zblog.base.domain.entity.User">
         SELECT
-            u.*, ull.LOGIN_ADDRESS AS LAST_LOGIN_ADDRESS,
+            u.*,
+            ull.LOGIN_ADDRESS AS LAST_LOGIN_ADDRESS,
             ull.LOGIN_TIME AS LAST_LOGIN_TIME
         FROM user u
-        LEFT JOIN (
-            SELECT USER_ID, LOGIN_ADDRESS, LOGIN_TIME FROM user_login_log
-            WHERE USER_ID = #{userId} AND IS_SUCCESS = 1 ORDER BY LOGIN_TIME DESC
+        LEFT JOIN user_login_log ull ON ull.ID = (
+            SELECT l.ID
+            FROM user_login_log l
+            WHERE l.USER_ID = u.ID AND l.IS_SUCCESS = 1
+            ORDER BY l.LOGIN_TIME DESC, l.ID DESC
             LIMIT 1 OFFSET 1
-        ) ull ON u.ID = ull.USER_ID
+        )
         WHERE u.ID = #{userId} AND u.DELETED = 0
     </select>
 
     <select id="selectUserByUsername" resultType="com.github.stazxr.zblog.base.domain.entity.User">
         SELECT
-            u.*, ull.LOGIN_ADDRESS AS LAST_LOGIN_ADDRESS, ull.LOGIN_TIME AS LAST_LOGIN_TIME
+            u.*,
+            ull.LOGIN_ADDRESS AS LAST_LOGIN_ADDRESS,
+            ull.LOGIN_TIME AS LAST_LOGIN_TIME
         FROM user u
-        LEFT JOIN (
-            SELECT USER_ID, LOGIN_ADDRESS, LOGIN_TIME FROM (
-                SELECT USER_ID, LOGIN_ADDRESS, LOGIN_TIME,
-                ROW_NUMBER() OVER (PARTITION BY USER_ID ORDER BY LOGIN_TIME DESC) AS rn
-                FROM user_login_log
-                WHERE IS_SUCCESS = 1
-            ) t WHERE rn = 2 -- 第二条成功登录记录，即上一次登录
-        ) ull ON u.ID = ull.USER_ID
+        LEFT JOIN user_login_log ull ON ull.ID = (
+            SELECT l.ID
+            FROM user_login_log l
+            WHERE l.USER_ID = u.ID AND l.IS_SUCCESS = 1
+            ORDER BY l.LOGIN_TIME DESC, l.ID DESC
+            LIMIT 1 OFFSET 1
+        )
         WHERE u.USERNAME = #{username} AND u.DELETED = 0
     </select>
 
@@ -260,4 +264,11 @@
             UPDATE_USER = #{updateUser}, UPDATE_TIME = #{updateTime}
         WHERE ID = #{u.userId}
     </update>
+
+    <select id="existsIgnoreDeleted" resultType="boolean">
+        SELECT IF(EXISTS (SELECT 1 FROM user ${ew.customSqlSegment}), 1, 0)
+    </select>
+    <select id="countActiveUser" resultType="int">
+        SELECT COUNT(*) FROM user WHERE ID=#{id} AND DELETED=0
+    </select>
 </mapper>

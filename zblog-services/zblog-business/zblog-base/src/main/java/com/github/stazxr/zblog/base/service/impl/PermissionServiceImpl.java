@@ -1,5 +1,8 @@
 package com.github.stazxr.zblog.base.service.impl;
 
+import com.github.stazxr.zblog.log.annotation.AuditChange;
+import com.github.stazxr.zblog.log.context.LogContext;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -125,6 +128,7 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
      * @param permissionDto 权限信息
      */
     @Override
+    @AuditChange(module = "permission", action = "新增", create = true)
     public void addPermission(PermissionDto permissionDto) {
         // 获取新增权限信息
         Permission permission = permissionConverter.dtoToEntity(permissionDto);
@@ -134,6 +138,7 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
         checkPermission(permission);
         // 新增权限
         ThrowUtils.when(!save(permission)).system(BaseErrorCode.SCOREA001);
+        LogContext.created(permission.getId());
         // 删除相关缓存
         if (StringUtils.isNotBlank(permission.getPermCode())) {
             removeCache(null, permission.getPermCode());
@@ -146,6 +151,7 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
      * @param permissionDto 权限信息
      */
     @Override
+    @AuditChange(module = "permission", action = "编辑")
     public void editPermission(PermissionDto permissionDto) {
         // 获取编辑权限信息
         Permission permission = permissionConverter.dtoToEntity(permissionDto);
@@ -172,6 +178,7 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @AuditChange(module = "permission", action = "删除", id = "")
     public void deletePermission(Long permId) {
         // 判断权限是否存在
         Permission dbPermission = permissionMapper.selectById(permId);

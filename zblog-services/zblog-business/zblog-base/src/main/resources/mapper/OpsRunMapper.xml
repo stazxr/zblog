@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.base.mapper.OpsRunMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.base.domain.entity.OpsRun">
+        <id column="ID" property="id"/>
+        <result column="KIND" property="kind"/>
+        <result column="TARGET" property="target"/>
+        <result column="RESULT" property="result"/>
+        <result column="DETAIL" property="detail"/>
+        <result column="OPERATOR_ID" property="operatorId"/>
+        <result column="CREATED" property="created"/>
+    </resultMap>
+
+    <select id="countArchiveFailures" resultType="long">
+        SELECT COUNT(*) FROM ops_run WHERE KIND='logs' AND RESULT='失败' AND CREATED>=NOW()-INTERVAL #{minutes} MINUTE
+    </select>
+
+    <insert id="recordMaintenance">
+        INSERT INTO ops_run(KIND,RESULT,DETAIL) VALUES ('logs',#{result},#{detail})
+    </insert>
+</mapper>

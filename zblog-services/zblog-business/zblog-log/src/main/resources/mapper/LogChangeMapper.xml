@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.log.mapper.LogChangeMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.log.domain.entity.LogChange">
+        <id column="ID" property="id"/>
+        <result column="TRACE_ID" property="traceId"/>
+        <result column="MODULE" property="module"/>
+        <result column="EDITOR" property="editor"/>
+        <result column="ACTION_NAME" property="actionName"/>
+        <result column="BUSINESS_ID" property="businessId"/>
+        <result column="FIELD_NAME" property="fieldName"/>
+        <result column="BEFORE_VALUE" property="beforeValue"/>
+        <result column="AFTER_VALUE" property="afterValue"/>
+        <result column="CREATED" property="created"/>
+    </resultMap>
+
+    <select id="selectTrace" resultType="com.github.stazxr.zblog.log.domain.vo.LogTraceVo">
+        SELECT UNIX_TIMESTAMP(CREATED)*1000 stamp,'数据变更' title, CONCAT_WS(' · ',MODULE,FIELD_NAME,EDITOR) detail FROM log_change WHERE TRACE_ID=#{traceId} LIMIT 100
+    </select>
+
+    <insert id="saveSettingChange">
+        INSERT INTO log_change(TRACE_ID,MODULE,EDITOR,FIELD_NAME,BEFORE_VALUE,AFTER_VALUE) VALUES(#{trace},#{module},#{editor},#{field},#{before},#{after})
+    </insert>
+
+    <select id="userSnapshot" resultType="map" flushCache="true" useCache="false">
+        SELECT USERNAME,NICKNAME,USER_TYPE,USER_STATUS,EMAIL,PASSWORD,EXPIRE_TIME FROM user WHERE ID=#{id} AND DELETED=0 FOR UPDATE
+    </select>
+
+    <select id="permissionSnapshot" resultType="map" flushCache="true" useCache="false">
+        SELECT PERM_NAME,PERM_CODE,PID,PERM_LEVEL,COMPONENT_NAME,ROUTER_PATH,SORT,ENABLED,HIDDEN,CACHEABLE FROM permission WHERE ID=#{id} AND DELETED=0 FOR UPDATE
+    </select>
+
+    <select id="roleSnapshot" resultType="map" flushCache="true" useCache="false">
+        SELECT ROLE_NAME,ROLE_CODE,ENABLED FROM role WHERE ID=#{id} AND DELETED=0 FOR UPDATE
+    </select>
+
+    <select id="rolesByUser" resultType="long" flushCache="true" useCache="false">
+        SELECT ROLE_ID FROM user_role_relation WHERE USER_ID=#{id} AND DELETED=0
+    </select>
+
+    <select id="permissionsByRole" resultType="long" flushCache="true" useCache="false">
+        SELECT PERM_ID FROM role_permission_relation WHERE ROLE_ID=#{id} AND DELETED=0
+    </select>
+
+    <select id="usersByRole" resultType="long" flushCache="true" useCache="false">
+        SELECT USER_ID FROM user_role_relation WHERE ROLE_ID=#{id} AND DELETED=0
+    </select>
+
+    <insert id="saveChanges">
+        INSERT INTO log_change(TRACE_ID,MODULE,EDITOR,ACTION_NAME,BUSINESS_ID,FIELD_NAME,BEFORE_VALUE,AFTER_VALUE)
+        VALUES <foreach collection="rows" item="row" separator=",">
+        (#{row.traceId},#{row.module},#{row.editor},#{row.actionName},#{row.businessId},#{row.fieldName},#{row.beforeValue},#{row.afterValue})
+        </foreach>
+    </insert>
+</mapper>

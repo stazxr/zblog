@@ -1,12 +1,10 @@
 package com.github.stazxr.zblog.foundation.log.cache;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.util.AntPathMatcher;
 
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.LinkedHashMap;
 
 /**
  * 日志路径缓存工具类.
@@ -16,80 +14,37 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class LogPathCache {
 
-    private static final Logger log = LoggerFactory.getLogger(LogPathCache.class);
-
-    /**
-     * 最大缓存数量，防止OOM
-     */
     private static final int MAX_CACHE_SIZE = 1024;
+    private final AntPathMatcher matcher = new AntPathMatcher();
+    private final Map<String, Boolean> decisions = new LinkedHashMap<String, Boolean>(128, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
+            return size() > MAX_CACHE_SIZE;
+        }
+    };
+    private int model = -1;
+    private List<String> patterns = java.util.Collections.emptyList();
 
-    /**
-     * 允许打印日志路径缓存
-     */
-    private static final Map<String, Boolean> INCLUDE_CACHE = new ConcurrentHashMap<>();
-
-    /**
-     * 禁止打印日志路径缓存
-     */
-    private static final Map<String, Boolean> EXCLUDE_CACHE = new ConcurrentHashMap<>();
-
-    /**
-     * Spring路径匹配器
-     */
-    private static final AntPathMatcher PATH_MATCHER = new AntPathMatcher();
-
-    /**
-     * 判断是否允许打印日志（带缓存）
-     */
-    public static boolean allowedLogWithCache(String path, int model, List<String> paths) {
-        // 命中排除缓存
-        if (EXCLUDE_CACHE.containsKey(path)) {
+    /** 按当前模式和规则匹配。配置改变时丢弃旧结论，动态路径只淘汰最久未使用项。 */
+    public synchronized boolean allowedLogWithCache(String path, int currentModel, List<String> paths) {
+        if (currentModel != 0 && currentModel != 1) {
             return false;
         }
-
-        // 命中允许缓存
-        if (INCLUDE_CACHE.containsKey(path)) {
-            return true;
+        if (model != currentModel || !patterns.equals(paths)) {
+            patterns = new java.util.ArrayList<>(paths);
+            model = currentModel;
+            decisions.clear();
         }
-
-        boolean matched = false;
-        for (String pattern : paths) {
-            if (PATH_MATCHER.match(pattern, path)) {
-                matched = true;
-                break;
-            }
+        if (patterns.isEmpty()) {
+            return model == 1;
         }
-
-        boolean allowed;
-        if (model == 0) {
-            // model = 0 → 白名单模式
-            allowed = matched;
-        } else {
-            // model = 1 → 黑名单模式
-            allowed = !matched;
+        Boolean cached = decisions.get(path);
+        if (cached != null) {
+            return cached;
         }
-
-        cacheResult(path, allowed);
+        boolean matched = patterns.stream().anyMatch(pattern -> matcher.match(pattern, path));
+        boolean allowed = model == 0 ? matched : !matched;
+        decisions.put(path, allowed);
         return allowed;
-    }
-
-    /**
-     * 缓存结果并限制大小
-     */
-    private static void cacheResult(String path, boolean allowed) {
-        Map<String, Boolean> target = allowed ? INCLUDE_CACHE : EXCLUDE_CACHE;
-        if (target.size() > MAX_CACHE_SIZE) {
-            log.debug("日志路径缓存已满，清空缓存");
-            clearCache();
-        }
-        target.put(path, Boolean.TRUE);
-    }
-
-    /**
-     * 清空缓存
-     */
-    public static void clearCache() {
-        INCLUDE_CACHE.clear();
-        EXCLUDE_CACHE.clear();
     }
 }

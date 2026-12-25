@@ -68,6 +68,7 @@ public class CustomAccessDecisionManager implements AccessDecisionManager {
 
         // 系统内置管理员拥有全部权限
         if (UserType.ADMIN_USER.getType().equals(userType)) {
+            org.slf4j.MDC.put("authorizedAt", String.valueOf(System.currentTimeMillis()));
             return;
         }
 
@@ -88,15 +89,18 @@ public class CustomAccessDecisionManager implements AccessDecisionManager {
             if (authentication instanceof AnonymousAuthenticationToken) {
                 throw new InsufficientAuthenticationException("用户未登录或登录状态已失效");
             } else {
+                org.slf4j.MDC.put("authorizedAt", String.valueOf(System.currentTimeMillis()));
                 return;
             }
         } else if (allowRoles.contains(DefaultRoleCode.OPEN)) {
+            org.slf4j.MDC.put("authorizedAt", String.valueOf(System.currentTimeMillis()));
             return;
         } else {
             // 用户角色校验，至少拥有目标资源中的一个角色
             Set<String> userRoleSet = userRoles.stream().filter(SecurityRole::isEnabled).map(SecurityRole::getAuthority).collect(Collectors.toSet());
             for (String role : allowRoles) {
                 if (userRoleSet.contains(role)) {
+                    org.slf4j.MDC.put("authorizedAt", String.valueOf(System.currentTimeMillis()));
                     return;
                 }
             }

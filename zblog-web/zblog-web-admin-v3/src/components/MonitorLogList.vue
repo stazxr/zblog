@@ -10,6 +10,7 @@
       <muses-search-form-item
         ><el-select
           v-model="filters[resultField]"
+          :disabled="mode === 'errors'"
           :placeholder="loginLog ? '登录结果' : '操作结果'"
           clearable
           @change="search"
@@ -50,6 +51,7 @@
     </muses-search-form>
     <div class="toolbar">
       <el-button
+        v-if="!mode"
         v-perm="permissions.export"
         type="primary"
         :disabled="!!action || loading || !!error"
@@ -58,13 +60,14 @@
         >导出</el-button
       >
       <el-button
-        v-if="permissions.remove" v-perm="permissions.remove"
+        v-if="!mode && permissions.remove"
+        v-perm="permissions.remove"
         :disabled="!!action || loading || !!error"
         @click="runAction('delete')"
         type="danger"
         plain
         :icon="btnDelete"
-        >删除</el-button
+        >移入历史</el-button
       >
       <muses-table-toolbar :tools="tools" @refresh="load" />
     </div>
@@ -99,19 +102,6 @@
         <el-table-column v-if="tools.show('备注')" prop="remark" label="备注" min-width="160" show-overflow-tooltip />
       </template>
       <template v-else>
-        <el-table-column type="expand"
-          ><template #default="{ row }">
-            <dl>
-              <template v-if="interfaceLog"
-                ><dt>日志类型</dt>
-                <dd>{{ { 1: '接口日志', 2: '操作日志' }[row.logType] || '—' }}</dd></template
-              ><template v-for="(label, key) in details" :key="key"
-                ><dt>{{ label }}</dt>
-                <dd>{{ row[key] ?? '—' }}</dd></template
-              >
-            </dl>
-          </template></el-table-column
-        >
         <el-table-column
           v-for="(label, key) in tools.visible(columns)"
           :key="key"
@@ -126,12 +116,7 @@
         >
         <el-table-column v-if="tools.show('请求结果')" label="请求结果" align="center" width="96"
           ><template #default="{ row }">
-            <el-button v-if="!row.execResult" v-perm="permissions.detail" type="danger" link @click="showDetail(row.id)"
-              >失败详情</el-button
-            >
-            <span v-else class="badge" :class="row.execResult ? 'ok' : 'slow'">{{
-              row.execResult ? '成功' : '失败'
-            }}</span>
+            <span class="badge" :class="row.execResult ? 'ok' : 'slow'">{{ row.execResult ? '成功' : '失败' }}</span>
           </template></el-table-column
         >
         <el-table-column
@@ -147,19 +132,22 @@
             <span
               v-if="row.costTime != null"
               class="badge"
-              :class="{ slow: row.costTime > 1000, medium: row.costTime > 100 && row.costTime <= 1000 }"
+              :class="{ slow: row.slow, medium: row.costTime > 100 && !row.slow }"
               >{{ row.costTime }}ms</span
             >
             <span v-else>—</span>
           </template></el-table-column
         >
         <el-table-column v-if="tools.show('请求时间')" label="请求时间" prop="eventTime" width="170" align="center" />
+        <el-table-column label="操作" fixed="right" width="84" align="center">
+          <template #default="{ row }">
+            <el-button v-perm="permissions.detail" link type="primary" @click="showDetail(row)">详情</el-button>
+          </template>
+        </el-table-column>
       </template>
       <template #empty><muses-empty v-if="!loading && !error" :description="'暂无' + title" /></template>
     </el-table>
-    <el-drawer v-model="drawer" title="异常堆栈" size="min(760px, 96vw)">
-      <pre>{{ stack }}</pre>
-    </el-drawer>
+    <log-detail-drawer v-model="drawer" :row="selected" :resource="resource" @trace="traceSearch" />
     <muses-pagination
       v-model:current-page="page"
       v-model:page-size="size"
@@ -172,8 +160,9 @@
 </template>
 <script setup>
 import { Download as btnDownload, Delete as btnDelete } from '@element-plus/icons-vue'
+import LogDetailDrawer from './LogDetailDrawer.vue'
 import api from '@/api/monitor'
-const props = defineProps({ interfaceLog: Boolean, loginLog: Boolean })
+const props = defineProps({ interfaceLog: Boolean, loginLog: Boolean, mode: String, initialCode: String })
 const loginTypes = ref([])
 const loginNames = { LT00: '访客', LT01: '密码', LT02: 'QQ互信', LT99: '未知' }
 const loginColumns = {
@@ -201,7 +190,7 @@ const permissions = props.loginLog
 const fields = props.loginLog
   ? { username: '登录用户' }
   : { traceId: '流水号', description: '操作描述', interfaceCode: '接口编码', username: '操作用户' }
-const filters = reactive({})
+const filters = reactive(props.mode === 'errors' ? { execResult: false } : {})
 const columns = {
   description: '操作描述',
   interfaceCode: '接口编码',
@@ -209,47 +198,62 @@ const columns = {
   address: '请求来源',
   platform: '操作系统'
 }
-const details = {
-  id: '日志序号',
-  traceId: '流水号',
-  requestIp: '请求 IP',
-  requestMethod: '请求方法',
-  requestUri: '请求接口',
-  requestParam: '请求参数',
-  execMessage: '描述信息'
-}
+
 const resultOptions = ref([])
 const drawer = ref(false)
-const stack = ref('')
+const selected = ref({})
 const action = ref('')
-let detailSequence = 0
-async function showDetail(logId) {
-  const sequence = ++detailSequence
+function showDetail(row) {
+  selected.value = row
   drawer.value = true
-  stack.value = '正在加载…'
-  try {
-    const text = await api.queryLogException(resource, { logId })
-    if (sequence === detailSequence) stack.value = text || '无异常堆栈'
-  } catch (cause) {
-    if (sequence === detailSequence) stack.value = cause.message
-  }
+}
+function traceSearch(traceId) {
+  drawer.value = false
+  Object.keys(filters).forEach((key) => delete filters[key])
+  filters.traceId = traceId
+  search()
 }
 
 async function runAction(kind) {
   if (action.value) return
   const deleting = kind === 'delete'
   const scope = { ...query }
+  if (
+    deleting &&
+    (!scope.eventStartTime ||
+      !scope.eventEndTime ||
+      scope.eventStartTime > scope.eventEndTime ||
+      new Date(scope.eventEndTime.replace(' ', 'T')) - new Date(scope.eventStartTime.replace(' ', 'T')) > 31 * 86400000)
+  ) {
+    return MusesMessage.warning('请先查询不超过 31 天的完整时间范围')
+  }
+  if (!deleting && total.value > 50000) return MusesMessage.warning('导出最多 50000 条，请缩小查询范围')
   const filtered = Object.values(scope).some((value) => value != null && value !== '')
   const verb = deleting ? '删除' : '导出'
   action.value = kind
   try {
     const confirmAction = verb === '删除' ? MusesMessage.confirmDelete : MusesMessage.confirm
-    await confirmAction('确认' + verb + (filtered ? '已查询条件匹配的' : '全部') + title + '？', verb + title)
+    await confirmAction(
+      deleting
+        ? '确认将以下记录移入历史表 ' +
+            scope.eventStartTime +
+            ' 至 ' +
+            scope.eventEndTime +
+            ' 筛选范围内的' +
+            title +
+            '？当前匹配 ' +
+            total.value +
+            ' 条，单次最多迁移最早的 1000 条。'
+        : '确认' + verb + (filtered ? '已查询条件匹配的' : '全部') + title + '？',
+      verb + title
+    )
     if (deleting) {
-      await api.deleteLogs(resource, scope)
+      const result = await api.deleteLogs(resource, scope)
       page.value = 1
       await load()
-      MusesMessage.success('日志已删除')
+      MusesMessage.success(
+        '已归档 ' + result.removed + ' 条' + (error.value ? '' : '，当前条件剩余 ' + total.value + ' 条')
+      )
     } else {
       const file = await api.exportLogs(resource, scope)
       const link = document.createElement('a')
@@ -271,14 +275,16 @@ const total = ref(0)
 const rows = ref([])
 const loading = ref(false)
 const error = ref('')
-let query = {}
+if (props.initialCode) filters.interfaceCode = props.initialCode
+let query = { ...filters }
 let sequence = 0
 async function load() {
   const current = ++sequence
   loading.value = true
   error.value = ''
   try {
-    const data = await api.pageLogs(resource, { ...query, page: page.value, pageSize: size.value })
+    const params = { ...query, page: page.value, pageSize: size.value }
+    const data = props.mode ? await api.logCenter(props.mode, params) : await api.pageLogs(resource, params)
     if (current === sequence) {
       rows.value = data.records
       total.value = Number(data.total)
@@ -300,6 +306,7 @@ function search() {
 }
 function reset() {
   Object.keys(filters).forEach((key) => delete filters[key])
+  if (props.mode === 'errors') filters.execResult = false
   search()
 }
 onMounted(load)
@@ -385,17 +392,5 @@ const tools = useTableTools(
 :deep(.el-pagination) {
   padding-top: 16px;
   overflow-x: auto;
-}
-dl {
-  display: grid;
-  grid-template-columns: 7em 1fr;
-  gap: 8px;
-  margin: 16px;
-}
-dd,
-pre {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 </style>

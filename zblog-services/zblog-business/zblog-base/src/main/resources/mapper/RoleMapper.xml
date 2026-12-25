@@ -49,4 +49,8 @@
             )
         )
     </select>
+
+    <select id="existsIgnoreDeleted" resultType="boolean">
+        SELECT IF(EXISTS (SELECT 1 FROM role ${ew.customSqlSegment}), 1, 0)
+    </select>
 </mapper>

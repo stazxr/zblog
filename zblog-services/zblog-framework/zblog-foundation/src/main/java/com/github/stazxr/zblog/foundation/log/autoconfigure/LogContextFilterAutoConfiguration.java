@@ -2,7 +2,6 @@ package com.github.stazxr.zblog.foundation.log.autoconfigure;
 
 import com.github.stazxr.zblog.foundation.log.filter.LogContextFilter;
 import com.github.stazxr.zblog.foundation.order.FilterOrder;
-import lombok.RequiredArgsConstructor;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,7 +13,6 @@ import org.springframework.context.annotation.Configuration;
  * @since 2026-02-04
  */
 @Configuration
-@RequiredArgsConstructor
 public class LogContextFilterAutoConfiguration {
     @Bean
     public LogContextFilter logContextFilter() {
@@ -25,6 +23,8 @@ public class LogContextFilterAutoConfiguration {
     public FilterRegistrationBean<LogContextFilter> logContextFilterRegistration(LogContextFilter logContextFilter) {
         FilterRegistrationBean<LogContextFilter> bean = new FilterRegistrationBean<>(logContextFilter);
         bean.setOrder(FilterOrder.LOG_CONTEXT);
+        bean.setAsyncSupported(true);
+        bean.setDispatcherTypes(javax.servlet.DispatcherType.REQUEST, javax.servlet.DispatcherType.ASYNC);
         return bean;
     }
 }

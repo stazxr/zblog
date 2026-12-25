@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.base.mapper.OpsNoticeReadMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.base.domain.entity.OpsNoticeRead">
+        <id column="USER_ID" property="userId"/>
+        <id column="NOTICE_ID" property="noticeId"/>
+        <result column="READ_TIME" property="readTime"/>
+        <result column="ACK_TIME" property="ackTime"/>
+    </resultMap>
+</mapper>

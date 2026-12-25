@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.log.mapper.LogSqlSampleMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.log.domain.entity.LogSqlSample">
+        <id column="ID" property="id"/>
+        <result column="TRACE_ID" property="traceId"/>
+        <result column="MAPPER_ID" property="mapperId"/>
+        <result column="TEMPLATE" property="template"/>
+        <result column="COST_MS" property="costMs"/>
+        <result column="SUCCESS" property="success"/>
+        <result column="EVENT_TIME" property="eventTime"/>
+    </resultMap>
+
+    <sql id="filters">
+        <where>
+            <if test="query.keyword != null and query.keyword.trim() != ''">AND MAPPER_ID LIKE CONCAT('%',#{query.keyword},'%')</if>
+            <if test="query.start != null and query.start != ''">AND EVENT_TIME >= #{query.start}</if>
+            <if test="query.end != null and query.end != ''">AND EVENT_TIME &lt; DATE_ADD(#{query.end}, INTERVAL 1 DAY)</if>
+            <if test="query.trace != null and query.trace != ''">AND TRACE_ID=#{query.trace}</if>
+        </where>
+    </sql>
+
+    <select id="countRecords" resultType="long">
+        SELECT COUNT(*) FROM log_sql_sample
+        <include refid="filters"/>
+    </select>
+
+    <select id="selectRecords" resultType="com.github.stazxr.zblog.log.domain.vo.LogSqlVo">
+        SELECT MAPPER_ID mapperId, TEMPLATE, COST_MS costMs, SUCCESS, TRACE_ID traceId, DATE_FORMAT(EVENT_TIME,'%Y-%m-%d %H:%i:%s') AS `time` FROM log_sql_sample
+        <include refid="filters"/>
+        ORDER BY <if test="query.source == 'cost'">COST_MS DESC,</if> EVENT_TIME DESC, ID DESC
+        LIMIT 20 OFFSET #{query.offset}
+    </select>
+
+    <select id="selectTrace" resultType="com.github.stazxr.zblog.log.domain.vo.LogTraceVo">
+        SELECT UNIX_TIMESTAMP(EVENT_TIME)*1000 stamp,'慢 SQL / 异常' title, CONCAT(MAPPER_ID,' · ',COST_MS,' ms') detail FROM log_sql_sample WHERE TRACE_ID=#{traceId} LIMIT 100
+    </select>
+
+    <insert id="insertSamples">
+        INSERT INTO log_sql_sample (TRACE_ID, MAPPER_ID, TEMPLATE, COST_MS, SUCCESS, EVENT_TIME) VALUES
+        <foreach collection="rows" item="row" separator=",">
+            (#{row.traceId}, #{row.mapperId}, #{row.template}, #{row.costMs}, #{row.success}, #{row.eventTime})
+        </foreach>
+    </insert>
+
+    <delete id="deleteExpired">
+        DELETE FROM log_sql_sample WHERE EVENT_TIME &lt; DATE_SUB(CURDATE(),INTERVAL #{days} DAY) LIMIT 5000
+    </delete>
+</mapper>

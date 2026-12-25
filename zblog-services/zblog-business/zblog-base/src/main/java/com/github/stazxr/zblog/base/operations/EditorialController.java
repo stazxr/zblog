@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.base.operations;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.github.stazxr.zblog.base.domain.dto.PolicySaveDto;
 import com.github.stazxr.zblog.core.base.BaseConst;
 import com.github.stazxr.zblog.foundation.router.ApiVersion;
 import com.github.stazxr.zblog.foundation.router.Router;
@@ -29,7 +30,7 @@ public class EditorialController {
     @ApiOperation("保存首页推荐")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "保存首页推荐", code = "RECOU001", level = RouterLevel.PERM)
-    public ObjectNode recommendationsSave(@RequestBody ObjectNode data) {
-        return service.savePosition(data);
+    public ObjectNode recommendationsSave(@RequestBody PolicySaveDto data) {
+        return service.savePosition(Values.toObjectNode(data));
     }
 }

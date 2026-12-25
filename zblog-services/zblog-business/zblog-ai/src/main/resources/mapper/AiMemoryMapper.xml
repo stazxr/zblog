@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.ai.mapper.AiMemoryMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.ai.domain.entity.AiMemory">
+        <id column="USER_ID" property="userId"/>
+        <result column="PREFERENCE" property="preference"/>
+        <result column="UPDATE_TIME" property="updateTime"/>
+    </resultMap>
+</mapper>

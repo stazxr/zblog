@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.base.operations;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.github.stazxr.zblog.base.domain.dto.PolicySaveDto;
 import com.github.stazxr.zblog.core.base.BaseConst;
 import com.github.stazxr.zblog.foundation.router.ApiVersion;
 import com.github.stazxr.zblog.foundation.router.Router;
@@ -34,8 +35,8 @@ public class PolicyController {
     @ApiOperation("保存后台配置")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "保存后台配置", code = "WEBCU002", level = RouterLevel.PERM)
-    public ObjectNode adminConfigSave(@RequestBody ObjectNode data) {
-        return service.saveAdmin(data);
+    public ObjectNode adminConfigSave(@RequestBody PolicySaveDto data) {
+        return service.saveAdmin(Values.toObjectNode(data));
     }
 
     @GetMapping("/systemConfig/detail")
@@ -50,8 +51,8 @@ public class PolicyController {
     @ApiOperation("保存系统配置")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "保存系统配置", code = "WEBCU003", level = RouterLevel.PERM)
-    public ObjectNode systemConfigSave(@RequestBody ObjectNode data) {
-        return service.saveSystem(data);
+    public ObjectNode systemConfigSave(@RequestBody PolicySaveDto data) {
+        return service.saveSystem(Values.toObjectNode(data));
     }
 
     @GetMapping("/portal/policy")

@@ -1,9 +1,9 @@
 package com.github.stazxr.zblog.log.aop;
 
-import cn.hutool.http.useragent.UserAgent;
-import cn.hutool.http.useragent.UserAgentUtil;
-import com.github.stazxr.zblog.foundation.mask.MaskUtil;
+import com.github.stazxr.zblog.log.util.LogContentFormatter;
 import com.github.stazxr.zblog.foundation.exception.BaseException;
+import com.github.stazxr.zblog.foundation.exception.code.ErrorCode;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import com.github.stazxr.zblog.foundation.router.Router;
 import com.github.stazxr.zblog.foundation.security.SecurityUtils;
 import com.github.stazxr.zblog.foundation.sequence.util.SequenceUtils;
@@ -11,11 +11,11 @@ import com.github.stazxr.zblog.log.annotation.IgnoreLog;
 import com.github.stazxr.zblog.log.autoconfigure.properties.LogProperties;
 import com.github.stazxr.zblog.log.domain.entity.Log;
 import com.github.stazxr.zblog.log.domain.enums.LogType;
-import com.github.stazxr.zblog.log.service.LogService;
-import com.github.stazxr.zblog.log.service.impl.AsyncLogService;
+import com.github.stazxr.zblog.foundation.rest.Result;
+import com.github.stazxr.zblog.log.service.AsyncLogService;
+import com.github.stazxr.zblog.log.service.impl.LogTelemetry;
 import com.github.stazxr.zblog.util.StringUtils;
 import com.github.stazxr.zblog.util.ThrowableUtils;
-import com.github.stazxr.zblog.util.net.IpRegionUtils;
 import com.github.stazxr.zblog.util.net.IpUtils;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.*;
@@ -31,7 +31,6 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import javax.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -45,7 +44,7 @@ import java.util.*;
 public class LogAspect {
     private static final Logger log = LoggerFactory.getLogger(LogAspect.class);
 
-    private final LogService logService;
+    private final LogTelemetry logTelemetry;
 
     private final AsyncLogService asyncLogService;
 
@@ -53,8 +52,8 @@ public class LogAspect {
 
     private static final String[] IGNORED_PARAMS = {"HttpServletResponse", "HttpServletRequest", "MultipartFile", "MultipartFile[]"};
 
-    public LogAspect(LogService logService, AsyncLogService asyncLogService, LogProperties logProperties) {
-        this.logService = logService;
+    public LogAspect(AsyncLogService asyncLogService, LogProperties logProperties, LogTelemetry logTelemetry) {
+        this.logTelemetry = logTelemetry;
         this.asyncLogService = asyncLogService;
         this.logProperties = logProperties;
         log.info("日志组件已启用...");
@@ -82,7 +81,7 @@ public class LogAspect {
 
         try {
             Object o = joinPoint.proceed();
-            success = true;
+            success = !(o instanceof Result) || Result.SUCCESS_CODE.equals(((Result<?>) o).getCode());
             result = o;
             return o;
         } catch (Exception e) {
@@ -133,39 +132,47 @@ public class LogAspect {
             }
 
             // 初始化日志
+            boolean operation = operationLog != null;
+            if (logProperties.option(operation ? "operations" : "interfaces", 1) == 0) {
+                return;
+            }
+            logTelemetry.count(eventTime, router.code(), description, operation, success, costTime);
+            if (!operation && success && costTime < logProperties.option("slow", 1000)
+                    && java.util.concurrent.ThreadLocalRandom.current().nextInt(100) >= logProperties.option("sample", 100)) {
+                return;
+            }
+            logTelemetry.stage();
             Log log = initLog(request, success, exception);
+            if (!success && result instanceof Result) {
+                Result<?> response = (Result<?>) result;
+                log.setErrorCode(response.getCode());
+                log.setExecMessage(LogContentFormatter.text(response.getMessage(), 2048));
+            }
+            // 与统一异常处理保持一致，业务错误码优先，普通异常和空错误码使用系统兜底码。
+            if (!success && StringUtils.isBlank(log.getErrorCode())) {
+                log.setErrorCode(exception instanceof InsufficientAuthenticationException ? "401" : ErrorCode.DEFAULT_SYSTEM_ERROR_CODE);
+            }
             log.setLogType(logType.getValue());
             log.setDescription(description);
             log.setInterfaceCode(router.code());
             log.setOperateUser(username);
             log.setEventTime(eventTime);
+            log.setCreateDate(eventTime.toLocalDate());
             log.setCostTime(costTime);
 
             // 参数信息
-            if (logProperties.isRecordParam()) {
-                String param = getParameter(method, joinPoint.getArgs());
-                int maxLen = logProperties.getMaxParamLength();
-                if (param.length() > maxLen) {
-                    param = param.substring(0, maxLen - 6) + "......";
-                }
-                log.setRequestParam(param);
+            boolean recordContent = operationLog == null || operationLog.recordContent();
+            if (recordContent && logProperties.option("params", logProperties.isRecordParam() ? 1 : 0) == 1) {
+                log.setRequestParam(getParameter(method, joinPoint.getArgs()));
             }
-
-            // 返回结果
-            if (logProperties.isRecordResult()) {
-                String resultJson = MaskUtil.toMaskString(result);
-                int maxLen = logProperties.getMaxResultLength();
-                if (resultJson.length() > maxLen) {
-                    resultJson = resultJson.substring(0, maxLen - 6) + "......";
-                }
-                log.setRequestResult(resultJson);
+            if (recordContent && logProperties.option("results", logProperties.isRecordResult() ? 1 : 0) == 1
+                    && !request.getRequestURI().contains("/api/logs/")) {
+                log.setRequestResult(LogContentFormatter.snapshot(result, logProperties.option("resultLimit", logProperties.getMaxResultLength())));
             }
-
-            // 记录日志
             if (logProperties.isAsync()) {
                 asyncLogService.saveAsync(log);
             } else {
-                logService.save(log);
+                asyncLogService.saveNow(log);
             }
         } catch (Exception e) {
             log.error("切面日志记录失败", e);
@@ -177,22 +184,17 @@ public class LogAspect {
         log.setId(SequenceUtils.getId());
         log.setTraceId(MDC.get("traceId"));
         log.setExecResult(success);
-        log.setCreateDate(LocalDate.now());
+
 
         // 获取请求信息
         String ua = IpUtils.getUserAgent(request);
-        UserAgent userAgent = UserAgentUtil.parse(ua);
         String requestIp = IpUtils.getIp(request);
 
         log.setRequestIp(requestIp);
         log.setRequestUri(request.getRequestURI());
         log.setRequestMethod(request.getMethod().toUpperCase(Locale.ROOT));
-        log.setAddress(IpRegionUtils.getRegion(requestIp));
 
-        log.setUserAgent(ua);
-        log.setBrowser(userAgent.getBrowser().getName());
-        log.setBrowserVersion(userAgent.getVersion());
-        log.setPlatform(userAgent.getPlatform().getName());
+        log.setUserAgent(ua == null ? "" : ua.substring(0, Math.min(512, ua.length())));
 
         // 设置返回信息和异常信息
         if (exception != null) {
@@ -203,7 +205,10 @@ public class LogAspect {
             } else {
                 log.setExecMessage("系统异常：" + exception.getMessage());
             }
-            log.setExceptionDetail(ThrowableUtils.getStackTrace(exception));
+            log.setExecMessage(LogContentFormatter.text(log.getExecMessage(), 2048));
+            if (logProperties.option("stack", 1) == 1) {
+                log.setExceptionDetail(LogContentFormatter.text(ThrowableUtils.getStackTrace(exception), logProperties.option("stackLimit", 16000)));
+            }
         } else {
             log.setExecMessage(success ? "操作成功" : "操作失败");
         }
@@ -245,11 +250,8 @@ public class LogAspect {
             return "";
         }
 
-        if (argList.size() == 1) {
-            return MaskUtil.toMaskString(argList.get(0));
-        }
-
-        return MaskUtil.toMaskString(argList);
+        return LogContentFormatter.snapshot(argList.size() == 1 ? argList.get(0) : argList,
+                logProperties.option("paramLimit", logProperties.getMaxParamLength()));
     }
 
     private String getLoginUser() {

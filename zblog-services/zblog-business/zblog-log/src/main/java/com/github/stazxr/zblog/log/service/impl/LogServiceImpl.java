@@ -9,11 +9,18 @@ import com.github.stazxr.zblog.log.domain.dto.LogQueryDto;
 import com.github.stazxr.zblog.log.domain.entity.Log;
 import com.github.stazxr.zblog.log.domain.enums.LogType;
 import com.github.stazxr.zblog.log.domain.vo.LogVo;
+import com.github.stazxr.zblog.log.domain.vo.LogIncidentVo;
+import com.github.stazxr.zblog.log.domain.vo.LogAuditVo;
+import com.github.stazxr.zblog.log.domain.dto.LogAuditQueryDto;
+import com.github.stazxr.zblog.log.domain.dto.LogIncidentDto;
+import com.github.stazxr.zblog.log.domain.dto.LogRangeQueryDto;
+import com.github.stazxr.zblog.log.domain.vo.LogDetailVo;
+import com.github.stazxr.zblog.log.domain.vo.LogChangeVo;
 import com.github.stazxr.zblog.log.mapper.LogMapper;
 import com.github.stazxr.zblog.log.service.LogService;
 import com.github.stazxr.zblog.util.StringUtils;
-import com.github.stazxr.zblog.util.office.ExcelUtils;
-import lombok.RequiredArgsConstructor;
+import com.github.stazxr.zblog.log.util.LogExcelWriter;
+import com.github.stazxr.zblog.log.autoconfigure.properties.LogProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -28,9 +35,20 @@ import java.util.*;
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements LogService {
+    private final com.github.stazxr.zblog.log.service.LogArchiver archiver;
     private final LogMapper logMapper;
+    private final LogProperties properties;
+
+    /**
+     * @param logMapper 日志查询
+     * @param properties 动态采集策略
+     */
+    public LogServiceImpl(LogMapper logMapper, LogProperties properties, com.github.stazxr.zblog.log.service.LogArchiver archiver) {
+        this.archiver = archiver;
+        this.logMapper = logMapper;
+        this.properties = properties;
+    }
 
     /**
      * 分页查询日志列表
@@ -46,7 +64,12 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements LogSe
         checkCommonParam(queryDto);
         // 分页查询
         Page<LogVo> page = new Page<>(queryDto.getPage(), queryDto.getPageSize());
-        return logMapper.selectLogList(page, queryDto);
+        IPage<LogVo> result = logMapper.selectLogList(page, queryDto);
+        int threshold = properties.option("slow", 1000);
+        for (LogVo row : result.getRecords()) {
+            row.setSlow(row.getCostTime() != null && row.getCostTime() >= threshold);
+        }
+        return result;
     }
 
     /**
@@ -61,11 +84,7 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements LogSe
         ThrowUtils.when(queryDto.getLogType() == null).system(BaseErrorCode.SCOREB000);
         checkCommonParam(queryDto);
         // 查询并遍历数据
-        Page<LogVo> page = new Page<>(1, Long.MAX_VALUE);
-        page.setSearchCount(false);
-        List<LogVo> dataList = logMapper.selectLogList(page, queryDto).getRecords();
-        List<Map<String, Object>> data = new ArrayList<>();
-        for (LogVo vo : dataList) {
+        LogExcelWriter.<LogVo>write(response, page -> logMapper.selectLogList(page, queryDto), vo -> {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("日志序列", String.valueOf(vo.getId()));
             item.put("流水号", vo.getTraceId());
@@ -84,21 +103,20 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements LogSe
             item.put("请求耗时", vo.getCostTime());
             item.put("请求时间", vo.getEventTime());
             item.put("请求日期", vo.getCreateDate());
-            data.add(item);
-        }
-        // 导出数据
-        ExcelUtils.downloadExcel(data, response);
+            return item;
+        });
     }
 
     /**
-     * 查询日志堆栈详情
+     * 查询日志详情
      *
      * @param logId 日志序号
-     * @return exceptionDetail
+     * @param logType 日志类型
+     * @return 请求、响应和异常详情
      */
     @Override
-    public String queryLogExpDetail(Long logId) {
-        return logMapper.selectLogExpDetail(logId);
+    public LogDetailVo queryLogExpDetail(Long logId, int logType) {
+        return logMapper.selectLogExpDetail(logId, logType);
     }
 
     /**
@@ -107,10 +125,17 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements LogSe
      * @param queryDto 查询参数
      */
     @Override
-    public void deleteLog(LogQueryDto queryDto) {
+    public LogChangeVo deleteLog(LogQueryDto queryDto) {
         ThrowUtils.when(queryDto.getLogType() == null).system(BaseErrorCode.SCOREB000);
         checkCommonParam(queryDto);
-        logMapper.deleteLog(queryDto);
+        if (queryDto.getEventStartTime() == null || queryDto.getEventEndTime() == null
+                || queryDto.getEventStartTime().isAfter(queryDto.getEventEndTime())
+                || queryDto.getEventStartTime().plusDays(31).isBefore(queryDto.getEventEndTime())) {
+            throw new IllegalArgumentException("请选择不超过31天的删除范围");
+        }
+        LogChangeVo result = new LogChangeVo();
+        result.setRemoved(archiver.move(logMapper.archiveIds(queryDto)));
+        return result;
     }
 
     private void checkCommonParam(LogQueryDto queryDto) {
@@ -123,5 +148,35 @@ public class LogServiceImpl extends ServiceImpl<LogMapper, Log> implements LogSe
         if (StringUtils.isNotBlank(queryDto.getUsername())) {
             queryDto.setUsername(queryDto.getUsername().trim());
         }
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public List<LogIncidentVo> incidents(LogRangeQueryDto queryDto) {
+        Integer days = queryDto.getDays();
+        return logMapper.incidents(Arrays.asList(1, 7, 30).contains(days) ? days : 7);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public LogIncidentVo handleIncident(LogIncidentDto dto) {
+        if (dto.getLogId() == null || !Arrays.asList("待处理", "处理中", "已解决", "已忽略").contains(dto.getState())
+                || (dto.getNote() != null && dto.getNote().length() > 300)) {
+            throw new IllegalArgumentException("请检查异常状态和处理备注");
+        }
+        String editor = com.github.stazxr.zblog.foundation.security.SecurityUtils.getUserName();
+        if (logMapper.handleIncident(dto, editor) == 0) {
+            throw new IllegalArgumentException("记录已变化或不存在，请刷新后重试");
+        }
+        LogIncidentVo result = new LogIncidentVo();
+        result.setState(dto.getState());
+        result.setOwner(editor);
+        return result;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public List<LogAuditVo> audit(LogAuditQueryDto queryDto) {
+        return logMapper.audit(queryDto);
     }
 }

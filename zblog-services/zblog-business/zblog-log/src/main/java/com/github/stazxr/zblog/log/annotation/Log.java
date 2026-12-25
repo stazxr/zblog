@@ -13,4 +13,7 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Log {
     String value() default "";
+
+    /** 是否允许按采集策略记录请求和响应正文。 */
+    boolean recordContent() default true;
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.ops.mapper.OpsBlockMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.ops.domain.entity.OpsBlock">
+        <id column="IP" property="ip"/>
+        <result column="REASON" property="reason"/>
+        <result column="EXPIRES" property="expires"/>
+        <result column="CREATE_USER" property="createUser"/>
+        <result column="CREATE_TIME" property="createTime"/>
+    </resultMap>
+</mapper>

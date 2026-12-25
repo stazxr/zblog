@@ -4,9 +4,9 @@
     <select id="selectLogList" resultType="com.github.stazxr.zblog.log.domain.vo.LogVo">
         SELECT
             ID, TRACE_ID, LOG_TYPE, OPERATE_USER, DATE_FORMAT(EVENT_TIME, '%Y-%m-%d %H:%i:%s') AS EVENT_TIME, `DESCRIPTION`,
-            REQUEST_PARAM, INTERFACE_CODE, REQUEST_IP, REQUEST_URI, REQUEST_METHOD,
+            INTERFACE_CODE, REQUEST_IP, REQUEST_URI, REQUEST_METHOD,
             ADDRESS, BROWSER, BROWSER_VERSION, PLATFORM,
-            COST_TIME, EXEC_RESULT, EXEC_MESSAGE, ERROR_CODE,
+            COST_TIME, EXEC_RESULT, LEFT(EXEC_MESSAGE,160) AS EXEC_MESSAGE, ERROR_CODE,
             DATE_FORMAT(CREATE_DATE, '%Y-%m-%d') AS CREATE_DATE
         FROM log
         WHERE LOG_TYPE = #{query.logType}
@@ -26,24 +26,27 @@
         <if test="query.execResult != null">
             AND EXEC_RESULT = #{query.execResult}
         </if>
-        <if test="query.costTime != null and query.costTime != ''">
+        <if test="query.costTime != null">
             AND COST_TIME &gt;= #{query.costTime, jdbcType=DOUBLE}
         </if>
         <if test="query.eventStartTime != null">
-            AND `EVENT_TIME` <![CDATA[>=]]> #{query.eventStartTime, jdbcType=TIMESTAMP}
+            AND CREATE_DATE <![CDATA[>=]]> DATE(#{query.eventStartTime, jdbcType=TIMESTAMP}) AND EVENT_TIME <![CDATA[>=]]> #{query.eventStartTime, jdbcType=TIMESTAMP}
         </if>
         <if test="query.eventEndTime != null">
-            AND `EVENT_TIME` <![CDATA[<=]]> #{query.eventEndTime, jdbcType=TIMESTAMP}
+            AND CREATE_DATE <![CDATA[<=]]> DATE(#{query.eventEndTime, jdbcType=TIMESTAMP}) AND EVENT_TIME &lt; DATE_ADD(#{query.eventEndTime, jdbcType=TIMESTAMP}, INTERVAL 1 SECOND)
         </if>
-        ORDER BY EVENT_TIME DESC
+        ORDER BY EVENT_TIME DESC, ID DESC
     </select>
 
-    <select id="selectLogExpDetail" resultType="java.lang.String">
-        SELECT EXCEPTION_DETAIL FROM log WHERE ID = #{logId}
+    <select id="selectLogExpDetail" resultType="com.github.stazxr.zblog.log.domain.vo.LogDetailVo">
+        SELECT REQUEST_PARAM AS requestParam, REQUEST_RESULT AS requestResult,
+               EXEC_MESSAGE AS message, EXCEPTION_DETAIL AS stack
+        FROM log WHERE ID = #{logId} AND LOG_TYPE = #{logType}
     </select>
 
-    <delete id="deleteLog">
-        DELETE FROM log WHERE LOG_TYPE = #{logType}
+    <select id="archiveIds" resultType="java.lang.String">
+        SELECT CONCAT(ID,':',CREATE_DATE) FROM log
+        WHERE LOG_TYPE = #{logType}
         <if test="description != null and description != ''">
             <bind name="descriptionBind" value="'%' + description + '%'"/>
             AND `DESCRIPTION` LIKE #{descriptionBind}
@@ -60,14 +63,161 @@
         <if test="execResult != null">
             AND EXEC_RESULT = #{execResult}
         </if>
-        <if test="costTime != null and costTime != ''">
+        <if test="costTime != null">
             AND COST_TIME &gt;= #{costTime, jdbcType=DOUBLE}
         </if>
-        <if test="eventStartTime != null and eventStartTime != ''">
-            AND EVENT_TIME &gt;= STR_TO_DATE(#{eventStartTime}, '%Y-%m-%d %H:%i:%s')
+        <if test="eventStartTime != null">
+            AND CREATE_DATE <![CDATA[>=]]> DATE(#{eventStartTime, jdbcType=TIMESTAMP}) AND EVENT_TIME <![CDATA[>=]]> #{eventStartTime, jdbcType=TIMESTAMP}
         </if>
-        <if test="eventEndTime != null and eventEndTime != ''">
-            AND EVENT_TIME &lt;= STR_TO_DATE(#{eventEndTime}, '%Y-%m-%d %H:%i:%s')
+        <if test="eventEndTime != null">
+            AND CREATE_DATE <![CDATA[<=]]> DATE(#{eventEndTime, jdbcType=TIMESTAMP}) AND EVENT_TIME &lt; DATE_ADD(#{eventEndTime, jdbcType=TIMESTAMP}, INTERVAL 1 SECOND)
         </if>
+        ORDER BY EVENT_TIME, ID LIMIT 1000
+    </select>
+
+    <select id="incidents" resultType="com.github.stazxr.zblog.log.domain.vo.LogIncidentVo">
+        SELECT CAST(g.lastId AS CHAR) logId, g.code, g.title, g.errorCode, g.hits, g.users,
+               g.firstTime, g.lastTime, i.EDITOR AS owner, i.NOTE AS note,
+               CASE WHEN i.STATE='已解决' AND g.lastId > i.LAST_ID THEN '待处理'
+                    ELSE COALESCE(i.STATE,'待处理') END AS state
+        FROM (
+            SELECT INTERFACE_CODE code, COALESCE(ERROR_CODE,'') errorCode, MAX(DESCRIPTION) title,
+                   COUNT(*) hits, COUNT(DISTINCT OPERATE_USER) users, MAX(ID) lastId,
+                   DATE_FORMAT(MIN(EVENT_TIME),'%Y-%m-%d %H:%i:%s') firstTime,
+                   DATE_FORMAT(MAX(EVENT_TIME),'%Y-%m-%d %H:%i:%s') lastTime
+            FROM log
+            WHERE LOG_TYPE=1 AND EXEC_RESULT=0 AND CREATE_DATE >= DATE_SUB(CURDATE(),INTERVAL #{days} DAY)
+              AND EVENT_TIME >= DATE_SUB(NOW(),INTERVAL #{days} DAY)
+            GROUP BY INTERFACE_CODE, COALESCE(ERROR_CODE,'')
+        ) g LEFT JOIN log_incident i ON i.INTERFACE_CODE=g.code AND i.ERROR_KEY=g.errorCode
+        ORDER BY g.hits DESC,g.lastId DESC LIMIT 200
+    </select>
+
+    <insert id="handleIncident">
+        INSERT INTO log_incident(INTERFACE_CODE,ERROR_KEY,LAST_ID,STATE,NOTE,EDITOR)
+        SELECT l.INTERFACE_CODE,COALESCE(l.ERROR_CODE,''),l.ID,#{dto.state},COALESCE(#{dto.note},''),#{editor}
+        FROM log l WHERE l.ID=#{dto.logId} AND l.LOG_TYPE=1 AND l.EXEC_RESULT=0
+          AND NOT EXISTS (SELECT 1 FROM log newer WHERE newer.INTERFACE_CODE=l.INTERFACE_CODE
+              AND newer.LOG_TYPE=1 AND newer.EXEC_RESULT=0 AND COALESCE(newer.ERROR_CODE,'')=COALESCE(l.ERROR_CODE,'')
+              AND newer.ID > l.ID)
+        ON DUPLICATE KEY UPDATE LAST_ID=VALUES(LAST_ID),STATE=VALUES(STATE),NOTE=VALUES(NOTE),EDITOR=VALUES(EDITOR)
+    </insert>
+
+    <select id="audit" resultType="com.github.stazxr.zblog.log.domain.vo.LogAuditVo">
+        SELECT TRACE_ID traceId, MODULE AS `scope`, EDITOR AS `operator`, ACTION_NAME actionName, CAST(BUSINESS_ID AS CHAR) businessId, FIELD_NAME fieldName,
+               BEFORE_VALUE oldValue, AFTER_VALUE newValue, DATE_FORMAT(CREATED,'%Y-%m-%d %H:%i:%s') created
+        FROM log_change
+        <where>
+            <if test="traceId != null and traceId != ''">AND TRACE_ID=#{traceId}</if>
+            <if test="businessId != null and businessId != ''">AND BUSINESS_ID=#{businessId}</if>
+            <if test="scope != null and scope != ''">AND MODULE=#{scope}</if>
+        </where>
+        ORDER BY ID DESC LIMIT 200
+    </select>
+
+    <select id="selectTrace" resultType="com.github.stazxr.zblog.log.domain.vo.LogTraceVo">
+        SELECT UNIX_TIMESTAMP(EVENT_TIME)*1000 stamp,DESCRIPTION title, CONCAT_WS(' · ',INTERFACE_CODE,OPERATE_USER,CONCAT(COST_TIME,' ms'),IF(EXEC_RESULT=1,'成功','失败'),ERROR_CODE) detail FROM log WHERE TRACE_ID=#{traceId} LIMIT 100
+    </select>
+
+    <!-- 归档字段按字符串读取，保留原始主键精度与数据库时间格式。 -->
+    <resultMap id="archiveSnapshot" type="java.util.LinkedHashMap" autoMapping="false">
+        <result column="ID" property="ID" javaType="java.lang.String"/>
+        <result column="TRACE_ID" property="TRACE_ID" javaType="java.lang.String"/>
+        <result column="LOG_TYPE" property="LOG_TYPE" javaType="java.lang.String"/>
+        <result column="OPERATE_USER" property="OPERATE_USER" javaType="java.lang.String"/>
+        <result column="EVENT_TIME" property="EVENT_TIME" javaType="java.lang.String"/>
+        <result column="DESCRIPTION" property="DESCRIPTION" javaType="java.lang.String"/>
+        <result column="REQUEST_PARAM" property="REQUEST_PARAM" javaType="java.lang.String"/>
+        <result column="REQUEST_RESULT" property="REQUEST_RESULT" javaType="java.lang.String"/>
+        <result column="INTERFACE_CODE" property="INTERFACE_CODE" javaType="java.lang.String"/>
+        <result column="REQUEST_IP" property="REQUEST_IP" javaType="java.lang.String"/>
+        <result column="REQUEST_URI" property="REQUEST_URI" javaType="java.lang.String"/>
+        <result column="REQUEST_METHOD" property="REQUEST_METHOD" javaType="java.lang.String"/>
+        <result column="ADDRESS" property="ADDRESS" javaType="java.lang.String"/>
+        <result column="BROWSER" property="BROWSER" javaType="java.lang.String"/>
+        <result column="BROWSER_VERSION" property="BROWSER_VERSION" javaType="java.lang.String"/>
+        <result column="PLATFORM" property="PLATFORM" javaType="java.lang.String"/>
+        <result column="USER_AGENT" property="USER_AGENT" javaType="java.lang.String"/>
+        <result column="COST_TIME" property="COST_TIME" javaType="java.lang.String"/>
+        <result column="EXEC_RESULT" property="EXEC_RESULT" javaType="java.lang.String"/>
+        <result column="EXEC_MESSAGE" property="EXEC_MESSAGE" javaType="java.lang.String"/>
+        <result column="ERROR_CODE" property="ERROR_CODE" javaType="java.lang.String"/>
+        <result column="EXCEPTION_DETAIL" property="EXCEPTION_DETAIL" javaType="java.lang.String"/>
+        <result column="CREATE_DATE" property="CREATE_DATE" javaType="java.lang.String"/>
+    </resultMap>
+
+    <sql id="expiredCondition">
+        CREATE_DATE &lt; DATE_SUB(CURDATE(), INTERVAL GREATEST(
+            IF(LOG_TYPE=2,#{policy.auditDays},0),
+            IF(EXEC_RESULT=0,#{policy.errorDays},0),
+            IF(LOG_TYPE=1 AND COST_TIME>=#{policy.slow},#{policy.slowDays},0),
+            IF(LOG_TYPE=1 AND EXEC_RESULT=1 AND COALESCE(COST_TIME,0)&lt;#{policy.slow},#{policy.normalDays},0)
+        ) DAY) AND LOG_TYPE IN (1,2)
+    </sql>
+
+    <sql id="archiveKeys">
+        (ID, CREATE_DATE) IN
+        <foreach collection="keys" item="key" open="(" separator="," close=")">
+            (#{key.sourceId}, #{key.sourceDay})
+        </foreach>
+    </sql>
+
+    <select id="countExpired" resultType="long">
+        SELECT COUNT(*) FROM log WHERE <include refid="expiredCondition"/>
+    </select>
+
+    <select id="selectExpired" resultMap="archiveSnapshot">
+        SELECT * FROM log WHERE <include refid="expiredCondition"/> ORDER BY ID LIMIT 1000
+    </select>
+
+    <select id="selectForArchive" resultMap="archiveSnapshot">
+        SELECT * FROM log WHERE <include refid="archiveKeys"/> ORDER BY ID LIMIT 1000
+    </select>
+
+    <delete id="deleteArchived">
+        DELETE FROM log WHERE <include refid="archiveKeys"/>
     </delete>
+
+    <select id="recentFailures" resultType="com.github.stazxr.zblog.log.domain.vo.LogFailureVo">
+        SELECT DESCRIPTION title, ERROR_CODE errorCode, TRACE_ID traceId, DATE_FORMAT(EVENT_TIME,'%m-%d %H:%i:%s') eventTime
+        FROM log WHERE CREATE_DATE BETWEEN DATE_SUB(CURRENT_DATE, INTERVAL #{days} DAY) AND CURRENT_DATE
+        AND EXEC_RESULT=0 ORDER BY EVENT_TIME DESC LIMIT 8
+    </select>
+
+    <select id="partitions" resultType="com.github.stazxr.zblog.log.domain.vo.LogPartitionVo">
+        SELECT PARTITION_NAME part, TABLE_ROWS estimate FROM information_schema.PARTITIONS
+        WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='log' ORDER BY PARTITION_ORDINAL_POSITION
+    </select>
+
+    <select id="acquireMaintenance" resultType="Integer">
+        SELECT GET_LOCK(CONCAT(DATABASE(),'.logMaintenance'),0)
+    </select>
+
+    <select id="releaseMaintenance" resultType="Integer">
+        SELECT RELEASE_LOCK(CONCAT(DATABASE(),'.logMaintenance'))
+    </select>
+
+    <select id="partitionEnd" resultType="java.time.LocalDate">
+        SELECT FROM_DAYS(MAX(CAST(PARTITION_DESCRIPTION AS UNSIGNED))) FROM information_schema.PARTITIONS
+        WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='log' AND PARTITION_DESCRIPTION REGEXP '^[0-9]+$'
+    </select>
+
+    <update id="extendPartition">
+        <bind name="partition" value="month.toString().substring(0,7).replace(&quot;-&quot;,&quot;&quot;)"/>
+        <bind name="end" value="month.plusMonths(1)"/>
+        ALTER TABLE log REORGANIZE PARTITION `default` INTO (
+            PARTITION p${partition} VALUES LESS THAN (TO_DAYS('${end}')),
+            PARTITION `default` VALUES LESS THAN MAXVALUE
+        )
+    </update>
+
+    <select id="countFrequentErrors" resultType="com.github.stazxr.zblog.log.domain.vo.LogErrorCountVo">
+        SELECT COALESCE(NULLIF(TRIM(ERROR_CODE), ''), #{fallback}) AS errorCode, COUNT(*) AS failures
+        FROM log
+        WHERE LOG_TYPE IN (1, 2) AND EXEC_RESULT = 0
+          AND CREATE_DATE BETWEEN DATE(#{start}) AND DATE(#{end})
+          AND EVENT_TIME >= #{start} AND EVENT_TIME &lt; #{end}
+        GROUP BY errorCode
+        HAVING COUNT(*) >= #{threshold}
+    </select>
 </mapper>

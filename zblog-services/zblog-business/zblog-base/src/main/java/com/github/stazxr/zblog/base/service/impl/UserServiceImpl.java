@@ -1,5 +1,8 @@
 package com.github.stazxr.zblog.base.service.impl;
 
+import com.github.stazxr.zblog.log.annotation.AuditChange;
+import com.github.stazxr.zblog.log.context.LogContext;
+
 import cn.hutool.http.useragent.UserAgent;
 import cn.hutool.http.useragent.UserAgentUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -227,6 +230,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @AuditChange(module = "user", action = "新增", create = true)
     public void addUser(UserDto userDto) {
         // 获取用户信息
         User user = userConverter.dtoToEntity(userDto);
@@ -245,6 +249,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         checkUser(user);
         // 新增用户
         ThrowUtils.when(!save(user)).system(BaseErrorCode.SCOREA001);
+        LogContext.created(user.getId());
         // 保存角色信息
         insertUserRoleData(userId, userDto.getRoleIds(), false);
         // 邮件通知（邮件发送失败也回滚，因为没有人知道新用户密码是多少）
@@ -259,6 +264,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @AuditChange(module = "user", action = "编辑")
     public void editUser(UserDto userDto) {
         // 获取用户信息
         User user = userConverter.dtoToEntity(userDto);
@@ -286,6 +292,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @AuditChange(module = "user", action = "删除", id = "")
     public void deleteUser(Long userId) {
         // 判断用户是否存在
         User dbUser = userMapper.selectUserById(userId);

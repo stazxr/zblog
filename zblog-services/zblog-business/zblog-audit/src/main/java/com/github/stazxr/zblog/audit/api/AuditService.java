@@ -1,12 +1,7 @@
 package com.github.stazxr.zblog.audit.api;
 
-import com.github.stazxr.zblog.audit.engine.AuditEngine;
-import com.github.stazxr.zblog.audit.enums.AuditDecision;
 import com.github.stazxr.zblog.audit.model.AuditContext;
 import com.github.stazxr.zblog.audit.model.AuditResult;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 
 /**
  * 内容审核服务
@@ -16,31 +11,7 @@ import org.springframework.stereotype.Component;
  * @author SunTao
  * @since 2026-06-29
  */
-@Component
-public class AuditService {
-    private static final Logger log = LoggerFactory.getLogger(AuditService.class);
-
-    private final AuditEngine auditEngine;
-
-    public AuditService(AuditEngine auditEngine) {
-        this.auditEngine = auditEngine;
-    }
-
-    /**
-     * 执行审核
-     *
-     * @param context 审核上下文
-     * @return 审核结果
-     */
-    public AuditResult audit(AuditContext context) {
-        try {
-            return auditEngine.audit(context);
-        } catch (Exception e) {
-            log.error("AuditEngine execute failed", e);
-            AuditResult result = new AuditResult();
-            result.setDecision(AuditDecision.MANUAL);
-            result.setReason("Audit Engine Error: " + e.getMessage());
-            return result;
-        }
-    }
+public interface AuditService {
+    /** 审核内容并返回处理决定。 */
+    AuditResult audit(AuditContext context);
 }

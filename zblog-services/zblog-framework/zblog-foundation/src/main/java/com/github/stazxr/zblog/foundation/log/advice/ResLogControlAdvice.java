@@ -1,14 +1,7 @@
 package com.github.stazxr.zblog.foundation.log.advice;
 
-import com.github.stazxr.zblog.foundation.log.cache.LogPathCacheManager;
-import com.github.stazxr.zblog.foundation.log.context.LogTraceContext;
-import com.github.stazxr.zblog.foundation.log.util.LogUtil;
 import com.github.stazxr.zblog.foundation.order.FilterOrder;
 import com.github.stazxr.zblog.foundation.rest.Result;
-import com.github.stazxr.zblog.foundation.router.Router;
-import com.github.stazxr.zblog.util.net.IpUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.core.MethodParameter;
 import org.springframework.core.Ordered;
 import org.springframework.http.MediaType;
@@ -28,49 +21,28 @@ import javax.servlet.http.HttpServletRequest;
  */
 @RestControllerAdvice
 public class ResLogControlAdvice implements ResponseBodyAdvice<Object>, Ordered {
-    private final Logger log = LoggerFactory.getLogger("___flowLog___");
-
     private final HttpServletRequest request;
 
-    private final LogPathCacheManager logManager;
-
-    public ResLogControlAdvice(HttpServletRequest request, LogPathCacheManager logManager) {
+    /** 通过请求属性向完成回调传递业务码。 */
+    public ResLogControlAdvice(HttpServletRequest request) {
         this.request = request;
-        this.logManager = logManager;
     }
 
+    /** 全局异常处理方法本身没有 Router 注解，同样需要读取其业务结果。 */
     @Override
     public boolean supports(MethodParameter parameter, Class converterType) {
-        return parameter.hasMethodAnnotation(Router.class);
+        return ReqLogControlAdvice.isLogging(request);
     }
 
+    /** 只提取结果码，不改写响应、不序列化响应体。 */
     @Override
+    @Nullable
     public Object beforeBodyWrite(@Nullable Object body, MethodParameter returnType, MediaType selectedContentType,
-            Class selectedConverterType, ServerHttpRequest req, ServerHttpResponse res) {
-        try {
-            String path = request.getServletPath();
-            if (logManager.enabledLog(path)) {
-                String traceId = LogTraceContext.getTraceId();
-                String apiCode = LogUtil.getApiCode(returnType);
-                String apiVersion = LogUtil.getApiVersion(returnType);
-                String ipAddr = IpUtils.getIp(request);
-                long costTime = System.currentTimeMillis() - LogTraceContext.getStartTime();
-                String code = Result.SUCCESS_CODE;
-                if (body instanceof Result) {
-                    Result<?> result = (Result<?>) body;
-                    code = result.getCode();
-                }
-
-                if (Result.SUCCESS_CODE.equals(code)) {
-                    log.info("RES|{}|{}|{}|{}|{}|{}|{}|{}|", traceId, apiCode, apiVersion, "", ipAddr, "00", code, costTime);
-                } else {
-                    log.error("RES|{}|{}|{}|{}|{}|{}|{}|{}|", traceId, apiCode, apiVersion, "", ipAddr, "01", code, costTime);
-                }
-            }
-        } catch (Exception e) {
-            log.error("响应日志打印失败", e);
+                                  Class selectedConverterType, ServerHttpRequest req, ServerHttpResponse res) {
+        if (body instanceof Result) {
+            String code = ((Result<?>) body).getCode();
+            request.setAttribute(ReqLogControlAdvice.RESULT_CODE, code == null ? "UNKNOWN" : code);
         }
-
         return body;
     }
 

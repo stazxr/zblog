@@ -2,6 +2,7 @@ package com.github.stazxr.zblog.foundation.log.mdc;
 
 import com.github.stazxr.zblog.foundation.context.util.HeaderContextHolder;
 import org.slf4j.MDC;
+import com.github.stazxr.zblog.foundation.log.util.LogUtil;
 
 /**
  * Utility class for managing Mapped Diagnostic Context (MDC) in logging.
@@ -16,9 +17,9 @@ public class LogMdcUtil {
      * Initializes the MDC.
      */
     public static void initMdc() {
-        MDC.put("sysCode", HeaderContextHolder.getSysCode());
-        MDC.put("appCode", HeaderContextHolder.getAppCode());
-        MDC.put("deployCode", HeaderContextHolder.getDeployCode());
+        MDC.put("sysCode", LogUtil.field(HeaderContextHolder.getSysCode()));
+        MDC.put("appCode", LogUtil.field(HeaderContextHolder.getAppCode()));
+        MDC.put("deployCode", LogUtil.field(HeaderContextHolder.getDeployCode()));
     }
 
     /**
@@ -36,6 +37,6 @@ public class LogMdcUtil {
      * @param mdcKey The key to associate the system property value with in MDC
      */
     public static void putSystemProperty(String mdcKey) {
-        MDC.put(mdcKey, System.getProperty(mdcKey));
+        MDC.put(mdcKey, LogUtil.field(System.getProperty(mdcKey)));
     }
 }

@@ -7,7 +7,7 @@ import com.github.stazxr.zblog.base.domain.vo.UserLoginLogVo;
 import com.github.stazxr.zblog.base.mapper.UserLoginLogMapper;
 import com.github.stazxr.zblog.base.service.UserLoginLogService;
 import com.github.stazxr.zblog.util.StringUtils;
-import com.github.stazxr.zblog.util.office.ExcelUtils;
+import com.github.stazxr.zblog.log.util.LogExcelWriter;
 import com.github.stazxr.zblog.util.time.DateUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -60,11 +60,7 @@ public class UserLoginLogServiceImpl implements UserLoginLogService {
             queryDto.setUsername(queryDto.getUsername().trim());
         }
         // 查询并遍历数据
-        Page<UserLoginLogVo> page = new Page<>(1, Long.MAX_VALUE);
-        page.setSearchCount(false);
-        List<UserLoginLogVo> dataList = userLoginLogMapper.selectUserLoginLogList(page, queryDto).getRecords();
-        List<Map<String, Object>> data = new ArrayList<>();
-        for (UserLoginLogVo vo : dataList) {
+        LogExcelWriter.<UserLoginLogVo>write(response, page -> userLoginLogMapper.selectUserLoginLogList(page, queryDto), vo -> {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("登录用户", vo.getUsername());
             item.put("登录时间", DateUtils.format(vo.getLoginTime(), DateUtils.YMD_HMS_PATTERN));
@@ -76,10 +72,8 @@ public class UserLoginLogServiceImpl implements UserLoginLogService {
             item.put("浏览器版本", vo.getLoginBrowserVersion());
             item.put("登录结果", vo.getIsSuccess() ? "成功" : "失败");
             item.put("备注", vo.getRemark());
-            data.add(item);
-        }
-        // 导出数据
-        ExcelUtils.downloadExcel(data, response);
+            return item;
+        });
     }
 
     private Object parseLoginType(String loginType) {

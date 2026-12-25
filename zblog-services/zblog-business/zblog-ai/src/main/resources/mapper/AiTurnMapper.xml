@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.ai.mapper.AiTurnMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.ai.domain.entity.AiTurn">
+        <id column="ID" property="id"/>
+        <result column="USER_ID" property="userId"/>
+        <result column="SESSION_ID" property="sessionId"/>
+        <result column="QUESTION" property="question"/>
+        <result column="ANSWER" property="answer"/>
+        <result column="KNOWLEDGE" property="knowledge"/>
+        <result column="SOURCES" property="sources"/>
+        <result column="CREATE_TIME" property="createTime"/>
+    </resultMap>
+</mapper>

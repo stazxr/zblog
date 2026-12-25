@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.log.mapper.LogNodeMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.log.domain.entity.LogNode">
+        <id column="NODE_ID" property="nodeId"/>
+        <result column="HEARTBEAT" property="heartbeat"/>
+        <result column="METRICS" property="metrics"/>
+    </resultMap>
+
+    <sql id="filters">
+        <where>
+            <if test="query.keyword != null and query.keyword.trim() != ''">AND NODE_ID LIKE CONCAT('%',#{query.keyword},'%')</if>
+            <if test="query.start != null and query.start != ''">AND HEARTBEAT >= #{query.start}</if>
+            <if test="query.end != null and query.end != ''">AND HEARTBEAT &lt; DATE_ADD(#{query.end}, INTERVAL 1 DAY)</if>
+        </where>
+    </sql>
+
+    <select id="countRecords" resultType="long">
+        SELECT COUNT(*) FROM log_node
+        <include refid="filters"/>
+    </select>
+
+    <select id="selectRecords" resultType="com.github.stazxr.zblog.log.domain.vo.LogNodeVo">
+        SELECT NODE_ID node, CAST(METRICS AS CHAR) metrics, TIMESTAMPDIFF(SECOND,HEARTBEAT,NOW()) ageSeconds, DATE_FORMAT(HEARTBEAT,'%Y-%m-%d %H:%i:%s') AS `time` FROM log_node
+        <include refid="filters"/>
+        ORDER BY HEARTBEAT DESC, NODE_ID
+        LIMIT 20 OFFSET #{query.offset}
+    </select>
+
+    <select id="activeNodes" resultType="com.github.stazxr.zblog.log.domain.entity.LogNode">
+        SELECT NODE_ID AS nodeId,METRICS FROM log_node WHERE HEARTBEAT>=NOW()-INTERVAL 2 MINUTE
+    </select>
+
+    <insert id="heartbeat">
+        INSERT INTO log_node(NODE_ID,HEARTBEAT,METRICS) VALUES (#{node},NOW(),#{metrics})
+        ON DUPLICATE KEY UPDATE HEARTBEAT=NOW(), METRICS=VALUES(METRICS)
+    </insert>
+</mapper>

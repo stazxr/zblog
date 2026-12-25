@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.base.mapper.ZbSettingMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.base.domain.entity.ZbSetting">
+        <id column="SETTING_KEY" property="settingKey"/>
+        <result column="BODY" property="body"/>
+        <result column="REVISION" property="revision"/>
+        <result column="EDITOR" property="editor"/>
+        <result column="UPDATED" property="updated"/>
+    </resultMap>
+
+    <insert id="ensureSetting">
+        INSERT INTO zb_setting(setting_key,body,revision,editor) VALUES (#{key},'{}',0,#{editor}) ON DUPLICATE KEY UPDATE setting_key=setting_key
+    </insert>
+
+    <update id="saveVersion">
+        UPDATE zb_setting SET body=#{body},revision=revision+1,editor=#{editor} WHERE setting_key=#{key} AND revision=#{version}
+    </update>
+
+    <select id="lockAlertVersion" resultType="int">
+        SELECT revision FROM zb_setting WHERE setting_key='log_alert' FOR UPDATE
+    </select>
+</mapper>

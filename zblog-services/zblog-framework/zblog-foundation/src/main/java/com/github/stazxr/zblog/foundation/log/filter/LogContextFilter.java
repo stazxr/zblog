@@ -13,6 +13,8 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * 日志上下文过滤器
@@ -23,44 +25,55 @@ import java.io.IOException;
 public class LogContextFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(LogContextFilter.class);
 
+    private static final String TRACE = LogContextFilter.class.getName() + ".trace";
+    private static final String START = LogContextFilter.class.getName() + ".start";
+
+    /** 异步重新派发时重新绑定同一请求的流水号。 */
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-            HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected boolean shouldNotFilterAsyncDispatch() {
+        return false;
+    }
+
+    /** 进入时保留外层 MDC，退出时移除请求和 SQL 统计字段并还原外层上下文。 */
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
+        Map<String, String> previous = MDC.getCopyOfContextMap();
         try {
-            initContext();
+            String traceId = (String) request.getAttribute(TRACE);
+            if (traceId == null) {
+                try {
+                    traceId = Context.getTraceId();
+                } catch (RuntimeException ex) {
+                    log.warn("请求上下文不可用，使用本次请求的临时流水号", ex);
+                }
+                if (traceId == null || !traceId.matches("[a-zA-Z0-9._:-]{1,100}")) {
+                    traceId = UUID.randomUUID().toString().replace("-", "");
+                }
+                request.setAttribute(TRACE, traceId);
+                request.setAttribute(START, System.currentTimeMillis());
+            }
+            long start = (Long) request.getAttribute(START);
+            LogTraceContext.setTraceId(traceId);
+            LogTraceContext.setStartTime(start);
+            MDC.put("traceId", traceId);
+            MDC.put("receivedAt", String.valueOf(start));
+            if (!response.isCommitted()) {
+                response.setHeader("X-Trace-Id", traceId);
+            }
+            try {
+                LogMdcUtil.initMdc();
+            } catch (RuntimeException ex) {
+                log.warn("初始化系统日志字段失败", ex);
+            }
             filterChain.doFilter(request, response);
         } finally {
-            clearContext();
-        }
-    }
-
-    /**
-     * 初始化日志上下文
-     */
-    private void initContext() {
-        try {
-            // 初始化MDC
-            LogMdcUtil.initMdc();
-
-            // traceId
-            String traceId = Context.getTraceId();
-            LogTraceContext.setTraceId(traceId);
-            LogTraceContext.setStartTime(System.currentTimeMillis());
-            MDC.put("traceId", traceId);
-        } catch (Exception e) {
-            log.error("初始化日志上下文失败", e);
-        }
-    }
-
-    /**
-     * 清理上下文
-     */
-    private void clearContext() {
-        try {
-            MDC.clear();
             LogTraceContext.clear();
-        } catch (Exception e) {
-            log.error("清理日志上下文失败", e);
+            if (previous == null || previous.isEmpty()) {
+                MDC.clear();
+            } else {
+                MDC.setContextMap(previous);
+            }
         }
     }
 }

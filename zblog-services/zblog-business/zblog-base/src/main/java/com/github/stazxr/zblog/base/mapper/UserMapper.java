@@ -14,7 +14,6 @@ import com.github.stazxr.zblog.core.base.BaseMapper;
 import com.github.stazxr.zblog.log.domain.vo.LogVo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -28,6 +27,7 @@ import java.util.Set;
  */
 @Mapper
 public interface UserMapper extends BaseMapper<User> {
+
     /**
      * 根据 {@code userId} 查询用户信息。
      *
@@ -76,7 +76,9 @@ public interface UserMapper extends BaseMapper<User> {
      * @param maxFailCount     登录失败阙值
      * @param lockedExpireTime 锁定到期时间
      */
-    void updateLoginInfoWhenFailed(@Param("userId") Long userId, @Param("maxFailCount") int maxFailCount, @Param("lockedExpireTime") LocalDateTime lockedExpireTime);
+    void updateLoginInfoWhenFailed(@Param("userId") Long userId,
+            @Param("maxFailCount") int maxFailCount,
+            @Param("lockedExpireTime") LocalDateTime lockedExpireTime);
 
     /**
      * 重置用户登录信息-失败
@@ -85,7 +87,9 @@ public interface UserMapper extends BaseMapper<User> {
      * @param locked           用户是否锁定
      * @param lockedExpireTime 锁定到期时间
      */
-    void resetLoginInfoWhenFailed(@Param("userId") Long userId, @Param("locked") boolean locked, @Param("lockedExpireTime") LocalDateTime lockedExpireTime);
+    void resetLoginInfoWhenFailed(@Param("userId") Long userId,
+            @Param("locked") boolean locked,
+            @Param("lockedExpireTime") LocalDateTime lockedExpireTime);
 
     /**
      * 分页查询用户列表
@@ -121,7 +125,8 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 修改行数
      */
     int updateUserPassword(@Param("userId") Long userId, @Param("password") String password,
-        @Param("changePasswordTime") LocalDateTime changePasswordTime, @Param("passwordExpireTime") LocalDateTime passwordExpireTime);
+        @Param("changePasswordTime") LocalDateTime changePasswordTime,
+            @Param("passwordExpireTime") LocalDateTime passwordExpireTime);
 
     /**
      * 用户头像修改
@@ -149,7 +154,9 @@ public interface UserMapper extends BaseMapper<User> {
      * @param updateTime 修改时间
      * @return 修改行数
      */
-    int updateUserSelf(@Param("u") UserUpdateProfileDto selfDto, @Param("updateUser") Long updateUser, @Param("updateTime") String updateTime);
+    int updateUserSelf(@Param("u") UserUpdateProfileDto selfDto,
+            @Param("updateUser") Long updateUser,
+            @Param("updateTime") String updateTime);
 
     /**
      * 查询用户操作日志列表
@@ -166,6 +173,8 @@ public interface UserMapper extends BaseMapper<User> {
      * @param queryWrapper 查询条件
      * @return boolean
      */
-    @Select("SELECT IF(EXISTS (SELECT 1 FROM user ${ew.customSqlSegment}), 1, 0)")
     boolean existsIgnoreDeleted(@Param(Constants.WRAPPER) LambdaQueryWrapper<User> queryWrapper);
+
+    /** 校验站内接收人。 */
+    int countActiveUser(@Param("id") Long id);
 }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.log.mapper.LogArchiveManifestMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.log.domain.entity.LogArchiveManifest">
+        <id column="FILE_NAME" property="fileName"/>
+        <result column="DIGEST_HEX" property="digestHex"/>
+        <result column="NODE_ID" property="nodeId"/>
+        <result column="REMOTE_STATE" property="remoteState"/>
+        <result column="CREATED_AT" property="createdAt"/>
+    </resultMap>
+
+    <select id="localFiles" resultType="com.github.stazxr.zblog.log.domain.entity.LogArchiveManifest">
+        SELECT FILE_NAME AS fileName,REMOTE_STATE AS remoteState FROM log_archive_manifest WHERE NODE_ID=#{node}
+    </select>
+
+    <select id="remoteFiles" resultType="com.github.stazxr.zblog.log.domain.entity.LogArchiveManifest">
+        SELECT FILE_NAME AS fileName,NODE_ID AS nodeId FROM log_archive_manifest WHERE REMOTE_STATE='SYNCED'
+    </select>
+
+    <select id="remoteFile" resultType="com.github.stazxr.zblog.log.domain.entity.LogArchiveManifest">
+        SELECT NODE_ID AS nodeId,DIGEST_HEX AS digestHex FROM log_archive_manifest WHERE FILE_NAME=#{name} AND REMOTE_STATE='SYNCED'
+    </select>
+
+    <select id="localDigest" resultType="String">
+        SELECT DIGEST_HEX FROM log_archive_manifest WHERE FILE_NAME=#{name} AND NODE_ID=#{node}
+    </select>
+
+    <update id="setRemoteState">
+        UPDATE log_archive_manifest SET REMOTE_STATE=#{state} WHERE FILE_NAME=#{name}
+    </update>
+
+    <insert id="registerFile">
+        INSERT INTO log_archive_manifest(FILE_NAME,DIGEST_HEX,NODE_ID) VALUES (#{name},#{hash},#{node})
+    </insert>
+</mapper>

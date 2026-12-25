@@ -30,6 +30,53 @@
                 AND ull.LOGIN_TIME <![CDATA[>=]]> #{query.loginEndTime, jdbcType=TIMESTAMP}
             </if>
         </where>
-        ORDER BY LOGIN_TIME DESC
+        ORDER BY ull.LOGIN_TIME DESC, ull.ID DESC
     </select>
+
+    <select id="loginFailures" resultType="com.github.stazxr.zblog.base.domain.vo.LoginFailureVo">
+        SELECT LOGIN_IP AS ip,COUNT(*) AS failures FROM user_login_log WHERE IS_SUCCESS=0
+        AND LOGIN_TIME>=NOW()-INTERVAL #{minutes} MINUTE GROUP BY LOGIN_IP
+    </select>
+
+    <!-- 归档字段按字符串读取，保留原始主键精度与数据库时间格式。 -->
+    <resultMap id="archiveSnapshot" type="java.util.LinkedHashMap" autoMapping="false">
+        <result column="ID" property="ID" javaType="java.lang.String"/>
+        <result column="USER_ID" property="USER_ID" javaType="java.lang.String"/>
+        <result column="LOGIN_TIME" property="LOGIN_TIME" javaType="java.lang.String"/>
+        <result column="LOGIN_CHAN" property="LOGIN_CHAN" javaType="java.lang.String"/>
+        <result column="LOGIN_TYPE" property="LOGIN_TYPE" javaType="java.lang.String"/>
+        <result column="LOGIN_IP" property="LOGIN_IP" javaType="java.lang.String"/>
+        <result column="LOGIN_ADDRESS" property="LOGIN_ADDRESS" javaType="java.lang.String"/>
+        <result column="LOGIN_BROWSER" property="LOGIN_BROWSER" javaType="java.lang.String"/>
+        <result column="LOGIN_BROWSER_VERSION" property="LOGIN_BROWSER_VERSION" javaType="java.lang.String"/>
+        <result column="LOGIN_PLATFORM" property="LOGIN_PLATFORM" javaType="java.lang.String"/>
+        <result column="USER_AGENT" property="USER_AGENT" javaType="java.lang.String"/>
+        <result column="IS_SUCCESS" property="IS_SUCCESS" javaType="java.lang.String"/>
+        <result column="REMARK" property="REMARK" javaType="java.lang.String"/>
+        <result column="CREATE_DATE" property="CREATE_DATE" javaType="java.lang.String"/>
+        <result column="CREATE_TIME" property="CREATE_TIME" javaType="java.lang.String"/>
+    </resultMap>
+
+    <sql id="expiredCondition">
+        LOGIN_TIME &lt; DATE_SUB(CURDATE(), INTERVAL #{policy.loginDays} DAY)
+    </sql>
+
+    <sql id="archiveKeys">
+        ID IN
+        <foreach collection="keys" item="key" open="(" separator="," close=")">
+            #{key.sourceId}
+        </foreach>
+    </sql>
+
+    <select id="countExpired" resultType="long">
+        SELECT COUNT(*) FROM user_login_log WHERE <include refid="expiredCondition"/>
+    </select>
+
+    <select id="selectExpired" resultMap="archiveSnapshot">
+        SELECT * FROM user_login_log WHERE <include refid="expiredCondition"/> ORDER BY ID LIMIT 1000
+    </select>
+
+    <delete id="deleteArchived">
+        DELETE FROM user_login_log WHERE <include refid="archiveKeys"/>
+    </delete>
 </mapper>

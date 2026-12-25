@@ -13,7 +13,7 @@
     </router-link>
     <el-scrollbar v-if="!split" class="menu-scroll">
       <router-link class="home" to="/"><menu-icon name="icon-home" />首页</router-link>
-      <menu-branch :badge="badge" :entries="entries" />
+      <menu-branch :badge="badge" :entries="sidebarEntries" />
     </el-scrollbar>
     <div v-else class="columns">
       <nav ref="rail" class="rail" aria-label="一级导航">
@@ -38,7 +38,14 @@
               badge(entry) > 99 ? '99+' : badge(entry)
             }}</small>
           </button>
-          <a v-else-if="entry.href" class="module" :href="entry.href" target="_blank" rel="noopener noreferrer" :title="entry.title">
+          <a
+            v-else-if="entry.href"
+            class="module"
+            :href="entry.href"
+            target="_blank"
+            rel="noopener noreferrer"
+            :title="entry.title"
+          >
             <menu-icon :name="entry.icon" /><span>{{ entry.title }}</span>
           </a>
           <router-link
@@ -70,6 +77,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { config, imageUrl } from '@/services/adminConfig'
 import { prefs } from '@/stores/preferences'
 import defaultLogo from '@/assets/images/sidebar-logo.png'
+import { groupLogEntries } from './groupLogEntries'
 import MenuBranch from './MenuBranch.vue'
 import MenuIcon from './MenuIcon.vue'
 
@@ -94,7 +102,8 @@ watch(
     logoFailed.value = false
   }
 )
-const roots = computed(() => props.entries.filter((entry) => !entry.hidden && entry.path !== '/'))
+const sidebarEntries = computed(() => props.entries.map(groupLogEntries))
+const roots = computed(() => sidebarEntries.value.filter((entry) => !entry.hidden && entry.path !== '/'))
 const selected = ref('')
 const groups = computed(() => roots.value.filter((entry) => entry.children.some((child) => !child.hidden)))
 const active = computed(() => groups.value.find((entry) => entry.path === selected.value))

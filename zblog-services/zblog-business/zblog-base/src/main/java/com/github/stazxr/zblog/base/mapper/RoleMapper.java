@@ -11,7 +11,6 @@ import com.github.stazxr.zblog.base.domain.entity.Role;
 import com.github.stazxr.zblog.base.domain.vo.RoleVo;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 import java.util.Set;
@@ -64,6 +63,5 @@ public interface RoleMapper extends BaseMapper<Role> {
      * @param queryWrapper 查询条件
      * @return boolean
      */
-    @Select("SELECT IF(EXISTS (SELECT 1 FROM role ${ew.customSqlSegment}), 1, 0)")
     boolean existsIgnoreDeleted(@Param(Constants.WRAPPER) LambdaQueryWrapper<Role> queryWrapper);
 }

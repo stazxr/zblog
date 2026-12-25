@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.log.mapper.LogAlertEventMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.log.domain.entity.LogAlertEvent">
+        <id column="ID" property="id"/>
+        <result column="EVENT_KEY" property="eventKey"/>
+        <result column="TITLE" property="title"/>
+        <result column="DETAIL" property="detail"/>
+        <result column="STATION" property="station"/>
+        <result column="MAIL" property="mail"/>
+        <result column="CREATE_TIME" property="createTime"/>
+    </resultMap>
+
+    <sql id="filters">
+        <where>
+            <if test="query.keyword != null and query.keyword.trim() != ''">AND CONCAT(TITLE,DETAIL) LIKE CONCAT('%',#{query.keyword},'%')</if>
+            <if test="query.start != null and query.start != ''">AND CREATE_TIME >= #{query.start}</if>
+            <if test="query.end != null and query.end != ''">AND CREATE_TIME &lt; DATE_ADD(#{query.end}, INTERVAL 1 DAY)</if>
+        </where>
+    </sql>
+
+    <select id="countRecords" resultType="long">
+        SELECT COUNT(*) FROM log_alert_event
+        <include refid="filters"/>
+    </select>
+
+    <select id="selectRecords" resultType="com.github.stazxr.zblog.log.domain.vo.LogEventVo">
+        SELECT TITLE, DETAIL, STATION, MAIL, DATE_FORMAT(CREATE_TIME,'%Y-%m-%d %H:%i:%s') AS `time` FROM log_alert_event
+        <include refid="filters"/>
+        ORDER BY CREATE_TIME DESC, ID DESC
+        LIMIT 20 OFFSET #{query.offset}
+    </select>
+
+    <insert id="addEvent">
+        INSERT INTO log_alert_event(EVENT_KEY,TITLE,DETAIL,STATION,MAIL) VALUES (#{id},#{title},#{detail},#{station},#{mail})
+    </insert>
+
+    <update id="updateDelivery">
+        UPDATE log_alert_event SET <choose><when test="station">STATION</when><otherwise>MAIL</otherwise></choose> = #{status} WHERE EVENT_KEY=#{id}
+    </update>
+
+    <delete id="deleteExpired">
+        DELETE FROM log_alert_event WHERE CREATE_TIME &lt; DATE_SUB(CURDATE(),INTERVAL #{days} DAY) LIMIT 5000
+    </delete>
+</mapper>

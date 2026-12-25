@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.log.mapper.LogStatisticsMinuteMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.log.domain.entity.LogStatisticsMinute">
+        <id column="BUCKET" property="bucket"/>
+        <id column="CODE" property="code"/>
+        <result column="TITLE" property="title"/>
+        <result column="CALLS" property="calls"/>
+        <result column="ERRORS" property="errors"/>
+        <result column="OPERATIONS" property="operations"/>
+        <result column="TOTAL_MS" property="totalMs"/>
+        <result column="SLOW_COUNT" property="slowCount"/>
+    </resultMap>
+
+    <insert id="insertSamples">
+        INSERT INTO log_statistics_minute (BUCKET, CODE, TITLE, CALLS, ERRORS, OPERATIONS, TOTAL_MS, SLOW_COUNT) VALUES
+        <foreach collection="rows" item="row" separator=",">
+            (#{row.bucket}, #{row.code}, #{row.title}, #{row.calls}, #{row.errors}, #{row.operations}, #{row.totalMs}, #{row.slowCount})
+        </foreach>
+        ON DUPLICATE KEY UPDATE CALLS=CALLS+VALUES(CALLS),
+            ERRORS=ERRORS+VALUES(ERRORS),
+            OPERATIONS=OPERATIONS+VALUES(OPERATIONS),
+            TOTAL_MS=TOTAL_MS+VALUES(TOTAL_MS),
+            SLOW_COUNT=SLOW_COUNT+VALUES(SLOW_COUNT)
+    </insert>
+
+    <select id="alertCounts" resultType="com.github.stazxr.zblog.log.domain.entity.LogStatisticsMinute">
+        SELECT CODE,SUM(ERRORS) AS errors,SUM(SLOW_COUNT) AS slowCount FROM log_statistics_minute
+        WHERE BUCKET>=DATE_FORMAT(NOW(),'%Y-%m-%d %H:%i:00') - INTERVAL #{minutes} MINUTE
+        AND BUCKET&lt;DATE_FORMAT(NOW(),'%Y-%m-%d %H:%i:00') AND CODE NOT LIKE 'LOGC%' GROUP BY CODE
+    </select>
+
+    <delete id="deleteExpired">
+        DELETE FROM log_statistics_minute WHERE BUCKET &lt; DATE_SUB(CURDATE(),INTERVAL #{days} DAY) LIMIT 5000
+    </delete>
+
+    <select id="summary" resultType="com.github.stazxr.zblog.log.domain.vo.LogSummaryVo">
+        SELECT COALESCE(SUM(CALLS),0) requests, COALESCE(SUM(OPERATIONS),0) operations,
+               COALESCE(SUM(ERRORS),0) errors, COALESCE(ROUND(SUM(TOTAL_MS)/NULLIF(SUM(CALLS),0)),0) averageMs,
+               COALESCE(SUM(SLOW_COUNT),0) slowCount
+        FROM log_statistics_minute WHERE BUCKET >= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+    </select>
+
+    <select id="trend" resultType="com.github.stazxr.zblog.log.domain.vo.LogTrendVo">
+        SELECT <choose><when test="days == 0">HOUR(BUCKET)</when><otherwise>DATEDIFF(BUCKET,CURDATE()) + #{days}</otherwise></choose> hourNo,
+               SUM(CALLS) requests,SUM(ERRORS) errors
+        FROM log_statistics_minute WHERE BUCKET >= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        GROUP BY hourNo ORDER BY hourNo
+    </select>
+
+    <select id="ranking" resultType="com.github.stazxr.zblog.log.domain.vo.LogRankVo">
+        SELECT CODE code, MAX(TITLE) title, SUM(CALLS) calls, ROUND(SUM(TOTAL_MS)/SUM(CALLS)) avgMs
+        FROM log_statistics_minute WHERE BUCKET >= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        GROUP BY CODE ORDER BY <choose><when test="slow">avgMs</when><otherwise>calls</otherwise></choose> DESC LIMIT 10
+    </select>
+</mapper>

@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.base.operations;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.github.stazxr.zblog.base.domain.dto.PolicySaveDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.stazxr.zblog.foundation.validation.AssertException;
@@ -14,6 +15,11 @@ final class Values {
     private Values() {}
 
     static ObjectNode object() { return JSON.createObjectNode(); }
+
+    /** 由 Jackson 构建完整的节点树，避免其他 JSON 转换器直接实例化 ObjectNode。 */
+    static ObjectNode toObjectNode(PolicySaveDto data) {
+        return JSON.valueToTree(data);
+    }
 
     static ObjectNode parse(String text) {
         try { return (ObjectNode) JSON.readTree(text); }

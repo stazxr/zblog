@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.ai.mapper.AiUsageDailyMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.ai.domain.entity.AiUsageDaily">
+        <id column="STAT_DAY" property="statDay"/>
+        <result column="REQUESTS" property="requests"/>
+        <result column="SUCCESSES" property="successes"/>
+        <result column="GUESTS" property="guests"/>
+        <result column="METERED" property="metered"/>
+        <result column="INPUT_TOKENS" property="inputTokens"/>
+        <result column="OUTPUT_TOKENS" property="outputTokens"/>
+    </resultMap>
+</mapper>

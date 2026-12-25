@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.log.mapper.LogHistoryMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.log.domain.entity.LogHistory">
+        <id column="SOURCE_TABLE" property="sourceTable"/>
+        <id column="SOURCE_ID" property="sourceId"/>
+        <id column="SOURCE_DAY" property="sourceDay"/>
+        <result column="EVENT_TIME" property="eventTime"/>
+        <result column="TRACE_ID" property="traceId"/>
+        <result column="PAYLOAD" property="payload"/>
+        <result column="ARCHIVED_AT" property="archivedAt"/>
+    </resultMap>
+
+    <sql id="filters">
+        <where>
+            <if test="query.keyword != null and query.keyword.trim() != ''">AND TRACE_ID LIKE CONCAT('%',#{query.keyword},'%')</if>
+            <if test="query.start != null and query.start != ''">AND EVENT_TIME >= #{query.start}</if>
+            <if test="query.end != null and query.end != ''">AND EVENT_TIME &lt; DATE_ADD(#{query.end}, INTERVAL 1 DAY)</if>
+            <if test="query.source != null and query.source != ''">AND SOURCE_TABLE=#{query.source}</if>
+        </where>
+    </sql>
+
+    <select id="countRecords" resultType="long">
+        SELECT COUNT(*) FROM log_history
+        <include refid="filters"/>
+    </select>
+
+    <select id="selectRecords" resultType="com.github.stazxr.zblog.log.domain.vo.LogHistoryVo">
+        SELECT SOURCE_TABLE origin, CAST(SOURCE_ID AS CHAR) originalId, TRACE_ID traceId, PAYLOAD content, DATE_FORMAT(EVENT_TIME,'%Y-%m-%d %H:%i:%s') AS `time` FROM log_history
+        <include refid="filters"/>
+        ORDER BY EVENT_TIME DESC, SOURCE_ID DESC,SOURCE_TABLE
+        LIMIT 20 OFFSET #{query.offset}
+    </select>
+
+    <select id="countStored" resultType="int">
+        SELECT CASE WHEN EXISTS(SELECT 1 FROM log WHERE ID=#{id} AND CREATE_DATE=#{day})
+        OR EXISTS(SELECT 1 FROM log_history WHERE SOURCE_TABLE='log' AND SOURCE_ID=#{id} AND SOURCE_DAY=#{day}) THEN 1 ELSE 0 END
+    </select>
+
+    <insert id="insertHistory">
+        INSERT INTO log_history(SOURCE_TABLE,SOURCE_ID,SOURCE_DAY,EVENT_TIME,TRACE_ID,PAYLOAD)
+        VALUES(#{row.sourceTable},#{row.sourceId},#{row.sourceDay},#{row.eventTime},#{row.traceId},#{row.payload})
+    </insert>
+
+    <insert id="insertBatchRecords">
+        INSERT INTO log_history(SOURCE_TABLE,SOURCE_ID,SOURCE_DAY,EVENT_TIME,TRACE_ID,PAYLOAD) VALUES
+        <foreach collection="rows" item="row" separator=",">
+            (#{row.sourceTable},#{row.sourceId},#{row.sourceDay},#{row.eventTime},#{row.traceId},#{row.payload})
+        </foreach>
+    </insert>
+</mapper>

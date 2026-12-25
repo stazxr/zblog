@@ -1,5 +1,7 @@
 package com.github.stazxr.zblog.log.domain.vo;
 
+import com.github.stazxr.zblog.foundation.exception.code.ErrorCode;
+import com.github.stazxr.zblog.util.StringUtils;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
@@ -139,9 +141,17 @@ public class LogVo {
     @ApiModelProperty(value = "错误码")
     private String errorCode;
 
+    /** 旧的失败日志可能未写入错误码，查询时与新增日志使用相同的兜底值。 */
+    public String getErrorCode() {
+        return !execResult && StringUtils.isBlank(errorCode) ? ErrorCode.DEFAULT_SYSTEM_ERROR_CODE : errorCode;
+    }
+
     /**
      * 创建日期
      */
     @ApiModelProperty(value = "创建日期")
     private String createDate;
+
+    /** 是否达到当前慢接口阈值 */
+    private boolean slow;
 }

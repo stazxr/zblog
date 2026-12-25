@@ -11,7 +11,7 @@
         (SELECT COUNT(*) FROM file_storage x WHERE x.FILE_MD5=fs.FILE_MD5) copies,
         (f.CREATE_TIME &lt; NOW()-INTERVAL 7 DAY) eligible
         FROM file f JOIN file_storage fs ON fs.ID=f.STORAGE_ID LEFT JOIN resource_state s ON s.FILE_ID=f.ID
-        WHERE 1=1
+        <where>
         <if test="keyword != null and keyword != ''">AND f.ORIGINAL_FILENAME LIKE CONCAT('%',#{keyword},'%')</if>
         <choose>
             <when test="filter == 'trash'">AND s.TRASH_TIME IS NOT NULL</when>
@@ -27,6 +27,7 @@
         <if test="owner != null">AND f.CREATE_USER=#{owner} AND fs.FILE_TYPE IN
             ('image/jpeg','image/png','image/gif','image/webp')
         </if>
+        </where>
         ORDER BY f.ID DESC LIMIT #{offset},31
     </select>
     <select id="stats" resultType="com.github.stazxr.zblog.ops.domain.vo.CenterVo$Stats">
@@ -87,7 +88,7 @@
         created,CAST(OPERATOR_ID AS CHAR) operator FROM ops_run WHERE
         <choose>
             <when test="filter == 'files'">KIND IN ('trash','restore','purge','inspect','scan')</when>
-            <otherwise>KIND IN ('publish','sample','retry')</otherwise>
+            <otherwise>KIND IN ('publish','sample','retry','logs')</otherwise>
         </choose>
         ORDER BY ID DESC LIMIT #{offset},31
     </select>

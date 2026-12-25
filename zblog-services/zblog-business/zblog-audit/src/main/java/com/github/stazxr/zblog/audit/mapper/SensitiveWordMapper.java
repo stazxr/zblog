@@ -1,7 +1,6 @@
 package com.github.stazxr.zblog.audit.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
 
@@ -18,6 +17,5 @@ public interface SensitiveWordMapper {
      *
      * @return List<String>
      */
-    @Select("SELECT WORD FROM sensitive_word WHERE STATUS = 1")
     List<String> selectAllWords();
 }

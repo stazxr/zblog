@@ -3,7 +3,7 @@
     <Properties>
         <!-- 应用信息 -->
         <Property name="APP_NAME">zblog</Property>
-        <Property name="LOG_PATH">/appuser/appLogs</Property>
+        <Property name="LOG_PATH">${env:ZBLOG_LOG_DIR:-/appuser/appLogs}</Property>
 
         <!-- 滚动策略 -->
         <Property name="LOG_MAX_HISTORY">30</Property>
@@ -13,7 +13,7 @@
 
         <!-- 控制台日志 -->
         <Property name="CONSOLE_PATTERN">
-            %d{yyyy-MM-dd HH:mm:ss.SSS}|%-5level|%thread|%logger{36}:%L - %msg%n
+            %d{yyyy-MM-dd HH:mm:ss.SSS}|%-5level|%thread|%X{traceId}|%logger{36}:%L - %msg%n
         </Property>
 
         <!-- 请求/响应日志 -->
@@ -42,6 +42,7 @@
 
             <DefaultRolloverStrategy>
                 <Delete basePath="${LOG_PATH}/flowLog" maxDepth="2">
+                    <IfFileName glob="${APP_NAME}-flow.????-??-??-*.log"/>
                     <IfLastModified age="${LOG_DELETE_INTERVAL}"/>
                 </Delete>
             </DefaultRolloverStrategy>
@@ -128,7 +129,7 @@
         <!-- Spring 日志 -->
         <Logger name="org.springframework" level="INFO"/>
 
-        <!-- ⭐ 默认 Root Logger（新增标准出口） -->
+        <!-- ⭐ 默认 Root Logger -->
         <Root level="INFO">
             <AppenderRef ref="Console"/>
             <AppenderRef ref="AppFile"/>

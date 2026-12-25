@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.base.mapper.OpsNoticeMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.base.domain.entity.OpsNotice">
+        <id column="ID" property="id"/>
+        <result column="KIND" property="kind"/>
+        <result column="LINK_URL" property="linkUrl"/>
+        <result column="REQUIRE_ACK" property="requireAck"/>
+        <result column="DELIVERY_STATUS" property="deliveryStatus"/>
+        <result column="DELIVERY_TIME" property="deliveryTime"/>
+        <result column="TITLE" property="title"/>
+        <result column="CONTENT" property="content"/>
+        <result column="CREATE_USER" property="createUser"/>
+        <result column="CREATE_TIME" property="createTime"/>
+    </resultMap>
+</mapper>

@@ -2,6 +2,10 @@ package com.github.stazxr.zblog.log.autoconfigure.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * 切面日志自动装配
  *
@@ -10,6 +14,23 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties(prefix = LogProperties.CONFIG_PREFIX)
 public class LogProperties {
+    /** 管理端动态策略，使用不可变快照整体替换。 */
+    private volatile Map<String, Integer> policy = Collections.emptyMap();
+
+    /** @param values 已校验的日志策略 */
+    public void setPolicy(java.util.Map<String, Integer> values) {
+        policy = new HashMap<>(values);
+    }
+
+    /**
+     * @param name 配置项
+     * @param fallback 未配置时的默认值
+     * @return 当前策略值
+     */
+    public int option(String name, int fallback) {
+        return policy.getOrDefault(name, fallback);
+    }
+
     static final String CONFIG_PREFIX = "zblog.aop-log";
 
     /**
@@ -25,22 +46,22 @@ public class LogProperties {
     /**
      * 是否记录参数
      */
-    private boolean recordParam = true;
+    private volatile boolean recordParam = true;
 
     /**
      * 是否记录返回值（建议关闭）
      */
-    private boolean recordResult = false;
+    private volatile boolean recordResult = false;
 
     /**
      * 最大参数长度
      */
-    private int maxParamLength = 65535;
+    private volatile int maxParamLength = 65535;
 
     /**
      * 最大返回长度
      */
-    private int maxResultLength = 65535;
+    private volatile int maxResultLength = 65535;
 
 
     public boolean isEnabled() {

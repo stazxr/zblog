@@ -29,4 +29,12 @@ public class LogUtil {
         }
         return version.value();
     }
+
+    /** 限制流水字段长度，避免控制字符及分隔符破坏单行格式。 */
+    public static String field(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.substring(0, Math.min(value.length(), 128)).replaceAll("[\\p{Cntrl}|\\p{Zl}\\p{Zp}]", "_");
+    }
 }

@@ -57,12 +57,12 @@ zblog:
     sequence:
       datacenter-id: ${zblog.bas.sequence.datacenter.id} # Snowflake 数据中心编号
       machine-id: ${zblog.base.context.deploy.deploy-unit} # Snowflake 机器编号，默认使用部署单元编号
-    # 日志打印配置 TODO 待优化
+    # 请求响应流水日志，独立于日志中心的数据库采集策略
     log:
       control:
         enabled: true # 开启全局请求响应日志打印
-        model: 1 # 模式: 1-白名单模式；2-黑名单模式
-        paths:
+        model: 1 # 0 仅打印匹配路径，1 排除匹配路径
+        paths: [] # Ant 路径，例如 ["/api/logs/**"]
     # 文件存储配置
     file:
       storage-type: ${zblog.bas.file.storage.type} # 存储类型，1-本地；2-阿里云；3-七牛云；4-腾讯云

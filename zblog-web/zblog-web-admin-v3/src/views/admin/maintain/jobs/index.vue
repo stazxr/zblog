@@ -58,6 +58,7 @@ const kinds = {
   publish: '发布执行',
   retry: '重试',
   sample: '统计采样',
+  logs: '日志维护',
   trash: '回收',
   restore: '恢复',
   inspect: '检查',

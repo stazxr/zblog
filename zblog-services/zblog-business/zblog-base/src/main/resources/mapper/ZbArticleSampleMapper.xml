@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.base.mapper.ZbArticleSampleMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.base.domain.entity.ZbArticleSample">
+        <id column="sample_day" property="sampleDay"/>
+        <id column="article_id" property="articleId"/>
+        <result column="views_n" property="viewsN"/>
+        <result column="likes_n" property="likesN"/>
+        <result column="comments_n" property="commentsN"/>
+        <result column="favorites_n" property="favoritesN"/>
+    </resultMap>
+
+    <select id="selectEligible" resultType="long">
+        SELECT a.id FROM article a JOIN article_version v ON v.article_id=a.id AND v.version=a.version
+        WHERE a.delete_flag=0 AND a.article_status=5 AND v.article_perm&lt;>3 AND a.id IN <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    </select>
+
+    <select id="countVisible" resultType="int">
+        SELECT COUNT(*) FROM article a JOIN article_version v ON v.article_id=a.id AND v.version=a.version
+        WHERE a.delete_flag=0 AND a.article_status=5 AND v.article_perm&lt;>3 AND v.article_perm IN <choose><when test="authenticated">(1,2)</when><otherwise>(1)</otherwise></choose> AND a.id=#{id}
+    </select>
+
+    <select id="selectFeatured" resultType="long">
+        SELECT a.id FROM article a JOIN article_version v ON v.article_id=a.id AND v.version=a.version
+        WHERE a.delete_flag=0 AND a.article_status=5 AND v.article_perm&lt;>3 AND v.article_perm IN <choose><when test="authenticated">(1,2)</when><otherwise>(1)</otherwise></choose>
+        ORDER BY COALESCE(a.view_count,0)+3*COALESCE(a.like_count,0)+5*COALESCE(a.comment_count,0)+4*COALESCE(a.favorite_count,0) DESC,a.view_count DESC,CAST(a.id AS CHAR) LIMIT #{limit}
+    </select>
+
+    <insert id="snapshot">
+        INSERT INTO zb_article_sample(sample_day,article_id,views_n,likes_n,comments_n,favorites_n)
+        SELECT #{day},a.id,COALESCE(a.view_count,0),COALESCE(a.like_count,0),COALESCE(a.comment_count,0),COALESCE(a.favorite_count,0) FROM article a WHERE a.delete_flag=0 AND a.version>0
+        ON DUPLICATE KEY UPDATE views_n=VALUES(views_n),likes_n=VALUES(likes_n),comments_n=VALUES(comments_n),favorites_n=VALUES(favorites_n)
+    </insert>
+
+    <select id="samples" resultType="com.github.stazxr.zblog.base.domain.entity.ZbArticleSample">
+        SELECT article_id articleId,sample_day sampleDay,views_n viewsN,likes_n likesN,comments_n commentsN,favorites_n favoritesN FROM zb_article_sample WHERE sample_day BETWEEN #{start} AND #{end}
+    </select>
+
+    <select id="current" resultType="com.github.stazxr.zblog.base.domain.vo.ArticleRankingVo">
+        SELECT CAST(a.id AS CHAR) id,v.title title,v.summary summary,CAST(v.category_id AS CHAR) categoryId,
+        COALESCE(c.name,'未分类') categoryName,COALESCE(p.name,c.name,'未分类') parentCategoryName,u.nickname authorName,
+        COALESCE(a.view_count,0) viewCount, COALESCE(a.like_count,0) likeCount, COALESCE(a.comment_count,0) commentCount,
+        COALESCE(a.favorite_count,0) favoriteCount, LEFT(a.create_time,10) createdDay,
+        (SELECT i.article_image FROM article_version_image_relation i WHERE i.article_version_id=v.id ORDER BY i.article_image LIMIT 1) cover
+        FROM article a JOIN article_version v ON v.article_id=a.id AND v.version=a.version
+        LEFT JOIN category c ON c.id=v.category_id LEFT JOIN category p ON p.id=c.pid LEFT JOIN user u ON u.id=a.author_id
+        WHERE a.delete_flag=0 AND a.article_status=5 AND v.article_perm&lt;>3 ORDER BY a.id
+    </select>
+</mapper>

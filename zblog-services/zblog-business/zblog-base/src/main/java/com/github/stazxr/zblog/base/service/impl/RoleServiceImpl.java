@@ -1,5 +1,8 @@
 package com.github.stazxr.zblog.base.service.impl;
 
+import com.github.stazxr.zblog.log.annotation.AuditChange;
+import com.github.stazxr.zblog.log.context.LogContext;
+
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -110,6 +113,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
      * @param roleDto 角色信息
      */
     @Override
+    @AuditChange(module = "role", action = "新增", create = true)
     public void addRole(RoleDto roleDto) {
         // 获取角色信息
         Role role = roleConverter.dtoToEntity(roleDto);
@@ -119,6 +123,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         checkRole(role);
         // 新增角色
         ThrowUtils.when(!save(role)).system(BaseErrorCode.SCOREA001);
+        LogContext.created(role.getId());
     }
 
     /**
@@ -127,6 +132,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
      * @param roleDto 角色信息
      */
     @Override
+    @AuditChange(module = "role", action = "编辑")
     public void editRole(RoleDto roleDto) {
         // 获取角色信息
         Role role = roleConverter.dtoToEntity(roleDto);
@@ -148,6 +154,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @AuditChange(module = "grant", action = "角色授权", id = "roleId")
     public void authRole(RoleAuthDto authDto) {
         // 删除数据库存储的角色授权信息
         rolePermMapper.deleteByRoleIdHard(authDto.getRoleId());
@@ -185,6 +192,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @AuditChange(module = "role", action = "删除", id = "")
     public void deleteRole(Long roleId) {
         // 判断角色是否存在
         Role dbRole = roleMapper.selectById(roleId);
@@ -207,9 +215,10 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @AuditChange(module = "member", action = "添加成员", id = "roleId")
     public void batchAddUserRole(UserRoleDto userRoleDto) {
         Set<Long> userIds = userRoleDto.getUserIds();
-        if (userIds == null || userIds.size() == 0) {
+        if (userIds == null || userIds.isEmpty()) {
             return;
         }
 
@@ -230,9 +239,10 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
+    @AuditChange(module = "member", action = "移除成员", id = "roleId")
     public void batchDeleteUserRole(UserRoleDto userRoleDto) {
         Set<Long> userIds = userRoleDto.getUserIds();
-        if (userIds == null || userIds.size() == 0) {
+        if (userIds == null || userIds.isEmpty()) {
             return;
         }
 

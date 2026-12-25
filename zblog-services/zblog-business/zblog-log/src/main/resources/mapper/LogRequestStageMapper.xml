@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.log.mapper.LogRequestStageMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.log.domain.entity.LogRequestStage">
+        <id column="TRACE_ID" property="traceId"/>
+        <result column="RECEIVED" property="received"/>
+        <result column="AUTHENTICATED" property="authenticated"/>
+        <result column="AUTHORIZED" property="authorized"/>
+        <result column="HANDLED" property="handled"/>
+        <result column="SQL_COUNT" property="sqlCount"/>
+        <result column="SQL_MS" property="sqlMs"/>
+        <result column="REPEATED" property="repeated"/>
+    </resultMap>
+
+    <insert id="insertSamples">
+        INSERT IGNORE INTO log_request_stage (TRACE_ID, RECEIVED, AUTHENTICATED, AUTHORIZED, HANDLED, SQL_COUNT, SQL_MS, REPEATED) VALUES
+        <foreach collection="rows" item="row" separator=",">
+            (#{row.traceId}, #{row.received}, #{row.authenticated}, #{row.authorized}, #{row.handled}, #{row.sqlCount}, #{row.sqlMs}, #{row.repeated})
+        </foreach>
+    </insert>
+
+    <delete id="deleteExpired">
+        DELETE FROM log_request_stage WHERE HANDLED &lt; UNIX_TIMESTAMP(DATE_SUB(CURDATE(),INTERVAL #{days} DAY))*1000 LIMIT 5000
+    </delete>
+</mapper>

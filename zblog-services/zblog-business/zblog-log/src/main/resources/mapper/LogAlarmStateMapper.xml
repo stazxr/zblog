@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.log.mapper.LogAlarmStateMapper">
+    <resultMap id="record" type="com.github.stazxr.zblog.log.domain.entity.LogAlarmState">
+        <id column="RULE_KEY" property="ruleKey"/>
+        <result column="LAST_SENT" property="lastSent"/>
+    </resultMap>
+
+    <delete id="clearStates">
+        DELETE FROM log_alarm_state WHERE RULE_KEY IN
+        <foreach collection="keys" item="key" open="(" separator="," close=")">
+            #{key}
+        </foreach>
+    </delete>
+
+    <select id="selectKeys" resultType="string">
+        SELECT RULE_KEY FROM log_alarm_state
+    </select>
+
+    <insert id="register">
+        INSERT IGNORE INTO log_alarm_state (RULE_KEY,LAST_SENT) VALUES (#{key},NOW())
+    </insert>
+
+    <update id="renew">
+        UPDATE log_alarm_state SET LAST_SENT=NOW() WHERE RULE_KEY=#{key} AND LAST_SENT&lt;=NOW()-INTERVAL #{minutes} MINUTE
+    </update>
+
+    <delete id="removeState">
+        DELETE FROM log_alarm_state WHERE RULE_KEY=#{key}
+    </delete>
+</mapper>

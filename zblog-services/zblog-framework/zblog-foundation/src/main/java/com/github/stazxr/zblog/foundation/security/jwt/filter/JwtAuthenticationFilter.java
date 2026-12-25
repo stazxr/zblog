@@ -246,6 +246,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
         authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+        org.slf4j.MDC.put("authenticatedAt", String.valueOf(System.currentTimeMillis()));
         Context.put(new ContextTag(TagConstants.LOGIN_ID_TAG, String.valueOf(user.getId())));
     }
 
