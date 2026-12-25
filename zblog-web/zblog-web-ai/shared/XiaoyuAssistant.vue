@@ -1,11 +1,9 @@
 <script setup>
-import { streamOptions } from '@/utils/aiStream'
+import { streamOptions } from './aiStream'
 import { computed, nextTick, ref, reactive, onBeforeUnmount, onMounted } from 'vue'
-import ai from '@/api/ai'
-import { useRoute } from 'vue-router'
-import { articles } from '@/data/articles'
-import sprites from '../../../zblog-web-ai/xiaoyu-96.png'
-import { useConversations } from '@/utils/useConversations'
+import ai from './ai'
+import sprites from '../xiaoyu-96.png'
+import { useConversations } from './useConversations'
 
 // Row order matches the exported 12-frame atlas in zblog-web-ai/play.js.
 const rows = ['idle', 'hello', 'butterfly', 'tilt', 'pet', 'cool', 'type', 'read', 'sleep', 'drag', 'night', 'error', 'dress']
@@ -43,11 +41,114 @@ const question = ref('')
 const input = ref()
 const log = ref()
 const trigger = ref()
-const props = defineProps({ account: { type: String, default: 'guest' } })
+const props = defineProps({
+  account: { type: String, default: 'guest' },
+  admin: Boolean,
+  currentId: String
+})
+defineEmits(['hide'])
 const { messages, panel, sessions, sessionId, preference, issue, busy, guest,
   show, start, resume, remove, remember, persist, history } = useConversations(props.account)
 
+// 按账号和应用记住位置，兼容旧版仅保存吸附方向的记录。
+const locationKey = 'xiaoyu:position:' + (props.admin ? 'admin:' : 'portal:') + props.account
+const x = ref(null)
+const y = ref(null)
+const width = ref(window.innerWidth)
+const height = ref(window.innerHeight)
+const bubble = ref('')
+let bubbleTimer
+
+function say(text) {
+  clearTimeout(bubbleTimer)
+  bubble.value = text
+  bubbleTimer = setTimeout(() => { bubble.value = '' }, 3500)
+}
+
+function dress() {
+  if (pending.value) return
+  if (open.value) toggle()
+  animate('dress', 9600)
+  say('今天是小隅公主当班。')
+}
+
+const left = computed(() => Math.max(12, Math.min(x.value ?? Infinity, width.value - 84)))
+const top = computed(() => Math.max(8, Math.min(y.value ?? height.value - (props.admin ? 124 : 94), height.value - 80)))
+
+// 面板和气泡各自限制在视口内，箭头始终指向小猫。
+function offset(size) {
+  const w = Math.min(size, width.value - 24)
+  return Math.max(12, Math.min(left.value + 36 - w / 2, width.value - 12 - w)) - left.value
+}
+
+const position = computed(() => ({
+  left: left.value + 'px',
+  top: top.value + 'px',
+  '--panel-left': offset(380) + 'px',
+  '--bubble-left': offset(180) + 'px',
+  '--tail': 36 - offset(180) + 'px',
+  '--panel-shift': Math.min(0, Math.max(8 - top.value, height.value - top.value - 568)) + 'px'
+}))
+let drag
+let moved = false
+function resize() {
+  width.value = window.innerWidth
+  height.value = window.innerHeight
+}
+onMounted(() => {
+  window.addEventListener('resize', resize)
+  try {
+    const saved = JSON.parse(localStorage.getItem(locationKey))
+    if (Number.isFinite(saved?.y)) {
+      y.value = saved.y
+      x.value = Number.isFinite(saved.x) ? saved.x : saved.left ? 12 : null
+    }
+  } catch { /* 浏览器禁用本地存储时使用默认位置。 */ }
+  say('你好呀，我是小隅！')
+})
+onBeforeUnmount(() => {
+  clearTimeout(bubbleTimer)
+  window.removeEventListener('resize', resize)
+})
+function grab(event) {
+  if (!event.isPrimary || event.button !== 0) return
+  moved = false
+  drag = { left: left.value, top: top.value, x: event.clientX, y: event.clientY, id: event.pointerId }
+  event.currentTarget.setPointerCapture(event.pointerId)
+}
+function move(event) {
+  if (drag?.id !== event.pointerId) return
+  if (!moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return
+  if (!moved && !pending.value) {
+    animate('drag')
+    say('要带我去哪里呀？')
+  }
+  moved = true
+  x.value = drag.left + event.clientX - drag.x
+  y.value = drag.top + event.clientY - drag.y
+}
+function release(event) {
+  if (drag?.id !== event.pointerId) return
+  drag = null
+  if (!moved) return
+  // 仅在松手时靠近屏幕边缘才吸附。
+  x.value = left.value <= 28 ? 12 : left.value >= width.value - 100 ? null : left.value
+  y.value = top.value
+  if (!pending.value) {
+    rest()
+    say('好啦，就在这里陪你。')
+  }
+  try {
+    localStorage.setItem(locationKey, JSON.stringify({ x: x.value, y: y.value }))
+  } catch { /* 位置仅在当前页面生效。 */ }
+}
+function activate(event) {
+  if (!moved || event.detail === 0) toggle()
+  moved = false
+}
+
 async function toggle() {
+  bubble.value = ''
   open.value = !open.value
   if (!pending.value) {
     if (open.value) animate('hello', 1920)
@@ -63,14 +164,9 @@ async function scroll() {
   if (log.value) log.value.scrollTop = log.value.scrollHeight
 }
 
-const chat = ref(false)
+const chat = ref(props.admin)
 const knowledge = ref(false)
-const route = useRoute()
-const currentId = computed(() => {
-  if (route?.name !== 'Article') return
-  const id = String(route.params.id)
-  if (route.query.source === 'blog' || !articles.some(item => String(item.id) === id)) return id
-})
+
 function mode(useChat, useKnowledge = false) {
   chat.value = useChat
   knowledge.value = useKnowledge
@@ -81,6 +177,33 @@ onBeforeUnmount(() => {
   controller?.abort()
   clearTimeout(timer)
 })
+
+function submitQuestion() {
+  if (/^(?:[@＠]小隅\s*)?(?:穿上?|换上?)?小?裙子[！!。]?$/.test(question.value.trim())) {
+    question.value = ''
+    dress()
+    return
+  }
+  if (/^[@＠]小隅\s*(?:请|帮我|请帮我)?\s*(?:生成|提取|写|总结)(?:一下|一份|一个)?(?:这篇|当前|本文的|本文)?(?:文章)?(?:的)?摘要[。！!？?]*$/.test(question.value.trim())) {
+    if (props.admin) {
+      const event = new CustomEvent('xiaoyu-summary', { cancelable: true })
+      if (!window.dispatchEvent(event)) {
+        question.value = ''
+        toggle()
+      } else {
+        messages.value.push({ answer: '请先打开「写文章」或编辑一篇文章，输入正文后再让我生成摘要。' })
+        scroll()
+      }
+      return
+    }
+    if (props.currentId) {
+      mode(true, true)
+      ask(question.value, props.currentId)
+      return
+    }
+  }
+  ask(question.value)
+}
 
 async function ask(value, articleId) {
   const text = value.trim()
@@ -130,10 +253,13 @@ async function ask(value, articleId) {
 </script>
 
 <template>
-  <aside class="xiaoyu" @keydown.esc="open && toggle()">
+  <aside class="xiaoyu" :class="{ admin }" :style="position" @keydown.esc="open && toggle()">
+    <div v-if="bubble && !open" class="speech" :class="{ below: top < 80 }" role="status">{{ bubble }}</div>
     <section v-show="open" aria-label="小隅站内助手">
       <header>
         <strong>小隅</strong><small>{{ knowledge ? '博客问答' : chat ? '千问对话' : '站内文章检索' }}</small>
+        <button type="button" :disabled="busy || pending" @click="dress">小裙子</button>
+        <button type="button" :disabled="busy || pending" @click="$emit('hide')">隐藏小隅</button>
         <button aria-label="关闭" @click="toggle">×</button>
       </header>
       <nav class="tools">
@@ -170,7 +296,7 @@ async function ask(value, articleId) {
             <summary>[{{ n + 1 }}] {{ source.kind === 'column' ? '专栏 · ' : '' }}{{ source.title }}</summary>
             <strong v-if="source.heading">{{ source.heading }}</strong>
             <div class="quote">{{ source.excerpt || source.summary || '暂无摘要' }}</div>
-            <router-link v-if="!source.kind || source.kind === 'article'"
+            <router-link v-if="!admin && (!source.kind || source.kind === 'article')"
               :to="{ name: 'Article', params: { id: source.id }, query: { source: 'blog', line: source.line || undefined, rev: source.revision || undefined } }"
               @click="toggle">{{ source.line ? '定位原文' : '阅读原文' }}</router-link>
           </details>
@@ -195,13 +321,13 @@ async function ask(value, articleId) {
           {{ text }}
         </button>
         </template>
-        <form @submit.prevent="ask(question)">
-          <input ref="input" v-model="question" maxlength="120" aria-label="向小隅提问" :placeholder="chat ? '想和小隅聊什么？' : '输入文章关键词'">
+        <form @submit.prevent="submitQuestion">
+          <input ref="input" v-model="question" maxlength="120" aria-label="向小隅提问" :placeholder="admin ? '@小隅 生成摘要' : chat ? '想和小隅聊什么？' : '输入文章关键词'">
           <button :disabled="pending || !question.trim()">发送</button>
         </form>
       </footer>
     </section>
-    <button ref="trigger" class="cat" :aria-expanded="open" aria-label="小隅站内助手" @click="toggle">
+    <button ref="trigger" class="cat" @mouseenter="!open && !drag && !bubble && say('点我聊天，按住可以拖动哦。')" @pointerdown="grab" @pointermove="move" @pointerup="release" @pointercancel="release" :aria-expanded="open" aria-label="小隅站内助手" @click="activate">
       <span :key="pose" class="sprite" :data-pose="pose" aria-hidden="true"
         :style="{ backgroundImage: 'url(' + sprites + ')', backgroundPositionY: (row / (rows.length - 1) * 100) + '%' }"></span>
     </button>
@@ -223,8 +349,12 @@ details a { display: block; color: inherit; text-decoration: underline; }
 .messages span { white-space: pre-wrap; }
 .messages small { display: block; }
 .messages { min-height: 0; }
-.xiaoyu { position: fixed; right: 18px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 900; color: rgb(var(--v-theme-on-surface)); font-size: 14px; }
-.cat { display: block; margin-left: auto; width: 72px; height: 72px; overflow: hidden; }
+.xiaoyu { position: fixed; width: 72px; height: 72px; z-index: 900; color: rgb(var(--v-theme-on-surface)); font-size: 14px; }
+.admin { --v-theme-surface: 255,255,255; --v-theme-on-surface: 35,52,75; }
+.admin section { background: var(--el-bg-color); color: var(--el-text-color-primary); }
+.admin button, .admin input, .admin textarea { font: inherit; }
+button { cursor: pointer; border: 0; background: transparent; color: inherit; }
+.cat { touch-action: none; user-select: none; padding: 0; display: block; margin-left: auto; width: 72px; height: 72px; overflow: hidden; }
 .sprite {
   display: block;
   width: 100%;
@@ -236,16 +366,18 @@ details a { display: block; color: inherit; text-decoration: underline; }
 }
 @keyframes play-frames {
   from { background-position-x: 0; }
-  to { background-position-x: -1200%; }
+  /* 12 帧，每帧 72px。百分比定位会按容器与背景的宽度差计算。 */
+  to { background-position-x: -864px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sprite { animation: none; }
 }
-section { display: flex; flex-direction: column; width: min(380px, 90vw); height: min(560px, 100dvh - 120px); background: rgb(var(--v-theme-surface)); border-radius: 20px; box-shadow: 0 8px 40px #142a3533; overflow: auto; }
+section { position: absolute; left: var(--panel-left); top: var(--panel-shift); display: flex; flex-direction: column; width: min(380px, 100vw - 24px); height: min(560px, 100dvh - 16px); background: rgb(var(--v-theme-surface)); border-radius: 20px; box-shadow: 0 8px 40px #142a3533; overflow: auto; }
 header, form { display: flex; align-items: center; gap: 10px; }
 header { background: #225e56; color: white; padding: 10px 18px; }
 header strong { font-size: 18px; }
-header button { margin-left: auto; font-size: 22px; width: 32px; }
+header button:first-of-type { margin-left: auto; font-size: 13px; }
+header button:last-child { font-size: 22px; width: 28px; }
 .messages { flex: 1; overflow: auto; padding: 16px; overflow-wrap: anywhere; }
 .messages div { background: #829b9b1c; border-radius: 12px; padding: 10px 14px; width: fit-content; max-width: 95%; margin-bottom: 12px; }
 .messages .mine { margin-left: auto; background: #225e56; color: white; }
@@ -256,4 +388,39 @@ form { border: 1px solid #829b9b66; border-radius: 14px; padding: 6px; margin-to
 input { min-width: 0; flex: 1; padding: 4px; color: inherit; }
 form button { background: #225e56; color: white; margin: 0; }
 button:disabled { opacity: .55; }
+header { flex-wrap: wrap; }
+header button:not(:last-child) { font-size: 13px; }
+.speech {
+  position: absolute;
+  left: var(--bubble-left);
+  bottom: calc(100% + 10px);
+  width: min(180px, 100vw - 24px);
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 2px solid #563e32;
+  border-radius: 14px;
+  background: #fffaf0;
+  box-shadow: 2px 3px #563e32;
+  color: #563e32;
+  text-align: center;
+  font-size: 13px;
+  line-height: 18px;
+  pointer-events: none;
+}
+.speech::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--tail) - 8px);
+  bottom: -8px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border: solid #563e32;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.speech.below { top: calc(100% + 10px); bottom: auto; }
+.speech.below::after { top: -8px; bottom: auto; transform: rotate(225deg); }
+section { z-index: 1; }
+header button { white-space: nowrap; }
 </style>

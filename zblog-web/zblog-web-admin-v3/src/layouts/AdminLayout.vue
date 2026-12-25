@@ -8,6 +8,7 @@
     </template>
   </el-result>
   <template v-else-if="session.user">
+    <assistant-host admin :key="session.user.id" :account="String(session.user.id)" />
     <div class="workspace" :data-size="size" @keydown.esc="closeMobile">
       <button v-if="mobile && showMenu" class="scrim" aria-label="关闭菜单" @click="closeMobile"/>
       <admin-sidebar
@@ -109,6 +110,7 @@
 </template>
 
 <script setup>
+import AssistantHost from '../../../zblog-web-ai/shared/AssistantHost.vue'
 import {config} from '@/services/adminConfig'
 import {useSession} from '@/stores/session'
 import {confirmChanges} from '@/router/pageChanges'

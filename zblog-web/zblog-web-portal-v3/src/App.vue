@@ -1,9 +1,18 @@
 <script setup>
-import XiaoyuAssistant from '@/components/XiaoyuAssistant.vue'
-import { onMounted, onBeforeUnmount } from 'vue'
+import XiaoyuAssistant from '../../zblog-web-ai/shared/AssistantHost.vue'
+import { useRoute } from 'vue-router'
+import { articles } from '@/data/articles'
+import { computed, onMounted, onBeforeUnmount } from 'vue'
 import { useUserStore } from '@/stores/user'
 import { useCommentStore } from '@/stores/comment'
 import api from '@/api'
+
+const route = useRoute()
+const currentId = computed(() => {
+  if (route?.name !== 'Article') return
+  const id = String(route.params.id)
+  if (route.query.source === 'blog' || !articles.some(item => String(item.id) === id)) return id
+})
 
 const userStore = useUserStore()
 const commentStore = useCommentStore()
@@ -87,6 +96,6 @@ onBeforeUnmount(() => {
 <template>
   <v-app>
     <RouterView />
-    <xiaoyu-assistant :key="userStore.user.id || 'guest'" :account="String(userStore.user.id || 'guest')" />
+    <xiaoyu-assistant :current-id="currentId" :key="userStore.user.id || 'guest'" :account="String(userStore.user.id || 'guest')" />
   </v-app>
 </template>

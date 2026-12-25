@@ -27,6 +27,7 @@
     "jsencrypt": "3.5.4",
     "json-bigint": "1.0.0",
     "katex": "0.16.47",
+    "lucide-vue-next": "0.468.0",
     "markdown-it": "15.0.3",
     "markdown-it-container": "4.0.0",
     "md-editor-v3": "7.1.2",

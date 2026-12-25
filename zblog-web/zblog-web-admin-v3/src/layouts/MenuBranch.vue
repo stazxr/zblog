@@ -1,5 +1,5 @@
 <template>
-  <ul :style="{ '--indent': 18 + depth * 20 + 'px' }" :class="{ nested: depth, deep: depth > 1 }">
+  <ul :style="{ '--indent': 18 + depth * 20 + 'px', '--menu-icon-size': (depth > 1 ? 16 : depth ? 18 : 20) + 'px' }" :class="{ nested: depth, deep: depth > 1 }">
     <li v-for="entry in entries.filter((item) => !item.hidden)" :key="entry.path">
       <template v-if="entry.children.length">
         <button :aria-expanded="open === entry.path" @click="open = open === entry.path ? '' : entry.path">
@@ -112,4 +112,6 @@ a.router-link-active {
   color: white;
   box-shadow: inset 3px 0 #79b9ff;
 }
+.menu-icon { color: #b5c7dc; }
+a.router-link-active .menu-icon, button[aria-expanded='true'] .menu-icon { color: var(--el-color-primary-light-5); }
 </style>

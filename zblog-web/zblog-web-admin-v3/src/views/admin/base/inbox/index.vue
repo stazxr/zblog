@@ -15,7 +15,7 @@
     <p v-if="error" role="alert">{{ error }}</p>
     <el-empty v-else-if="!busy && !rows.length" :description="only ? '未读消息已清空' : '暂无通知'" />
     <article v-for="row in rows.slice(0,20)" :key="row.id" :class="{ fresh: !row.seen }">
-      <div class="subject"><el-tag :type="row.seen ? 'info' : 'primary'">{{ row.kind }}</el-tag>
+      <div class="subject"><el-tag :type="noticeColor(row)">{{ noticeKind(row) }}</el-tag>
         <button class="title" @click="open(row)">{{ row.title }}</button>
         <el-tag v-if="Number(row.requireAck)" :type="Number(row.confirmed) ? 'success' : 'warning'">
           {{ Number(row.confirmed) ? '已确认' : '待确认' }}
@@ -24,6 +24,9 @@
       </div>
       <p class="preview">{{ row.content }}</p>
       <el-button link type="primary" :disabled="busy" @click="open(row)">查看详情</el-button>
+      <router-link v-if="destination(row)" class="alert-link" :to="row.link" @click="!row.seen && has('NTFCU001') && mark(row.id)">
+        {{ destination(row) }}
+      </router-link>
     </article>
     <div class="pager">
       <el-button :disabled="page === 1 || busy" @click="load(page-1)">上一页</el-button>
@@ -34,9 +37,9 @@
     <el-dialog v-model="showDetail" title="消息详情" width="min(560px, 92vw)" append-to-body>
       <template v-if="selected">
         <h3>{{ selected.title }}</h3>
-        <small>{{ selected.kind }} · {{ selected.created }}</small>
+        <small>{{ noticeKind(selected) }} · {{ selected.created }}</small>
         <p class="body">{{ selected.content }}</p>
-        <a v-if="validLink(selected.link)" :href="selected.link" target="_blank" rel="noopener noreferrer">
+        <a v-if="validLink(selected.link) && (!isAlert(selected) || destination(selected))" :href="selected.link" target="_blank" rel="noopener noreferrer">
           打开链接 · {{ selected.link }}
         </a>
         <p v-if="error" role="alert">{{ error }}</p>
@@ -69,6 +72,34 @@ const has = usePermission()
 const reports = ref(false)
 const selected = ref(null)
 const showDetail = ref(false)
+function noticeKind(row) {
+  if (row.kind === 'task' && row.title === '日志告警') return '告警'
+  if (row.kind === 'task' && row.title === '日志恢复') return '恢复'
+  return row.kind === 'task' ? '任务' : row.kind
+}
+
+function isAlert(row) {
+  return ['告警', '恢复'].includes(noticeKind(row))
+}
+
+function noticeColor(row) {
+  if (noticeKind(row) === '告警') return 'danger'
+  if (noticeKind(row) === '恢复') return 'success'
+  return row.seen ? 'info' : 'primary'
+}
+
+function destination(row) {
+  if (!isAlert(row) || !row.link) return
+  const path = row.link.split('?')[0]
+  if (path === '/monitor/login-log' && has('LOGLQ001')) return '查看登录日志'
+  if (path === '/logs/errors' && has('LOGCQ002')) return '查看异常日志'
+  if (path === '/logs/slow' && has('LOGCQ003')) return '查看慢接口'
+  if (path === '/logs/settings' && has('LOGCQ004')) {
+    if (row.link.endsWith('?tab=nodes') && has('LOGCQ014')) return '查看运行状态'
+    if (row.link.endsWith('?tab=archives') && has('LOGCQ010')) return '查看归档文件'
+  }
+}
+
 const link = ref('')
 const requireAck = ref(false)
 const rows = ref([])
@@ -126,6 +157,7 @@ const publish = () => run(async () => {
 onMounted(() => load(1))
 </script>
 <style scoped>
+.alert-link { margin-left: 16px; font-size: 13px; color: var(--el-color-primary); }
 article { border-top:1px solid var(--admin-line); padding:16px 12px; }
 article.fresh { background:var(--admin-tint); }
 .subject,.pager { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }

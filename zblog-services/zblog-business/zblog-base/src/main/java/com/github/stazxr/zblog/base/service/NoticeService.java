@@ -18,6 +18,9 @@ public interface NoticeService {
     /** 向指定用户发送站内通知。 */
     void notifyUsers(String kind, String title, String content, long uid);
 
+    /** 向指定用户投递包含业务入口的站内通知。 */
+    void notifyUsers(String kind, String title, String content, long uid, String link);
+
     /** 重新投递失败通知。 */
     boolean retry(long id);
 

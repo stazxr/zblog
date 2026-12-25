@@ -147,20 +147,21 @@ public class LogAlertTask {
                 match(active, "日志丢弃/" + node, metrics.path("dropDelta").asLong(), rule.getDropThreshold());
                 long free = metrics.path("freeMiB").asLong();
                 if (rule.getDiskThreshold() > 0 && free < rule.getDiskThreshold()) {
-                    active.put("磁盘不足/" + node, "剩余 " + free + " MB");
+                    active.put("磁盘不足/" + node, "剩余 " + free + " MB，最低要求 " + rule.getDiskThreshold() + " MB");
                 }
             } catch (java.io.IOException ex) {
                 throw new IllegalStateException("节点快照读取失败", ex);
             }
         });
-        java.util.List<String[]> messages = transactions.execute(status -> claim(rule, active));
+        List<AlertMessage> messages = transactions.execute(status -> claim(rule, active));
         if (messages == null) {
             return;
         }
-        for (String[] event : messages) {
-            deliver(event[0], "STATION", () -> notices.notifyUsers("task", event[1], event[2], Long.parseLong(rule.getUserId())));
+        for (AlertMessage event : messages) {
+            deliver(event.id, "STATION", () -> notices.notifyUsers(event.kind, event.title,
+                    event.text, Long.parseLong(rule.getUserId()), event.link));
             if (!rule.getEmail().isEmpty()) {
-                deliver(event[0], "MAIL", () -> mail.sendSimpleMail(MailReceiver.setReceive(rule.getEmail()), event[1], event[2]));
+                deliver(event.id, "MAIL", () -> mail.sendSimpleMail(MailReceiver.setReceive(rule.getEmail()), event.title, event.text));
             }
         }
     }
@@ -173,8 +174,8 @@ public class LogAlertTask {
     }
 
     /** 锁定策略版本，告警状态和历史原子写入，事务提交后再发送。 */
-    private List<String[]> claim(LogAlertVo rule, java.util.Map<String, String> active) {
-        List<String[]> messages = new java.util.ArrayList<>();
+    private List<AlertMessage> claim(LogAlertVo rule, java.util.Map<String, String> active) {
+        List<AlertMessage> messages = new java.util.ArrayList<>();
         if (zbSettingMapper.lockAlertVersion() != rule.getVersion()) {
             return messages;
         }
@@ -195,15 +196,72 @@ public class LogAlertTask {
                 logAlarmStateMapper.removeState(key);
             }
             String id = UUID.randomUUID().toString();
-            String title = firing ? "日志告警" : "日志恢复";
-            String text = key + " · " + active.getOrDefault(key, "已低于告警条件");
+            AlertMessage message = new AlertMessage(id, key, active.get(key), rule.getMinutes());
             boolean send = firing || rule.getRecovery();
-            logAlertEventMapper.addEvent(id, title, text, send ? "待提交" : "未启用", send && !rule.getEmail().isEmpty() ? "待提交" : "未启用");
+            logAlertEventMapper.addEvent(id, message.title, message.text, send ? "待提交" : "未启用", send && !rule.getEmail().isEmpty() ? "待提交" : "未启用");
             if (send) {
-                messages.add(new String[]{id, title, text});
+                messages.add(message);
             }
         }
         return messages;
+    }
+
+    /** 站内消息、邮件与告警历史采用相同的标题和说明。 */
+    private static final class AlertMessage {
+        private final String id;
+        private final String kind;
+        private final String title;
+        private final String text;
+        private final String link;
+
+        /** 按告警对象生成文案，恢复仅表示本轮不再触发该规则。 */
+        private AlertMessage(String id, String key, String value, int minutes) {
+            this.id = id;
+            boolean firing = value != null;
+            kind = firing ? "告警" : "恢复";
+            String[] parts = key.split("/", 2);
+            String target = parts.length > 1 ? parts[1] : "";
+            String subject;
+            String path;
+            String period = "最近 " + minutes + " 分钟内，";
+            switch (parts[0]) {
+                case "登录失败":
+                    subject = "登录失败次数";
+                    path = "/monitor/login-log?loginIp=" + org.springframework.web.util.UriUtils.encode(target, java.nio.charset.StandardCharsets.UTF_8);
+                    target = "IP " + target;
+                    break;
+                case "接口失败":
+                    subject = "接口失败次数";
+                    path = "/logs/errors?interfaceCode=" + org.springframework.web.util.UriUtils.encode(target, java.nio.charset.StandardCharsets.UTF_8);
+                    break;
+                case "错误码":
+                    subject = "错误码出现频率";
+                    path = "/logs/errors";
+                    break;
+                case "慢接口":
+                    subject = "慢接口次数";
+                    path = "/logs/slow?interfaceCode=" + org.springframework.web.util.UriUtils.encode(target, java.nio.charset.StandardCharsets.UTF_8);
+                    break;
+                case "归档失败":
+                    subject = "日志归档失败次数";
+                    path = "/logs/settings?tab=archives";
+                    break;
+                default:
+                    subject = parts[0];
+                    target = "节点 " + target;
+                    path = "/logs/settings?tab=nodes";
+                    period = "最近一次节点检查中，";
+            }
+            link = path;
+            title = subject + (firing ? "告警" : "告警已解除");
+            String object = target.isEmpty() ? "" : target + " 的";
+            if ("登录失败".equals(parts[0])) {
+                text = period + target + (firing ? " 登录失败次数已达到阈值。" + value + "。请核查登录来源。"
+                        : " 的登录失败次数已低于告警阈值。此通知仅表示失败次数回落。");
+            } else {
+                text = period + object + subject + (firing ? "达到告警条件。" + value + "。" : "已不再满足告警条件。");
+            }
+        }
     }
 
     /** 两种渠道独立记录提交结果，邮件最终送达情况以邮件中心为准。 */

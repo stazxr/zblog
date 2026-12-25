@@ -65,6 +65,7 @@
   </section>
 </template>
 <script setup>
+import { useRoute } from 'vue-router'
 import api from '@/api/monitor'
 import LogInspect from '../LogInspect.vue'
 import LogOperations from './LogOperations.vue'
@@ -105,6 +106,9 @@ const fields = [
 const data = ref({})
 const form = ref({})
 const tab = ref('capture')
+const requestedTab = useRoute().query.tab
+if (requestedTab === 'nodes' && has('LOGCQ014')) tab.value = 'nodes'
+if (requestedTab === 'archives' && has('LOGCQ010')) tab.value = 'archives'
 const busy = ref(false)
 const error = ref('')
 const options = computed(() => (tab.value === 'capture' ? fields.slice(0, 12) : fields.slice(12)))

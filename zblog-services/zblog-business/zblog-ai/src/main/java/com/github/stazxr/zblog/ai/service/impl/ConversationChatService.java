@@ -31,7 +31,7 @@ public class ConversationChatService implements ChatService {
             listener.send("error", "登录状态已变化，请刷新页面。");
             return;
         }
-        if (uid != null && !prepare(uid, dto)) {
+        if (uid != null && dto.getArticleDraft() == null && !prepare(uid, dto)) {
             listener.send("error", "会话已删除，请新建对话。");
             return;
         }
@@ -64,7 +64,7 @@ public class ConversationChatService implements ChatService {
                         break;
                     case "done":
                         usage.setSuccesses(1);
-                        if (uid != null) {
+                        if (uid != null && dto.getArticleDraft() == null) {
                             turn.setAnswer(answer.toString());
                             if (mapper.append(uid, turn, dto.getSessionId() == null) != 1) {
                                 listener.send("error", "会话已删除，本次回答未保存。");

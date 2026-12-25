@@ -19,6 +19,10 @@ public class ChatDto extends AskDto {
     @com.fasterxml.jackson.annotation.JsonIgnore
     private String preference;
     private boolean knowledge;
+
+    /** 仅供登录用户生成摘要，草稿不写入会话历史。 */
+    @Size(max = 12000)
+    private String articleDraft;
     @javax.validation.constraints.Pattern(regexp = "[1-9][0-9]{0,18}")
     private String articleId;
 

@@ -189,6 +189,7 @@
                 placeholder="请输入文章摘要"
               />
               <el-button round class="set-remark-btn" @click="generateSummary">一键提取</el-button>
+              <article-summary :content="formData.contentMd" :summary="formData.summary" @apply="applySummary" />
             </el-form-item>
 
             <!-- 评论 -->
@@ -364,6 +365,7 @@
 </template>
 
 <script>
+import ArticleSummary from '@/components/ArticleSummary.vue'
 import AssetPicker from '@/components/AssetPicker.vue'
 import VersionPicker from '@/components/VersionPicker.vue'
 import { renderArticle, previewUrl } from '@/plugins/muses/components/markdown-editor/markdown'
@@ -384,6 +386,7 @@ export default {
 
   name: 'AddOrEditArticle',
   components: {
+    ArticleSummary,
     AssetPicker,
     VersionPicker,
     ElInput,
@@ -1020,6 +1023,12 @@ export default {
       }
 
       this.formData.slug = slug.substring(0, 150)
+    },
+
+    // 用户确认预览后才更新摘要，沿用原表单校验。
+    applySummary(summary) {
+      this.formData.summary = summary
+      this.$refs.articleForm.validateField('summary')
     },
 
     // 自动提取摘要

@@ -15,6 +15,7 @@ export default defineConfig({
 
   // 路径别名
   resolve: {
+    dedupe: ['vue', 'vue-router'],
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
@@ -22,6 +23,7 @@ export default defineConfig({
 
   // 开发服务器配置
   server: {
+    fs: { allow: ['.', fileURLToPath(new URL('../zblog-web-ai/shared', import.meta.url)), fileURLToPath(new URL('../zblog-web-ai/xiaoyu-96.png', import.meta.url))] },
     host: defaultSettings.devHost,
     port: defaultSettings.devPort,
     open: false, // 启动自动打开浏览器

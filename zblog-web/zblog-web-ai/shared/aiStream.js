@@ -1,4 +1,4 @@
-// Axios progress reports cumulative XHR text. Only consume complete SSE records.
+// 两端均按完整 SSE 事件消费累计的 XHR 响应文本。
 export function streamOptions(signal, onDelta, onSources, onSession) {
   let offset = 0
   let done = false

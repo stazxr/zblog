@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import api from '@/api/ai'
+import api from './ai'
 
 const storage = 'xiaoyu:guest:v1'
 

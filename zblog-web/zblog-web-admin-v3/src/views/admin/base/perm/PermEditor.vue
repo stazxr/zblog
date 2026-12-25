@@ -31,8 +31,9 @@
       <el-form-item prop="permName" label="名称"><el-input v-model.trim="form.permName" /></el-form-item>
       <template v-if="form.permType !== 3">
         <el-form-item prop="icon" label="图标"
-          ><el-select v-model="form.icon" clearable filterable>
-            <el-option v-for="icon in icons" :key="icon" :value="icon"><menu-icon :name="icon" /> {{ icon }}</el-option>
+          ><el-select v-model="form.icon" clearable filterable placeholder="输入中文名称或图标名">
+            <template #prefix><menu-icon v-if="form.icon" :name="form.icon" /></template>
+            <el-option v-for="icon in menuIcons" :key="icon.name" :value="icon.name" :label="icon.label"><menu-icon :name="icon.name" /> {{ icon.label }}</el-option>
           </el-select></el-form-item
         >
         <el-form-item
@@ -80,6 +81,7 @@ import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesForm from '@/plugins/muses/components/form'
 import { systemApi, menus, codes, resource } from '@/services/system'
 import { choices } from './fields'
+import { menuIcons } from '@/layouts/menuIcons'
 import MenuIcon from '@/layouts/MenuIcon.vue'
 
 const props = defineProps({ mode: String, row: Object, detail: Object })
@@ -111,7 +113,6 @@ const codeOptions = ref([])
 const busy = ref(false)
 const ready = ref(false)
 if (form.permType === 2) form.cacheable = [true, 1, '1', 'true'].includes(form.cacheable)
-const icons = Object.keys(import.meta.glob('/src/assets/icons/*.svg')).map((path) => path.split('/').pop().slice(0, -4))
 function eligible(nodes) {
   return nodes
     .filter((node) => String(node.id) !== String(form.id))

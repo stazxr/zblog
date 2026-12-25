@@ -32,6 +32,7 @@ export default defineConfig(({ mode }) => {
     base: env.VITE_BASE_URL,
 
     resolve: {
+      dedupe: ['vue', 'vue-router'],
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url))
       }
@@ -40,6 +41,7 @@ export default defineConfig(({ mode }) => {
     ...(mode === 'development'
       ? {
           server: {
+            fs: { allow: ['.', fileURLToPath(new URL('../zblog-web-ai/shared', import.meta.url)), fileURLToPath(new URL('../zblog-web-ai/xiaoyu-96.png', import.meta.url))] },
             port: Number(env.DEV_PORT),
             strictPort: true,
             proxy: {

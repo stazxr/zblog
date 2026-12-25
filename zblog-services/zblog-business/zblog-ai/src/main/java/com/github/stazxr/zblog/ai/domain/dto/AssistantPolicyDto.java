@@ -12,6 +12,12 @@ public abstract class AssistantPolicyDto {
 
     @Getter @Setter
     public static class Persona extends AssistantPolicyDto {
+        /** 门户显示小隅。 */
+        private boolean portalVisible = true;
+
+        /** 登录管理端后显示小隅。 */
+        private boolean adminVisible = true;
+
         @NotBlank @Size(max = 24)
         private String name = "小隅";
         @NotBlank @Size(max = 1000)

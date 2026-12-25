@@ -22,6 +22,15 @@ import java.util.List;
 public class AssistantAdminController {
     private final AssistantAdminService service;
 
+    /** 未登录的门户访客仅可读取助手外观开关。 */
+    @GetMapping("/display")
+    @ApiOperation("读取小隅显示设置")
+    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
+    @Router(name = "读取小隅显示设置", code = "XIAOQ016", level = RouterLevel.OPEN)
+    public AssistantDisplayVo display() {
+        return new AssistantDisplayVo(service.read(Persona.class));
+    }
+
     @GetMapping("/overview")
     @ApiOperation("助手概览")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)

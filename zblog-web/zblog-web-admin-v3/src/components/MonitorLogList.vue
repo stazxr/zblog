@@ -159,6 +159,7 @@
   </section>
 </template>
 <script setup>
+import { useRoute } from 'vue-router'
 import { Download as btnDownload, Delete as btnDelete } from '@element-plus/icons-vue'
 import LogDetailDrawer from './LogDetailDrawer.vue'
 import api from '@/api/monitor'
@@ -275,6 +276,12 @@ const total = ref(0)
 const rows = ref([])
 const loading = ref(false)
 const error = ref('')
+const route = useRoute()
+if (props.loginLog && typeof route.query.loginIp === 'string') {
+  filters.loginIp = route.query.loginIp
+  filters.loginResult = 'false'
+}
+if (props.mode && typeof route.query.interfaceCode === 'string') filters.interfaceCode = route.query.interfaceCode
 if (props.initialCode) filters.interfaceCode = props.initialCode
 let query = { ...filters }
 let sequence = 0

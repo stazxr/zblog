@@ -66,7 +66,17 @@ public class NoticeServiceImpl implements NoticeService {
     @Transactional
     @Override
     public void notifyUsers(String kind, String title, String content, long uid) {
-        create(kind, title, content, uid, "", false);
+        notifyUsers(kind, title, content, uid, "");
+    }
+
+    /** 业务通知沿用公告的链接校验和事务提交后投递机制。 */
+    @Transactional
+    @Override
+    public void notifyUsers(String kind, String title, String content, long uid, String link) {
+        if (!link.isEmpty() && !isAllowedLink(link)) {
+            throw new IllegalArgumentException("通知链接无效");
+        }
+        create(kind, title, content, uid, link, false);
     }
 
     private long create(String kind, String title, String content, long uid, String link, boolean requireAck) {

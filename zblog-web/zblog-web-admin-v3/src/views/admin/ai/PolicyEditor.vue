@@ -8,6 +8,8 @@
     <el-alert v-if="failed" title="读取策略失败，请检查权限和数据库配置。" type="error" :closable="false" />
     <el-form v-if="form" label-position="top" :disabled="busy || !editable" @submit.prevent="save">
       <template v-if="kind === 'Persona'">
+        <el-form-item label="前台显示小隅"><el-switch v-model="form.portalVisible" /></el-form-item>
+        <el-form-item label="管理端显示小隅"><el-switch v-model="form.adminVisible" /></el-form-item>
         <el-form-item label="助手自称"><el-input v-model="form.name" maxlength="24" show-word-limit /></el-form-item>
         <el-form-item label="角色提示词">
           <el-input v-model="form.prompt" type="textarea" :rows="7" maxlength="1000" show-word-limit />
@@ -88,6 +90,10 @@ async function save() {
   busy.value = true
   try {
     assign(await api['save' + props.kind](form.value))
+    if (props.kind === 'Persona') {
+      const { adminVisible, portalVisible } = form.value
+      window.dispatchEvent(new CustomEvent('xiaoyu-visibility', { detail: { adminVisible, portalVisible } }))
+    }
     MusesMessage.success('配置已保存')
   } catch {
     MusesMessage.error('保存失败，请检查配置或重新读取')
