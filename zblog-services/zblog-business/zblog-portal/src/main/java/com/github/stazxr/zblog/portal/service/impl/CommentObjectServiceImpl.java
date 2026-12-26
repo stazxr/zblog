@@ -4,7 +4,8 @@ import com.github.stazxr.zblog.foundation.exception.ThrowUtils;
 import com.github.stazxr.zblog.content.ext.domain.enums.CommentType;
 import com.github.stazxr.zblog.portal.domain.error.PortalErrorCode;
 import com.github.stazxr.zblog.portal.service.CommentObjectService;
-import lombok.RequiredArgsConstructor;
+import com.github.stazxr.zblog.foundation.security.SecurityUtils;
+import com.github.stazxr.zblog.portal.mapper.PortalMapper;
 import org.springframework.stereotype.Service;
 
 /**
@@ -14,8 +15,14 @@ import org.springframework.stereotype.Service;
  * @since 2026-09-05
  */
 @Service
-@RequiredArgsConstructor
 public class CommentObjectServiceImpl implements CommentObjectService {
+    private final PortalMapper portalMapper;
+
+    /** 使用与文章详情相同的可见性条件。 */
+    public CommentObjectServiceImpl(PortalMapper portalMapper) {
+        this.portalMapper = portalMapper;
+    }
+
     /**
      * 检查评论对象是否存在
      *
@@ -29,7 +36,11 @@ public class CommentObjectServiceImpl implements CommentObjectService {
             ThrowUtils.throwIf(!"0".equals(objectId), PortalErrorCode.EPORTA002);
         }
         if (CommentType.ARTICLE.getValue().equals(type)) {
-            // TODO
+            ThrowUtils.throwIf(objectId == null || !objectId.matches("[1-9][0-9]{0,18}"), PortalErrorCode.EPORTA005);
+            Long reader = SecurityUtils.isAuthenticated() ? SecurityUtils.getLoginId() : null;
+            java.math.BigInteger id = new java.math.BigInteger(objectId);
+            ThrowUtils.throwIf(id.bitLength() > 63, PortalErrorCode.EPORTA005);
+            ThrowUtils.throwIf(portalMapper.selectVisibleVersion(reader, id.longValue(), true) == null, PortalErrorCode.EPORTA005);
         }
     }
 }

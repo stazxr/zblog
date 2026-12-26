@@ -2,11 +2,19 @@
   <div>
     <details v-if="rendered.toc.length" class="toc">
       <summary>文章目录 · {{ rendered.toc.length }} 节</summary>
-      <button v-for="entry in rendered.toc" :key="entry.line" :style="{ paddingLeft: entry.depth * 10 + 'px' }"
-        @click="locate(entry.line)">{{ entry.title }}</button>
+      <button
+        v-for="entry in rendered.toc"
+        :key="entry.line"
+        :style="{ paddingLeft: entry.depth * 10 + 'px' }"
+        @click="locate(entry.line)"
+      >{{ entry.title }}</button>
     </details>
     <p v-if="stale" role="status">文章已更新，原引用位置可能已变化，以下展示最新公开版本。</p>
-    <article ref="body" class="prose" v-html="rendered.html"></article>
+    <dialog ref="preview" aria-label="图片预览" @click="preview.close()">
+      <button aria-label="关闭预览">×</button>
+      <img :src="image || undefined" alt="文章插图">
+    </dialog>
+    <article ref="body" class="prose" @click="previewImage" v-html="rendered.html" />
   </div>
 </template>
 
@@ -25,10 +33,19 @@ import xml from 'highlight.js/lib/languages/xml'
 import python from 'highlight.js/lib/languages/python'
 import 'highlight.js/styles/github-dark.css'
 
-const props = defineProps({ source: { type: Object, required: true } })
+const props = defineProps({ source: { type: Object, required: true }})
 const route = useRoute()
 const body = ref()
-const stale = computed(() => !!route.query.rev && route.query.rev !== String(props.source.revision))
+const preview = ref()
+const image = ref('')
+
+function previewImage(event) {
+  if (event.target.tagName !== 'IMG') return
+  event.preventDefault()
+  image.value = event.target.src
+  preview.value.showModal()
+}
+const stale = computed(() => !!route.query.rev && route.query.rev !== String(props.source.version))
 for (const [name, lang] of Object.entries({ java, javascript, sql, json, bash, xml, python })) {
   hljs.registerLanguage(name, lang)
 }
@@ -40,7 +57,7 @@ const md = new MarkdownIt({
   }
 })
 const rendered = computed(() => {
-  const tokens = md.parse(props.source.content || '', {})
+  const tokens = md.parse(props.source.contentMd || '', {})
   const toc = []
   for (const [index, token] of tokens.entries()) {
     if (!token.map || token.nesting < 0 || token.type === 'inline') continue
@@ -71,7 +88,7 @@ function locate(line) {
   target.classList.add('cited')
   target.scrollIntoView({ block: 'center' })
 }
-watch([rendered, () => route.query.line, stale], async (_, previous, cleanup) => {
+watch([rendered, () => route.query.line, stale], async(_, previous, cleanup) => {
   let cancelled = false
   cleanup(() => { cancelled = true })
   await nextTick()
@@ -97,4 +114,9 @@ watch([rendered, () => route.query.line, stale], async (_, previous, cleanup) =>
 .prose :deep(table) { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .prose :deep(:is(th,td)) { border: 1px solid rgba(var(--v-theme-on-surface),.16); padding: 6px 12px; }
 .prose :deep(.cited) { outline: 2px solid rgb(var(--v-theme-primary)); outline-offset: 4px; border-radius: 4px; }
+.prose :deep(img) { cursor: zoom-in; }
+dialog { margin: auto; background: transparent; border: none; cursor: zoom-out; }
+dialog::backdrop { background: #101723e0; }
+dialog img { display: block; max-width: 94vw; max-height: 90dvh; object-fit: contain; }
+dialog button { position: fixed; top: 12px; right: 20px; color: white; font-size: 32px; }
 </style>

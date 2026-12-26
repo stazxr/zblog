@@ -1,5 +1,8 @@
 <script setup>
-import { computed } from 'vue'
+import { useWebsiteStore } from '@/stores/website'
+import { useUserStore } from '@/stores/user'
+import { useTheme } from 'vuetify'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Header from '@/components/layout/Header.vue'
 import Footer from '@/components/layout/Footer.vue'
@@ -7,6 +10,20 @@ import BackTop from '@/components/layout/BackTop.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 
 const route = useRoute()
+const website = useWebsiteStore()
+const user = useUserStore()
+const theme = useTheme()
+const colors = Object.entries(theme.themes.value).map(([name, item]) => [name, item.colors.primary])
+const accent = computed(() => {
+  const color = Object.values(website.pages).find(rows => rows?.[0]?.themeColor)?.[0].themeColor
+  return /^#[0-9a-f]{6}$/i.test(color) ? color : null
+})
+
+// 明暗模式共享主题色，退出用户主题后恢复各模式原有配色。
+watch(accent, color => {
+  for (const [name, original] of colors) theme.themes.value[name].colors.primary = color || original
+}, { immediate: true })
+watch(() => user.user?.id, website.refreshPages)
 
 /**
  * 是否显示顶部导航
@@ -23,19 +40,10 @@ const showFooter = computed(() => route.meta.showFooter !== false)
  */
 const showBackTop = computed(() => route.meta.showBackTop !== false)
 
-/**
- * 回到页面顶部
- */
-function toTop() {
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
-  })
-}
 </script>
 
 <template>
-  <div class="default-layout">
+  <div class="default-layout" :style="{ '--primary-color': accent, '--banner-color': accent }">
     <Header v-if="showHeader" />
 
     <main class="layout-main">
@@ -45,7 +53,7 @@ function toTop() {
     <Footer v-if="showFooter" />
 
     <div class="floating-actions">
-      <BackTop />
+      <BackTop v-if="showBackTop" />
       <ThemeToggle />
     </div>
   </div>
@@ -66,5 +74,10 @@ function toTop() {
 
 .site-footer {
   flex-shrink: 0;
+}
+
+.default-layout:not(:has(.page-banner)) :deep(.site-header:not(.site-header--floating)) {
+  background: var(--theme-surface, #fff);
+  color: var(--theme-text, #263643);
 }
 </style>

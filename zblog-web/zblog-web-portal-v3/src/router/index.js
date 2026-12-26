@@ -1,48 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { defineComponent, h } from 'vue'
+import { updateMeta } from '@/utils/website'
+import { recordVisitorLog } from '@/utils/visitor'
+import { useWebsiteStore } from '@/stores/website'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 
-/**
- * 尚未开发页面的统一占位组件。
- *
- * 后续对应页面开发完成后，直接替换为实际页面组件即可。
- */
-const PlaceholderView = defineComponent({
-  name: 'PlaceholderView',
-
-  setup(props, { attrs }) {
-    return () => h(
-      'div',
-      {
-        class: 'page-shell placeholder-page',
-        ...attrs
-      },
-      [
-        h('div', { class: 'placeholder-content' }, [
-          h('h1', '页面建设中'),
-          h('p', '该页面正在开发中，敬请期待。')
-        ])
-      ]
-    )
-  }
-})
-
-/**
- * 创建预留页面路由。
- *
- * @param {string} path 路由路径
- * @param {string} name 路由名称
- * @param {string} title 页面标题
- */
-function createPlaceholderRoute(path, name, title) {
-  return {
-    path,
-    name,
-    component: PlaceholderView,
-    meta: {
-      title
-    }
-  }
+// 各入口共用分页列表，筛选条件保存在地址栏。
+function readingRoute(path, name, title) {
+  return { path, name, meta: { title, pageLabel: path }, component: () => import('@/views/category/Category.vue') }
 }
 
 const routes = [
@@ -50,80 +14,18 @@ const routes = [
     path: '/',
     component: DefaultLayout,
     children: [
-      // =========================
-      // 首页
-      // =========================
-
-      {
-        path: '',
-        name: 'Home',
-        component: () => import('@/views/home/Home.vue'),
-        meta: {
-          title: '博客'
-        }
-      },
-
-      createPlaceholderRoute('explore', 'Explore', '探索'),
-
-      createPlaceholderRoute('column', 'Column', '专栏'),
-
-      createPlaceholderRoute('home', 'PersonalHome', '家'),
-
-      // =========================
-      // 文章
-      // =========================
-
-      {
-        path: 'category',
-        name: 'Category',
-        component: () => import('@/views/category/Category.vue'),
-        meta: {
-          title: '分类'
-        }
-      },
-
-      createPlaceholderRoute('tag', 'Tag', '标签'),
-
-      createPlaceholderRoute('archive', 'Archive', '归档'),
-
-      // 文章详情
+      { path: '', name: 'Home', component: () => import('@/views/home/Home.vue'), meta: { title: '博客' }},
+      readingRoute('articles', 'Articles', '全部文章'),
+      readingRoute('category', 'Category', '分类'),
+      readingRoute('tag', 'Tag', '标签'),
+      readingRoute('archive', 'Archive', '归档'),
+      readingRoute('search', 'Search', '搜索'),
       {
         path: 'article/:id',
         name: 'Article',
         component: () => import('@/views/Article.vue'),
-        meta: {
-          title: '文章详情'
-        }
+        meta: { title: '文章详情' }
       },
-
-      // =========================
-      // 生活
-      // =========================
-
-      createPlaceholderRoute('album', 'Album', '相册'),
-
-      createPlaceholderRoute('notes', 'Notes', '随笔'),
-
-      // =========================
-      // 工具
-      // =========================
-
-      createPlaceholderRoute('treasure', 'Treasure', '藏宝阁'),
-
-      // =========================
-      // 社交
-      // =========================
-
-      createPlaceholderRoute('links', 'Links', '友链'),
-
-      createPlaceholderRoute('message', 'Message', '留言'),
-
-      createPlaceholderRoute('feedback', 'Feedback', '反馈'),
-
-      // =========================
-      // 关于
-      // =========================
-
       {
         path: 'about',
         name: 'About',
@@ -132,10 +34,6 @@ const routes = [
           title: '关于本站'
         }
       },
-
-      createPlaceholderRoute('changelog', 'Changelog', '版本'),
-
-      createPlaceholderRoute('statistics', 'Statistics', '统计'),
 
       // =========================
       // 法律声明
@@ -166,7 +64,8 @@ const routes = [
         meta: {
           title: '侵权联系'
         }
-      }
+      },
+      { path: ':pathMatch(.*)*', name: 'NotFound', component: () => import('@/views/NotFound.vue'), meta: { title: '页面未找到' }}
     ]
   }
 ]
@@ -176,6 +75,7 @@ const router = createRouter({
   routes,
 
   scrollBehavior(to, from, savedPosition) {
+    if (to.path === from.path && to.query.page !== from.query.page && !savedPosition) return false
     if (savedPosition) {
       return savedPosition
     }
@@ -184,6 +84,17 @@ const router = createRouter({
       top: 0
     }
   }
+})
+
+router.afterEach((to, from, failure) => {
+  if (failure) return
+  const config = useWebsiteStore().websiteConfig
+  const site = config?.websiteName || '一隅藏记'
+  if (to.path === from.path && to.name === 'Article') return
+  updateMeta('keywords', config?.websiteKeywords)
+  updateMeta('description', config?.websiteDescription)
+  document.title = to.name === 'Home' ? config?.websiteTitle || site : to.meta.title + ' · ' + site
+  if (to.name !== 'Article' && to.path !== from.path) recordVisitorLog()
 })
 
 export default router

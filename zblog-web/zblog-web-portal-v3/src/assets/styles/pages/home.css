@@ -6,31 +6,6 @@
  * 首页 Banner
  * ======================================================= */
 
-.home-banner {
-  position: relative;
-  height: min(690px, 76vh);
-  min-height: 510px;
-  overflow: hidden;
-  background-color: #3b9da6;
-  background-position: center 48%;
-  background-size: cover;
-  background-repeat: no-repeat;
-}
-
-/* Banner 背景遮罩 */
-
-.home-overlay {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(8, 48, 58, 0.25),
-    rgba(6, 73, 82, 0.18) 55%,
-    rgba(248, 250, 251, 0.08)
-  );
-}
-
 /* Banner 内容区域 */
 
 .home-content {
@@ -41,9 +16,9 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: inherit;
+  min-width: 0;
   box-sizing: border-box;
-  padding: 0 24px 100px;
+  padding: 0 24px 110px;
   text-align: center;
 }
 
@@ -581,13 +556,10 @@
 @media (max-width: 760px) {
   /* Banner */
 
-  .home-banner {
-    height: 68vh;
-    min-height: 480px;
-  }
+
 
   .home-content {
-    padding: 0 18px 80px;
+    padding: 0 18px 94px;
   }
 
   .home-title {

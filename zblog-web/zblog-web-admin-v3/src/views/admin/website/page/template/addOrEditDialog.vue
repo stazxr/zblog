@@ -39,10 +39,14 @@
             <el-option v-for="item in displayModeList" :key="item.value" :label="item.name" :value="item.value" />
           </el-select>
         </el-form-item>
+        <el-form-item v-if="['BANNER', 'MINI'].includes(formData.displayMode)" label="横幅高度" prop="bannerHeight">
+          <el-input-number v-model="formData.bannerHeight" :min="0" :max="900" :precision="0" :step="10" />
+          <small style="margin-left: 12px">像素，0 为自动，最小 120</small>
+        </el-form-item>
         <el-form-item label="页面排序" prop="pageSort">
           <el-input-number
             v-model.number="formData.pageSort"
-            :min="1"
+            :min="0"
             :max="99999"
             :style="isMobile ? '' : 'width: 380px;'"
             step-strictly
@@ -89,6 +93,7 @@ export default {
         pageName: null,
         pageLabel: null,
         displayMode: 'BANNER',
+        bannerHeight: 0,
         pageSort: 99999
       },
       formRules: {
@@ -193,6 +198,7 @@ export default {
         pageName: null,
         pageLabel: null,
         displayMode: 'BANNER',
+        bannerHeight: 0,
         pageSort: 99999
       }
       this.$refs.addOrEditForm?.clearValidate()

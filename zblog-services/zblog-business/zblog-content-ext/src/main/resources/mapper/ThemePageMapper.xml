@@ -3,7 +3,7 @@
 <mapper namespace="com.github.stazxr.zblog.content.ext.mapper.ThemePageMapper">
     <select id="selectThemePage" resultType="com.github.stazxr.zblog.content.ext.domain.vo.ThemePageVo">
         SELECT
-            tp.ID, tp.THEME_ID, tp.PAGE_ID, tp.PAGE_COVER, p.PAGE_NAME, p.PAGE_LABEL, p.DISPLAY_MODE
+            tp.ID, tp.THEME_ID, tp.PAGE_ID, tp.PAGE_COVER, p.PAGE_NAME, p.PAGE_LABEL, p.DISPLAY_MODE, p.BANNER_HEIGHT
         FROM theme_page tp
         LEFT JOIN page p on p.ID = tp.PAGE_ID
         WHERE tp.THEME_ID = #{themeId}
@@ -12,13 +12,22 @@
 
     <select id="selectThemePageDetail" resultType="com.github.stazxr.zblog.content.ext.domain.vo.ThemePageVo">
         SELECT
-            tp.ID, tp.THEME_ID, tp.PAGE_ID, tp.PAGE_COVER, p.PAGE_NAME, p.PAGE_LABEL, p.DISPLAY_MODE
+            tp.ID, tp.THEME_ID, tp.PAGE_ID, tp.PAGE_COVER, p.PAGE_NAME, p.PAGE_LABEL, p.DISPLAY_MODE, p.BANNER_HEIGHT
         FROM theme_page tp
         LEFT JOIN page p on p.ID = tp.PAGE_ID
         WHERE tp.ID = #{themePageId}
     </select>
 
-    <select id="deleteByThemeId">
+    <delete id="deleteByThemeId">
         DELETE FROM theme_page WHERE THEME_ID = #{themeId}
+    </delete>
+
+    <select id="selectPortalPages" resultType="com.github.stazxr.zblog.content.ext.domain.vo.ThemePageVo">
+        SELECT p.ID AS PAGE_ID, p.PAGE_NAME, p.PAGE_LABEL, p.DISPLAY_MODE, p.BANNER_HEIGHT,
+               tp.ID, tp.PAGE_COVER, t.ID AS THEME_ID, t.THEME_COLOR, t.MASK_OPACITY
+        FROM page p
+        LEFT JOIN theme t ON t.ID = #{themeId,jdbcType=BIGINT}
+        LEFT JOIN theme_page tp ON tp.PAGE_ID = p.ID AND tp.THEME_ID = t.ID
+        ORDER BY p.PAGE_SORT, p.ID, tp.ID
     </select>
 </mapper>

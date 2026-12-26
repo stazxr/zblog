@@ -1,4 +1,7 @@
 <script setup>
+import PageBanner from '@/components/PageBanner.vue'
+defineOptions({ name: 'PortalDisclaimer' })
+
 const sections = [
   {
     title: '一、内容性质',
@@ -57,13 +60,14 @@ const sections = [
 </script>
 
 <template>
+  <PageBanner label="disclaimer" title="免责声明" />
   <div class="legal-page">
     <v-container class="legal-container">
       <div class="legal-header">
         <div class="legal-eyebrow">
           LEGAL INFORMATION
         </div>
-        <h1>免责声明</h1>
+
         <p>关于本站内容、技术资料及相关服务的使用说明</p>
       </div>
 

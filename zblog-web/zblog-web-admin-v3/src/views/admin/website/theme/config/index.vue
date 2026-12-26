@@ -2,16 +2,17 @@
   <div class="card-container site-list">
     <el-card class="main-card" shadow="never">
       <header>
-        <div class="card-title">{{ pageTitle }}</div>
+        <div class="card-title">{{ theme?.themeName || pageTitle }} · {{ configuredCount }} / {{ pages.length }} 个页面已配图</div>
         <div v-if="isEdit" v-perm="'THEMA002'" class="card-operation">
-          <el-button type="primary" @click="addThemePage()">新建页面</el-button>
+          <el-button type="primary" @click="addThemePage()">添加封面</el-button>
         </div>
       </header>
+      <p class="tip">同一页面可添加多张封面，门户随机展示一张。未配图时依次使用主题默认封面和站点封面。文章自己的封面优先。</p>
       <el-row v-loading="tableLoading" class="page-container" :gutter="12">
-        <muses-empty v-if="tableData.length === 0" />
-        <el-col v-for="item of tableData" :key="item.id" :sm="12" :md="8" :lg="6">
+        <muses-empty v-if="cards.length === 0" />
+        <el-col v-for="item of cards" :key="item.id || item.pageLabel" :sm="12" :md="8" :lg="6">
           <div class="page-item">
-            <div v-if="isEdit" v-perm.any="['THEMU005', 'THEMD002']" class="page-operation">
+            <div v-if="isEdit && item.id" v-perm.any="['THEMU005', 'THEMD002']" class="page-operation">
               <el-dropdown @command="handleCommand">
                 <button aria-label="页面操作"><more-filled style="width: 16px" /></button>
                 <template #dropdown
@@ -22,14 +23,26 @@
                 >
               </el-dropdown>
             </div>
-            <el-image
-              :class="['page-cover', isMobileTheme ? 'mobile-page-cover' : 'pc-page-cover']"
-              :src="item.pageCover"
-              fit="contain"
-              preview-teleported
-              :preview-src-list="item.pageCover ? [item.pageCover] : []"
-            />
-            <div class="page-name">{{ item['pageName'] }}</div>
+            <div class="scene" :class="{ mobile: isMobileTheme }" :style="{ backgroundColor: theme?.themeColor }">
+              <el-image
+                v-if="item.pageCover || defaultCover"
+                :src="item.pageCover || defaultCover"
+                fit="cover"
+                preview-teleported
+                :preview-src-list="[item.pageCover || defaultCover]"
+              />
+              <span :style="{ backgroundColor: 'rgb(5 20 32 / ' + (theme?.maskOpacity ?? 35) + '%)' }">{{ item.pageName }}</span>
+            </div>
+            <div class="page-name">
+              <strong>{{ item.pageName }}</strong>
+              <small>{{ item.pageLabel }} · {{ modeName(item) }}</small>
+            </div>
+            <footer>
+              <span>{{ item.id ? '独立封面' : defaultCover ? '主题默认封面' : '站点默认背景' }}</span>
+              <el-button v-if="isEdit" v-perm="'THEMA002'" link type="primary" @click="addThemePage(item.pageId)">
+                {{ item.id ? '追加图片' : '上传封面' }}
+              </el-button>
+            </footer>
           </div>
         </el-col>
       </el-row>
@@ -68,6 +81,7 @@ export default {
   data() {
     return {
       theme: null,
+      pages: [],
       tableData: [],
       tableLoading: false,
       addOrEditDialogTitle: null,
@@ -75,6 +89,19 @@ export default {
     }
   },
   computed: {
+    configuredCount() {
+      return new Set(this.tableData.map(row => row.pageId)).size
+    },
+    defaultCover() {
+      return this.tableData.find(row => row.pageLabel === 'default')?.pageCover
+    },
+    cards() {
+      if (!this.pages.length) return this.tableData
+      return this.pages.flatMap(page => {
+        const covers = this.tableData.filter(row => String(row.pageId) === String(page.id))
+        return covers.length ? covers : [{ ...page, id: null, pageId: page.id }]
+      })
+    },
     themeId() {
       return this.$route.params.themeId
     },
@@ -94,29 +121,45 @@ export default {
       return this.isView ? '主题页面预览' : '主题页面配置'
     }
   },
-  created() {
-    this.queryThemeDetail()
-    this.listTableData()
+  watch: {
+    themeId: {
+      immediate: true,
+      handler(id) {
+        if (!id) return
+        this.theme = null
+        this.tableData = []
+        website.pageList().then(({ data }) => {
+          this.pages = data || []
+        }).catch(() => { this.pages = [] })
+        if (this.$perm('THEMQ002')) {
+          website.queryThemeDetail({ themeId: id }).then(({ data }) => {
+            if (id === this.themeId) this.theme = data
+          }).catch(() => {})
+        }
+        this.listTableData()
+      }
+    }
   },
   methods: {
-    queryThemeDetail() {
-      website.queryThemeDetail({ themeId: this.themeId }).then((res) => {
-        const { data } = res
-        this.theme = data
-      })
+    modeName(item) {
+      if (item.displayMode === 'NONE') return '不展示'
+      if (item.displayMode === 'FULL') return '全屏'
+      const mode = item.displayMode === 'MINI' ? '精简' : '横幅'
+      return mode + (item.bannerHeight ? ' ' + item.bannerHeight + 'px' : ' 自动')
     },
     listTableData() {
+      const id = this.themeId
       this.tableLoading = true
       website
         .queryThemePageList({ themeId: this.themeId })
         .then(({ data }) => {
-          this.tableData = data
+          if (id === this.themeId) this.tableData = data || []
         })
         .catch(() => {
-          this.tableData = []
+          if (id === this.themeId) this.tableData = []
         })
         .finally(() => {
-          this.tableLoading = false
+          if (id === this.themeId) this.tableLoading = false
         })
     },
     handleCommand(command) {
@@ -130,10 +173,10 @@ export default {
           break
       }
     },
-    addThemePage() {
+    addThemePage(pageId = null) {
       this.addOrEditDialogVisible = true
       this.addOrEditDialogTitle = '新增主题页面'
-      this.$refs.addOrEditDialogRef.initData(this.themeId)
+      this.$refs.addOrEditDialogRef.initData(this.themeId, null, pageId)
     },
     editThemePage(dataId) {
       this.addOrEditDialogVisible = true
@@ -197,36 +240,15 @@ header {
 .page-operation button:hover {
   color: var(--admin-active);
 }
-.page-cover {
-  position: relative;
-  border-radius: 4px;
-  background: var(--el-fill-color-light);
-}
-/* PC页面 */
-.pc-page-cover {
-  width: 100%;
-  height: 170px;
-}
-/* 移动端页面 */
-.mobile-page-cover {
-  width: 100%;
-  height: 260px;
-}
-:deep(.el-image__inner) {
-  object-fit: contain;
-}
-.page-name {
-  text-align: center;
-  margin-top: 10px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.page-item {
-  position: relative;
-  cursor: pointer;
-  margin-bottom: 1rem;
-}
+.tip { font-size: 13px; margin-bottom: 18px; color: var(--el-text-color-secondary); }
+.page-item { position: relative; margin-bottom: 16px; border: 1px solid var(--el-border-color); border-radius: 10px; overflow: hidden; }
+.scene { position: relative; height: 150px; background: #43777a; }
+.scene.mobile { height: 240px; }
+.scene .el-image, .scene span { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene span { display: grid; place-items: center; color: white; font-size: 19px; font-weight: 600; text-shadow: 0 1px 5px #0007; pointer-events: none; }
+.page-name, footer { display: flex; gap: 6px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px; }
+.page-name small, footer { color: var(--el-text-color-secondary); font-size: 12px; }
+footer { border-top: 1px solid var(--el-border-color-lighter); min-height: 48px; }
 .page-operation {
   position: absolute;
   z-index: 1;

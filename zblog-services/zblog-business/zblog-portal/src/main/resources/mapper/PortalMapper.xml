@@ -86,52 +86,130 @@
         WHERE c.ID = #{commentId}
     </select>
 
-    <select id="selectArticleList" resultType="com.github.stazxr.zblog.portal.domain.vo.PortalArticleVo">
-        SELECT
-            a.ID,
-            av.ID AS VERSION_ID,
-            av.SLUG,
-            av.TITLE,
-            av.SUMMARY,
-            av.ARTICLE_TYPE,
-            av.ARTICLE_PERM,
-            av.COMMENT_FLAG,
-            av.WORDS_COUNT,
-            av.COVER_IMAGE_TYPE,
-            av.VERSION,
-            a.CREATE_TIME,
-            av.PUBLISH_TIME,
-            a.VIEW_COUNT,
-            a.LIKE_COUNT,
-            a.COMMENT_COUNT,
-            a.FAVORITE_COUNT,
-            a.AUTHOR_ID,
-            u.NICKNAME AS AUTHOR_NAME,
-            c.NAME AS CATEGORY_NAME
+
+    <!-- 仅使用已发布版本。读者身份从安全上下文取得，不能由查询参数指定。 -->
+    <sql id="published">
         FROM article a
         INNER JOIN article_version av ON av.ARTICLE_ID = a.ID AND av.VERSION = a.VERSION
-        LEFT JOIN category c ON c.ID = av.CATEGORY_ID
-        LEFT JOIN user u ON u.ID = a.AUTHOR_ID
-        WHERE a.DELETE_FLAG = 0 AND (av.ARTICLE_PERM NOT IN (2, 3)
-            <if test="query.authorId != null">
-                OR (av.ARTICLE_PERM = 2)
-                OR (av.ARTICLE_PERM = 3 AND a.AUTHOR_ID = #{query.authorId})
+    </sql>
+    <sql id="visible">
+        WHERE a.DELETE_FLAG = 0 AND a.ARTICLE_STATUS = 5 AND av.PUBLISH_TIME &lt;= NOW()
+        AND (av.ARTICLE_PERM = 1
+            <if test="reader != null">
+                OR av.ARTICLE_PERM = 2 OR (av.ARTICLE_PERM = 3 AND a.AUTHOR_ID = #{reader})
             </if>
         )
-        <if test="query.categoryId != null">
-            AND av.CATEGORY_ID = #{query.categoryId}
-        </if>
+    </sql>
+    <sql id="card">
+        a.ID, av.ID AS VERSION_ID, av.SLUG, av.TITLE, av.SUMMARY, av.ARTICLE_TYPE,
+        av.ARTICLE_PERM, av.COMMENT_FLAG, av.WORDS_COUNT, av.COVER_IMAGE_TYPE, av.VERSION,
+        a.CREATE_TIME, av.PUBLISH_TIME, a.VIEW_COUNT, a.LIKE_COUNT, a.COMMENT_COUNT,
+        a.FAVORITE_COUNT, a.AUTHOR_ID, u.NICKNAME AS AUTHOR_NAME, c.ID AS CATEGORY_ID, c.NAME AS CATEGORY_NAME
+    </sql>
+    <sql id="cardSource">
+        <include refid="published"/>
+        LEFT JOIN category c ON c.ID = av.CATEGORY_ID AND c.ENABLED = 1 AND c.VISIBLE = 1
+        LEFT JOIN user u ON u.ID = a.AUTHOR_ID
+        <include refid="visible"/>
+    </sql>
+    <select id="selectArticleList" resultType="com.github.stazxr.zblog.portal.domain.vo.PortalArticleVo">
+        SELECT <include refid="card"/>
+        <include refid="cardSource"/>
+        <if test="query.categoryId != null">AND c.ID = #{query.categoryId}</if>
         <if test="query.tagId != null">
-            AND EXISTS (
-                SELECT 1 FROM article_version_tag_relation avtr
-                WHERE avtr.ARTICLE_VERSION_ID = av.ID AND avtr.TAG_ID = #{query.tagId}
-            )
+            AND EXISTS (SELECT 1 FROM article_version_tag_relation tr
+                INNER JOIN tag t ON t.ID = tr.TAG_ID AND t.ENABLED = 1
+                WHERE tr.ARTICLE_VERSION_ID = av.ID AND t.ID = #{query.tagId})
         </if>
-        <if test="query.featuredIds != null and query.featuredIds.size() > 0">
-            AND a.ARTICLE_STATUS=5 AND av.ARTICLE_PERM IN (1,2)
-            AND a.ID IN
-            <foreach collection="query.featuredIds" item="featuredId" open="(" separator="," close=")">#{featuredId}</foreach>
+        <if test="query.month != null and query.month != ''">
+            AND av.PUBLISH_TIME >= CONCAT(#{query.month}, '-01')
+            AND av.PUBLISH_TIME &lt; DATE_ADD(CONCAT(#{query.month}, '-01'), INTERVAL 1 MONTH)
         </if>
-        ORDER BY av.PUBLISH_TIME DESC
+        <if test="query.keyword != null and query.keyword != ''">
+            AND (LOCATE(#{query.keyword}, av.TITLE) > 0 OR LOCATE(#{query.keyword}, av.SUMMARY) > 0
+                OR LOCATE(#{query.keyword}, av.CONTENT_MD) > 0)
+        </if>
+        <if test="picks != null">
+            AND av.ARTICLE_PERM IN (1, 2) AND a.ID IN
+            <foreach collection="picks" item="id" open="(" separator="," close=")">#{id}</foreach>
+        </if>
+        ORDER BY av.PUBLISH_TIME DESC, a.ID DESC
     </select>
+
+    <select id="selectArticleDetail" resultType="com.github.stazxr.zblog.portal.domain.vo.PortalArticleDetailVo">
+        SELECT <include refid="card"/>, av.CONTENT_MD, av.SEO_TITLE, av.SEO_DESCRIPTION,
+            av.SEO_KEYWORDS, av.SOURCE_NAME, av.SOURCE_URL
+        <include refid="cardSource"/> AND a.ID = #{id}
+    </select>
+
+    <select id="selectCategories" resultType="com.github.stazxr.zblog.portal.domain.vo.ArticleGroupVo">
+        SELECT c.ID, c.NAME, COUNT(*) AS articleCount <include refid="published"/>
+        INNER JOIN category c ON c.ID = av.CATEGORY_ID AND c.ENABLED = 1 AND c.VISIBLE = 1
+        <include refid="visible"/> GROUP BY c.ID, c.NAME, c.SORT ORDER BY c.SORT, c.ID
+    </select>
+
+    <select id="selectTags" resultType="com.github.stazxr.zblog.portal.domain.vo.ArticleGroupVo">
+        SELECT t.ID, t.NAME, COUNT(*) AS articleCount <include refid="published"/>
+        INNER JOIN article_version_tag_relation tr ON tr.ARTICLE_VERSION_ID = av.ID
+        INNER JOIN tag t ON t.ID = tr.TAG_ID AND t.ENABLED = 1
+        <include refid="visible"/>
+        <if test="versionId != null">AND av.ID = #{versionId}</if>
+        GROUP BY t.ID, t.NAME ORDER BY articleCount DESC, t.ID
+    </select>
+
+    <select id="selectMonths" resultType="com.github.stazxr.zblog.portal.domain.vo.ArticleGroupVo">
+        SELECT DATE_FORMAT(av.PUBLISH_TIME, '%Y-%m') AS id, COUNT(*) AS articleCount
+        <include refid="published"/> <include refid="visible"/>
+        GROUP BY DATE_FORMAT(av.PUBLISH_TIME, '%Y-%m') ORDER BY 1 DESC
+    </select>
+
+    <select id="selectPopular" resultType="com.github.stazxr.zblog.portal.domain.vo.ArticleLinkVo">
+        SELECT a.ID, av.TITLE <include refid="published"/>
+        <include refid="visible"/> ORDER BY a.VIEW_COUNT DESC, a.ID DESC LIMIT 5
+    </select>
+
+    <select id="selectLatestComments" resultType="com.github.stazxr.zblog.portal.domain.vo.LatestCommentVo">
+        SELECT CONCAT('', a.ID) AS articleId, COALESCE(u.NICKNAME, v.NICKNAME, '访客') AS nickname,
+            LEFT(cm.CONTENT, 80) AS content, cm.CREATE_TIME AS created
+        <include refid="published"/>
+        INNER JOIN comment cm ON cm.OBJECT_ID = CONCAT('', a.ID) AND cm.TYPE = 1
+        LEFT JOIN user u ON u.ID = cm.USER_ID
+        LEFT JOIN visitor_profile v ON v.VISITOR_ID = cm.VISITOR_ID
+        <include refid="visible"/> AND av.COMMENT_FLAG = 1 AND cm.STATUS = 1 AND cm.PARENT_ID = 0
+        ORDER BY cm.CREATE_TIME DESC, cm.ID DESC LIMIT 5
+    </select>
+
+    <select id="selectRelated" resultType="com.github.stazxr.zblog.portal.domain.vo.ArticleLinkVo">
+        SELECT a.ID, av.TITLE <include refid="published"/>
+        <include refid="visible"/> AND av.CATEGORY_ID = #{categoryId} AND a.ID != #{id}
+        ORDER BY av.PUBLISH_TIME DESC, a.ID DESC LIMIT 4
+    </select>
+
+    <select id="selectNeighbor" resultType="com.github.stazxr.zblog.portal.domain.vo.ArticleLinkVo">
+        SELECT a.ID, av.TITLE <include refid="published"/>
+        <include refid="visible"/>
+        <choose>
+            <when test="older">
+                AND (av.PUBLISH_TIME, a.ID) &lt; (#{article.publishTime}, #{article.id})
+                ORDER BY av.PUBLISH_TIME DESC, a.ID DESC
+            </when>
+            <otherwise>
+                AND (av.PUBLISH_TIME, a.ID) > (#{article.publishTime}, #{article.id})
+                ORDER BY av.PUBLISH_TIME, a.ID
+            </otherwise>
+        </choose>
+        LIMIT 1
+    </select>
+
+    <select id="selectVisibleVersion" resultType="java.lang.Integer">
+        SELECT av.VERSION
+        <include refid="published"/>
+        <include refid="visible"/> AND a.ID = #{id}
+        <if test="comment">AND av.COMMENT_FLAG = 1</if>
+    </select>
+
+    <update id="incrementViews">
+        UPDATE article SET VIEW_COUNT = COALESCE(VIEW_COUNT, 0) + 1
+        WHERE ID = #{id} AND VERSION = #{version} AND DELETE_FLAG = 0 AND ARTICLE_STATUS = 5
+    </update>
 </mapper>

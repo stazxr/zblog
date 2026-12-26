@@ -140,7 +140,7 @@ instance.interceptors.response.use(
       }
 
       if (!config.silent) window.dispatchEvent(new Event('xiaoyu-failed'))
-    return Promise.reject(new Error(data.message || '操作失败'))
+      return Promise.reject(new Error(data.message || '操作失败'))
     }
 
     return data

@@ -18,11 +18,13 @@ import lombok.Setter;
 public class PortalArticleQueryDto extends PageParam {
     private static final long serialVersionUID = 7924529791630919302L;
 
-    /**
-     * 作者id
-     */
-    @ApiModelProperty("作者id")
-    private Long authorId;
+    /** 标题、摘要和正文的检索词。 */
+    @ApiModelProperty("搜索关键词")
+    private String keyword;
+
+    /** 按自然月归档。 */
+    @ApiModelProperty("归档月份（yyyy-MM）")
+    private String month;
 
     /**
      * 分类id
@@ -35,6 +37,4 @@ public class PortalArticleQueryDto extends PageParam {
      */
     @ApiModelProperty("标签id")
     private Long tagId;
-
-    private java.util.List<Long> featuredIds;
 }

@@ -6,9 +6,12 @@
         <el-descriptions-item label="页面名称"> {{ dataInfo.pageName }} </el-descriptions-item>
         <el-descriptions-item label="页面编码"> {{ dataInfo.pageLabel }} </el-descriptions-item>
         <el-descriptions-item label="页面排序"> {{ dataInfo.pageSort }} </el-descriptions-item>
+        <el-descriptions-item label="横幅高度">{{ dataInfo.bannerHeight ? dataInfo.bannerHeight + ' px' : '自动' }}</el-descriptions-item>
         <el-descriptions-item label="展示模式">
           <el-tag v-if="dataInfo.displayMode === 'BANNER'" type="primary">顶部横幅</el-tag>
           <el-tag v-else-if="dataInfo.displayMode === 'FULL'" type="primary">全屏背景</el-tag>
+          <el-tag v-else-if="dataInfo.displayMode === 'MINI'" type="success">精简横幅</el-tag>
+          <el-tag v-else-if="dataInfo.displayMode === 'NONE'" type="info">不展示</el-tag>
           <span v-else> - </span>
         </el-descriptions-item>
         <!-- 2 -->

@@ -36,6 +36,14 @@
             <el-option v-for="item in themeTypeEnums" :key="item.value" :label="item.name" :value="item.value" />
           </el-select>
         </el-form-item>
+        <el-form-item label="主题色" prop="themeColor">
+          <el-color-picker v-model="formData.themeColor" color-format="hex" />
+          <small style="margin-left: 12px">{{ formData.themeColor || '沿用站点配色' }}</small>
+        </el-form-item>
+        <el-form-item label="遮罩浓度" prop="maskOpacity">
+          <el-input-number v-model="formData.maskOpacity" :min="0" :max="100" :precision="0" :step="5" />
+          <small style="margin-left: 12px">%（0 为透明）</small>
+        </el-form-item>
         <el-form-item label="主题描述" prop="description">
           <el-input
             v-model="formData.description"
@@ -97,6 +105,8 @@ export default {
         themeType: null,
         previewCover: null,
         previewCoverId: null,
+        themeColor: null,
+        maskOpacity: 35,
         description: null
       },
       formRules: {
@@ -198,6 +208,8 @@ export default {
         themeType: null,
         previewCover: null,
         previewCoverId: null,
+        themeColor: null,
+        maskOpacity: 35,
         description: null
       }
       this.$refs.addOrEditForm?.clearValidate()

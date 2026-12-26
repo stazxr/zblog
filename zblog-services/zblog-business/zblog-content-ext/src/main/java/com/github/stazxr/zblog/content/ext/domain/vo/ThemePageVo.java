@@ -59,4 +59,13 @@ public class ThemePageVo extends BaseVo {
      */
     @ApiModelProperty("页面预览图")
     private String pageCover;
+
+    /** 页面横幅高度，0 为自动。 */
+    private Integer bannerHeight;
+
+    /** 当前主题强调色。 */
+    private String themeColor;
+
+    /** 遮罩不透明度百分比。 */
+    private Integer maskOpacity;
 }

@@ -54,8 +54,9 @@ function enableUpgradeInsecureRequests() {
  * @param {string} name Meta 名称
  * @param {string} content Meta 内容
  */
-function updateMeta(name, content) {
+export function updateMeta(name, content) {
   if (!content) {
+    document.querySelector(`meta[name="${name}"]`)?.remove()
     return
   }
 

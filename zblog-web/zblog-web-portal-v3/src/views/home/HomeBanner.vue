@@ -1,16 +1,6 @@
 <template>
-  <section
-    class="home-banner"
-    :class="{
-      'home-banner--full': displayMode === 'FULL',
-      'home-banner--banner': displayMode === 'BANNER'
-    }"
-    :style="homeBackground"
-  >
-    <!-- 背景遮罩 -->
-    <div class="home-overlay" />
-
-    <!-- 内容 -->
+  <PageBanner label="home">
+    <template #plain><div class="header-space" /></template>
     <div class="home-content">
       <h1 class="home-title">
         {{ websiteName }}
@@ -27,12 +17,12 @@
           {{ poemAuthor }}
         </p>
       </div>
-
-      <!-- 向下浏览 -->
-      <a class="scroll-cue" href="#latest" aria-label="向下浏览">
-        <v-icon icon="mdi-chevron-down" />
-      </a>
     </div>
+
+    <!-- 向下浏览 -->
+    <a class="scroll-cue" href="#latest" aria-label="向下浏览">
+      <v-icon icon="mdi-chevron-down" />
+    </a>
 
     <!-- 底部波浪装饰 -->
     <div class="home-bottom-wave" aria-hidden="true">
@@ -42,22 +32,21 @@
         />
       </svg>
     </div>
-  </section>
+  </PageBanner>
 </template>
 
 <script setup>
 import {
   computed,
-  getCurrentInstance,
   onBeforeUnmount,
   onMounted,
   ref
 } from 'vue'
 
+import PageBanner from '@/components/PageBanner.vue'
 import { useWebsiteStore } from '@/stores/website'
 
 const websiteStore = useWebsiteStore()
-const instance = getCurrentInstance()
 
 /**
  * 今日诗词 SDK 地址
@@ -70,34 +59,6 @@ const JINRISHICI_SDK_URL = 'https://sdk.jinrishici.com/v2/browser/jinrishici.js'
 const FALLBACK_POEM = '且将新火试新茶，诗酒趁年华。'
 
 /**
- * 页面配置
- *
- * 由 main.js 注册的全局 $page 方法获取随机封面。
- */
-const pageConfig = ref({})
-
-/**
- * 首页展示模式
- */
-const displayMode = computed(() => {
-  return pageConfig.value.displayMode || 'BANNER'
-})
-
-/**
- * 首页背景图片
- */
-const homeBackground = computed(() => {
-  const cover = String(pageConfig.value.pageCover || '').trim()
-  if (!cover) {
-    return {}
-  }
-
-  return {
-    backgroundImage: `url("${cover}")`
-  }
-})
-
-/**
  * 网站配置
  */
 const websiteConfig = computed(() => websiteStore.websiteConfig || {})
@@ -106,7 +67,7 @@ const websiteConfig = computed(() => websiteStore.websiteConfig || {})
  * 网站名称
  */
 const websiteName = computed(() => {
-  return String(websiteConfig.value.websiteName || '').trim()
+  return String(websiteConfig.value.websiteName || '一隅藏记').trim()
 })
 
 /**
@@ -260,12 +221,6 @@ function startTyping() {
  * 初始化首页 Banner
  */
 async function initBanner() {
-  // 获取首页随机封面配置
-  const getPage = instance?.appContext.config.globalProperties.$page
-  if (typeof getPage === 'function') {
-    pageConfig.value = getPage(websiteStore.pages, 'home') || {}
-  }
-
   // 获取今日诗词
   try {
     const data = await fetchTodayPoem()
@@ -294,3 +249,11 @@ onBeforeUnmount(() => {
   }
 })
 </script>
+
+<style scoped>
+.header-space { height: var(--header-height, 64px); }
+.home-banner.is-mini .home-poem, .home-banner.is-mini .scroll-cue,
+.home-banner.is-mini .home-bottom-wave { display: none; }
+.home-banner.is-mini .home-content { padding: 0; }
+.home-banner.is-mini .home-title { font-size: 30px; margin: 0; }
+</style>

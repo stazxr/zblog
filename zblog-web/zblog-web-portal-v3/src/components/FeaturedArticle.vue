@@ -113,23 +113,13 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed } from 'vue'
+import { useReading } from '@/composables/useReading'
 import { RouterLink } from 'vue-router'
 import api from '@/api'
 
-const articles = ref([])
-
-/**
- * 查询首页精选文章
- */
-async function loadFeaturedArticles() {
-  try {
-    const res = await api.portal.queryFeaturedArticleList()
-    articles.value = Array.isArray(res.data) ? res.data : []
-  } catch {
-    articles.value = []
-  }
-}
+const { data } = useReading(() => true, api.portal.queryFeaturedArticleList)
+const articles = computed(() => data.value || [])
 
 /**
  * 获取文章封面
@@ -160,7 +150,4 @@ function formatCount(value) {
   return Number(value || 0).toLocaleString('zh-CN')
 }
 
-onMounted(() => {
-  loadFeaturedArticles()
-})
 </script>

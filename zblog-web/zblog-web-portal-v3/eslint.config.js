@@ -110,8 +110,7 @@ export default [
           max: 10
         },
         multiline: {
-          max: 1,
-          allowFirstLine: false
+          max: 1
         }
       }],
       'vue/singleline-html-element-content-newline': 'off',

@@ -1,4 +1,7 @@
 <script setup>
+import PageBanner from '@/components/PageBanner.vue'
+defineOptions({ name: 'PortalInfringement' })
+
 import { computed } from 'vue'
 import { useWebsiteStore } from '@/stores/website'
 
@@ -45,13 +48,14 @@ async function copyEmail() {
 </script>
 
 <template>
+  <PageBanner label="infringement" title="侵权联系" />
   <div class="legal-page">
     <v-container class="legal-container">
       <div class="legal-header">
         <div class="legal-eyebrow">
           LEGAL INFORMATION
         </div>
-        <h1>侵权联系</h1>
+
         <p>关于版权投诉、侵权反馈及相关问题的联系说明</p>
       </div>
 

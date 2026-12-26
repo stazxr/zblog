@@ -1,4 +1,7 @@
 <script setup>
+import PageBanner from '@/components/PageBanner.vue'
+defineOptions({ name: 'PortalCopyright' })
+
 const sections = [
   {
     title: '一、原创内容',
@@ -67,13 +70,14 @@ const sections = [
 </script>
 
 <template>
+  <PageBanner label="copyright" title="版权声明" />
   <div class="legal-page">
     <v-container class="legal-container">
       <div class="legal-header">
         <div class="legal-eyebrow">
           LEGAL INFORMATION
         </div>
-        <h1>版权声明</h1>
+
         <p>关于本站原创内容、开源项目及第三方素材的版权说明</p>
       </div>
 

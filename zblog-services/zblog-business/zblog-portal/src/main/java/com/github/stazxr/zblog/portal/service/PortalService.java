@@ -13,6 +13,8 @@ import com.github.stazxr.zblog.portal.domain.dto.BarrageMessageDto;
 import com.github.stazxr.zblog.portal.domain.dto.CommentDto;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalArticleQueryDto;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalCommentQueryDto;
+import com.github.stazxr.zblog.portal.domain.vo.ArticleIndexVo;
+import com.github.stazxr.zblog.portal.domain.vo.PortalArticleDetailVo;
 import com.github.stazxr.zblog.portal.domain.vo.PortalArticleVo;
 import com.github.stazxr.zblog.portal.domain.vo.PortalCommentVo;
 
@@ -180,4 +182,13 @@ public interface PortalService {
      * @return List<PortalArticleVo>
      */
     List<PortalArticleVo> queryFeaturedArticleList();
+
+    /** 查询文章分类、标签、归档及侧栏。 */
+    ArticleIndexVo queryArticleIndex();
+
+    /** 查询文章详情。 */
+    PortalArticleDetailVo queryArticleDetail(Long articleId);
+
+    /** 记录文章阅读。 */
+    boolean viewArticle(Long articleId);
 }

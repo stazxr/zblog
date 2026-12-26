@@ -58,8 +58,13 @@ public class PageDto extends BaseDto {
      * 页面排序
      */
     @NotNull(groups = {Create.class, Update.class}, message = "{PARAM_SORT_REQUIRED}")
-    @Min(value = 1, groups = {Create.class, Update.class}, message = "{PARAM_SORT_MIN1}")
+    @Min(value = 0, groups = {Create.class, Update.class})
     @Max(value = 99999, groups = {Create.class, Update.class}, message = "{PARAM_SORT_MAX99999}")
     @ApiModelProperty("页面排序")
     private Integer pageSort;
+
+    /** 横幅高度（像素），0 使用页面推荐高度。 */
+    @Min(value = 0, groups = {Create.class, Update.class})
+    @Max(value = 900, groups = {Create.class, Update.class})
+    private Integer bannerHeight = 0;
 }

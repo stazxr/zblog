@@ -19,6 +19,8 @@ import com.github.stazxr.zblog.portal.domain.dto.BarrageMessageDto;
 import com.github.stazxr.zblog.portal.domain.dto.CommentDto;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalArticleQueryDto;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalCommentQueryDto;
+import com.github.stazxr.zblog.portal.domain.vo.ArticleIndexVo;
+import com.github.stazxr.zblog.portal.domain.vo.PortalArticleDetailVo;
 import com.github.stazxr.zblog.portal.domain.vo.PortalArticleVo;
 import com.github.stazxr.zblog.portal.domain.vo.PortalCommentVo;
 import com.github.stazxr.zblog.portal.service.PortalService;
@@ -347,78 +349,30 @@ public class PortalController {
         return portalService.queryFeaturedArticleList();
     }
 
-//    /**
-//     * 查询前台文章详情
-//     *
-//     * @param articleId 文章ID
-//     * @return ArticleVo
-//     */
-//    @GetMapping("/queryArticleDetail")
-//    @ApiOperation(value = "查询前台文章详情")
-//    @ApiImplicitParams({
-//        @ApiImplicitParam(name = "articleId", value = "文章id", dataTypeClass = Long.class)
-//    })
-//    @ApiVersion(group = { BaseConst.ApiVersion.V_4_0_0 })
-//    @Router(name = "查询前台文章详情", code = "queryWebArticleDetail", level = RouterLevel.OPEN)
-//    public Result queryArticleDetail(@RequestParam(required = false) Long articleId) {
-//        return Result.success().data(portalService.queryArticleDetail(articleId));
-//    }
+    /** 查询文章分类、标签、归档及侧栏。 */
+    @GetMapping("/queryArticleIndex")
+    @ApiOperation(value = "查询文章分类、标签、归档及侧栏")
+    @ApiVersion(value = BaseConst.ApiVersion.V_P_1_0_0)
+    @Router(name = "查询文章分类、标签、归档及侧栏", code = "PORTQ011", level = RouterLevel.OPEN)
+    public ArticleIndexVo queryArticleIndex() {
+        return portalService.queryArticleIndex();
+    }
 
-//    /**
-//     * 点赞文章
-//     *
-//     * @param request    请求信息
-//     * @param articleDto 文章信息
-//     * @return Result
-//     */
-//    @FormResubmitCheck
-//    @PostMapping(value = "/likeArticle")
-//    @ApiOperation(value = "点赞文章")
-//    @ApiVersion(group = { BaseConst.ApiVersion.V_4_0_0 })
-//    @Router(name = "点赞文章", code = "likeArticle", level = RouterLevel.OPEN)
-//    public Result likeArticle(HttpServletRequest request, @RequestBody ArticleLikeDto articleDto) {
-//        portalService.likeArticle(request, articleDto);
-//        return Result.success();
-//    }
-//
-//    /**
-//     * 浏览文章
-//     *
-//     * @param request   请求信息
-//     * @param articleId 文章id
-//     * @return Result
-//     */
-//    @PostMapping(value = "/viewArticle")
-//    @ApiOperation(value = "浏览文章")
-//    @ApiImplicitParams({
-//        @ApiImplicitParam(name = "articleId", value = "文章id", required = true, dataTypeClass = Long.class)
-//    })
-//    @ApiVersion(group = { BaseConst.ApiVersion.V_4_0_0 })
-//    @Router(name = "浏览文章", code = "viewArticle", level = RouterLevel.OPEN)
-//    public Result viewArticle(HttpServletRequest request, @RequestParam Long articleId) {
-//        return portalService.viewArticle(request, articleId) ? Result.success() : Result.failure();
-//    }
+    /** 查询文章详情。 */
+    @GetMapping("/queryArticleDetail")
+    @ApiOperation(value = "查询文章详情")
+    @ApiVersion(value = BaseConst.ApiVersion.V_P_1_0_0)
+    @Router(name = "查询文章详情", code = "PORTQ012", level = RouterLevel.OPEN)
+    public PortalArticleDetailVo queryArticleDetail(@RequestParam Long articleId) {
+        return portalService.queryArticleDetail(articleId);
+    }
 
-//    /**
-//     * 前台登录
-//     *
-//     * @param request    请求信息
-//     * @param loginDto   登录信息
-//     * @return User
-//     */
-//    @PostMapping(value = "/webLogin")
-//    @ApiOperation(value = "前台登录")
-//    @ApiVersion(group = { BaseConst.ApiVersion.V_4_0_0 })
-//    @Router(name = "前台登录", code = "webLogin", level = RouterLevel.OPEN)
-//    public Result webLogin(HttpServletRequest request, @RequestBody UserLoginDto loginDto) {
-//        return portalService.webLogin(request, loginDto);
-//    }
-//
-//    @GetMapping("/portal/essays")
-//    @ApiOperation("公开随笔列表")
-//    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
-//    @Router(name = "公开随笔列表", code = "ESSYP001", level = RouterLevel.OPEN)
-//    public List<EssayVo> queryPublicEssayList() {
-//        return essayService.queryPublicEssayList();
-//    }
+    /** 记录文章阅读。 */
+    @PostMapping("/viewArticle")
+    @ApiOperation(value = "记录文章阅读")
+    @ApiVersion(value = BaseConst.ApiVersion.V_P_1_0_0)
+    @Router(name = "记录文章阅读", code = "PORTA007", level = RouterLevel.OPEN)
+    public boolean viewArticle(@RequestParam Long articleId) {
+        return portalService.viewArticle(articleId);
+    }
 }

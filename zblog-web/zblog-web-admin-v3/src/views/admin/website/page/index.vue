@@ -84,6 +84,8 @@
           <template v-slot="scope">
             <el-tag v-if="scope.row.displayMode === 'BANNER'" type="primary">顶部横幅</el-tag>
             <el-tag v-else-if="scope.row.displayMode === 'FULL'" type="primary">全屏背景</el-tag>
+            <el-tag v-else-if="scope.row.displayMode === 'MINI'" type="success">精简横幅</el-tag>
+            <el-tag v-else-if="scope.row.displayMode === 'NONE'" type="info">不展示</el-tag>
             <span v-else>-</span>
           </template>
         </el-table-column>

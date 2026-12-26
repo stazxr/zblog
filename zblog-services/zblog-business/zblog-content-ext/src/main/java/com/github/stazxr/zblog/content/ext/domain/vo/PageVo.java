@@ -48,4 +48,7 @@ public class PageVo extends BaseVo {
      */
     @ApiModelProperty("页面排序")
     private Integer pageSort;
+
+    /** 横幅高度（像素），0 使用页面推荐高度。 */
+    private Integer bannerHeight = 0;
 }

@@ -24,5 +24,6 @@ export function isJson(str) {
  */
 export function isMobile() {
   const userAgent = navigator.userAgent.toLowerCase()
-  return /mobile|android|iphone|ipad|phone|ipod/i.test(userAgent)
+  return /mobile|android|iphone|ipad|phone|ipod/i.test(userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 }

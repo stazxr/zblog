@@ -1,7 +1,7 @@
 <template>
   <div>
     <Banner />
-    <div class="page-shell home-layout" id="latest">
+    <div id="latest" class="page-shell home-layout">
       <main class="main-column">
         <!-- 公告栏 -->
         <div class="notice-bar">
@@ -13,41 +13,30 @@
         <FeaturedArticle />
 
         <!-- 内容分类 -->
-        <CategoryNavigation />
+        <CategoryNavigation v-if="index?.categories?.length" :items="index.categories" />
 
         <!-- 最新文章 -->
         <section class="content-section">
           <div class="section-heading">
             <div><v-icon icon="mdi-view-grid" color="primary" /><h2>最新文章</h2></div>
-            <RouterLink to="/category">更多文章 <v-icon icon="mdi-chevron-double-right" /></RouterLink>
+            <RouterLink to="/articles">更多文章 <v-icon icon="mdi-chevron-double-right" /></RouterLink>
           </div>
-          <div class="article-grid">
-            <ArticleCard v-for="article in articles" :key="article.id" :article="article" />
-          </div>
-        </section>
-
-        <section class="content-section">
-          <div class="section-heading">
-            <div><v-icon icon="mdi-image-multiple-outline" color="primary" /><h2>生活倒影</h2></div>
-            <RouterLink to="#">更多随笔 <v-icon icon="mdi-chevron-double-right" /></RouterLink>
-          </div>
-          <div class="life-note">
-            <div class="life-note-image"></div>
-            <div><span>NOTES OF LIFE</span><h3>把平凡日子过得闪闪发光</h3><p>认真生活，慢慢记录。那些看似普通的瞬间，终会成为记忆里温柔的光。</p></div>
-          </div>
+          <ArticleFeed :size="6" />
         </section>
       </main>
-      <Sidebar />
+      <Sidebar :index="index" :loading="loading" :error="error" @retry="retry" />
     </div>
   </div>
 </template>
 
 <script setup>
+defineOptions({ name: 'PortalHome' })
+
 import Banner from './HomeBanner.vue'
 import Sidebar from './HomeSidebar.vue'
 import FeaturedArticle from '@/components/FeaturedArticle.vue'
 import CategoryNavigation from '@/components/CategoryNavigation.vue'
-import ArticleCard from '@/components/ArticleCard.vue'
+import ArticleFeed from '@/components/ArticleFeed.vue'
 
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -62,5 +51,8 @@ const websiteNotice = computed(() => {
   return websiteConfig.value?.websiteNotice?.trim() || '记录技术探索，分享生活点滴，欢迎交流与分享。'
 })
 
-import { articles } from '@/data/articles'
+import portal from '@/api/portal'
+import { useReading } from '@/composables/useReading'
+
+const { data: index, loading, error, retry } = useReading(() => true, portal.queryArticleIndex)
 </script>

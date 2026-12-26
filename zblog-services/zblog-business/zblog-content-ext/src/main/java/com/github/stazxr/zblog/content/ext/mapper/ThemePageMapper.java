@@ -36,4 +36,12 @@ public interface ThemePageMapper extends BaseMapper<ThemePage> {
      * @return ThemePageVo
      */
     ThemePageVo selectThemePageDetail(@Param("themePageId") Long themePageId);
+
+    /**
+     * 查询全部门户页面，保留没有封面的展示规则。
+     *
+     * @param themeId 当前主题编号，无可用主题时为 null
+     * @return 页面规则及匹配的封面
+     */
+    List<ThemePageVo> selectPortalPages(@Param("themeId") Long themeId);
 }

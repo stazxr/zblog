@@ -13,10 +13,10 @@ import lombok.Setter;
  *
  * <p>
  * 系统主题：
- * OWNER_TYPE=0
+ * OWNER_TYPE=SYSTEM
  *
  * 用户主题：
- * OWNER_TYPE=1
+ * OWNER_TYPE=USER
  * OWNER_ID=用户ID
  * </p>
  *
@@ -79,4 +79,10 @@ public class Theme extends BaseEntity {
      * 主题描述
      */
     private String description;
+
+    /** 主题强调色，留空时沿用门户配色。 */
+    private String themeColor;
+
+    /** 封面深色遮罩的不透明度（百分比）。 */
+    private Integer maskOpacity = 35;
 }

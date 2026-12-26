@@ -39,7 +39,22 @@ export const useWebsiteStore = defineStore('website', () => {
     return websiteConfig.value
   }
 
+  let revision = 0
+
+  /** 切换账号后立即清除上一账号的封面，忽略过期响应。 */
+  async function refreshPages() {
+    const request = ++revision
+    pages.value = {}
+    try {
+      const res = await api.portal.queryPageInfo()
+      if (request === revision) pages.value = res.data || {}
+    } catch (err) {
+      console.warn('主题加载失败，使用站点默认封面', err)
+    }
+  }
+
   return {
+    refreshPages,
     websiteConfig,
     links,
     pages,

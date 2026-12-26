@@ -1,12 +1,17 @@
 <script setup>
+defineOptions({ name: 'PortalHeader' })
+
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useUserStore } from '@/stores/user'
 
+import { useWebsiteStore } from '@/stores/website'
+import logo from '@/assets/xiaoyu.png'
+
+const website = useWebsiteStore()
 const emit = defineEmits([
   'open-login',
-  'open-search',
   'open-profile',
   'open-my-articles',
   'open-account-settings',
@@ -22,62 +27,19 @@ const { authenticated, user } = storeToRefs(userStore)
 // =========================================================
 
 const navMenus = [
-  {
-    title: '首页',
-    icon: 'mdi-home-outline',
-    children: [
-      { title: '博客', icon: 'mdi-notebook-outline', to: '/' },
-      { title: '探索', icon: 'mdi-compass-outline', to: '/explore' },
-      { title: '搜索', icon: 'mdi-magnify', action: 'search' },
-      { title: '专栏', icon: 'mdi-bookshelf', to: '/column' }
-    ]
-  },
-  {
-    title: '家',
-    icon: 'mdi-home-heart',
-    to: '/home'
-  },
+  { title: '首页', icon: 'mdi-home-outline', to: '/' },
   {
     title: '文章',
     icon: 'mdi-file-document-outline',
     children: [
+      { title: '全部文章', icon: 'mdi-view-grid-outline', to: '/articles' },
       { title: '分类', icon: 'mdi-shape-outline', to: '/category' },
       { title: '标签', icon: 'mdi-tag-outline', to: '/tag' },
       { title: '归档', icon: 'mdi-archive-outline', to: '/archive' }
     ]
   },
-  {
-    title: '生活',
-    icon: 'mdi-flower-outline',
-    children: [
-      { title: '相册', icon: 'mdi-image-multiple-outline', to: '/album' },
-      { title: '随笔', icon: 'mdi-feather', to: '/notes' }
-    ]
-  },
-  {
-    title: '工具',
-    icon: 'mdi-toolbox-outline',
-    children: [
-      { title: '藏宝阁', icon: 'mdi-treasure-chest', to: '/treasure' }
-    ]
-  },
-  {
-    title: '社交',
-    icon: 'mdi-account-group-outline',
-    children: [
-      { title: '友链', icon: 'mdi-link-variant', to: '/links' },
-      { title: '留言', icon: 'mdi-message-text-outline', to: '/message' },
-      { title: '反馈', icon: 'mdi-comment-alert-outline', to: '/feedback' }
-    ]
-  },
-  {
-    title: '关于',
-    icon: 'mdi-information-outline',
-    children: [
-      { title: '版本', icon: 'mdi-history', to: '/changelog' },
-      { title: '统计', icon: 'mdi-chart-box-outline', to: '/statistics' }
-    ]
-  }
+  { title: '搜索', icon: 'mdi-magnify', to: '/search' },
+  { title: '关于', icon: 'mdi-information-outline', to: '/about' }
 ]
 
 // =========================================================
@@ -85,6 +47,8 @@ const navMenus = [
 // =========================================================
 
 const drawer = ref(false)
+// 登录入口由第二阶段接入认证对话框后启用。
+const accountEnabled = false
 const userMenu = ref(false)
 
 const userNickname = () => user.value?.nickname || '用户'
@@ -152,12 +116,8 @@ function isMenuActive(menu) {
 /**
  * 处理二级菜单点击。
  */
-function handleMenuItem(item) {
+function handleMenuItem() {
   drawer.value = false
-
-  if (item.action === 'search') {
-    emit('open-search')
-  }
 }
 
 function closeDrawer() {
@@ -272,12 +232,10 @@ onBeforeUnmount(() => {
         aria-label="返回博客首页"
         @click="closeDrawer"
       >
-        <span class="brand-mark">
-          <v-icon icon="mdi-feather" />
-        </span>
+        <img :src="website.websiteConfig?.websiteLogo || logo" width="40" height="40" alt="">
 
         <span class="brand-info">
-          <strong>ZBLOG</strong>
+          <strong>{{ website.websiteConfig?.websiteName || '一隅藏记' }}</strong>
           <small>记录生活与热爱</small>
         </span>
       </RouterLink>
@@ -350,7 +308,7 @@ onBeforeUnmount(() => {
       </nav>
 
       <!-- 用户入口 -->
-      <div class="header-actions">
+      <div v-if="accountEnabled" class="header-actions">
         <v-menu
           v-model="userMenu"
           location="bottom end"
@@ -504,7 +462,7 @@ onBeforeUnmount(() => {
   >
     <div class="mobile-drawer">
       <!-- 移动端用户信息 -->
-      <div class="mobile-user-section">
+      <div v-if="accountEnabled" class="mobile-user-section">
         <template v-if="authenticated">
           <v-avatar size="48">
             <v-img
@@ -599,7 +557,7 @@ onBeforeUnmount(() => {
       </v-list>
 
       <!-- 移动端用户操作 -->
-      <template v-if="authenticated">
+      <template v-if="accountEnabled && authenticated">
         <v-divider class="my-2" />
 
         <v-list

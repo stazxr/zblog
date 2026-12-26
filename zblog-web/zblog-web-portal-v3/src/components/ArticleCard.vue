@@ -1,7 +1,8 @@
 <template>
   <v-card class="article-card" :to="{ name: 'Article', params: { id: article.id } }">
     <div class="article-cover-wrap">
-      <v-img :src="article.cover" :alt="article.title" cover class="article-cover" />
+      <v-img v-if="article.cover" :src="article.cover" :alt="article.title" cover class="article-cover" />
+      <div v-else class="article-cover d-flex align-center justify-center bg-surface-variant"><v-icon icon="mdi-book-open-outline" size="48" /></div>
       <span class="cover-category">{{ article.category }}</span>
     </div>
     <div class="article-body">

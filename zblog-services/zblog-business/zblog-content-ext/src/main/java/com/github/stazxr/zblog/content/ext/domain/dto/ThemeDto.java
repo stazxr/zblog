@@ -10,6 +10,9 @@ import lombok.Getter;
 import lombok.Setter;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Pattern;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.Max;
 import javax.validation.constraints.NotNull;
 
 /**
@@ -62,4 +65,13 @@ public class ThemeDto extends BaseDto {
      */
     @ApiModelProperty("主题描述")
     private String description;
+
+    /** 主题强调色，留空时沿用门户配色。 */
+    @Pattern(regexp = "^#[a-fA-F0-9]{6}$", groups = {Create.class, Update.class})
+    private String themeColor;
+
+    /** 封面深色遮罩的不透明度（百分比）。 */
+    @Min(value = 0, groups = {Create.class, Update.class})
+    @Max(value = 100, groups = {Create.class, Update.class})
+    private Integer maskOpacity = 35;
 }

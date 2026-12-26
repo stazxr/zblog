@@ -87,4 +87,10 @@ public class ThemeVo extends BaseVo {
      */
     @ApiModelProperty("主题封面列表")
     private List<ThemePageVo> pageList;
+
+    /** 主题强调色，留空时沿用门户配色。 */
+    private String themeColor;
+
+    /** 封面深色遮罩的不透明度（百分比）。 */
+    private Integer maskOpacity = 35;
 }

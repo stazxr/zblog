@@ -46,15 +46,9 @@ export const useUserStore = defineStore('user', () => {
    * 获取当前登录用户信息
    */
   async function getUserInfo() {
-    try {
-      const res = await api.portal.webLoginId()
-      setUserInfo(res.data)
-      return res.data
-    } catch (error) {
-      // 获取失败时不直接清空已有状态，
-      // 避免临时网络错误导致用户界面闪烁。
-      throw error
-    }
+    const res = await api.portal.webLoginId()
+    setUserInfo(res.data)
+    return res.data
   }
 
   /**

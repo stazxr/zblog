@@ -1,4 +1,6 @@
 <script setup>
+defineOptions({ name: 'PortalFooter' })
+
 import { computed } from 'vue'
 import { useWebsiteStore } from '@/stores/website'
 
@@ -82,8 +84,8 @@ const footerLinks = computed(() => {
 
   return [
     { title: '首页', path: '/', external: false },
-    { title: '申请友链', path: '/friend-link', external: false },
-    { title: '留言', path: '/message', external: false },
+    { title: '文章归档', path: '/archive', external: false },
+    { title: '搜索', path: '/search', external: false },
     { title: '关于我', path: links.ABOUT_ME, external: true },
     { title: '文档', path: links.DOCUMENT, external: true },
     { title: 'Gitee', path: links.GITEE, external: true },

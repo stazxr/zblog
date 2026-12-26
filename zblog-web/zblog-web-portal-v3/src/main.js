@@ -7,9 +7,6 @@ import vuetify from '@/plugins/vuetify'
 // API
 import api from '@/api'
 
-// WS
-import ws from '@/utils/websocket'
-
 // Pinia
 import pinia from '@/stores'
 
@@ -18,7 +15,6 @@ import { useWebsiteStore } from '@/stores/website'
 import { applyWebsiteConfig } from '@/utils/website'
 
 // 页面配置
-import { getPageRandomCover } from '@/utils/page'
 
 // 访客头像
 import { getAvatar } from '@/utils/avatar'
@@ -32,16 +28,13 @@ const app = createApp(App)
 app.use(pinia)
 
 // 注册路由
-app.use(router)
 
 // 注册 Vuetify
 app.use(vuetify)
 
 // 全局注入
 app.config.globalProperties.$mapi = api
-app.config.globalProperties.$ws = ws
 app.config.globalProperties.$getAvatar = getAvatar
-app.config.globalProperties.$page = getPageRandomCover
 
 /**
  * 启动应用
@@ -59,9 +52,9 @@ async function bootstrap() {
   }
 
   // 挂载应用
+  app.use(router)
+  await router.isReady()
   app.mount('#app')
 }
 
-bootstrap().then(_ => {
-  console.log('TODO 打印启动成功及项目信息等')
-})
+bootstrap()

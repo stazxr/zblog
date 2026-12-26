@@ -89,7 +89,8 @@ export default {
     }
   },
   methods: {
-    initData(themeId, dataId) {
+    initData(themeId, dataId, pageId = null) {
+      this.formData.pageId = pageId
       this.saveError = ''
       this.formData.themeId = themeId
       if (dataId != null && dataId !== '') {

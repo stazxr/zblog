@@ -15,5 +15,11 @@ public enum PageDisplayMode {
     /**
      * 全屏背景
      */
-    FULL
+    FULL,
+
+    /** 精简横幅 */
+    MINI,
+
+    /** 不显示封面 */
+    NONE
 }

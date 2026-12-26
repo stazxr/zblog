@@ -90,6 +90,8 @@
           <el-button v-perm="'THEMU001'" :disabled="!row" @click="editPage" plain :icon="btnEdit"
             >编辑</el-button
           >
+          <el-button v-perm="'THEMQ003'" :disabled="!row" @click="handleEditCommand('editPageConfig')">页面配置</el-button>
+          <el-button @click="cardView = !cardView; row = null">{{ cardView ? '表格视图' : '卡片视图' }}</el-button>
           <el-dropdown trigger="click" :disabled="!row" @command="handleEditCommand">
             <el-button type="info" :disabled="!row">更多 ▾</el-button>
             <template #dropdown
@@ -102,7 +104,6 @@
                 <el-dropdown-item v-perm="'THEMQ003'" divided command="showPageConfig"
                   >页面预览</el-dropdown-item
                 >
-                <el-dropdown-item v-perm="'THEMQ003'" command="editPageConfig">页面配置</el-dropdown-item>
                 <el-dropdown-item v-perm="'THEMD001'" divided command="delete">删除</el-dropdown-item>
               </el-dropdown-menu></template
             >
@@ -112,8 +113,19 @@
       </div>
     </div>
     <div class="components-container">
+      <div v-if="cardView" v-loading="tableLoading" class="theme-grid">
+        <muses-empty v-if="!tableData.length" />
+        <button v-for="item in tableData" :key="item.id" class="theme-card" type="button"
+          :aria-pressed="row?.id === item.id" @click="handleCurrentChange(item)">
+          <el-image v-if="item.previewCover" :src="item.previewCover" fit="cover" />
+          <span v-else class="cover-placeholder" :style="{ backgroundColor: item.themeColor }">暂无预览图</span>
+          <strong><i :style="{ backgroundColor: item.themeColor || 'var(--el-color-primary)' }" />{{ item.themeName }}</strong>
+          <span>{{ item.themeType === 'MOBILE' ? '移动端' : '电脑端' }} · {{ item.ownerType === 'SYSTEM' ? '系统主题' : '用户主题 · ' + (item.ownerName || '未知') }}</span>
+          <b v-if="item.ownerType === 'SYSTEM' ? item.isDefault : item.isActive">{{ item.ownerType === 'SYSTEM' ? '系统默认' : '已激活' }}</b>
+        </button>
+      </div>
       <el-table
-        :size="tools.size || undefined"
+        v-else        :size="tools.size || undefined"
         ref="themeTable"
         v-loading="tableLoading"
         :data="tableData"
@@ -281,6 +293,7 @@ export default {
       themeOwnerTypeList: [],
       themeSystemStatusList: [],
       themeUserStatusList: [],
+      cardView: true,
       tableData: [],
       tableLoading: false,
       nodataImg: nodataImg,
@@ -302,7 +315,7 @@ export default {
         this.$perm('THEMU002') &&
         this.row &&
         this.row.ownerType === 'USER' &&
-        this.row.ownerId === this.user.id &&
+        String(this.row.ownerId) === String(this.user.id) &&
         !this.row.isActive
       )
     },
@@ -311,7 +324,7 @@ export default {
         this.$perm('THEMU002') &&
         this.row &&
         this.row.ownerType === 'USER' &&
-        this.row.ownerId === this.user.id &&
+        String(this.row.ownerId) === String(this.user.id) &&
         this.row.isActive
       )
     },
@@ -626,6 +639,15 @@ export default {
 </script>
 
 <style scoped>
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(260px,100%),1fr)); gap: 16px; padding: 3px; }
+.theme-card { position: relative; display: grid; text-align: left; gap: 8px; border-radius: 12px; overflow: hidden; background: var(--el-bg-color); color: var(--el-text-color-regular); border: 1px solid var(--el-border-color); cursor: pointer; padding: 0 0 16px; }
+.theme-card:hover, .theme-card[aria-pressed=true] { border-color: var(--el-color-primary); box-shadow: 0 0 0 2px var(--el-color-primary-light-8); }
+.theme-card .el-image, .cover-placeholder { width: 100%; height: 160px; background: var(--el-fill-color); display: grid; place-items: center; }
+.theme-card strong, .theme-card > span:last-of-type:not(.cover-placeholder) { padding: 0 16px; overflow-wrap: anywhere; }
+.theme-card strong { margin-top: 6px; font-size: 16px; color: var(--el-text-color-primary); }
+.theme-card i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; }
+.theme-card b { position: absolute; top: 12px; left: 12px; padding: 4px 10px; color: white; background: #163c49db; border-radius: 16px; font-size: 12px; }
+
 .theme-cover {
   border-radius: 4px;
 }

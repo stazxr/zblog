@@ -40,6 +40,8 @@ import com.github.stazxr.zblog.portal.domain.dto.CommentDto;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalArticleQueryDto;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalCommentQueryDto;
 import com.github.stazxr.zblog.portal.domain.error.PortalErrorCode;
+import com.github.stazxr.zblog.portal.domain.vo.ArticleIndexVo;
+import com.github.stazxr.zblog.portal.domain.vo.PortalArticleDetailVo;
 import com.github.stazxr.zblog.portal.domain.vo.PortalArticleVo;
 import com.github.stazxr.zblog.portal.domain.vo.PortalCommentVo;
 import com.github.stazxr.zblog.portal.mapper.PortalMapper;
@@ -65,6 +67,8 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
+import java.util.concurrent.TimeUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -199,11 +203,7 @@ public class PortalServiceImpl implements PortalService {
         }
 
         // 查询主题页面
-        List<ThemePageVo> themePages = new ArrayList<>();
-        if (themeVo != null) {
-            themePages = themePageMapper.selectThemePage(themeVo.getId());
-        }
-
+        List<ThemePageVo> themePages = themePageMapper.selectPortalPages(themeVo == null ? null : themeVo.getId());
         Map<String, List<ThemePageVo>> themeMap = new LinkedHashMap<>();
         for (ThemePageVo themePage : themePages) {
             List<ThemePageVo> pages = themeMap.getOrDefault(themePage.getPageLabel(), new ArrayList<>());
@@ -500,6 +500,7 @@ public class PortalServiceImpl implements PortalService {
      */
     @Override
     public Long queryCommentTotal(PortalCommentQueryDto queryDto) {
+        commentObjectService.checkExists(queryDto.getType(), queryDto.getObjectId());
         return portalMapper.selectCommentTotal(queryDto);
     }
 
@@ -511,7 +512,10 @@ public class PortalServiceImpl implements PortalService {
      */
     @Override
     public IPage<PortalCommentVo> queryCommentList(PortalCommentQueryDto queryDto) {
-        // 设置用户信息
+        commentObjectService.checkExists(queryDto.getType(), queryDto.getObjectId());
+        // 读者身份只取自当前请求。
+        queryDto.setUserId(null);
+        queryDto.setVisitorId(null);
         if (SecurityUtils.isAuthenticated()) {
             queryDto.setUserId(SecurityUtils.getLoginId());
         } else {
@@ -534,7 +538,12 @@ public class PortalServiceImpl implements PortalService {
      */
     @Override
     public IPage<PortalCommentVo> queryCommentReplyList(PortalCommentQueryDto queryDto) {
-        // 设置用户信息
+        Comment parent = commentMapper.selectById(queryDto.getParentId());
+        ThrowUtils.throwIf(parent == null || !CommentStatus.NORMAL.getValue().equals(parent.getStatus()), PortalErrorCode.EPORTA008);
+        commentObjectService.checkExists(parent.getType(), parent.getObjectId());
+        // 读者身份只取自当前请求。
+        queryDto.setUserId(null);
+        queryDto.setVisitorId(null);
         if (SecurityUtils.isAuthenticated()) {
             queryDto.setUserId(SecurityUtils.getLoginId());
         } else {
@@ -800,18 +809,38 @@ public class PortalServiceImpl implements PortalService {
      */
     @Override
     public IPage<PortalArticleVo> queryArticleList(PortalArticleQueryDto queryDto) {
-        // 设置用户信息
-        if (SecurityUtils.isAuthenticated()) {
-            queryDto.setAuthorId(SecurityUtils.getLoginId());
-        }
+        return pageArticles(queryDto, null);
+    }
 
-        // 分页查询
+    /** 访客返回空身份，所有文章查询均以服务端身份为准。 */
+    private Long currentReader() {
+        return SecurityUtils.isAuthenticated() ? SecurityUtils.getLoginId() : null;
+    }
+
+    /** 精选编号仅允许由后台推荐配置传入。 */
+    private IPage<PortalArticleVo> pageArticles(PortalArticleQueryDto queryDto, List<Long> picks) {
         queryDto.checkPage();
+        if (queryDto.getPage() < 1 || queryDto.getPageSize() < 1 || queryDto.getPageSize() > 100) {
+            throw new IllegalArgumentException("每页数量应为 1 至 100，页码从 1 开始");
+        }
+        if (queryDto.getKeyword() != null) {
+            queryDto.setKeyword(queryDto.getKeyword().trim());
+            if (queryDto.getKeyword().length() > 80) {
+                throw new IllegalArgumentException("搜索关键词不能超过 80 个字符");
+            }
+        }
+        String month = queryDto.getMonth();
+        if (month != null && !month.isEmpty() && !month.matches("[0-9]{4}-(0[1-9]|1[0-2])")) {
+            throw new IllegalArgumentException("归档月份格式应为 yyyy-MM");
+        }
         Page<PortalArticleVo> page = new Page<>(queryDto.getPage(), queryDto.getPageSize());
-        IPage<PortalArticleVo> articlePageList = portalMapper.selectArticleList(page, queryDto);
+        IPage<PortalArticleVo> result = portalMapper.selectArticleList(page, queryDto, currentReader(), picks);
+        fillArticleCards(result.getRecords());
+        return result;
+    }
 
-        // 当前页文章 ID
-        List<PortalArticleVo> records = articlePageList.getRecords();
+    /** 按文章版本批量装配标签与封面，避免逐条查询。 */
+    private void fillArticleCards(List<PortalArticleVo> records) {
         List<Long> articleVersionIds = records.stream().map(PortalArticleVo::getVersionId).collect(Collectors.toList());
         if (!articleVersionIds.isEmpty()) {
             // 批量查询标签
@@ -833,7 +862,7 @@ public class PortalServiceImpl implements PortalService {
             }
         }
 
-        return articlePageList;
+
     }
 
     /**
@@ -846,11 +875,10 @@ public class PortalServiceImpl implements PortalService {
         java.util.Map<Long,com.fasterxml.jackson.databind.JsonNode> picks = editorial.featured(SecurityUtils.isAuthenticated());
         if (picks.isEmpty()) return java.util.Collections.emptyList();
         PortalArticleQueryDto query = new PortalArticleQueryDto();
-        query.setFeaturedIds(new java.util.ArrayList<>(picks.keySet()));
         query.setPage(1);
         query.setPageSize(picks.size());
         java.util.Map<Long,PortalArticleVo> available = new java.util.HashMap<>();
-        for (PortalArticleVo row : queryArticleList(query).getRecords()) available.put(row.getId(),row);
+        for (PortalArticleVo row : pageArticles(query, new ArrayList<>(picks.keySet())).getRecords()) available.put(row.getId(),row);
         List<PortalArticleVo> result = new java.util.ArrayList<>();
         picks.forEach((id,item) -> {
             PortalArticleVo row = available.get(id);
@@ -861,6 +889,59 @@ public class PortalServiceImpl implements PortalService {
             result.add(row);
         });
         return result;
+    }
+
+    /** 汇总当前读者可见的文章导航。 */
+    @Override
+    public ArticleIndexVo queryArticleIndex() {
+        Long reader = currentReader();
+        ArticleIndexVo index = new ArticleIndexVo();
+        index.setCategories(portalMapper.selectCategories(reader));
+        index.setTags(portalMapper.selectTags(reader, null));
+        index.setMonths(portalMapper.selectMonths(reader));
+        index.setPopular(portalMapper.selectPopular(reader));
+        index.setComments(portalMapper.selectLatestComments(reader));
+        return index;
+    }
+
+    /** 不可见和不存在的文章返回相同结果，避免暴露受限内容。 */
+    @Override
+    public PortalArticleDetailVo queryArticleDetail(Long articleId) {
+        Long reader = currentReader();
+        PortalArticleDetailVo article = portalMapper.selectArticleDetail(reader, articleId);
+        if (article == null) {
+            return null;
+        }
+        fillArticleCards(Collections.singletonList(article));
+        article.setLabels(portalMapper.selectTags(reader, article.getVersionId()));
+        article.setPrevious(portalMapper.selectNeighbor(reader, article, true));
+        article.setNext(portalMapper.selectNeighbor(reader, article, false));
+        article.setRelated(portalMapper.selectRelated(reader, articleId, article.getCategoryId()));
+        return article;
+    }
+
+    /** 同一账号或访客半小时内只计一次，独立于正文加载。 */
+    @Override
+    public boolean viewArticle(Long articleId) {
+        Long reader = currentReader();
+        String visitor = Context.get("x-visitor-id");
+        if (reader == null && (visitor == null || !visitor.matches("[a-fA-F0-9]{32}"))) {
+            return false;
+        }
+        Integer version = portalMapper.selectVisibleVersion(reader, articleId, false);
+        if (version == null) {
+            return false;
+        }
+        String key = "PORTAL:VIEW:" + articleId + ":" + (reader == null ? "v" + visitor : "u" + reader);
+        if (!Boolean.TRUE.equals(GlobalCache.setIfAbsent(key, "1", 30, TimeUnit.MINUTES))) {
+            return false;
+        }
+        try {
+            return portalMapper.incrementViews(articleId, version) == 1;
+        } catch (RuntimeException ex) {
+            GlobalCache.remove(key);
+            throw ex;
+        }
     }
 
     // 评论审核

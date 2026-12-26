@@ -42,46 +42,12 @@
 </template>
 
 <script setup>
-/**
- * 首页内容分类导航
- *
- * 当前使用本地 Mock 数据，后续替换为后端分类接口即可。
- */
-const categories = [
-  {
-    id: 1,
-    name: '技术分享',
-    articleCount: 12,
-    icon: 'mdi-code-tags',
-    color: 'blue'
-  },
-  {
-    id: 2,
-    name: '学习笔记',
-    articleCount: 8,
-    icon: 'mdi-book-open-page-variant-outline',
-    color: 'green'
-  },
-  {
-    id: 3,
-    name: '生活随笔',
-    articleCount: 6,
-    icon: 'mdi-coffee-outline',
-    color: 'orange'
-  },
-  {
-    id: 4,
-    name: '摄影记录',
-    articleCount: 5,
-    icon: 'mdi-camera-outline',
-    color: 'purple'
-  },
-  {
-    id: 5,
-    name: '资源分享',
-    articleCount: 3,
-    icon: 'mdi-lightbulb-outline',
-    color: 'pink'
-  }
-]
+import { computed } from 'vue'
+
+const props = defineProps({ items: { type: Array, required: true }})
+const colors = ['blue', 'green', 'orange', 'purple', 'pink']
+const icons = ['code-tags', 'book-open-page-variant-outline', 'coffee-outline', 'camera-outline', 'shape-outline']
+const categories = computed(() => props.items.slice(0, 6).map((item, i) => ({
+  ...item, icon: 'mdi-' + icons[i % icons.length], color: colors[i % colors.length]
+})))
 </script>
