@@ -891,6 +891,7 @@ export default {
       api
         .saveArticle(param)
         .then((res) => {
+          window.dispatchEvent(new Event('xiaoyu-saved'))
           MusesMessage.success(res.message)
           listChanges.articles++
           this.savedForm = snapshot
@@ -1098,6 +1099,7 @@ export default {
         api
           .publishArticle(param)
           .then((res) => {
+            window.dispatchEvent(new Event('xiaoyu-saved'))
             MusesMessage.success(res.message || '发布成功')
             this.lastAutoSaveContent = this.formData.contentMd
             this.publishSuccess(res.data)

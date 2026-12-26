@@ -139,13 +139,15 @@ instance.interceptors.response.use(
         return data
       }
 
-      return Promise.reject(new Error(data.message || '操作失败'))
+      if (!config.silent) window.dispatchEvent(new Event('xiaoyu-failed'))
+    return Promise.reject(new Error(data.message || '操作失败'))
     }
 
     return data
   },
   (error) => {
     const { response, request } = error
+    if (!error.config?.silent && !axios.isCancel(error)) window.dispatchEvent(new Event('xiaoyu-failed'))
 
     if (response) {
       // 请求成功发出且服务器也响应了状态码，但状态代码超出了 2xx 的范围

@@ -2,6 +2,7 @@
 import { streamOptions } from './aiStream'
 import { computed, nextTick, ref, reactive, onBeforeUnmount, onMounted } from 'vue'
 import ai from './ai'
+import { placePopup } from './placement.mjs'
 import sprites from '../xiaoyu-96.png'
 import { useConversations } from './useConversations'
 
@@ -10,11 +11,13 @@ const rows = ['idle', 'hello', 'butterfly', 'tilt', 'pet', 'cool', 'type', 'read
 const pose = ref('idle')
 const row = computed(() => rows.indexOf(pose.value))
 let timer
+let sleepTimer
 let disposed = false
 
 function animate(name, duration = 0) {
   if (disposed) return
   clearTimeout(timer)
+  clearTimeout(sleepTimer)
   pose.value = name
   if (duration) timer = setTimeout(rest, duration)
 }
@@ -22,7 +25,14 @@ function animate(name, duration = 0) {
 function rest() {
   if (disposed) return
   animate('idle')
-  if (!open.value) timer = setTimeout(() => animate('sleep'), 45000)
+  if (open.value) return
+  timer = setTimeout(() => {
+    if (menu.value) return
+    animate('butterfly')
+    say('嘘，别把它吓跑啦。')
+    timer = setTimeout(() => { pose.value = 'idle' }, 5760)
+    sleepTimer = setTimeout(() => animate('sleep'), 90000)
+  }, 30000)
 }
 
 function reactTo(text) {
@@ -60,16 +70,119 @@ const bubble = ref('')
 let bubbleTimer
 
 function say(text) {
+  if (muted.value || menu.value) return
   clearTimeout(bubbleTimer)
   bubble.value = text
   bubbleTimer = setTimeout(() => { bubble.value = '' }, 3500)
 }
 
-function dress() {
-  if (pending.value) return
+// 本地动作只控制精灵图和气泡，不创建对话或发送请求。
+const actions = [
+  ['hello', '打招呼', '喵～你好呀，我是小隅！'],
+  ['pet', '摸头', '呼噜噜……再摸一下。'],
+  ['happy', '高兴', '今天怎么这么喜欢我呀！'],
+  ['butterfly', '看蝴蝶', '嘘，别把它吓跑啦。'],
+  ['tilt', '歪头', '嗯？找我吗？'],
+  ['cool', '高冷', '好啦好啦，人家要生气了！'],
+  ['type', '敲键盘', '让我来写两行。'],
+  ['read', '陪读', '我们一起看吧。'],
+  ['drag', '拎起', '咦，脚怎么离地了！'],
+  ['error', '惊讶', '咦，发生什么啦？'],
+  ['night', '晚安', '明天再改这个 Bug 吧。'],
+  ['sleep', '睡觉', 'Zzz……'],
+  ['dress', '小裙子', '今天是小隅公主当班。'],
+  ['idle', '待机', '我在听，尾巴也在听。']
+]
+const menu = ref(false)
+const popup = ref()
+const muted = ref(false)
+const muteKey = locationKey + ':muted'
+let clickTimer
+let clicks = 0
+let lastFailure = 0
+
+function play(name, duration = 3840, text) {
+  if (pending.value || busy.value) return
+  resetClicks()
+  closeMenu()
   if (open.value) toggle()
-  animate('dress', 9600)
-  say('今天是小隅公主当班。')
+  if (name === 'idle') rest()
+  else animate(name === 'happy' ? 'pet' : name, name === 'sleep' ? 0 : name === 'dress' ? 9600 : duration)
+  say(text || actions.find(item => item[0] === name)[2])
+}
+
+function toggleSpeech() {
+  muted.value = !muted.value
+  bubble.value = ''
+  try { localStorage.setItem(muteKey, String(muted.value)) } catch { /* 仅本页生效 */ }
+  closeMenu()
+  if (!muted.value) say('又能跟你说话啦！')
+}
+
+function resetClicks() {
+  clearTimeout(clickTimer)
+  clicks = 0
+}
+
+function showMenu() {
+  if (moved && drag) return
+  clearTimeout(holdTimer)
+  drag = null
+  if (open.value) toggle()
+  resetClicks()
+  clearTimeout(sleepTimer)
+  bubble.value = ''
+  menu.value = true
+  nextTick(() => popup.value?.querySelector('button')?.focus({ preventScroll: true }))
+}
+
+function closeMenu(restoreFocus = true) {
+  if (!menu.value) return
+  menu.value = false
+  if (restoreFocus) trigger.value?.focus({ preventScroll: true })
+  if (!pending.value && ['idle', 'butterfly'].includes(pose.value)) rest()
+}
+
+function outside(event) {
+  if (menu.value && !popup.value?.contains(event.target)) closeMenu(false)
+}
+
+function feedback(event) {
+  if (pending.value || busy.value || open.value || menu.value || drag || clicks) return
+  if (event.type === 'xiaoyu-saved') play('happy', 3840, '文章已保存，真棒！')
+  else if (Date.now() - lastFailure > 15000) {
+    lastFailure = Date.now()
+    play('error', 1920, '咦，好像哪里不对劲。')
+  }
+}
+
+function hover(event) {
+  if (clicks || event.pointerType !== 'mouse' || menu.value || open.value || drag || bubble.value || pose.value !== 'idle') return
+  if (event.clientY - top.value < 36) play('tilt', 1920)
+}
+
+const manualPanel = ref(null)
+const panelBox = computed(() => placePopup(width.value, height.value, left.value, top.value, false, manualPanel.value))
+const menuBox = computed(() => placePopup(width.value, height.value, left.value, top.value, true))
+const viewportX = ref(0)
+const viewportY = ref(0)
+let panelDrag
+let holdTimer
+
+// 标题栏独立拖动，按钮点击和正文滚动不参与拖动。
+function grabPanel(event) {
+  if (event.button !== 0 || !event.isPrimary || event.target.closest('button')) return
+  panelDrag = { id: event.pointerId, x: event.clientX - panelBox.value.x, y: event.clientY - panelBox.value.y }
+  event.currentTarget.setPointerCapture(event.pointerId)
+}
+
+function movePanel(event) {
+  if (panelDrag?.id !== event.pointerId) return
+  manualPanel.value = { x: event.clientX - panelDrag.x, y: event.clientY - panelDrag.y }
+}
+
+function releasePanel(event) {
+  if (panelDrag?.id === event.pointerId) panelDrag = null
 }
 
 const left = computed(() => Math.max(12, Math.min(x.value ?? Infinity, width.value - 84)))
@@ -82,22 +195,39 @@ function offset(size) {
 }
 
 const position = computed(() => ({
-  left: left.value + 'px',
-  top: top.value + 'px',
-  '--panel-left': offset(380) + 'px',
+  left: viewportX.value + left.value + 'px',
+  top: viewportY.value + top.value + 'px',
+  '--menu-left': menuBox.value.x - left.value + 'px',
+  '--menu-top': menuBox.value.y - top.value + 'px',
+  '--menu-width': menuBox.value.width + 'px',
+  '--menu-height': menuBox.value.height + 'px',
+  '--panel-width': panelBox.value.width + 'px',
+  '--panel-height': panelBox.value.height + 'px',
+  '--panel-left': panelBox.value.x - left.value + 'px',
   '--bubble-left': offset(180) + 'px',
   '--tail': 36 - offset(180) + 'px',
-  '--panel-shift': Math.min(0, Math.max(8 - top.value, height.value - top.value - 568)) + 'px'
+  '--panel-shift': panelBox.value.y - top.value + 'px'
 }))
 let drag
 let moved = false
 function resize() {
-  width.value = window.innerWidth
-  height.value = window.innerHeight
+  const viewport = window.visualViewport
+  width.value = viewport?.width ?? window.innerWidth
+  height.value = viewport?.height ?? window.innerHeight
+  viewportX.value = viewport?.offsetLeft ?? 0
+  viewportY.value = viewport?.offsetTop ?? 0
 }
 onMounted(() => {
+  document.addEventListener('pointerdown', outside, true)
+  document.addEventListener('focusin', outside)
+  window.addEventListener('xiaoyu-saved', feedback)
+  window.addEventListener('xiaoyu-failed', feedback)
+  resize()
   window.addEventListener('resize', resize)
+  window.visualViewport?.addEventListener('resize', resize)
+  window.visualViewport?.addEventListener('scroll', resize)
   try {
+    muted.value = localStorage.getItem(muteKey) === 'true'
     const saved = JSON.parse(localStorage.getItem(locationKey))
     if (Number.isFinite(saved?.y)) {
       y.value = saved.y
@@ -108,43 +238,89 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   clearTimeout(bubbleTimer)
+  resetClicks()
+  document.removeEventListener('pointerdown', outside, true)
+  document.removeEventListener('focusin', outside)
+  window.removeEventListener('xiaoyu-saved', feedback)
+  window.removeEventListener('xiaoyu-failed', feedback)
+  clearTimeout(holdTimer)
   window.removeEventListener('resize', resize)
+  window.visualViewport?.removeEventListener('resize', resize)
+  window.visualViewport?.removeEventListener('scroll', resize)
 })
 function grab(event) {
+  if (menu.value) return
   if (!event.isPrimary || event.button !== 0) return
   moved = false
-  drag = { left: left.value, top: top.value, x: event.clientX, y: event.clientY, id: event.pointerId }
+  if (event.pointerType === 'touch') holdTimer = setTimeout(showMenu, 500)
+  drag = { start: event.timeStamp, left: left.value, top: top.value, x: event.clientX, y: event.clientY, id: event.pointerId }
   event.currentTarget.setPointerCapture(event.pointerId)
 }
 function move(event) {
   if (drag?.id !== event.pointerId) return
   if (!moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return
+  clearTimeout(holdTimer)
   if (!moved && !pending.value) {
     animate('drag')
     say('要带我去哪里呀？')
+  }
+  resetClicks()
+  if (!drag.fast && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) > 100 && event.timeStamp - drag.start < 180) {
+    drag.fast = true
+    if (!pending.value) {
+      animate('error')
+      say('啊！慢一点！')
+    }
   }
   moved = true
   x.value = drag.left + event.clientX - drag.x
   y.value = drag.top + event.clientY - drag.y
 }
 function release(event) {
+  clearTimeout(holdTimer)
   if (drag?.id !== event.pointerId) return
+  const fast = drag.fast
   drag = null
   if (!moved) return
   // 仅在松手时靠近屏幕边缘才吸附。
   x.value = left.value <= 28 ? 12 : left.value >= width.value - 100 ? null : left.value
   y.value = top.value
   if (!pending.value) {
-    rest()
-    say('好啦，就在这里陪你。')
+    if (fast) animate('error', 1920)
+    else rest()
+    if (!fast) say('好啦，就在这里陪你。')
   }
   try {
     localStorage.setItem(locationKey, JSON.stringify({ x: x.value, y: y.value }))
   } catch { /* 位置仅在当前页面生效。 */ }
 }
 function activate(event) {
-  if (!moved || event.detail === 0) toggle()
-  moved = false
+  if (menu.value) return
+  if (moved && event.detail !== 0) {
+    moved = false
+    return
+  }
+  scheduleClick(event)
+}
+
+// 等待连击结束后再打开聊天框，避免第二次点击落在聊天框上。
+function scheduleClick(event) {
+  clearTimeout(clickTimer)
+  if (event.detail === 0 || pending.value || busy.value) {
+    clicks = 0
+    toggle()
+    return
+  }
+  if (pose.value === 'sleep') {
+    play('error', 1920, '谁把我叫醒啦？')
+    return
+  }
+  clicks++
+  clickTimer = setTimeout(() => {
+    if (clicks === 1) toggle()
+    else play(clicks >= 5 ? 'cool' : clicks >= 3 ? 'happy' : 'pet')
+    clicks = 0
+  }, 300)
 }
 
 async function toggle() {
@@ -176,12 +352,16 @@ onBeforeUnmount(() => {
   disposed = true
   controller?.abort()
   clearTimeout(timer)
+  clearTimeout(sleepTimer)
 })
 
 function submitQuestion() {
-  if (/^(?:[@＠]小隅\s*)?(?:穿上?|换上?)?小?裙子[！!。]?$/.test(question.value.trim())) {
+  const command = question.value.trim().replace(/^[@＠]小隅\s*/, '').replace(/[！!。]+$/, '')
+    .replace(/^(?:穿上?|换上?)?小?裙子$/, '小裙子').replace(/^摸摸头?$/, '摸头')
+  const action = actions.find(item => item[1] === command)
+  if (action) {
     question.value = ''
-    dress()
+    play(action[0])
     return
   }
   if (/^[@＠]小隅\s*(?:请|帮我|请帮我)?\s*(?:生成|提取|写|总结)(?:一下|一份|一个)?(?:这篇|当前|本文的|本文)?(?:文章)?(?:的)?摘要[。！!？?]*$/.test(question.value.trim())) {
@@ -253,12 +433,22 @@ async function ask(value, articleId) {
 </script>
 
 <template>
-  <aside class="xiaoyu" :class="{ admin }" :style="position" @keydown.esc="open && toggle()">
+  <aside class="xiaoyu" :class="{ admin }" :style="position" @keydown.esc="menu ? closeMenu() : open && toggle()">
     <div v-if="bubble && !open" class="speech" :class="{ below: top < 80 }" role="status">{{ bubble }}</div>
+    <div v-if="menu" ref="popup" class="pet-menu" role="group" aria-label="小隅快捷操作" @contextmenu.prevent>
+      <div class="pet-heading"><strong>小隅</strong><button aria-label="关闭快捷菜单" @click="closeMenu()">×</button></div>
+      <div class="pet-actions">
+        <button v-for="[id, label] in actions" :key="id" :disabled="pending || busy" @click="play(id)">{{ label }}</button>
+      </div>
+      <div class="pet-options">
+        <button @click="toggleSpeech">{{ muted ? '开启气泡' : '关闭气泡' }}</button>
+        <button :disabled="pending || busy" @click="$emit('hide')">隐藏小隅</button>
+      </div>
+    </div>
     <section v-show="open" aria-label="小隅站内助手">
-      <header>
+      <header title="拖动对话框" @pointerdown="grabPanel" @pointermove="movePanel"
+        @pointerup="releasePanel" @pointercancel="releasePanel" @lostpointercapture="releasePanel">
         <strong>小隅</strong><small>{{ knowledge ? '博客问答' : chat ? '千问对话' : '站内文章检索' }}</small>
-        <button type="button" :disabled="busy || pending" @click="dress">小裙子</button>
         <button type="button" :disabled="busy || pending" @click="$emit('hide')">隐藏小隅</button>
         <button aria-label="关闭" @click="toggle">×</button>
       </header>
@@ -327,7 +517,7 @@ async function ask(value, articleId) {
         </form>
       </footer>
     </section>
-    <button ref="trigger" class="cat" @mouseenter="!open && !drag && !bubble && say('点我聊天，按住可以拖动哦。')" @pointerdown="grab" @pointermove="move" @pointerup="release" @pointercancel="release" :aria-expanded="open" aria-label="小隅站内助手" @click="activate">
+    <button ref="trigger" class="cat" @contextmenu.prevent="showMenu" @keydown.shift.f10.prevent="showMenu" @pointermove="hover($event); move($event)" @pointerdown="grab" @pointerup="release" @pointercancel="release" :aria-expanded="open" aria-label="小隅站内助手，右键打开快捷菜单" title="单击聊天 · 双击摸头 · 右键或长按菜单" @click="activate">
       <span :key="pose" class="sprite" :data-pose="pose" aria-hidden="true"
         :style="{ backgroundImage: 'url(' + sprites + ')', backgroundPositionY: (row / (rows.length - 1) * 100) + '%' }"></span>
     </button>
@@ -372,7 +562,7 @@ button { cursor: pointer; border: 0; background: transparent; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .sprite { animation: none; }
 }
-section { position: absolute; left: var(--panel-left); top: var(--panel-shift); display: flex; flex-direction: column; width: min(380px, 100vw - 24px); height: min(560px, 100dvh - 16px); background: rgb(var(--v-theme-surface)); border-radius: 20px; box-shadow: 0 8px 40px #142a3533; overflow: auto; }
+section { position: absolute; left: var(--panel-left); top: var(--panel-shift); display: flex; flex-direction: column; width: var(--panel-width); height: var(--panel-height); box-sizing: border-box; background: rgb(var(--v-theme-surface)); border-radius: 20px; box-shadow: 0 8px 40px #142a3533; overflow: auto; }
 header, form { display: flex; align-items: center; gap: 10px; }
 header { background: #225e56; color: white; padding: 10px 18px; }
 header strong { font-size: 18px; }
@@ -388,7 +578,15 @@ form { border: 1px solid #829b9b66; border-radius: 14px; padding: 6px; margin-to
 input { min-width: 0; flex: 1; padding: 4px; color: inherit; }
 form button { background: #225e56; color: white; margin: 0; }
 button:disabled { opacity: .55; }
-header { flex-wrap: wrap; }
+header { flex-wrap: wrap; cursor: grab; touch-action: none; user-select: none; }
+header:active { cursor: grabbing; }
+header button { cursor: pointer; }
+.cat { -webkit-touch-callout: none; }
+@media (pointer: coarse) {
+  .pet-menu button { min-height: 42px; }
+  form input { font-size: 16px; }
+  header { padding: 8px 12px; }
+}
 header button:not(:last-child) { font-size: 13px; }
 .speech {
   position: absolute;
@@ -423,4 +621,26 @@ header button:not(:last-child) { font-size: 13px; }
 .speech.below::after { top: -8px; bottom: auto; transform: rotate(225deg); }
 section { z-index: 1; }
 header button { white-space: nowrap; }
+.pet-menu {
+  position: absolute;
+  z-index: 2;
+  left: var(--menu-left);
+  top: var(--menu-top);
+  width: var(--menu-width);
+  max-height: var(--menu-height);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 10px;
+  background: #fffaf0;
+  color: #563e32;
+  border: 2px solid #563e32;
+  border-radius: 14px;
+  box-shadow: 3px 4px #563e32;
+}
+.pet-heading, .pet-options { display: flex; align-items: center; justify-content: space-between; }
+.pet-heading { padding-left: 8px; color: #225e56; }
+.pet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.pet-menu button { padding: 5px 8px; line-height: 20px; border-radius: 7px; }
+.pet-menu button:is(:hover, :focus-visible):enabled { background: #225e56; color: white; }
+.pet-options { border-top: 1px solid #dfd4c0; margin-top: 6px; padding-top: 6px; }
 </style>

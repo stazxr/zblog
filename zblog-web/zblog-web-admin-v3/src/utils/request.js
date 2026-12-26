@@ -136,7 +136,10 @@ async function send({ dataOnly, silent, ...config }) {
     const result = await client(config)
     return dataOnly && result?.code === SUCCESS_CODE ? result.data : result
   } catch (error) {
-    if (!silent && !axios.isCancel(error) && !redirecting) MusesMessage.error(error.message)
+    if (!silent && !axios.isCancel(error) && !redirecting) {
+      MusesMessage.error(error.message)
+      window.dispatchEvent(new Event('xiaoyu-failed'))
+    }
     throw error
   }
 }
