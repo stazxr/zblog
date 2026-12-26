@@ -75,47 +75,45 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // 令牌解析
+        // 只处理本过滤器产生的认证异常，不能捕获下游业务异常后再次执行请求链。
         String jwtToken = getTokenFromCookie(request);
-        if (StringUtils.isNotBlank(jwtToken)) {
-            try {
-                authenticationTokenHandle(jwtToken, request);
-                chain.doFilter(request, response);
-            } catch (AuthenticationException ex) {
+        try {
+            JwtAuthenticationException failure = null;
+            if (StringUtils.isNotBlank(jwtToken)) {
+                try {
+                    authenticationTokenHandle(jwtToken, request);
+                } catch (JwtAuthenticationException ex) {
+                    failure = ex;
+                }
+            }
+
+            if (failure != null || StringUtils.isBlank(jwtToken)) {
+                // 认证失败后，开放接口只能以匿名身份继续执行。
+                SecurityContextHolder.clearContext();
                 boolean isOpenApi;
                 try {
                     isOpenApi = isOpenResource(request);
-                } catch (Exception ex1) {
-                    authenticationEntryPoint.commence(request, response, new JwtAuthenticationException(TokenError.TE099, ex1));
+                } catch (Exception ex) {
+                    authenticationEntryPoint.commence(request, response, new JwtAuthenticationException(TokenError.TE099, ex));
                     return;
                 }
-                if (isOpenApi) {
-                    if (ex instanceof JwtAuthenticationException) {
-                        JwtAuthenticationException jex = (JwtAuthenticationException) ex;
-                        TokenError tokenError = jex.getTokenError();
-                        response.setHeader(JwtConstants.X_TOKEN_STATUS, tokenError.getLabel());
-                    }
-                    request.setAttribute(JwtConstants.__TOKEN_ERROR, ex);
-                    chain.doFilter(request, response);
-                } else {
-                    authenticationEntryPoint.commence(request, response, ex);
+
+                if (!isOpenApi) {
+                    authenticationEntryPoint.commence(request, response,
+                            failure == null ? new JwtAuthenticationException(TokenError.TE001) : failure);
+                    return;
                 }
-            } finally {
-                SecurityContextHolder.clearContext();
+
+                // 无令牌访问开放接口属于正常行为，不返回令牌失效标记。
+                if (failure != null) {
+                    response.setHeader(JwtConstants.X_TOKEN_STATUS, failure.getTokenError().getLabel());
+                    request.setAttribute(JwtConstants.__TOKEN_ERROR, failure);
+                }
             }
-        } else {
-            boolean isOpenApi;
-            try {
-                isOpenApi = isOpenResource(request);
-            } catch (Exception ex) {
-                authenticationEntryPoint.commence(request, response, new JwtAuthenticationException(TokenError.TE099, ex));
-                return;
-            }
-            if (isOpenApi) {
-                chain.doFilter(request, response);
-            } else {
-                authenticationEntryPoint.commence(request, response, new JwtAuthenticationException(TokenError.TE001));
-            }
+
+            chain.doFilter(request, response);
+        } finally {
+            SecurityContextHolder.clearContext();
         }
     }
 
@@ -147,12 +145,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             Date requestTime = new Date();
             JWTClaimsSet claimsSet = jwtDecoder.decode(accessToken);
 
+            // 必需声明缺失时拒绝认证，避免空值进入会话存储。
+            if (claimsSet == null || StringUtils.isBlank(claimsSet.getSubject())
+                    || StringUtils.isBlank(claimsSet.getJWTID()) || claimsSet.getExpirationTime() == null) {
+                throw new JwtAuthenticationException(TokenError.TE002);
+            }
+
             // 检查 token 缓存信息
             String userId = claimsSet.getSubject();
             request.setAttribute(JwtConstants.__WEAK_USER_ID, userId);
             TokenPayload tokenPayload = jwtTokenStorage.get(userId);
             if (tokenPayload == null) {
                 throw new JwtAuthenticationException(TokenError.TE009);
+            }
+            if (!userId.equals(tokenPayload.getUserId())) {
+                throw new JwtAuthenticationException(TokenError.TE006);
             }
 
             // 检查 access token 信息
@@ -179,13 +186,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             if (StringUtils.isNotBlank(userId)) {
                 SecurityUser user = SecurityUserCache.getOrLoad(userId, securityUserService::loadUserInfo);
-                if (user != null && user.getId() != null && userId.equals(user.getId().toString())
+                if (user != null && user.getId() != null && user.getId() > 0 && userId.equals(user.getId().toString())
                         && StringUtils.isNotBlank(user.getUsername())) {
                     if (UserStatus.FORBID.getStatus().equals(user.getUserStatus())) {
                         throw new JwtAuthenticationException(TokenError.TE003);
                     }
                     if (UserStatus.LOCKED.getStatus().equals(user.getUserStatus())) {
                         throw new JwtAuthenticationException(TokenError.TE004);
+                    }
+                    if (!UserStatus.NORMAL.getStatus().equals(user.getUserStatus()) || !user.isAccountNonExpired()) {
+                        throw new JwtAuthenticationException(TokenError.TE005);
                     }
                     return user;
                 }
@@ -201,7 +211,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private void checkAccessToken(HttpServletRequest request, TokenPayload tokenPayload, JWTClaimsSet claimsSet, Date requestTime) {
         // 校验过期
-        if (requestTime.after(claimsSet.getExpirationTime())) {
+        if (!requestTime.before(claimsSet.getExpirationTime())) {
             throw new JwtAuthenticationException(TokenError.TE010);
         }
         // 校验越权
@@ -221,12 +231,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 String loginIp = claimsSet.getStringClaim(JwtConstants.LOGIN_IP_KEY);
                 String requestIp = IpUtils.getIp(request);
-                if (requestIp.equals(loginIp)) {
+                if (StringUtils.isNotBlank(loginIp) && loginIp.equals(requestIp)) {
                     return;
                 }
                 log.error("{} 用户 [{}] IP发生变化 {} >>> {}", ERROR_PREFIX, claimsSet.getSubject(), loginIp, requestIp);
             } catch (Exception ex) {
-                log.error("{} 用户 [{}] IP检查异常", claimsSet.getSubject(), ERROR_PREFIX, ex);
+                log.error("{} 用户 [{}] IP检查异常", ERROR_PREFIX, claimsSet.getSubject(), ex);
             }
 
             throw new JwtAuthenticationException(TokenError.TE008);
@@ -245,9 +255,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         UsernamePasswordAuthenticationToken authenticationToken =
                 new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
         authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-        SecurityContextHolder.getContext().setAuthentication(authenticationToken);
-        org.slf4j.MDC.put("authenticatedAt", String.valueOf(System.currentTimeMillis()));
         Context.put(new ContextTag(TagConstants.LOGIN_ID_TAG, String.valueOf(user.getId())));
+        org.slf4j.MDC.put("authenticatedAt", String.valueOf(System.currentTimeMillis()));
+        SecurityContextHolder.getContext().setAuthentication(authenticationToken);
     }
 
     public void setJwtDecoder(JwtDecoder jwtDecoder) {

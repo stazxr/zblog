@@ -62,7 +62,7 @@ public final class SecurityUserCache {
             return null;
         }
         SecurityUser securityUser = GlobalCache.get(buildKey(userId));
-        return securityUser == EMPTY_USER ? null : securityUser;
+        return isEmptyUser(securityUser) ? null : securityUser;
     }
 
     /**
@@ -73,17 +73,21 @@ public final class SecurityUserCache {
      * @return 如果缓存中存在该用户，返回 {@link SecurityUser} 对象，否则加载用户信息
      */
     public static SecurityUser getOrLoad(String userId, Function<String, SecurityUser> loader) {
+        if (userId == null) {
+            return null;
+        }
         String key = buildKey(userId);
-        Object cached = GlobalCache.get(key);
+        SecurityUser cached = GlobalCache.get(key);
         if (cached != null) {
-            return cached == EMPTY_USER ? null : (SecurityUser) cached;
+            return isEmptyUser(cached) ? null : cached;
         }
 
         // load user
         SecurityUser securityUser = loader.apply(userId);
-        long ttl = (securityUser != null) ? DEFAULT_TIMEOUT : DEFAULT_EMPTY_TIMEOUT;
-        GlobalCache.put(key, securityUser != null ? securityUser : EMPTY_USER, GlobalCache.jitter(ttl), DEFAULT_UNIT);
-        return securityUser;
+        boolean empty = isEmptyUser(securityUser);
+        long ttl = empty ? DEFAULT_EMPTY_TIMEOUT : DEFAULT_TIMEOUT;
+        GlobalCache.put(key, empty ? EMPTY_USER : securityUser, GlobalCache.jitter(ttl), DEFAULT_UNIT);
+        return empty ? null : securityUser;
     }
 
     /**
@@ -114,6 +118,11 @@ public final class SecurityUserCache {
 
     public static void invalidateAll() {
         afterCommit(() -> GlobalCache.put(VERSION_KEY, UUID.randomUUID().toString(), 1, TimeUnit.DAYS));
+    }
+
+    // Redis 反序列化后不再是原来的对象引用；空用户没有有效用户ID。
+    private static boolean isEmptyUser(SecurityUser user) {
+        return user == null || user.getId() == null;
     }
 
     private static void afterCommit(Runnable action) {

@@ -19,12 +19,29 @@ public interface JwtTokenStorage {
     void put(String uid, TokenPayload token, int duration);
 
     /**
-     * 刷新令牌。
+     * 更新访问令牌
      *
      * @param uid      用户的唯一标识符（通常是用户 ID）
      * @param token    令牌信息
      */
     void update(String uid, TokenPayload token);
+
+    /**
+     * 条件更新访问令牌。只有当前会话、刷新令牌和原访问令牌均匹配，且会话未过期、未被踢出时才允许更新。
+     * 不延长会话有效期。
+     *
+     * @param uid 用户ID
+     * @param refreshTokenId 当前刷新令牌ID
+     * @param expectedAccessTokenId 读取会话时的访问令牌ID
+     * @param accessTokenId 新访问令牌ID
+     * @param renewTime 续签时间
+     * @param expirationTime 刷新令牌过期时间（提交时再次检查）
+     * @return 是否成功提交续签
+     */
+    default boolean renewAccessToken(String uid, String refreshTokenId, String expectedAccessTokenId,
+            String accessTokenId, Date renewTime, Date expirationTime) {
+        throw new UnsupportedOperationException("当前令牌存储不支持条件续签");
+    }
 
     /**
      * 获取令牌。

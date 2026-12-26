@@ -67,8 +67,7 @@ public class JwtTokenGenerator {
 
         // 生成访问令牌的声明集，并通过编码器编码为 access token
         String accessJwtId = "ATK_" + SequenceUtils.getId();
-        JWTClaimsSet accessClaims = buildAccessJwtChaimSet(issueTime, accessJwtId, userId, loginIp);
-        String accessToken = jwtEncoder.encode(JWSAlgorithm.RS256, accessClaims);
+        String accessToken = encodeAccessToken(issueTime, accessJwtId, userId, loginIp);
 
         String refreshToken = null;
         String refreshJwtId = null;
@@ -87,6 +86,11 @@ public class JwtTokenGenerator {
 
         // 返回访问令牌
         return new JwtTokenPair(accessToken, refreshToken);
+    }
+
+    // 登录与续签共享访问令牌声明和签名逻辑。
+    String encodeAccessToken(Date issueTime, String jwtId, String uid, String loginIp) {
+        return jwtEncoder.encode(JWSAlgorithm.RS256, buildAccessJwtChaimSet(issueTime, jwtId, uid, loginIp));
     }
 
     /**

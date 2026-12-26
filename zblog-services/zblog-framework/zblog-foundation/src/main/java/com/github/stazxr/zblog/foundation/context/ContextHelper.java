@@ -39,6 +39,10 @@ public class ContextHelper implements AutoCloseable {
                 while (headerNames.hasMoreElements()) {
                     String headerName = headerNames.nextElement();
                     String keyLower = headerName.toLowerCase(Locale.ROOT);
+                    // 登录用户ID只能由认证成功后的服务端代码写入，不信任客户端请求头。
+                    if (TagConstants.LOGIN_ID_TAG.equalsIgnoreCase(keyLower)) {
+                        continue;
+                    }
 
                     // 缓存判断 header 是否允许
                     Boolean allowed = HEADER_CACHE.computeIfAbsent(keyLower, allowedHeaders::contains);

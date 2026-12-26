@@ -28,10 +28,7 @@ public final class SecurityUtils {
      * 判断是否已登录
      */
     public static boolean isAuthenticated() {
-        Authentication authentication = getAuthentication();
-        return authentication != null &&
-                authentication.isAuthenticated() &&
-                authentication instanceof SecurityUser;
+        return getAuthenticatedUser() != null;
     }
 
     /**
@@ -48,8 +45,7 @@ public final class SecurityUtils {
     @SuppressWarnings("unchecked")
     public static <T extends SecurityUser> T getLoginUser() {
         SecurityUser user = getAuthenticatedUser();
-        if (user == null || user.getId() == null || user.getId() <= 0
-                || user.getUsername() == null || user.getUsername().trim().isEmpty()) {
+        if (user == null) {
             throw new InsufficientAuthenticationException("登录状态已失效，请重新登录");
         }
         return (T) user;
@@ -172,10 +168,16 @@ public final class SecurityUtils {
     }
 
     private static SecurityUser getAuthenticatedUser() {
-        if (!isAuthenticated()) {
+        Authentication authentication = getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof SecurityUser)) {
             return null;
         }
-        Object principal = getAuthentication().getPrincipal();
-        return principal instanceof SecurityUser ? (SecurityUser) principal : null;
+        SecurityUser user = (SecurityUser) authentication.getPrincipal();
+        if (user.getId() == null || user.getId() <= 0
+                || user.getUsername() == null || user.getUsername().trim().isEmpty()) {
+            return null;
+        }
+        return user;
     }
 }

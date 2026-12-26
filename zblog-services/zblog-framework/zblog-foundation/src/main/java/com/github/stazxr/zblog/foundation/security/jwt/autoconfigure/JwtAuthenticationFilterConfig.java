@@ -3,7 +3,6 @@ package com.github.stazxr.zblog.foundation.security.jwt.autoconfigure;
 import com.github.stazxr.zblog.foundation.security.SecurityExtProperties;
 import com.github.stazxr.zblog.foundation.security.authz.metadata.SecurityResourceService;
 import com.github.stazxr.zblog.foundation.security.filter.SecurityFilterChainCustomizer;
-import com.github.stazxr.zblog.foundation.security.jwt.JwtTokenGenerator;
 import com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.properties.JwtProperties;
 import com.github.stazxr.zblog.foundation.security.jwt.decoder.JwtDecoder;
 import com.github.stazxr.zblog.foundation.security.jwt.filter.JwtAuthenticationFilter;
@@ -12,6 +11,7 @@ import com.github.stazxr.zblog.foundation.security.service.SecurityUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -28,8 +28,6 @@ import org.springframework.security.web.authentication.logout.LogoutFilter;
 @AutoConfigureAfter(JwtAutoConfiguration.class)
 public class JwtAuthenticationFilterConfig {
     private final JwtDecoder jwtDecoder;
-
-    private final JwtTokenGenerator jwtTokenGenerator;
 
     private final JwtTokenStorage jwtTokenStorage;
 
@@ -66,6 +64,17 @@ public class JwtAuthenticationFilterConfig {
         // 登录地址
         jwtAuthenticationFilter.setLoginPath(securityExtProperties.getLoginUrl());
         return jwtAuthenticationFilter;
+    }
+
+    /**
+     * 仅在 Spring Security 过滤器链内执行，禁止 Servlet 容器重复注册。
+     */
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter> jwtAuthenticationFilterRegistration(
+            JwtAuthenticationFilter jwtAuthenticationFilter) {
+        FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>(jwtAuthenticationFilter);
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean

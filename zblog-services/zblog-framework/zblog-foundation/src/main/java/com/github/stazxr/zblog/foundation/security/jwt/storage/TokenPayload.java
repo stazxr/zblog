@@ -63,6 +63,19 @@ public class TokenPayload implements Serializable {
         this.refreshTokenId = refreshTokenId;
     }
 
+    /**
+     * 创建独立的会话快照，避免内存缓存中的对象被调用方直接修改。
+     *
+     * @return 会话快照
+     */
+    public TokenPayload copy() {
+        TokenPayload copy = new TokenPayload(userId, username, copyDate(loginTime), accessTokenId, refreshTokenId);
+        copy.setLastAccessTime(copyDate(lastAccessTime));
+        copy.setRenewTime(copyDate(renewTime));
+        copy.setKickOut(kickOut);
+        return copy;
+    }
+
     public String getUserId() {
         return userId;
     }
@@ -109,5 +122,9 @@ public class TokenPayload implements Serializable {
 
     public void setKickOut(boolean kickOut) {
         this.kickOut = kickOut;
+    }
+
+    private static Date copyDate(Date value) {
+        return value == null ? null : new Date(value.getTime());
     }
 }

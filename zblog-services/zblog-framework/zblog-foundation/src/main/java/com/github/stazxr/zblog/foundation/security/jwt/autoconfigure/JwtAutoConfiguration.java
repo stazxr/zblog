@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.foundation.security.jwt.autoconfigure;
 
 import com.github.stazxr.zblog.foundation.security.jwt.JwtTokenGenerator;
+import com.github.stazxr.zblog.foundation.security.jwt.JwtTokenRenewalService;
 import com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.properties.JwtCookieProperties;
 import com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.properties.JwtProperties;
 import com.github.stazxr.zblog.foundation.security.jwt.decoder.JwtDecoder;
@@ -162,5 +163,14 @@ public class JwtAutoConfiguration {
     @Bean("jwtTokenGenerator")
     public JwtTokenGenerator jwtTokenGenerator(JwtProperties jwtProperties, JwtEncoder jwtEncoder, JwtTokenStorage jwtTokenStorage) {
         return new JwtTokenGenerator(jwtProperties, jwtEncoder, jwtTokenStorage);
+    }
+
+    /**
+     * 注册 JWT 续签服务，供业务层统一调用。
+     */
+    @Bean("jwtTokenRenewalService")
+    public JwtTokenRenewalService jwtTokenRenewalService(JwtProperties jwtProperties, JwtDecoder jwtDecoder,
+            JwtTokenGenerator jwtTokenGenerator, JwtTokenStorage jwtTokenStorage) {
+        return new JwtTokenRenewalService(jwtProperties, jwtDecoder, jwtTokenGenerator, jwtTokenStorage);
     }
 }
