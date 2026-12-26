@@ -67,7 +67,7 @@ public class NimbusJwsEncoder extends BaseJwkSourceHandler implements JwtEncoder
      * 该方法通过指定的算法对 JWT 进行编码，并返回一个经过签名的 JWS 字符串。生成的 JWS 字符串可以用于安全地传输信息。
      * </p>
      *
-     * @param algorithm 用于签名 JWT 的算法（例如：RS256、HS256 等）
+     * @param algorithm 用于签名 JWT 的算法（当前仅支持 RS256）
      * @param claims JWT 声明集，包含有关用户或客户端的有意义的信息（如身份、权限等）
      * @return 生成的 JWS 字符串，代表经过签名的 JWT
      * @throws JwtEncodingException 如果编码 JWT 时发生错误（例如签名失败或 JWK 不可用等）
@@ -75,8 +75,8 @@ public class NimbusJwsEncoder extends BaseJwkSourceHandler implements JwtEncoder
     @Override
     public String encode(JWSAlgorithm algorithm, JWTClaimsSet claims) throws JwtEncodingException {
         // 校验算法和声明集参数不能为空
-        if (algorithm == null) {
-            throw new JwtEncodingException(String.format(ENCODING_ERROR_MESSAGE_TEMPLATE, "Algorithm cannot be null"));
+        if (!JWSAlgorithm.RS256.equals(algorithm)) {
+            throw new JwtEncodingException(String.format(ENCODING_ERROR_MESSAGE_TEMPLATE, "Only RS256 is supported"));
         }
         if (claims == null) {
             throw new JwtEncodingException(String.format(ENCODING_ERROR_MESSAGE_TEMPLATE, "Claims cannot be null"));
@@ -101,7 +101,7 @@ public class NimbusJwsEncoder extends BaseJwkSourceHandler implements JwtEncoder
 
         try {
             // 创建 JWS 头部
-            JWSHeader jwsHeader = new JWSHeader.Builder(JWSAlgorithm.RS256).type(JOSEObjectType.JWT).keyID(jwk.getKeyID()).build();
+            JWSHeader jwsHeader = new JWSHeader.Builder(algorithm).type(JOSEObjectType.JWT).keyID(jwk.getKeyID()).build();
 
             // 创建一个签名的 JWT
             SignedJWT signedJwt = new SignedJWT(jwsHeader, claims);

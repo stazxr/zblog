@@ -13,9 +13,9 @@ public class JwtCookieProperties {
     static final String JWT_COOKIE_PREFIX = "zblog.base.security.jwt.cookie";
 
     /**
-     * Cookie域名
+     * Cookie域名，未配置时使用当前主机（Host-only）
      */
-    private String domain = "localhost";
+    private String domain;
 
     /**
      * HTTPS专用

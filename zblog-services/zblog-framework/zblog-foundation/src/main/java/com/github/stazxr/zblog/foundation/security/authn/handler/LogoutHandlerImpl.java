@@ -2,6 +2,7 @@ package com.github.stazxr.zblog.foundation.security.authn.handler;
 
 import com.github.stazxr.zblog.foundation.security.core.SecurityUser;
 import com.github.stazxr.zblog.foundation.security.jwt.JwtConstants;
+import com.github.stazxr.zblog.foundation.security.jwt.JwtCookies;
 import com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.properties.JwtCookieProperties;
 import com.github.stazxr.zblog.foundation.security.service.SecurityLogoutService;
 import org.slf4j.Logger;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Component;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.time.Duration;
 
 /**
  * 自定义注销处理器，实现 Spring Security 提供的 {@link LogoutHandler} 接口。
@@ -40,14 +42,13 @@ public class LogoutHandlerImpl implements LogoutHandler {
      */
     @Override
     public void logout(HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
-        if (!(authentication != null && authentication.getPrincipal() instanceof SecurityUser)) {
-            return;
-        }
-
         try {
-            SecurityUser user = (SecurityUser) authentication.getPrincipal();
             clearCookie(response, JwtConstants.ACCESS_TOKEN, jwtCookieProperties.getPath());
             clearCookie(response, JwtConstants.REFRESH_TOKEN, jwtCookieProperties.getRefreshPath());
+            if (authentication == null || !authentication.isAuthenticated() || !(authentication.getPrincipal() instanceof SecurityUser)) {
+                return;
+            }
+            SecurityUser user = (SecurityUser) authentication.getPrincipal();
             securityLogoutService.clearUserLoginInfo(String.valueOf(user.getId()));
             log.info("用户 [{}] 登出成功", user.getUsername());
         } catch (Exception e) {
@@ -56,14 +57,7 @@ public class LogoutHandlerImpl implements LogoutHandler {
     }
 
     private void clearCookie(HttpServletResponse response, String key, String path) {
-        ResponseCookie cookie = ResponseCookie.from(key, "")
-            .httpOnly(jwtCookieProperties.isHttpOnly())
-            .secure(jwtCookieProperties.getSecure())
-            .domain(jwtCookieProperties.getDomain())
-            .sameSite(jwtCookieProperties.getSameSite())
-            .path(path)
-            .maxAge(0L)
-            .build();
+        ResponseCookie cookie = JwtCookies.build(jwtCookieProperties, key, "", path, Duration.ZERO);
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 

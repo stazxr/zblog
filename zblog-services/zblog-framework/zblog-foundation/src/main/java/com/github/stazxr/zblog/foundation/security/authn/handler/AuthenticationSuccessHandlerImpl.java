@@ -8,6 +8,7 @@ import com.github.stazxr.zblog.foundation.rest.util.ResponseUtils;
 import com.github.stazxr.zblog.foundation.security.core.SecurityUser;
 import com.github.stazxr.zblog.foundation.security.jwt.JwtConstants;
 import com.github.stazxr.zblog.foundation.security.jwt.JwtContext;
+import com.github.stazxr.zblog.foundation.security.jwt.JwtCookies;
 import com.github.stazxr.zblog.foundation.security.jwt.JwtTokenGenerator;
 import com.github.stazxr.zblog.foundation.security.jwt.JwtTokenPair;
 import com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.properties.JwtCookieProperties;
@@ -79,27 +80,17 @@ public class AuthenticationSuccessHandlerImpl implements AuthenticationSuccessHa
             securityUserService.updateUserLoginInfo(username, loginType, request);
 
             // 访问令牌
-            ResponseCookie accessCookie = ResponseCookie.from(JwtConstants.ACCESS_TOKEN, tokenPair.getAccessToken())
-                .httpOnly(jwtCookieProperties.isHttpOnly())
-                .secure(jwtCookieProperties.getSecure())
-                .domain(jwtCookieProperties.getDomain())
-                .path(jwtCookieProperties.getPath())
-                .sameSite(jwtCookieProperties.getSameSite())
-                .maxAge(Duration.ofSeconds(jwtProperties.getAccessTokenTtl()))
-                .build();
+            ResponseCookie accessCookie = JwtCookies.build(jwtCookieProperties, JwtConstants.ACCESS_TOKEN,
+                tokenPair.getAccessToken(), jwtCookieProperties.getPath(),
+                Duration.ofSeconds(jwtProperties.getAccessTokenTtl()));
             response.addHeader(HttpHeaders.SET_COOKIE, accessCookie.toString());
 
             // 刷新令牌
             String refreshToken = tokenPair.getRefreshToken();
             if (StringUtils.isNotBlank(refreshToken)) {
-                ResponseCookie refreshTokenCookie = ResponseCookie.from(JwtConstants.REFRESH_TOKEN, tokenPair.getRefreshToken())
-                        .httpOnly(jwtCookieProperties.isHttpOnly())
-                        .secure(jwtCookieProperties.getSecure())
-                        .domain(jwtCookieProperties.getDomain())
-                        .path(jwtCookieProperties.getRefreshPath())
-                        .sameSite(jwtCookieProperties.getSameSite())
-                        .maxAge(Duration.ofSeconds(jwtProperties.getRefreshTokenTtl()))
-                        .build();
+                ResponseCookie refreshTokenCookie = JwtCookies.build(jwtCookieProperties, JwtConstants.REFRESH_TOKEN,
+                    refreshToken, jwtCookieProperties.getRefreshPath(),
+                    Duration.ofSeconds(jwtProperties.getRefreshTokenTtl()));
                 response.addHeader(HttpHeaders.SET_COOKIE, refreshTokenCookie.toString());
             }
 

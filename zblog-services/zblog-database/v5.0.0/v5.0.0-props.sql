@@ -107,7 +107,7 @@ INSERT INTO `sys_props` VALUES ('zblog.bas.security.jwt.cert.keyPassword', '1234
 INSERT INTO `sys_props` VALUES ('zblog.bas.security.jwt.cert.location', 'classpath:zblog.jks', 'zblog.service', 'JWT签名证书文件路径，支持 Spring Resource 位置');
 INSERT INTO `sys_props` VALUES ('zblog.bas.security.jwt.claims.issuer', 'zblog', 'zblog.service', 'JWT签发者');
 INSERT INTO `sys_props` VALUES ('zblog.bas.security.jwt.claims.audience', 'zblog', 'zblog.service', 'JWT接收方');
-INSERT INTO `sys_props` VALUES ('zblog.bas.security.jwt.cookie.domain', 'localhost', 'zblog.service', 'JWT Cookie域名');
+INSERT INTO `sys_props` VALUES ('zblog.bas.security.jwt.cookie.domain', '', 'zblog.service', 'JWT Cookie域名');
 INSERT INTO `sys_props` VALUES ('zblog.bas.security.jwt.cookie.secure', 'false', 'zblog.service', '是否仅允许HTTPS传输JWT Cookie');
 INSERT INTO `sys_props` VALUES ('zblog.bas.security.jwt.cookie.httpOnly', 'true', 'zblog.service', '是否禁止JavaScript访问JWT Cookie');
 INSERT INTO `sys_props` VALUES ('zblog.bas.security.jwt.cookie.sameSite', 'Lax', 'zblog.service', 'JWT Cookie SameSite策略：Strict、Lax、None');

@@ -3,7 +3,6 @@ package com.github.stazxr.zblog.foundation.security;
 import com.github.stazxr.zblog.foundation.security.core.SecurityRole;
 import com.github.stazxr.zblog.foundation.security.core.SecurityUser;
 import com.github.stazxr.zblog.foundation.security.core.UserType;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -32,7 +31,7 @@ public final class SecurityUtils {
         Authentication authentication = getAuthentication();
         return authentication != null &&
                 authentication.isAuthenticated() &&
-                !(authentication instanceof AnonymousAuthenticationToken);
+                authentication instanceof SecurityUser;
     }
 
     /**

@@ -2,6 +2,7 @@ package com.github.stazxr.zblog.foundation.security.jwt.decoder;
 
 import com.github.stazxr.zblog.foundation.security.jwt.BaseJwkSourceHandler;
 import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSVerifier;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
 import com.nimbusds.jose.jwk.JWK;
@@ -68,7 +69,7 @@ public class NimbusJwsDecoder extends BaseJwkSourceHandler implements JwtDecoder
             signedJwt = SignedJWT.parse(jws);
             jwtClaimsSet = signedJwt.getJWTClaimsSet();
         } catch (Exception ex) {
-            throw new JwtDecodingException(String.format(DECODING_ERROR_MESSAGE_TEMPLATE, "Failed to parse the JWS: " + jws), ex);
+            throw new JwtDecodingException(String.format(DECODING_ERROR_MESSAGE_TEMPLATE, "Failed to parse the JWS"), ex);
         }
 
         // 校验 JWT 声明集是否为空
@@ -78,7 +79,10 @@ public class NimbusJwsDecoder extends BaseJwkSourceHandler implements JwtDecoder
 
         // 获取 JWS 头部并从中选择 JWK
         JWSHeader header = signedJwt.getHeader();
-        JWK jwk = selectJwk(header.getAlgorithm(), jwkSource);
+        if (!JWSAlgorithm.RS256.equals(header.getAlgorithm())) {
+            throw new JwtDecodingException(String.format(DECODING_ERROR_MESSAGE_TEMPLATE, "Only RS256 is supported"));
+        }
+        JWK jwk = selectJwk(header, jwkSource);
 
         // verifier jwt signature
         boolean verify;
@@ -86,16 +90,16 @@ public class NimbusJwsDecoder extends BaseJwkSourceHandler implements JwtDecoder
             JWSVerifier verifier = new RSASSAVerifier(jwk.toRSAKey());
             verify = signedJwt.verify(verifier);
         } catch (Exception ex) {
-            throw new JwtDecodingException(String.format(DECODING_ERROR_MESSAGE_TEMPLATE, "Failed to verify a JWS: " + jws), ex);
+            throw new JwtDecodingException(String.format(DECODING_ERROR_MESSAGE_TEMPLATE, "Failed to verify the JWS"), ex);
         }
 
         if (!verify) {
-            throw new JwtDecodingException(String.format(DECODING_ERROR_MESSAGE_TEMPLATE, "The JWS signature is invalid: " + jws));
+            throw new JwtDecodingException(String.format(DECODING_ERROR_MESSAGE_TEMPLATE, "The JWS signature is invalid"));
         }
 
         Date notBeforeTime = jwtClaimsSet.getNotBeforeTime();
         if (notBeforeTime != null && new Date().before(notBeforeTime)) {
-            throw new JwtDecodingException(String.format(DECODING_ERROR_MESSAGE_TEMPLATE, "The JWS is not active: " + jws));
+            throw new JwtDecodingException(String.format(DECODING_ERROR_MESSAGE_TEMPLATE, "The JWS is not active"));
         }
 
         return jwtClaimsSet;

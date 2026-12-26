@@ -21,6 +21,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 
 import java.security.KeyStore;
+import java.io.InputStream;
 
 /**
  * JwtConfig 配置类
@@ -84,7 +85,9 @@ public class JwtAutoConfiguration {
             KeyStore keyStore = KeyStore.getInstance(KEY_STORE_TYPE);
 
             // 加载 JKS 文件
-            keyStore.load(resource.getInputStream(), password);
+            try (InputStream inputStream = resource.getInputStream()) {
+                keyStore.load(inputStream, password);
+            }
 
             // 加载 RSA 密钥
             RSAKey rsaKey = RSAKey.load(keyStore, certInfo.getAlias(), password);

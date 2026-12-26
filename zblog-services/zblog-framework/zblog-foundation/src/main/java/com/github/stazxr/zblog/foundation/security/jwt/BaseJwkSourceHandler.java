@@ -42,10 +42,19 @@ public abstract class BaseJwkSourceHandler {
      * @throws JwtException 如果在选择 JWK 时发生错误，或无法找到符合要求的 JWK
      */
     protected JWK selectJwk(JWSAlgorithm algorithm, JWKSource<SecurityContext> jwkSource) {
-        try {
-            // 构建 JWS 头部
-            JWSHeader jwsHeader = new JWSHeader.Builder(algorithm).build();
+        return selectJwk(new JWSHeader.Builder(algorithm).build(), jwkSource);
+    }
 
+    /**
+     * 从给定的 JWK 来源中选择一个符合指定签名算法的 JWK 密钥。
+     *
+     * @param jwsHeader JWS 头
+     * @param jwkSource 提供 JWK 密钥的源（如 JWK 集合）
+     * @return 选择的 JWK 密钥，符合指定的签名算法
+     * @throws JwtException 如果在选择 JWK 时发生错误，或无法找到符合要求的 JWK
+     */
+    protected JWK selectJwk(JWSHeader jwsHeader, JWKSource<SecurityContext> jwkSource) {
+        try {
             // 使用 JWS 头部创建 JWK 选择器
             JWKSelector jwkSelector = new JWKSelector(JWKMatcher.forJWSHeader(jwsHeader));
 
@@ -56,7 +65,7 @@ public abstract class BaseJwkSourceHandler {
                 throw new JwtException(String.format(JWK_SOURCE_HANDLER_EOR, "Failed to select a JWK signing key"));
             } else if (jwkList.size() > 1) {
                 // 如果找到多个匹配的 JWK 密钥，抛出异常
-                throw new JwtException(String.format(JWK_SOURCE_HANDLER_EOR, "Found multiple JWK signing keys for algorithm '" + algorithm.getName() + "'"));
+                throw new JwtException(String.format(JWK_SOURCE_HANDLER_EOR, "Found multiple JWK signing keys for algorithm '" + jwsHeader.getAlgorithm().getName() + "'"));
             } else {
                 // 返回匹配的 JWK 密钥
                 return jwkList.get(0);
