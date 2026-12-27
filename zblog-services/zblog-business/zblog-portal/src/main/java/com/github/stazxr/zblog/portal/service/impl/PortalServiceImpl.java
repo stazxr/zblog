@@ -1,5 +1,11 @@
 package com.github.stazxr.zblog.portal.service.impl;
 
+import com.github.stazxr.zblog.portal.domain.entity.ArticleReaction;
+import com.github.stazxr.zblog.portal.mapper.ArticleReactionMapper;
+import com.github.stazxr.zblog.portal.domain.dto.ArticleReactionDto;
+import com.github.stazxr.zblog.portal.domain.vo.ArticleReactionVo;
+import com.github.stazxr.zblog.portal.domain.dto.query.CollectionQueryDto;
+import com.github.stazxr.zblog.portal.domain.vo.CollectionItemVo;
 import cn.hutool.http.useragent.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -86,6 +92,8 @@ public class PortalServiceImpl implements PortalService {
     private static final Logger log = LoggerFactory.getLogger(PortalServiceImpl.class);
 
     private final PortalMapper portalMapper;
+
+    private final ArticleReactionMapper reactionMapper;
 
     private final WebsiteConfigMapper websiteConfigMapper;
 
@@ -339,7 +347,10 @@ public class PortalServiceImpl implements PortalService {
         Long messageId = SequenceUtils.getId();
 
         // 1.审核
-        String content = barrageMessageDto.getContent();
+        String content = barrageMessageDto.getContent().trim();
+        if (content.length() > 200) {
+            throw new IllegalArgumentException("弹幕不能超过 200 个字符");
+        }
         AuditResult auditResult = auditBarrageMessage(messageId, content);
 
         // 2.入库
@@ -348,7 +359,15 @@ public class PortalServiceImpl implements PortalService {
 
         // 3.广播
         if (BarrageMessageAuditStatus.APPROVED.getStatus().equals(message.getAuditStatus())) {
-            barrageMessagePublisher.send(barrageMessageMapper.selectBarrageMessageDetail(messageId));
+            // 公开频道只发送展示字段，避免暴露 IP、访客标识、设备和审核记录。
+            BarrageMessageVo published = new BarrageMessageVo();
+            published.setId(messageId);
+            published.setContent(message.getContent());
+            published.setNickname(message.getNickname());
+            published.setAvatar(message.getAvatar());
+            published.setColor(message.getColor());
+            published.setLikeCount(0);
+            barrageMessagePublisher.send(published);
         }
     }
 
@@ -571,6 +590,10 @@ public class PortalServiceImpl implements PortalService {
         // 判断用户是否登录
         boolean isAuthenticated = SecurityUtils.isAuthenticated();
 
+        if (StringUtils.isBlank(commentDto.getContent()) || commentDto.getContent().length() > 1000
+                || (commentDto.getParentId() != null && commentDto.getParentId() < 0)) {
+            throw new IllegalArgumentException("评论内容应为 1 至 1000 个字符");
+        }
         if (!isAuthenticated) {
             WebsiteConfig websiteConfig = websiteConfigMapper.selectById(1L);
             boolean commentGuestSwitch = websiteConfig != null && Boolean.TRUE.equals(websiteConfig.getCommentGuestSwitch());
@@ -601,7 +624,7 @@ public class PortalServiceImpl implements PortalService {
         if (comment.getParentId() > 0) {
             // 存在父评论
             Comment parentComment = commentMapper.selectById(commentDto.getParentId());
-            boolean parentCommentNotExist = parentComment == null || CommentStatus.DELETED.getValue().equals(parentComment.getStatus());
+            boolean parentCommentNotExist = parentComment == null || !CommentStatus.NORMAL.getValue().equals(parentComment.getStatus());
             ThrowUtils.throwIf(parentCommentNotExist, PortalErrorCode.EPORTA008);
 
             // 一级评论才能作为回复归属
@@ -616,7 +639,7 @@ public class PortalServiceImpl implements PortalService {
             Comment replyComment = parentComment;
             if (commentDto.getReplyCommentId() != null) {
                 replyComment = commentMapper.selectById(commentDto.getReplyCommentId());
-                boolean replyCommentNotExist = replyComment == null || CommentStatus.DELETED.getValue().equals(replyComment.getStatus());
+                boolean replyCommentNotExist = replyComment == null || !CommentStatus.NORMAL.getValue().equals(replyComment.getStatus());
                 ThrowUtils.throwIf(replyCommentNotExist, PortalErrorCode.EPORTA003);
             }
 
@@ -690,7 +713,8 @@ public class PortalServiceImpl implements PortalService {
                 if (imageIds != null && imageIds.size() > 0) {
                     for (Long imageId : imageIds) {
                         FileVo fileVo = fileMapper.selectFileDetailById(imageId);
-                        if (fileVo != null) {
+                        if (fileVo != null && comment.getUserId() != null && comment.getUserId().equals(fileVo.getCreateUser())
+                                && fileVo.getFileType() != null && fileVo.getFileType().matches("image/(jpeg|png|webp|gif)")) {
                             FileRelation fileRelation = new FileRelation();
                             fileRelation.setFileId(imageId);
                             fileRelation.setBusinessId(commentId);
@@ -738,6 +762,9 @@ public class PortalServiceImpl implements PortalService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean likeComment(HttpServletRequest request, Long commentId) {
+        Comment target = commentMapper.selectById(commentId);
+        ThrowUtils.throwIf(target == null || !CommentStatus.NORMAL.getValue().equals(target.getStatus()), PortalErrorCode.EPORTA008);
+        commentObjectService.checkExists(target.getType(), target.getObjectId());
         CommentLike commentLike = new CommentLike();
         commentLike.setCommentId(commentId);
         if (SecurityUtils.isAuthenticated()) {
@@ -896,6 +923,7 @@ public class PortalServiceImpl implements PortalService {
     public ArticleIndexVo queryArticleIndex() {
         Long reader = currentReader();
         ArticleIndexVo index = new ArticleIndexVo();
+        index.setColumns(portalMapper.selectColumns(reader));
         index.setCategories(portalMapper.selectCategories(reader));
         index.setTags(portalMapper.selectTags(reader, null));
         index.setMonths(portalMapper.selectMonths(reader));
@@ -913,6 +941,9 @@ public class PortalServiceImpl implements PortalService {
             return null;
         }
         fillArticleCards(Collections.singletonList(article));
+        if (reader != null) {
+            article.setReaction(reactionMapper.state(articleId, reader));
+        }
         article.setLabels(portalMapper.selectTags(reader, article.getVersionId()));
         article.setPrevious(portalMapper.selectNeighbor(reader, article, true));
         article.setNext(portalMapper.selectNeighbor(reader, article, false));
@@ -1155,5 +1186,50 @@ public class PortalServiceImpl implements PortalService {
             return friendLinkMapper.exists(queryWrapper);
         }
         return false;
+    }
+
+    /** 分页限制先于配图查询，只有公开内容可以返回到门户。 */
+    @Override
+    public IPage<CollectionItemVo> queryCollection(CollectionQueryDto query) {
+        query.checkPage();
+        if (!java.util.Arrays.asList("journal", "album", "photos").contains(query.getSection())
+                || query.getPage() < 1 || query.getPageSize() < 1 || query.getPageSize() > 48
+                || ("photos".equals(query.getSection()) && query.getAlbumId() == null)) {
+            throw new IllegalArgumentException("内容类型或分页参数无效");
+        }
+        IPage<CollectionItemVo> result = portalMapper.selectCollection(new Page<>(query.getPage(), query.getPageSize()), query);
+        if ("journal".equals(query.getSection()) && !result.getRecords().isEmpty()) {
+            List<Long> ids = result.getRecords().stream().map(CollectionItemVo::getId).collect(Collectors.toList());
+            Map<Long, List<String>> images = portalMapper.selectEssayImages(ids).stream()
+                    .collect(Collectors.groupingBy(CollectionItemVo::getId,
+                            Collectors.mapping(CollectionItemVo::getImage, Collectors.toList())));
+            result.getRecords().forEach(item -> item.setImages(images.getOrDefault(item.getId(), Collections.emptyList())));
+        }
+        return result;
+    }
+
+    /** 在同一事务内按期望状态更新，重复提交不会重复计数。 */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public ArticleReactionVo react(ArticleReactionDto dto) {
+        Long reader = SecurityUtils.getLoginId();
+        Long id = dto.getArticleId();
+        boolean like = "like".equals(dto.getKind());
+        if (id == null || dto.getActive() == null || (!like && !"save".equals(dto.getKind()))) {
+            throw new IllegalArgumentException("文章互动参数无效");
+        }
+        ThrowUtils.throwIf(reactionMapper.lockArticle(id) == null
+                || portalMapper.selectVisibleVersion(reader, id, false) == null, PortalErrorCode.EPORTA005);
+        ArticleReactionVo state = reactionMapper.state(id, reader);
+        if (dto.getActive().equals(like ? state.getLiked() : state.getSaved())) {
+            return state;
+        }
+        ArticleReaction reaction = new ArticleReaction();
+        reaction.setUserId(reader);
+        reaction.setArticleId(id);
+        reaction.setKind(dto.getKind());
+        int delta = dto.getActive() ? reactionMapper.insert(reaction) : -reactionMapper.delete(reaction);
+        reactionMapper.adjust(id, dto.getKind(), delta);
+        return reactionMapper.state(id, reader);
     }
 }

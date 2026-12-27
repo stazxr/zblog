@@ -87,6 +87,22 @@ public class FileServiceImpl implements FileService {
         return fileMapper.selectFileList(page, queryDto);
     }
 
+    /** {@inheritDoc} */
+    @Override
+    public void previewImage(Long fileId, HttpServletResponse response) throws Exception {
+        Long userId = SecurityUtils.getLoginId();
+        FileVo file = fileMapper.selectFileDetailById(fileId);
+        response.setHeader("Cache-Control", "private, no-store");
+        response.setHeader("X-Content-Type-Options", "nosniff");
+        if (file == null || file.getFileType() == null || !file.getFileType().matches("image/(jpeg|png|gif|webp|avif|bmp)")
+                || (!userId.equals(file.getCreateUser()) && !SecurityUtils.hasPermission("FILEQ001"))) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        response.setContentType(file.getFileType());
+        FileHandlerEnum.instance(file.getUploadType()).download(file.getFileAbsolutePath(), response);
+    }
+
     /**
      * 文件上传，支持单文件，多文件上传
      *

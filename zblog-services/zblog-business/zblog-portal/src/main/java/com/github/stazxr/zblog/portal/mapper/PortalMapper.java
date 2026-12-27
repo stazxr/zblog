@@ -1,5 +1,7 @@
 package com.github.stazxr.zblog.portal.mapper;
 
+import com.github.stazxr.zblog.portal.domain.dto.query.CollectionQueryDto;
+import com.github.stazxr.zblog.portal.domain.vo.CollectionItemVo;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalArticleQueryDto;
@@ -98,4 +100,14 @@ public interface PortalMapper {
 
     /** 原子累加当前发布版本的阅读量。 */
     int incrementViews(@Param("id") Long id, @Param("version") Integer version);
+
+    /** 统计启用专栏内当前读者可以访问的文章。 */
+    List<ArticleGroupVo> selectColumns(@Param("reader") Long reader);
+
+    /** 分页查询可公开展示的随笔、相册或照片。 */
+    IPage<CollectionItemVo> selectCollection(@Param("page") Page<CollectionItemVo> page,
+                                             @Param("query") CollectionQueryDto query);
+
+    /** 批量读取本页随笔配图。 */
+    List<CollectionItemVo> selectEssayImages(@Param("ids") List<Long> ids);
 }

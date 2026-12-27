@@ -55,6 +55,7 @@ import ArticleFeed from '@/components/ArticleFeed.vue'
 const route = useRoute()
 const router = useRouter()
 const groups = {
+  Column: { field: 'columnId', list: 'columns' },
   Category: { field: 'categoryId', list: 'categories' },
   Tag: { field: 'tagId', list: 'tags' },
   Archive: { field: 'month', list: 'months' }

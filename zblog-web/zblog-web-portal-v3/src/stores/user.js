@@ -69,7 +69,7 @@ export const useUserStore = defineStore('user', () => {
       nickname: loginInfo.nickname ?? null,
       avatar: loginInfo.avatar ?? null,
       gender: loginInfo.gender ?? null,
-      intro: loginInfo.signature ?? null,
+      intro: loginInfo.intro ?? loginInfo.signature ?? null,
       webSite: loginInfo.webSite ?? null,
       email: loginInfo.email ?? null
     }

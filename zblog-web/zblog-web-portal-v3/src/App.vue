@@ -1,10 +1,11 @@
 <script setup>
 import XiaoyuAssistant from '../../zblog-web-ai/shared/AssistantHost.vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { computed, onMounted, onBeforeUnmount } from 'vue'
 import { useUserStore } from '@/stores/user'
 import api from '@/api'
 
+const router = useRouter()
 const route = useRoute()
 const currentId = computed(() => route.name === 'Article' ? String(route.params.id) : undefined)
 
@@ -38,7 +39,11 @@ async function recordVisitor() {
  * 初始化应用
  */
 onMounted(() => {
-  getUserInfo()
+  getUserInfo().then(() => {
+    const path = sessionStorage.getItem('portal:return')
+    sessionStorage.removeItem('portal:return')
+    if (userStore.authenticated && route.path === '/' && path?.startsWith('/') && !path.startsWith('//')) router.replace(path)
+  })
 
   // 每分钟刷新一次用户登录状态
   userInfoTimer = window.setInterval(getUserInfo, 60000)

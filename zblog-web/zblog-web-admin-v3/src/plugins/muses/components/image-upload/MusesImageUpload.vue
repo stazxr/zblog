@@ -1,7 +1,7 @@
 <template>
   <div>
     <input ref="input" type="file" hidden :accept="accept" @change="upload" />
-    <img v-if="modelValue" :src="modelValue" alt="封面预览" />
+    <img v-if="modelValue" :src="preview || modelValue" alt="封面预览" />
     <el-button :loading="busy" @click="input.click()">选择图片</el-button>
     <el-button
       v-if="modelValue"
@@ -23,6 +23,16 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'on-success', 'on-remove', 'on-error', 'on-start'])
 const input = ref()
 const busy = ref(false)
+const preview = ref('')
+function releasePreview() {
+  if (preview.value) URL.revokeObjectURL(preview.value)
+  preview.value = ''
+}
+watch(() => props.modelValue, value => {
+  if (value !== uploadedUrl) releasePreview()
+})
+let uploadedUrl = null
+onBeforeUnmount(releasePreview)
 async function upload(event) {
   const [file] = event.target.files
   event.target.value = ''
@@ -32,6 +42,9 @@ async function upload(event) {
   emit('on-start')
   try {
     const result = await uploadImage(file)
+    releasePreview()
+    uploadedUrl = result.fileAccessUrl
+    preview.value = URL.createObjectURL(file)
     emit('update:modelValue', result.fileAccessUrl)
     emit('on-success', result)
   } catch (e) {

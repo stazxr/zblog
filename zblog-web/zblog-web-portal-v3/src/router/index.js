@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { updateMeta } from '@/utils/website'
+import { updateMeta, shareMeta } from '@/utils/website'
 import { recordVisitorLog } from '@/utils/visitor'
 import { useWebsiteStore } from '@/stores/website'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
@@ -14,9 +14,21 @@ const routes = [
     path: '/',
     component: DefaultLayout,
     children: [
+      { path: 'barrage', redirect: '/message' },
       { path: '', name: 'Home', component: () => import('@/views/home/Home.vue'), meta: { title: '博客' }},
       readingRoute('articles', 'Articles', '全部文章'),
       readingRoute('category', 'Category', '分类'),
+      readingRoute('column', 'Column', '专栏'),
+      ...[
+        ['link', '友人帐', 'Friends'],
+        ['message', '留言', 'Guestbook'],
+        ['album', '相册', 'Collections'],
+        ['journal', '随笔', 'Collections'],
+        ['user', '个人中心', 'Reader']
+      ].map(([path, title, view]) => ({
+        path, name: path, meta: { title, pageLabel: path },
+        component: () => import(`@/views/community/${view}.vue`)
+      })),
       readingRoute('tag', 'Tag', '标签'),
       readingRoute('archive', 'Archive', '归档'),
       readingRoute('search', 'Search', '搜索'),
@@ -94,6 +106,11 @@ router.afterEach((to, from, failure) => {
   updateMeta('keywords', config?.websiteKeywords)
   updateMeta('description', config?.websiteDescription)
   document.title = to.name === 'Home' ? config?.websiteTitle || site : to.meta.title + ' · ' + site
+  const canonical = new URL(to.path, location.origin)
+  for (const key of ['id', 'page', 'categoryId', 'tagId', 'month', 'columnId']) {
+    if (typeof to.query[key] === 'string') canonical.searchParams.set(key, to.query[key])
+  }
+  shareMeta(canonical.pathname + canonical.search, !['user', 'Search', 'NotFound', 'Article'].includes(to.name))
   if (to.name !== 'Article' && to.path !== from.path) recordVisitorLog()
 })
 

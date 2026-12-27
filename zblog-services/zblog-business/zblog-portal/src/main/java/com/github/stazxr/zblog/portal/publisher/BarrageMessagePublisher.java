@@ -24,7 +24,15 @@ public class BarrageMessagePublisher {
 
     public void send(BarrageMessageVo barrageMessage) {
         try {
-            template.convertAndSend("/topic/barrageMessage", barrageMessage);
+            // STOMP 默认使用 Jackson，显式传字符串避免浏览器丢失长整型精度。
+            java.util.Map<String, Object> event = new java.util.LinkedHashMap<>();
+            event.put("id", String.valueOf(barrageMessage.getId()));
+            event.put("content", barrageMessage.getContent());
+            event.put("nickname", barrageMessage.getNickname());
+            event.put("avatar", barrageMessage.getAvatar());
+            event.put("color", barrageMessage.getColor());
+            event.put("likeCount", barrageMessage.getLikeCount());
+            template.convertAndSend("/topic/barrageMessage", event);
         } catch (Exception e) {
             log.error("topic [/topic/barrage] send failed", e);
         }

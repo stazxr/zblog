@@ -137,4 +137,17 @@ public class PortalArticleDetailVo extends PortalArticleVo {
     public void setLabels(List<ArticleGroupVo> labels) {
         this.labels = labels;
     }
+
+    /** 当前读者的互动信息。 */
+    private ArticleReactionVo reaction;
+
+    /** 获取当前读者的互动信息。 */
+    public ArticleReactionVo getReaction() {
+        return reaction;
+    }
+
+    /** 设置当前读者的互动信息。 */
+    public void setReaction(ArticleReactionVo reaction) {
+        this.reaction = reaction;
+    }
 }

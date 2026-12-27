@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.portal.mapper.ArticleReactionMapper">
+    <select id="lockArticle" resultType="long">
+        SELECT ID FROM article WHERE ID = #{id} FOR UPDATE
+    </select>
+    <insert id="insert">
+        INSERT INTO article_reaction (ARTICLE_ID, USER_ID, KIND) VALUES (#{articleId}, #{userId}, #{kind})
+    </insert>
+    <delete id="delete">
+        DELETE FROM article_reaction WHERE ARTICLE_ID = #{articleId} AND USER_ID = #{userId} AND KIND = #{kind}
+    </delete>
+    <update id="adjust">
+        UPDATE article SET
+        <choose>
+            <when test="kind == 'like'">LIKE_COUNT = GREATEST(0, CAST(COALESCE(LIKE_COUNT, 0) AS SIGNED) + #{delta})</when>
+            <otherwise>FAVORITE_COUNT = GREATEST(0, CAST(COALESCE(FAVORITE_COUNT, 0) AS SIGNED) + #{delta})</otherwise>
+        </choose>
+        WHERE ID = #{id}
+    </update>
+    <select id="state" resultType="com.github.stazxr.zblog.portal.domain.vo.ArticleReactionVo">
+        SELECT a.LIKE_COUNT AS likes, a.FAVORITE_COUNT AS saves,
+            EXISTS (SELECT 1 FROM article_reaction WHERE ARTICLE_ID = a.ID AND USER_ID = #{reader} AND KIND = 'like') AS liked,
+            EXISTS (SELECT 1 FROM article_reaction WHERE ARTICLE_ID = a.ID AND USER_ID = #{reader} AND KIND = 'save') AS saved
+        FROM article a WHERE a.ID = #{id}
+    </select>
+</mapper>

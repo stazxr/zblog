@@ -1,5 +1,12 @@
 package com.github.stazxr.zblog.portal.controller;
 
+import com.github.stazxr.zblog.portal.domain.dto.ArticleReactionDto;
+import com.github.stazxr.zblog.portal.domain.vo.ArticleReactionVo;
+import com.github.stazxr.zblog.content.ext.service.ContentImageService;
+import com.github.stazxr.zblog.foundation.rest.IgnoreResult;
+import javax.servlet.http.HttpServletResponse;
+import com.github.stazxr.zblog.portal.domain.dto.query.CollectionQueryDto;
+import com.github.stazxr.zblog.portal.domain.vo.CollectionItemVo;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.stazxr.zblog.content.ext.domain.vo.*;
 import com.github.stazxr.zblog.foundation.ratelimit.annotation.RateLimit;
@@ -47,6 +54,7 @@ import java.util.Map;
 @RequestMapping("/api/portal")
 @Api(value = "PortalController", tags = { "门户管理" })
 public class PortalController {
+    private final ContentImageService contentImageService;
     private final PortalService portalService;
 
     /**
@@ -374,5 +382,33 @@ public class PortalController {
     @Router(name = "记录文章阅读", code = "PORTA007", level = RouterLevel.OPEN)
     public boolean viewArticle(@RequestParam Long articleId) {
         return portalService.viewArticle(articleId);
+    }
+
+    /** 查询公开随笔和相册。 */
+    @GetMapping("/collection")
+    @ApiOperation("查询公开随笔和相册")
+    @ApiVersion(BaseConst.ApiVersion.V_P_1_0_0)
+    @Router(name = "查询公开随笔和相册", code = "PORTQ013", level = RouterLevel.OPEN)
+    public IPage<CollectionItemVo> queryCollection(CollectionQueryDto query) {
+        return portalService.queryCollection(query);
+    }
+
+    /** 沿用随笔相册的文件关联、可见性和图片类型校验。 */
+    @IgnoreResult
+    @GetMapping("/image")
+    @ApiOperation("读取随笔相册图片")
+    @ApiVersion(BaseConst.ApiVersion.V_P_1_0_0)
+    @Router(name = "读取随笔相册图片", code = "PORTQ014", level = RouterLevel.OPEN)
+    public void image(@RequestParam Long id, HttpServletResponse response) throws java.io.IOException {
+        contentImageService.image(id, response);
+    }
+
+    /** 设置当前登录用户的文章点赞或收藏。 */
+    @PostMapping("/reaction")
+    @ApiOperation("点赞或收藏文章")
+    @ApiVersion(BaseConst.ApiVersion.V_P_1_0_0)
+    @Router(name = "点赞或收藏文章", code = "PORTU003", level = RouterLevel.PUBLIC)
+    public ArticleReactionVo react(@RequestBody ArticleReactionDto dto) {
+        return portalService.react(dto);
     }
 }

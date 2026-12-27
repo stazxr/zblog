@@ -34,10 +34,19 @@ const navMenus = [
     children: [
       { title: '全部文章', icon: 'mdi-view-grid-outline', to: '/articles' },
       { title: '分类', icon: 'mdi-shape-outline', to: '/category' },
+      { title: '专栏', icon: 'mdi-bookshelf', to: '/column' },
       { title: '标签', icon: 'mdi-tag-outline', to: '/tag' },
       { title: '归档', icon: 'mdi-archive-outline', to: '/archive' }
     ]
   },
+  { title: '生活', icon: 'mdi-camera-outline', children: [
+    { title: '随笔', icon: 'mdi-notebook-outline', to: '/journal' },
+    { title: '相册', icon: 'mdi-image-multiple-outline', to: '/album' }
+  ] },
+  { title: '互动', icon: 'mdi-forum-outline', children: [
+    { title: '留言', icon: 'mdi-message-outline', to: '/message' },
+    { title: '友人帐', icon: 'mdi-link-variant', to: '/link' }
+  ] },
   { title: '搜索', icon: 'mdi-magnify', to: '/search' },
   { title: '关于', icon: 'mdi-information-outline', to: '/about' }
 ]
@@ -47,8 +56,6 @@ const navMenus = [
 // =========================================================
 
 const drawer = ref(false)
-// 登录入口由第二阶段接入认证对话框后启用。
-const accountEnabled = false
 const userMenu = ref(false)
 
 const userNickname = () => user.value?.nickname || '用户'
@@ -308,7 +315,7 @@ onBeforeUnmount(() => {
       </nav>
 
       <!-- 用户入口 -->
-      <div v-if="accountEnabled" class="header-actions">
+      <div class="header-actions">
         <v-menu
           v-model="userMenu"
           location="bottom end"
@@ -389,7 +396,7 @@ onBeforeUnmount(() => {
 
                 <v-list-item
                   prepend-icon="mdi-cog-outline"
-                  title="账号设置"
+                  title="我的收藏"
                   @click="openAccountSettings"
                 />
               </v-list>
@@ -422,11 +429,6 @@ onBeforeUnmount(() => {
                 @click="openLogin"
               />
 
-              <v-list-item
-                prepend-icon="mdi-account-plus-outline"
-                title="注册"
-                @click="openLogin"
-              />
             </v-list>
           </v-card>
         </v-menu>
@@ -462,7 +464,7 @@ onBeforeUnmount(() => {
   >
     <div class="mobile-drawer">
       <!-- 移动端用户信息 -->
-      <div v-if="accountEnabled" class="mobile-user-section">
+      <div class="mobile-user-section">
         <template v-if="authenticated">
           <v-avatar size="48">
             <v-img
@@ -500,7 +502,7 @@ onBeforeUnmount(() => {
               class="mobile-login-link"
               @click="openLogin"
             >
-              登录 / 注册
+              登录
             </button>
           </div>
         </template>
@@ -557,7 +559,7 @@ onBeforeUnmount(() => {
       </v-list>
 
       <!-- 移动端用户操作 -->
-      <template v-if="accountEnabled && authenticated">
+      <template v-if="authenticated">
         <v-divider class="my-2" />
 
         <v-list
@@ -578,7 +580,7 @@ onBeforeUnmount(() => {
 
           <v-list-item
             prepend-icon="mdi-cog-outline"
-            title="账号设置"
+            title="我的收藏"
             @click="openAccountSettings"
           />
 

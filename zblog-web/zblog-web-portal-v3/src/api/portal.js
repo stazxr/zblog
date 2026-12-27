@@ -96,5 +96,8 @@ export default {
     headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
     silent: true
   }),
+  collection: params => api.httpRequest().get(portalApi + '/collection', params),
+  reaction: params => api.httpRequest().post(portalApi + '/reaction', params),
+  logout: () => api.httpRequest().post('/api/logout'),
   queryPageInfo: () => api.httpRequest().get(portalApi + '/queryPageInfo')
 }

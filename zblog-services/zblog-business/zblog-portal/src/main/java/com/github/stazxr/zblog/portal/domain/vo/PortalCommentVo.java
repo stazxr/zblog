@@ -107,6 +107,7 @@ public class PortalCommentVo implements Serializable {
      */
     @Setter
     @ApiModelProperty("评论访客ID")
+    @com.alibaba.fastjson2.annotation.JSONField(serialize = false)
     private String visitorId;
 
     /**
@@ -128,6 +129,7 @@ public class PortalCommentVo implements Serializable {
      */
     @Setter
     @ApiModelProperty("回复访客ID")
+    @com.alibaba.fastjson2.annotation.JSONField(serialize = false)
     private String replyVisitorId;
 
     /**
@@ -204,11 +206,17 @@ public class PortalCommentVo implements Serializable {
     @ApiModelProperty("是否点赞")
     private Boolean liked;
 
+    /** 当前访问者是否为评论作者。 */
+    private Boolean mine;
+
     public PortalUserVo getUser() {
         return buildCommentUser(userId, userNickname, userAvatar, userWebsite, visitorId, visitorNickname, visitorAvatar);
     }
 
     public PortalUserVo getReplyUser() {
+        if (replyUserId == null && StringUtils.isBlank(replyVisitorId)) {
+            return null;
+        }
         return buildCommentUser(replyUserId, replyUserNickname, replyUserAvatar, replyUserWebsite, replyVisitorId, replyVisitorNickname, replyVisitorAvatar);
     }
 
@@ -222,11 +230,21 @@ public class PortalCommentVo implements Serializable {
             user.setWebsite(website);
             user.setUserType(PortalUserType.USER.getType());
         } else if (StringUtils.isNotBlank(visitorId)) {
-            user.setId(visitorId);
+            // 访客标识用于校验删除权限，不能作为展示字段返回。
             user.setNickname(visitorNickname);
             user.setAvatar(visitorAvatar);
             user.setUserType(PortalUserType.VISITOR.getType());
         }
         return user;
+    }
+
+    /** 是否允许当前访问者删除。 */
+    public Boolean getMine() {
+        return mine;
+    }
+
+    /** 设置当前访问者的评论归属。 */
+    public void setMine(Boolean mine) {
+        this.mine = mine;
     }
 }

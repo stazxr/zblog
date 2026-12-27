@@ -48,7 +48,7 @@ export default {
     }
   },
   created() {
-    this.cover = getPageRandomCover(this.$store.state.pages, 'BarrageMessage')
+    this.cover = getPageRandomCover(this.$store.state.pages, 'barrage')
   },
   mounted() {
     this.$nextTick(() => {

@@ -31,6 +31,8 @@ public class CommentObjectServiceImpl implements CommentObjectService {
      */
     @Override
     public void checkExists(Integer type, String objectId) {
+        ThrowUtils.throwIf(!CommentType.ARTICLE.getValue().equals(type) && !CommentType.MESSAGE.getValue().equals(type),
+                PortalErrorCode.EPORTA005);
         if (CommentType.MESSAGE.getValue().equals(type)) {
             // 留言只校验 objectId 是否为 0
             ThrowUtils.throwIf(!"0".equals(objectId), PortalErrorCode.EPORTA002);

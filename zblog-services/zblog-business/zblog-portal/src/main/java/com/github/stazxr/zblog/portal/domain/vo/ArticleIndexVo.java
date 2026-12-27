@@ -73,4 +73,17 @@ public class ArticleIndexVo implements Serializable {
     public void setComments(List<LatestCommentVo> comments) {
         this.comments = comments;
     }
+
+    /** 专栏。 */
+    private List<ArticleGroupVo> columns;
+
+    /** 获取专栏。 */
+    public List<ArticleGroupVo> getColumns() {
+        return columns;
+    }
+
+    /** 设置专栏。 */
+    public void setColumns(List<ArticleGroupVo> columns) {
+        this.columns = columns;
+    }
 }

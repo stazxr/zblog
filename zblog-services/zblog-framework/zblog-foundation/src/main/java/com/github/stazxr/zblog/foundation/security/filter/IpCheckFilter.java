@@ -35,50 +35,19 @@ public class IpCheckFilter extends OncePerRequestFilter {
         // 获取请求IP
         String requestIp = IpUtils.getIp(request);
 
-        // 检查白名单
-        if (BlackWhiteListCache.isWhitelisted(requestIp)) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
-        // 检查黑名单
+        // 黑名单优先。白名单不绕过后续认证和授权。
         if (BlackWhiteListCache.isBlacklisted(requestIp)) {
-            handleBlacklistedIp(response, requestIp);
+            handleBlacklistedIp(response);
             return;
         }
 
-        // 默认行为：非白名单和黑名单的请求继续过滤链
-        handleDefault(request, response, filterChain);
+        filterChain.doFilter(request, response);
     }
 
-    /**
-     * 处理被列入黑名单的 IP 请求。
-     *
-     * @param response   响应对象
-     * @param requestIp  请求的 IP 地址
-     * @throws IOException 写入响应时可能抛出的异常
-     */
-    private void handleBlacklistedIp(HttpServletResponse response, String requestIp) throws IOException {
-        response.getWriter().write(String.format("Access denied for IP: %s (Blacklisted)", requestIp));
+    /** 返回统一的 403 JSON 响应，避免混合 Writer 和 OutputStream。 */
+    private void handleBlacklistedIp(HttpServletResponse response) throws IOException {
         ErrorCode errorCode = CommonErrorCode.EBASEA000;
         Result<?> result = Result.failure(errorCode.getCode(), errorCode.getMessage());
         ResponseUtils.responseJsonWriter(response, result, HttpStatus.FORBIDDEN);
-    }
-
-    /**
-     * 默认请求处理行为。
-     * <p>
-     * 非白名单或黑名单的请求通过过滤器链继续处理。
-     * </p>
-     *
-     * @param request     请求对象
-     * @param response    响应对象
-     * @param filterChain 过滤器链
-     * @throws ServletException 请求处理时可能抛出的异常
-     * @throws IOException      请求处理时可能抛出的异常
-     */
-    private void handleDefault(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
-            throws ServletException, IOException {
-        filterChain.doFilter(request, response);
     }
 }

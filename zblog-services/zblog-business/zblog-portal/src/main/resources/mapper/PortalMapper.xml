@@ -28,7 +28,9 @@
                         </otherwise>
                     </choose>
                 )
-            ) AS LIKED
+            ) AS LIKED,
+            CASE WHEN c.USER_ID = #{query.userId}
+                OR (c.USER_ID IS NULL AND c.VISITOR_ID = #{query.visitorId}) THEN 1 ELSE 0 END AS mine
         FROM comment c
         LEFT JOIN user u ON u.ID = c.USER_ID
         LEFT JOIN visitor_profile v ON v.VISITOR_ID = c.VISITOR_ID
@@ -59,7 +61,9 @@
                         </otherwise>
                     </choose>
                 )
-            ) AS LIKED
+            ) AS LIKED,
+            CASE WHEN c.USER_ID = #{query.userId}
+                OR (c.USER_ID IS NULL AND c.VISITOR_ID = #{query.visitorId}) THEN 1 ELSE 0 END AS mine
         FROM comment c
         LEFT JOIN user u1 ON u1.ID = c.USER_ID
         LEFT JOIN visitor_profile v1 ON v1.VISITOR_ID = c.VISITOR_ID
@@ -115,6 +119,20 @@
     <select id="selectArticleList" resultType="com.github.stazxr.zblog.portal.domain.vo.PortalArticleVo">
         SELECT <include refid="card"/>
         <include refid="cardSource"/>
+        <if test="query.shelf != null">
+            <choose>
+                <when test="query.shelf == 'mine'">AND a.AUTHOR_ID = #{reader}</when>
+                <when test="query.shelf == 'like' or query.shelf == 'save'">
+                    AND EXISTS (SELECT 1 FROM article_reaction ar WHERE ar.ARTICLE_ID = a.ID
+                        AND ar.USER_ID = #{reader} AND ar.KIND = #{query.shelf})
+                </when>
+                <otherwise>AND 1 = 0</otherwise>
+            </choose>
+        </if>
+        <if test="query.columnId != null">
+            AND EXISTS (SELECT 1 FROM article_column_relation cr JOIN `column` col ON col.ID = cr.COLUMN_ID
+                        WHERE cr.ARTICLE_ID = a.ID AND col.ENABLED = 1 AND col.ID = #{query.columnId})
+        </if>
         <if test="query.categoryId != null">AND c.ID = #{query.categoryId}</if>
         <if test="query.tagId != null">
             AND EXISTS (SELECT 1 FROM article_version_tag_relation tr
@@ -212,4 +230,45 @@
         UPDATE article SET VIEW_COUNT = COALESCE(VIEW_COUNT, 0) + 1
         WHERE ID = #{id} AND VERSION = #{version} AND DELETE_FLAG = 0 AND ARTICLE_STATUS = 5
     </update>
+
+    <select id="selectColumns" resultType="com.github.stazxr.zblog.portal.domain.vo.ArticleGroupVo">
+        SELECT col.ID, col.NAME, COUNT(DISTINCT a.ID) AS articleCount
+        <include refid="published"/>
+        INNER JOIN article_column_relation cr ON cr.ARTICLE_ID = a.ID
+        INNER JOIN `column` col ON col.ID = cr.COLUMN_ID AND col.ENABLED = 1
+        <include refid="visible"/>
+        GROUP BY col.ID, col.NAME, col.SORT ORDER BY col.SORT, col.ID
+    </select>
+
+    <select id="selectCollection" resultType="com.github.stazxr.zblog.portal.domain.vo.CollectionItemVo">
+        <choose>
+            <when test="query.section == 'journal'">
+                SELECT ID, MOOD AS title, CONTENT AS description, LOCATION, CREATE_TIME AS created
+                FROM essay WHERE VISIBILITY = 1 AND DELETED = 0
+                ORDER BY PINNED DESC, CREATE_TIME DESC, ID DESC
+            </when>
+            <when test="query.section == 'photos'">
+                SELECT p.ID, p.NAME AS title, CONCAT('/api/portal/image?id=', p.IMAGE_ID) AS image
+                FROM album_photo p JOIN album a ON a.ID = p.ALBUM_ID
+                WHERE a.VISIBILITY = 1 AND p.DELETED = 0 AND a.ID = #{query.albumId}
+                ORDER BY p.SORT, p.ID
+            </when>
+            <otherwise>
+                SELECT a.ID, a.NAME AS title, a.DESCRIPTION, a.CREATE_TIME AS created,
+                    (SELECT COUNT(*) FROM album_photo p WHERE p.ALBUM_ID = a.ID AND p.DELETED = 0) AS photoCount,
+                    (SELECT CONCAT('/api/portal/image?id=', p.IMAGE_ID) FROM album_photo p
+                     WHERE p.ALBUM_ID = a.ID AND p.DELETED = 0
+                     ORDER BY (p.ID = a.COVER_ID) DESC, p.SORT, p.ID LIMIT 1) AS image
+                FROM album a WHERE a.VISIBILITY = 1 ORDER BY a.CREATE_TIME DESC, a.ID DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectEssayImages" resultType="com.github.stazxr.zblog.portal.domain.vo.CollectionItemVo">
+        SELECT i.ESSAY_ID AS id, CONCAT('/api/portal/image?id=', i.IMAGE_ID) AS image
+        FROM essay_image i JOIN essay e ON e.ID = i.ESSAY_ID
+        WHERE e.VISIBILITY = 1 AND e.DELETED = 0 AND i.ESSAY_ID IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY i.ESSAY_ID, i.SORT, i.ID
+    </select>
 </mapper>

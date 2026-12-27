@@ -40,6 +40,13 @@
           <p v-if="sourceLink" class="mt-6">原文 · <a :href="sourceLink" target="_blank" rel="noopener noreferrer">{{ article.sourceName || sourceLink }}</a></p>
         </div>
       </v-card>
+      <v-card class="pa-4 d-flex flex-wrap ga-3">
+        <v-btn v-for="(label,kind) in actions" :key="kind" :disabled="pending" :variant="selected(kind) ? 'flat' : 'tonal'" color="primary" @click="react(kind)">
+          {{ selected(kind) ? '取消' + label : label }} · {{ kind === 'like' ? article.reaction?.likes ?? article.likeCount ?? 0 : article.reaction?.saves ?? article.favoriteCount ?? 0 }}
+        </v-btn>
+        <v-btn variant="text" @click="copyLink">复制链接</v-btn>
+        <span role="status">{{ feedback }}</span>
+      </v-card>
       <nav class="neighbors">
         <RouterLink v-if="article.previous" :to="'/article/' + article.previous.id">← 上一篇 · {{ article.previous.title }}</RouterLink>
         <RouterLink v-if="article.next" :to="'/article/' + article.next.id">下一篇 · {{ article.next.title }} →</RouterLink>
@@ -48,11 +55,15 @@
         <h3>相关推荐</h3>
         <RouterLink v-for="item in article.related" :key="item.id" class="d-block mt-3" :to="'/article/' + item.id">{{ item.title }}</RouterLink>
       </v-card>
+      <DiscussionPanel v-if="article.commentFlag" :key="article.id" :type="1" :object-id="String(article.id)" />
     </template>
   </div>
 </template>
 
 <script setup>
+import DiscussionPanel from '@/components/DiscussionPanel.vue'
+import { useUserStore } from '@/stores/user'
+import { signIn } from '@/utils/login'
 import PageBanner from '@/components/PageBanner.vue'
 defineOptions({ name: 'ArticleDetail' })
 
@@ -61,12 +72,33 @@ import { useRoute } from 'vue-router'
 import ArticleMarkdown from '@/components/ArticleMarkdown.vue'
 import { useWebsiteStore } from '@/stores/website'
 import { useReading, dateText, readingTime } from '@/composables/useReading'
-import { updateMeta } from '@/utils/website'
+import { updateMeta, shareMeta } from '@/utils/website'
 import { recordVisitorLog } from '@/utils/visitor'
 import portal from '@/api/portal'
 
 const route = useRoute()
 const website = useWebsiteStore()
+const session = useUserStore()
+const actions = { like: '点赞', save: '收藏' }
+const pending = ref(false)
+const feedback = ref('')
+const selected = kind => article.value?.reaction?.[kind === 'like' ? 'liked' : 'saved']
+async function react(kind) {
+  if (!session.authenticated) return signIn()
+  const item = article.value
+  pending.value = true
+  feedback.value = ''
+  try {
+    const res = await portal.reaction({ articleId: item.id, kind, active: !selected(kind) })
+    item.reaction = res.data
+  } catch (e) { feedback.value = e.message } finally { pending.value = false }
+}
+async function copyLink() {
+  try {
+    await navigator.clipboard.writeText(location.origin + location.pathname)
+    feedback.value = '链接已复制'
+  } catch { feedback.value = '请复制地址栏中的链接' }
+}
 const id = computed(() => /^[1-9][0-9]{0,18}$/.test(route.params.id) ? route.params.id : null)
 const { data: article, loading, error, retry } = useReading(id, portal.queryArticleDetail)
 const cover = computed(() => article.value?.coverImageList?.find(Boolean) || '')
@@ -85,10 +117,18 @@ function updateProgress() {
 watch(article, async(value, old, cleanup) => {
   counted.value = 0
   progress.value = 0
-  if (!value) return
+  feedback.value = ''
+  if (!value) {
+    shareMeta(route.path, false)
+    document.title = '文章详情 · ' + (website.websiteConfig.websiteName || '一隅藏记')
+    updateMeta('description', website.websiteConfig.websiteDescription)
+    updateMeta('keywords', website.websiteConfig.websiteKeywords)
+    return
+  }
   document.title = (value.seoTitle || value.title) + ' · ' + (website.websiteConfig?.websiteName || '一隅藏记')
   updateMeta('keywords', value.seoKeywords || website.websiteConfig?.websiteKeywords)
   updateMeta('description', value.seoDescription || value.summary || website.websiteConfig?.websiteDescription)
+  shareMeta(route.path, Number(value.articlePerm) === 1, value)
   recordVisitorLog()
   const observer = new ResizeObserver(updateProgress)
   cleanup(() => observer.disconnect())

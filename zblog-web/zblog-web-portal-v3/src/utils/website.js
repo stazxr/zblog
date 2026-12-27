@@ -91,3 +91,28 @@ function updateFavicon(url) {
 
   link.href = url
 }
+
+/** 清理旧页面分享信息，只为公开内容生成可收录的规范链接。 */
+export function shareMeta(path, visible, article) {
+  updateMeta('robots', visible ? 'index,follow' : 'noindex,nofollow')
+  document.head.querySelectorAll('meta[property^="og:"],link[rel="canonical"]').forEach(el => el.remove())
+  if (!visible) return
+  const canonical = document.createElement('link')
+  canonical.rel = 'canonical'
+  canonical.href = new URL(path, location.origin).href
+  document.head.appendChild(canonical)
+  const fields = {
+    type: article ? 'article' : 'website',
+    title: document.title,
+    url: canonical.href,
+    description: document.querySelector('meta[name="description"]')?.content,
+    image: article?.coverImageList?.find(Boolean)
+  }
+  for (const [key, value] of Object.entries(fields)) {
+    if (!value) continue
+    const node = document.createElement('meta')
+    node.setAttribute('property', 'og:' + key)
+    node.content = value
+    document.head.appendChild(node)
+  }
+}

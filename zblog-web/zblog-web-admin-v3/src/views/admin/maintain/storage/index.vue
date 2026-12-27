@@ -58,7 +58,7 @@
         <template #default="{ row }">
           <a
             v-if="/^(https?:\/\/|\/)/i.test(row.fileAccessUrl)"
-            :href="row.fileAccessUrl"
+            :href="imageUrl(row)"
             target="_blank"
             rel="noopener"
             >{{ row.originalFilename }}</a
@@ -70,8 +70,8 @@
         <template #default="{ row }">
           <el-image
             v-if="row.fileType?.startsWith('image/')"
-            :src="row.fileAccessUrl"
-            :preview-src-list="[row.fileAccessUrl]"
+            :src="imageUrl(row)"
+            :preview-src-list="[imageUrl(row)]"
             preview-teleported
             fit="cover"
           />
@@ -143,6 +143,12 @@ function upload(event) {
     MusesMessage.success('上传成功')
     await list.value.search()
   })
+}
+// /file 不携带作用域为 /api 的登录 Cookie，未公开的图片需使用鉴权预览。
+function imageUrl(row) {
+  return /^image\/(jpeg|png|gif|webp|avif|bmp)$/.test(row.fileType)
+    ? '/api/file/previewImage?fileId=' + encodeURIComponent(row.fileId)
+    : row.fileAccessUrl
 }
 function download(row) {
   execute(async () => {

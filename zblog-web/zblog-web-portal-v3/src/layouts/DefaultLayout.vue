@@ -2,14 +2,28 @@
 import { useWebsiteStore } from '@/stores/website'
 import { useUserStore } from '@/stores/user'
 import { useTheme } from 'vuetify'
-import { computed, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { signIn } from '@/utils/login'
+import portal from '@/api/portal'
+import { useRoute, useRouter } from 'vue-router'
 import Header from '@/components/layout/Header.vue'
 import Footer from '@/components/layout/Footer.vue'
 import BackTop from '@/components/layout/BackTop.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 
 const route = useRoute()
+const router = useRouter()
+const notice = ref('')
+async function signOut() {
+  try {
+    await portal.logout()
+    user.logout()
+    await router.push('/')
+  } catch (e) {
+    notice.value = e.message || '退出失败'
+  }
+}
+
 const website = useWebsiteStore()
 const user = useUserStore()
 const theme = useTheme()
@@ -44,7 +58,15 @@ const showBackTop = computed(() => route.meta.showBackTop !== false)
 
 <template>
   <div class="default-layout" :style="{ '--primary-color': accent, '--banner-color': accent }">
-    <Header v-if="showHeader" />
+    <Header
+      v-if="showHeader"
+      @open-login="signIn"
+      @open-profile="router.push('/user')"
+      @open-my-articles="router.push('/user?shelf=mine')"
+      @open-account-settings="router.push('/user?shelf=save')"
+      @logout="signOut"
+    />
+    <v-snackbar :model-value="!!notice" @update:model-value="notice = ''">{{ notice }}</v-snackbar>
 
     <main class="layout-main">
       <RouterView />

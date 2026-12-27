@@ -1,5 +1,9 @@
 package com.github.stazxr.zblog.portal.service;
 
+import com.github.stazxr.zblog.portal.domain.dto.ArticleReactionDto;
+import com.github.stazxr.zblog.portal.domain.vo.ArticleReactionVo;
+import com.github.stazxr.zblog.portal.domain.dto.query.CollectionQueryDto;
+import com.github.stazxr.zblog.portal.domain.vo.CollectionItemVo;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.stazxr.zblog.content.ext.domain.vo.BarrageMessageVo;
 import com.github.stazxr.zblog.content.ext.domain.vo.CommentEmojiVo;
@@ -191,4 +195,10 @@ public interface PortalService {
 
     /** 记录文章阅读。 */
     boolean viewArticle(Long articleId);
+
+    /** 查询公开随笔、相册、照片。 */
+    IPage<CollectionItemVo> queryCollection(CollectionQueryDto query);
+
+    /** 对可见文章设置当前登录用户的点赞或收藏。 */
+    ArticleReactionVo react(ArticleReactionDto dto);
 }

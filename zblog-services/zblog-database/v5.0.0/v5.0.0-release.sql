@@ -2031,6 +2031,16 @@ CREATE TABLE `article` (
 -- 对 TITLE 和 CONTENT_HTML 建立全文索引
 ALTER TABLE article ADD FULLTEXT INDEX idx_fulltext_article_title_content (`TITLE`, `CONTENT_MD`);
 
+-- 读者互动按用户、文章、动作去重。
+CREATE TABLE IF NOT EXISTS `article_reaction` (
+  ARTICLE_ID BIGINT UNSIGNED NOT NULL,
+  USER_ID BIGINT NOT NULL,
+  KIND VARCHAR(12) NOT NULL COMMENT 'like 点赞，save 收藏',
+  CREATED DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (ARTICLE_ID, USER_ID, KIND),
+  KEY idx_reader_reaction (USER_ID, KIND, CREATED)
+) ENGINE=InnoDB COMMENT='文章点赞和收藏';
+
 /*Table structure for table `article_image_relation` */
 DROP TABLE IF EXISTS `article_image_relation`;
 CREATE TABLE `article_image_relation` (

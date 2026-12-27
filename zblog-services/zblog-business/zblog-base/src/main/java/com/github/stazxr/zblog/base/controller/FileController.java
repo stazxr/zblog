@@ -1,5 +1,6 @@
 package com.github.stazxr.zblog.base.controller;
 
+import com.github.stazxr.zblog.foundation.rest.IgnoreResult;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.stazxr.zblog.foundation.router.ApiVersion;
 import com.github.stazxr.zblog.foundation.router.Router;
@@ -46,6 +47,22 @@ public class FileController {
     @Router(name = "分页查询文件列表", code = "FILEQ001")
     public IPage<FileVo> queryFileListByPage(FileQueryDto queryDto) {
         return fileService.queryFileListByPage(queryDto);
+    }
+
+    /**
+     * 通过携带登录 Cookie 的 API 预览存储图片，原始文件地址仍执行公开访问规则。
+     *
+     * @param fileId 文件编号
+     * @param response 图片二进制响应
+     * @throws Exception 读取文件失败
+     */
+    @IgnoreResult
+    @GetMapping("/previewImage")
+    @ApiOperation("预览存储图片")
+    @ApiVersion(BaseConst.ApiVersion.V_4_0_0)
+    @Router(name = "预览存储图片", code = "FILEQ004", level = RouterLevel.PUBLIC)
+    public void previewImage(@RequestParam Long fileId, HttpServletResponse response) throws Exception {
+        fileService.previewImage(fileId, response);
     }
 
     /**

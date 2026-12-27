@@ -96,8 +96,11 @@ const instance = axios.create({
 /**
  * 请求拦截器
  */
+let renewal = null
+let sessionVersion = 0
 instance.interceptors.request.use(
   (config) => {
+    config.sessionVersion = sessionVersion
     config.headers = config.headers || {}
 
     // 客户端类型：01 移动端、02 PC端
@@ -119,9 +122,25 @@ instance.interceptors.request.use(
 /**
  * 响应拦截器
  */
+// 只重试明确未执行的鉴权失败请求及幂等读取，禁止重放已按游客处理的写操作。
+async function renew(config) {
+  if (config.sessionVersion !== sessionVersion) return
+  renewal ??= instance.post('/api/auth/refresh', null, { skipRenewal: true, silent: true }).then(result => {
+    if (result.data !== true) throw new Error('登录已过期')
+    sessionVersion++
+  }).finally(() => { renewal = null })
+  await renewal
+}
+
 instance.interceptors.response.use(
-  (response) => {
+  async(response) => {
     const { data, config } = response
+    if (config.method === 'get' && !config.retried && response.headers['x-token-status'] === 'SUN_TAO_006') {
+      try {
+        await renew(config)
+        return instance({ ...config, retried: true })
+      } catch { /* 续签失败时沿用服务端返回的游客数据 */ }
+    }
 
     // 非 JSON 响应直接返回响应数据
     if (config.responseType && config.responseType !== 'json') {
@@ -145,8 +164,12 @@ instance.interceptors.response.use(
 
     return data
   },
-  (error) => {
-    const { response, request } = error
+  async(error) => {
+    const { response, request, config } = error
+    if (response?.status === 401 && response.data?.type === 'ST000003' && !config.skipRenewal && !config.retried) {
+      await renew(config)
+      return instance({ ...config, retried: true })
+    }
     if (!error.config?.silent && !axios.isCancel(error)) window.dispatchEvent(new Event('xiaoyu-failed'))
 
     if (response) {

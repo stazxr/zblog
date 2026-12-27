@@ -1,5 +1,8 @@
 package com.github.stazxr.zblog.portal.mapper;
 
+import com.github.stazxr.zblog.portal.domain.dto.query.CollectionQueryDto;
+import com.github.stazxr.zblog.portal.domain.vo.CollectionItemVo;
+import com.github.stazxr.zblog.portal.domain.entity.ArticleReaction;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalArticleQueryDto;
 import com.github.stazxr.zblog.portal.domain.vo.PortalArticleDetailVo;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
@@ -28,9 +31,10 @@ class PortalMapperTest {
         source.setURL("jdbc:h2:mem:;MODE=MySQL;NON_KEYWORDS=USER,COMMENT");
         Configuration config = new Configuration(new Environment("test", new JdbcTransactionFactory(), source));
         config.setMapUnderscoreToCamelCase(true);
-        String path = "mapper/PortalMapper.xml";
-        try (InputStream in = Resources.getResourceAsStream(path)) {
-            new XMLMapperBuilder(in, config, path, config.getSqlFragments()).parse();
+        for (String path : new String[]{"mapper/PortalMapper.xml", "mapper/ArticleReactionMapper.xml"}) {
+            try (InputStream in = Resources.getResourceAsStream(path)) {
+                new XMLMapperBuilder(in, config, path, config.getSqlFragments()).parse();
+            }
         }
         SqlSession session = new SqlSessionFactoryBuilder().build(config).openSession();
         try (Reader reader = Resources.getResourceAsReader("portal-reading.sql")) {
@@ -79,6 +83,63 @@ class PortalMapperTest {
             assertNull(mapper.selectVisibleVersion(null, 2L, true));
             assertEquals(1, mapper.incrementViews(1L, 1));
             assertEquals(0, mapper.incrementViews(1L, 2));
+        }
+    }
+
+    /** 公开列表不能包含隐藏专栏、私有内容、已删除的照片及随笔。 */
+    @Test
+    void filterCollections() throws Exception {
+        try (SqlSession session = openSession()) {
+            PortalMapper mapper = session.getMapper(PortalMapper.class);
+            assertEquals(1, mapper.selectColumns(null).size());
+            assertEquals(1L, mapper.selectColumns(null).get(0).getArticleCount());
+            assertEquals(2L, mapper.selectColumns(88L).get(0).getArticleCount());
+            CollectionQueryDto query = new CollectionQueryDto();
+            Map<String, Object> params = new HashMap<>();
+            params.put("query", query);
+            String statement = PortalMapper.class.getName() + ".selectCollection";
+            query.setSection("journal");
+            assertEquals(1, session.selectList(statement, params).size());
+            assertEquals(1, mapper.selectEssayImages(java.util.Arrays.asList(1L, 2L)).size());
+            query.setSection("album");
+            CollectionItemVo album = session.selectOne(statement, params);
+            assertEquals("/api/portal/image?id=77", album.getImage());
+            assertEquals(1, album.getPhotoCount());
+            query.setSection("photos");
+            query.setAlbumId(2L);
+            assertTrue(session.selectList(statement, params).isEmpty());
+            query.setAlbumId(1L);
+            assertEquals(1, session.selectList(statement, params).size());
+        }
+    }
+
+    /** 跨账号隔离收藏夹，检查互动统计更新和取消。 */
+    @Test
+    void readerReactions() throws Exception {
+        try (SqlSession session = openSession()) {
+            ArticleReactionMapper mapper = session.getMapper(ArticleReactionMapper.class);
+            ArticleReaction item = new ArticleReaction();
+            item.setArticleId(1L);
+            item.setUserId(88L);
+            item.setKind("save");
+            assertEquals(1L, mapper.lockArticle(1L));
+            assertEquals(1, mapper.insert(item));
+            mapper.adjust(1L, "save", 1);
+            assertTrue(mapper.state(1L, 88L).getSaved());
+            assertFalse(mapper.state(1L, 99L).getSaved());
+            assertEquals(1L, mapper.state(1L, 88L).getSaves());
+            PortalArticleQueryDto query = new PortalArticleQueryDto();
+            query.setShelf("save");
+            Map<String, Object> params = new HashMap<>();
+            params.put("query", query);
+            String statement = PortalMapper.class.getName() + ".selectArticleList";
+            assertTrue(session.selectList(statement, params).isEmpty());
+            params.put("reader", 88L);
+            assertEquals(1, session.selectList(statement, params).size());
+            assertEquals(1, mapper.delete(item));
+            mapper.adjust(1L, "save", -1);
+            assertFalse(mapper.state(1L, 88L).getSaved());
+            assertEquals(0L, mapper.state(1L, 88L).getSaves());
         }
     }
 }

@@ -1,4 +1,3 @@
-import SockJS from 'sockjs-client'
 import { Client } from '@stomp/stompjs'
 
 /**
@@ -85,8 +84,8 @@ class WebSocketManager {
     this.connecting = true
 
     const client = new Client({
-      // 使用 SockJS 建立连接
-      webSocketFactory: () => new SockJS('/ws'),
+      // 使用 Spring SockJS 端点的原生 WebSocket 通道，避免注册已废弃的 unload 事件。
+      brokerURL: (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/websocket',
 
       // 自动重连间隔，单位毫秒
       reconnectDelay: 5000,
@@ -115,6 +114,7 @@ class WebSocketManager {
       // WebSocket 连接关闭
       onWebSocketClose: event => {
         this.connected = false
+        this.rejectConnectionWaiters(new Error('实时连接已断开'))
 
         // 实际订阅已经失效，保留待恢复的订阅配置
         this.subscriptions.clear()

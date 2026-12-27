@@ -37,4 +37,30 @@ public class PortalArticleQueryDto extends PageParam {
      */
     @ApiModelProperty("标签id")
     private Long tagId;
+
+    /** 专栏编号。 */
+    private Long columnId;
+
+    /** 获取专栏编号。 */
+    public Long getColumnId() {
+        return columnId;
+    }
+
+    /** 设置专栏编号。 */
+    public void setColumnId(Long columnId) {
+        this.columnId = columnId;
+    }
+
+    /** 个人文章分组。 */
+    private String shelf;
+
+    /** 获取个人文章分组。 */
+    public String getShelf() {
+        return shelf;
+    }
+
+    /** 设置个人文章分组。 */
+    public void setShelf(String shelf) {
+        this.shelf = shelf;
+    }
 }

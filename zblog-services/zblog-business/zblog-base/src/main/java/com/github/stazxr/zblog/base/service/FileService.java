@@ -26,6 +26,15 @@ public interface FileService {
     IPage<FileVo> queryFileListByPage(FileQueryDto queryDto);
 
     /**
+     * 仅向上传者或存储管理员输出图片。
+     *
+     * @param fileId 文件编号
+     * @param response 图片响应
+     * @throws Exception 读取图片失败
+     */
+    void previewImage(Long fileId, HttpServletResponse response) throws Exception;
+
+    /**
      * 文件上传，支持单文件，多文件上传
      *
      * @param multipartFile  单文件上传
