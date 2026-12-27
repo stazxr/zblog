@@ -95,16 +95,18 @@ public class VersionController {
      * 删除版本
      *
      * @param versionId 版本ID
+     * @param version 乐观锁版本
      */
     @Log
     @PostMapping(value = "/deleteVersion")
     @ApiOperation("删除版本")
     @ApiImplicitParams({
-        @ApiImplicitParam(name = "versionId", value = "版本id", required = true, dataTypeClass = Long.class)
+        @ApiImplicitParam(name = "versionId", value = "版本id", required = true, dataTypeClass = Long.class),
+        @ApiImplicitParam(name = "version", value = "乐观锁版本", required = true, dataTypeClass = Integer.class)
     })
     @ApiVersion(BaseConst.ApiVersion.V_4_0_0)
     @Router(name = "删除版本", code = "VERSD001")
-    public void deleteVersion(@RequestParam Long versionId) {
-        versionService.deleteVersion(versionId);
+    public void deleteVersion(@RequestParam Long versionId, @RequestParam Integer version) {
+        versionService.deleteVersion(versionId, version);
     }
 }

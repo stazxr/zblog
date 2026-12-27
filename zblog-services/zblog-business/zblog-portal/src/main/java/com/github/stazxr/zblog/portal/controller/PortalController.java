@@ -7,6 +7,8 @@ import com.github.stazxr.zblog.foundation.rest.IgnoreResult;
 import javax.servlet.http.HttpServletResponse;
 import com.github.stazxr.zblog.portal.domain.dto.query.CollectionQueryDto;
 import com.github.stazxr.zblog.portal.domain.vo.CollectionItemVo;
+import com.github.stazxr.zblog.portal.domain.vo.ReleaseVo;
+import com.github.stazxr.zblog.portal.domain.dto.query.ReleaseQueryDto;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.stazxr.zblog.content.ext.domain.vo.*;
 import com.github.stazxr.zblog.foundation.ratelimit.annotation.RateLimit;
@@ -410,5 +412,14 @@ public class PortalController {
     @Router(name = "点赞或收藏文章", code = "PORTU003", level = RouterLevel.PUBLIC)
     public ArticleReactionVo react(@RequestBody ArticleReactionDto dto) {
         return portalService.react(dto);
+    }
+
+    /** 查询门户公开的版本更新日志。 */
+    @GetMapping("/releases")
+    @ApiOperation("查询版本更新日志")
+    @ApiVersion(BaseConst.ApiVersion.V_P_1_0_0)
+    @Router(name = "查询版本更新日志", code = "PORTQ015", level = RouterLevel.OPEN)
+    public IPage<ReleaseVo> queryReleases(ReleaseQueryDto query) {
+        return portalService.queryReleases(query);
     }
 }

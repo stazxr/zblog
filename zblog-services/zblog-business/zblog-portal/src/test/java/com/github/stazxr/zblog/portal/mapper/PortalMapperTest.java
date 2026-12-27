@@ -1,5 +1,6 @@
 package com.github.stazxr.zblog.portal.mapper;
 
+import com.github.stazxr.zblog.portal.domain.vo.ReleaseVo;
 import com.github.stazxr.zblog.portal.domain.dto.query.CollectionQueryDto;
 import com.github.stazxr.zblog.portal.domain.vo.CollectionItemVo;
 import com.github.stazxr.zblog.portal.domain.entity.ArticleReaction;
@@ -140,6 +141,18 @@ class PortalMapperTest {
             mapper.adjust(1L, "save", -1);
             assertFalse(mapper.state(1L, 88L).getSaved());
             assertEquals(0L, mapper.state(1L, 88L).getSaves());
+        }
+    }
+
+    /** 草稿和未来版本不可见，同秒发布按编号倒序稳定分页。 */
+    @Test
+    void onlyShowPublishedVersions() throws Exception {
+        try (SqlSession session = openSession()) {
+            java.util.List<ReleaseVo> rows = session.selectList(PortalMapper.class.getName() + ".selectReleases");
+            assertEquals(2, rows.size());
+            assertEquals("2.0", rows.get(0).getVersionName());
+            assertEquals("first", rows.get(1).getUpdateContent());
+            assertNotNull(rows.get(0).getPublishedAt());
         }
     }
 }

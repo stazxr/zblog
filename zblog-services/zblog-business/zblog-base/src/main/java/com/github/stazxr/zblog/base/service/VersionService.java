@@ -48,6 +48,7 @@ public interface VersionService extends IService<Version> {
      * 删除版本
      *
      * @param versionId 版本ID
+     * @param version 读取时的乐观锁版本
      */
-    void deleteVersion(Long versionId);
+    void deleteVersion(Long versionId, Integer version);
 }

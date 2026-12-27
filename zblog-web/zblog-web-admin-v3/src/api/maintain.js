@@ -24,10 +24,10 @@ export default {
       .httpRequest()
       .get(`${fileApi}/downloadFile`, { fileId, isDown: false }, { responseType: 'blob', silent: true, dataOnly: true })
   },
-  deleteVersion: (versionId) => {
+  deleteVersion: (versionId, version) => {
     return api
       .httpRequest()
-      .post(`${versionApi}/deleteVersion`, new URLSearchParams({ versionId }), { silent: true, dataOnly: true })
+      .post(`${versionApi}/deleteVersion`, new URLSearchParams({ versionId, version }), { silent: true, dataOnly: true })
   },
   deleteFile: (fileId) => {
     return api

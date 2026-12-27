@@ -41,4 +41,10 @@ public class VersionVo extends BaseVo {
      */
     @ApiModelProperty("版本排序")
     private Integer sort;
+
+    /** 编辑和删除时校验并发修改。 */
+    private Integer version;
+
+    /** 发布时间，草稿为空。 */
+    private java.time.LocalDateTime publishedAt;
 }

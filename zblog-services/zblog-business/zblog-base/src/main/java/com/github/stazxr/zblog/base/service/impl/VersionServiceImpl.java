@@ -1,5 +1,7 @@
 package com.github.stazxr.zblog.base.service.impl;
 
+import java.time.LocalDateTime;
+import org.springframework.dao.DuplicateKeyException;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -15,7 +17,6 @@ import com.github.stazxr.zblog.base.domain.vo.VersionVo;
 import com.github.stazxr.zblog.base.mapper.VersionMapper;
 import com.github.stazxr.zblog.base.service.VersionService;
 import com.github.stazxr.zblog.core.base.BaseErrorCode;
-import com.github.stazxr.zblog.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -42,10 +43,13 @@ public class VersionServiceImpl extends ServiceImpl<VersionMapper, Version> impl
     public IPage<VersionVo> queryVersionListByPage(VersionQueryDto queryDto) {
         // 参数检查
         queryDto.checkPage();
-        if (StringUtils.isNotBlank(queryDto.getVersionName())) {
+        if (queryDto.getPage() < 1 || queryDto.getPageSize() < 1 || queryDto.getPageSize() > 100) {
+            throw new IllegalArgumentException("分页参数超出范围");
+        }
+        if (queryDto.getVersionName() != null) {
             queryDto.setVersionName(queryDto.getVersionName().trim());
         }
-        if (StringUtils.isNotBlank(queryDto.getUpdateContent())) {
+        if (queryDto.getUpdateContent() != null) {
             queryDto.setUpdateContent(queryDto.getUpdateContent().trim());
         }
         // 分页查询
@@ -79,7 +83,9 @@ public class VersionServiceImpl extends ServiceImpl<VersionMapper, Version> impl
         // 版本信息检查
         checkVersion(version);
         // 新增版本
-        ThrowUtils.when(!save(version)).system(BaseErrorCode.SCOREA001);
+        version.setVersion(1);
+        version.setPublishedAt(versionDto.getPublished() ? LocalDateTime.now() : null);
+        persistVersion(version, true);
     }
 
     /**
@@ -97,25 +103,32 @@ public class VersionServiceImpl extends ServiceImpl<VersionMapper, Version> impl
         // 版本信息检查
         checkVersion(version);
         // 编辑版本
-        ThrowUtils.when(!updateById(version)).system(BaseErrorCode.SCOREA002);
+        version.setVersion(versionDto.getVersion());
+        // 修改公开说明时保留原发布时间，撤回后再次发布则按新时间展示。
+        if (versionDto.getPublished()) {
+            version.setPublishedAt(dbVersion.getPublishedAt() == null ? LocalDateTime.now() : dbVersion.getPublishedAt());
+        }
+        persistVersion(version, false);
     }
 
     /**
      * 删除版本
      *
      * @param versionId 版本ID
+     * @param version 读取时的乐观锁版本
      */
     @Override
-    public void deleteVersion(Long versionId) {
+    public void deleteVersion(Long versionId, Integer version) {
         // 判断版本是否存在
-        Version dbVersion = versionMapper.selectById(versionId);
-        ThrowUtils.requireNonNull(dbVersion, BaseErrorCode.ECOREA001);
-        // 删除版本
-        ThrowUtils.when(!removeById(versionId)).system(BaseErrorCode.SCOREA003);
+        int deleted = versionMapper.delete(queryBuild().eq(Version::getId, versionId)
+                .eq(Version::getVersion, version).isNull(Version::getPublishedAt));
+        ThrowUtils.throwIf(deleted != 1, VersionErrorCode.EVERSA001);
     }
 
     private void checkVersion(Version version) {
         // 检查版本名称是否存在
+        version.setVersionName(version.getVersionName().trim());
+        version.setUpdateContent(version.getUpdateContent().trim());
         ThrowUtils.throwIf(checkVersionNameExist(version), VersionErrorCode.EVERSA000);
     }
 
@@ -132,5 +145,23 @@ public class VersionServiceImpl extends ServiceImpl<VersionMapper, Version> impl
 
     private LambdaQueryWrapper<Version> queryBuild() {
         return Wrappers.lambdaQuery();
+    }
+
+    /**
+     * 保存版本，处理通过预检查后仍可能发生的并发重名和编辑冲突。
+     *
+     * @param version 版本信息
+     * @param create 是否新增
+     */
+    private void persistVersion(Version version, boolean create) {
+        try {
+            if (create) {
+                ThrowUtils.when(!save(version)).system(BaseErrorCode.SCOREA001);
+            } else {
+                ThrowUtils.throwIf(!updateById(version), VersionErrorCode.EVERSA001);
+            }
+        } catch (DuplicateKeyException ex) {
+            ThrowUtils.throwIf(true, VersionErrorCode.EVERSA000);
+        }
     }
 }

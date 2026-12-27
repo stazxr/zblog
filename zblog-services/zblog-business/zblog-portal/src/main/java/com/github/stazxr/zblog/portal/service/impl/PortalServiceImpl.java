@@ -6,6 +6,8 @@ import com.github.stazxr.zblog.portal.domain.dto.ArticleReactionDto;
 import com.github.stazxr.zblog.portal.domain.vo.ArticleReactionVo;
 import com.github.stazxr.zblog.portal.domain.dto.query.CollectionQueryDto;
 import com.github.stazxr.zblog.portal.domain.vo.CollectionItemVo;
+import com.github.stazxr.zblog.portal.domain.vo.ReleaseVo;
+import com.github.stazxr.zblog.portal.domain.dto.query.ReleaseQueryDto;
 import cn.hutool.http.useragent.*;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -1231,5 +1233,15 @@ public class PortalServiceImpl implements PortalService {
         int delta = dto.getActive() ? reactionMapper.insert(reaction) : -reactionMapper.delete(reaction);
         reactionMapper.adjust(id, dto.getKind(), delta);
         return reactionMapper.state(id, reader);
+    }
+
+    /** 限制单次读取的更新说明数量。 */
+    @Override
+    public IPage<ReleaseVo> queryReleases(ReleaseQueryDto query) {
+        query.checkPage();
+        if (query.getPage() < 1 || query.getPageSize() < 1 || query.getPageSize() > 30) {
+            throw new IllegalArgumentException("分页参数超出范围");
+        }
+        return portalMapper.selectReleases(new Page<>(query.getPage(), query.getPageSize()));
     }
 }

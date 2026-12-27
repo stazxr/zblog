@@ -4,6 +4,8 @@ import com.github.stazxr.zblog.portal.domain.dto.ArticleReactionDto;
 import com.github.stazxr.zblog.portal.domain.vo.ArticleReactionVo;
 import com.github.stazxr.zblog.portal.domain.dto.query.CollectionQueryDto;
 import com.github.stazxr.zblog.portal.domain.vo.CollectionItemVo;
+import com.github.stazxr.zblog.portal.domain.vo.ReleaseVo;
+import com.github.stazxr.zblog.portal.domain.dto.query.ReleaseQueryDto;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.stazxr.zblog.content.ext.domain.vo.BarrageMessageVo;
 import com.github.stazxr.zblog.content.ext.domain.vo.CommentEmojiVo;
@@ -201,4 +203,7 @@ public interface PortalService {
 
     /** 对可见文章设置当前登录用户的点赞或收藏。 */
     ArticleReactionVo react(ArticleReactionDto dto);
+
+    /** 分页查询门户更新日志。 */
+    IPage<ReleaseVo> queryReleases(ReleaseQueryDto query);
 }

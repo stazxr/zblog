@@ -10,7 +10,10 @@ import com.github.stazxr.zblog.foundation.exception.code.ErrorCode;
  */
 public enum VersionErrorCode implements ErrorCode {
     /** 版本已存在 */
-    EVERSA000("VERSION_VERSIONNAME_EXISTS");
+    EVERSA000("VERSION_VERSIONNAME_EXISTS"),
+
+    /** 数据过期或尝试删除已发布版本。 */
+    EVERSA001("VERSION_STALE");
 
     private final String i18nKey;
 

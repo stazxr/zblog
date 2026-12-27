@@ -258,12 +258,13 @@ INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, CO
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4900012000000000004, 4105514175181099008, '推荐管理', 'RECOQ001', 2, 4, 'RecommendationManagement', '/website/recommendation', 'lucide-Star', 10, 1, 0, 1, 0, 1, 1, NOW(), null, null);
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4900012000000000005, 4900012000000000004, '保存推荐', 'RECOU001', 3, 4, null, null, null, 4601, null, null, 1, 0, 1, 1, NOW(), null, null);
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4900012000000000999, 4900012000000000004, '推荐选文', 'RECOQ002', 3, 4, null, null, null, 4602, null, null, 1, 0, 1, 1, NOW(), null, null);
-INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4105514175185293316, 4105514175181099008, '页面管理', 'PAGEQ001', 2, 4, 'Page', '/website/page', 'lucide-Files', 20, 1, 0, 1, 0, 1, 1, NOW(), null, null);
+INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4200000000000030110, 4105514175181099008, '外观管理', null, 1, 4, null, 'website-appearance', 'lucide-Paintbrush', 20, null, 0, 1, 0, 1, 1, NOW(), null, null);
+INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4105514175185293316, 4200000000000030110, '页面管理', 'PAGEQ001', 2, 4, 'Page', '/website/page', 'lucide-Files', 20, 1, 0, 1, 0, 1, 1, NOW(), null, null);
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4105514175185293317, 4105514175185293316, '查询页面详情', 'PAGEQ002', 3, 4, null, null, null, 4301, null, null, 1, 0, 1, 1, NOW(), null, null);
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4105514175185293318, 4105514175185293316, '新增页面', 'PAGEA001', 3, 4, null, null, null, 4302, null, null, 1, 0, 1, 1, NOW(), null, null);
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4105514175185293319, 4105514175185293316, '修改页面', 'PAGEU001', 3, 4, null, null, null, 4303, null, null, 1, 0, 1, 1, NOW(), null, null);
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4105514175185293320, 4105514175185293316, '删除页面', 'PAGED001', 3, 4, null, null, null, 4304, null, null, 1, 0, 1, 1, NOW(), null, null);
-INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4105514175185293321, 4105514175181099008, '主题管理', 'THEMQ001', 2, 4, 'Theme', '/website/theme', 'lucide-Palette', 30, 1, 0, 1, 0, 1, 1, NOW(), null, null);
+INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4105514175185293321, 4200000000000030110, '主题管理', 'THEMQ001', 2, 4, 'Theme', '/website/theme', 'lucide-Palette', 30, 1, 0, 1, 0, 1, 1, NOW(), null, null);
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4105514175185293322, 4105514175185293321, '查询主题详情', 'THEMQ002', 3, 4, null, null, null, 4401, null, null, 1, 0, 1, 1, NOW(), null, null);
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4105514175185293325, 4105514175185293321, '新增主题', 'THEMA001', 3, 4, null, null, null, 4402, null, null, 1, 0, 1, 1, NOW(), null, null);
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4105514175185293326, 4105514175185293321, '修改主题', 'THEMU001', 3, 4, null, null, null, 4403, null, null, 1, 0, 1, 1, NOW(), null, null);
@@ -824,35 +825,38 @@ DROP TABLE IF EXISTS `version`;
 CREATE TABLE `version` (
   `ID` BIGINT UNSIGNED NOT NULL,
   `VERSION_NAME` VARCHAR(30) NOT NULL COMMENT '版本名称',
-  `UPDATE_CONTENT` TEXT NOT NULL COMMENT '版本详细描述（支持HTML）',
+  `UPDATE_CONTENT` TEXT NOT NULL COMMENT '版本更新说明（纯文本）',
+  `PUBLISHED_AT` DATETIME DEFAULT NULL COMMENT '发布时间，空表示草稿',
   `SORT` INT(11) NOT NULL DEFAULT 99999 COMMENT '排序字段',
   `VERSION` INT(11) NOT NULL DEFAULT 1 COMMENT '乐观锁',
   `CREATE_USER` BIGINT NOT NULL COMMENT '创建用户',
   `CREATE_TIME` VARCHAR(20) NOT NULL COMMENT '创建时间 yyyy-MM-dd HH:mm:ss',
   `UPDATE_USER` BIGINT DEFAULT NULL COMMENT '更新用户',
   `UPDATE_TIME` VARCHAR(20) DEFAULT NULL COMMENT '更新时间 yyyy-MM-dd HH:mm:ss',
+  UNIQUE KEY `uk_version_name` (`VERSION_NAME`),
+  KEY `idx_version_public` (`PUBLISHED_AT`, `ID`),
   PRIMARY KEY (`ID`) USING BTREE
-) ENGINE=INNODB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='版本表';
+) ENGINE=INNODB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='版本表';
 
 /*Data for the table `version` */
-INSERT INTO version (ID, VERSION_NAME, UPDATE_CONTENT, SORT, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES
-(1, '1.0.0', '基础功能上线（单体版）\n- 项目首个版本上线，实现基础功能模块。', 1, 1, 1, '2021-03-21 04:54:39', NULL, NULL),
-(2, '1.1.0', '功能优化与模块扩展\n- 新增版本刷新管理模块\n- 开发个人中心功能\n- 支持切换阿里云存储', 2, 1, 1, '2021-03-24 01:47:09', NULL, NULL),
-(3, '1.1.1', '界面与功能修复\n- 优化 Footer 展示\n- 修复草稿保存相关 Bug\n- 修复评论数异常显示问题', 3, 1, 1, '2021-03-25 01:03:13', NULL, NULL),
-(4, '1.1.2', '前端与后台优化\n- 优化前台博客展示页面\n- 新增管理端主题管理功能，用户可自定义页面显示内容', 4, 1, 1, '2021-03-25 01:58:09', NULL, NULL),
-(5, '1.1.3', '功能增强\n- 优化 CKEditor 编辑器\n- 增加字体选择与字号选择功能\n- 支持 PDF 导出\n- 实现自动保存功能', 5, 1, 1, '2021-04-04 06:17:37', NULL, NULL),
-(6, '1.1.3.update1', '界面微调\n- 设置字典列宽\n- 调整前端博客展示字体大小', 6, 1, 1, '2021-05-10 23:49:54', NULL, NULL),
-(7, '1.1.3.update2', '安全与协议更新\n- 修改网站协议\n- 增加 SSL 认证\n- 切换为 HTTPS 协议', 7, 1, 1, '2021-05-11 02:21:37', NULL, NULL),
-(8, '1.1.3.update3', '主题管理调整\n- 下线主题管理功能\n- 删除 base 主题', 8, 1, 1, '2021-05-11 02:21:52', NULL, NULL),
-(9, '2.0.0', '第一个正式版本\n- 前端模板相对于 V1 版本进行全面更新\n- 新增日志监控功能\n- 引入全局异常处理机制\n- 集成 SLF4J 插件\n- 后端整体优化与排版调整\n- 修复若干 Bug', 9, 1, 1, '2021-05-25 02:43:21', NULL, NULL),
-(10, '3.0.0', '后端功能优化与系统升级\n- 后端功能整体优化\n- 管理系统页面使用 layuiadmin1.7_std 优化\n- CKEditor4 升级至 CKEditor5\n- 部署服务器与数据库服务器分离\n- 集成 Redis 缓存机制\n- 删除在线用户统计功能\n- SSL 协议更新，采用阿里云 SSL', 10, 1, 1, '2021-08-07 20:05:36', NULL, NULL),
-(11, '3.1.0', '文章功能与界面优化\n- 新增自动生成文章缩略图功能\n- Web 页面展示优化\n- 修复热门文章数量配置丢失问题', 11, 1, 1, '2021-08-11 05:35:33', NULL, NULL),
-(12, '3.1.1', '工具集成与消息推送\n- 集成二维码自动生成工具\n- 集成飞鸽快信 API\n- 新增 OMS 消息自动推送功能\n- 修复查询字典列表失败问题', 12, 1, 1, '2021-08-19 18:13:15', NULL, NULL),
-(13, '3.1.2', '文章展示优化\n- 修改文章内容图片展示方式\n- 关闭自动生成机制', 13, 1, 1, '2021-06-10 00:02:58', NULL, NULL),
-(14, '3.2.0', '功能优化与 Bug 修复\n- 首页排版优化，抽取公共模板\n- 开发服务器监控功能\n- 移除 OMS 相关代码\n- 优化字典管理功能\n- 新增网站主题管理功能，支持动态修改前端主题\n- 修复字典子表编辑删除按钮无效问题', 14, 1, 1, '2022-06-20 16:03:51', NULL, NULL),
-(15, '4.0.0', '前后端分离改造与开源\n- 完成前后端分离改造\n- 项目开源\n- 数据迁移', 15, 1, 1, '2023-02-21 01:42:28', NULL, NULL),
-(16, '4.1.0', '性能优化与界面优化\n- 修复若干 Bug\n- 优化弹幕墙弹幕信息显示，屏蔽敏感词\n- 相册及说说页面排版优化', 16, 1, 1, '2023-04-22 02:12:14', NULL, NULL),
-(17, '4.2.0', '架构重构与模块复用\n- 重构项目目录结构\n- 抽离并复用公共模块（序号生成、消息推送、文件上传等）\n- 提升整体可维护性', 17, 1, 1, '2023-07-12 20:21:15', NULL, NULL);
+INSERT INTO version (ID, VERSION_NAME, UPDATE_CONTENT, SORT, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME, PUBLISHED_AT) VALUES
+(1, '1.0.0', '基础功能上线（单体版）\n- 项目首个版本上线，实现基础功能模块。', 1, 1, 1, '2021-03-21 04:54:39', NULL, NULL, '2021-03-21 04:54:39'),
+(2, '1.1.0', '功能优化与模块扩展\n- 新增版本刷新管理模块\n- 开发个人中心功能\n- 支持切换阿里云存储', 2, 1, 1, '2021-03-24 01:47:09', NULL, NULL, '2021-03-24 01:47:09'),
+(3, '1.1.1', '界面与功能修复\n- 优化 Footer 展示\n- 修复草稿保存相关 Bug\n- 修复评论数异常显示问题', 3, 1, 1, '2021-03-25 01:03:13', NULL, NULL, '2021-03-25 01:03:13'),
+(4, '1.1.2', '前端与后台优化\n- 优化前台博客展示页面\n- 新增管理端主题管理功能，用户可自定义页面显示内容', 4, 1, 1, '2021-03-25 01:58:09', NULL, NULL, '2021-03-25 01:58:09'),
+(5, '1.1.3', '功能增强\n- 优化 CKEditor 编辑器\n- 增加字体选择与字号选择功能\n- 支持 PDF 导出\n- 实现自动保存功能', 5, 1, 1, '2021-04-04 06:17:37', NULL, NULL, '2021-04-04 06:17:37'),
+(6, '1.1.3.update1', '界面微调\n- 设置字典列宽\n- 调整前端博客展示字体大小', 6, 1, 1, '2021-05-10 23:49:54', NULL, NULL, '2021-05-10 23:49:54'),
+(7, '1.1.3.update2', '安全与协议更新\n- 修改网站协议\n- 增加 SSL 认证\n- 切换为 HTTPS 协议', 7, 1, 1, '2021-05-11 02:21:37', NULL, NULL, '2021-05-11 02:21:37'),
+(8, '1.1.3.update3', '主题管理调整\n- 下线主题管理功能\n- 删除 base 主题', 8, 1, 1, '2021-05-11 02:21:52', NULL, NULL, '2021-05-11 02:21:52'),
+(9, '2.0.0', '第一个正式版本\n- 前端模板相对于 V1 版本进行全面更新\n- 新增日志监控功能\n- 引入全局异常处理机制\n- 集成 SLF4J 插件\n- 后端整体优化与排版调整\n- 修复若干 Bug', 9, 1, 1, '2021-05-25 02:43:21', NULL, NULL, '2021-05-25 02:43:21'),
+(10, '3.0.0', '后端功能优化与系统升级\n- 后端功能整体优化\n- 管理系统页面使用 layuiadmin1.7_std 优化\n- CKEditor4 升级至 CKEditor5\n- 部署服务器与数据库服务器分离\n- 集成 Redis 缓存机制\n- 删除在线用户统计功能\n- SSL 协议更新，采用阿里云 SSL', 10, 1, 1, '2021-08-07 20:05:36', NULL, NULL, '2021-08-07 20:05:36'),
+(11, '3.1.0', '文章功能与界面优化\n- 新增自动生成文章缩略图功能\n- Web 页面展示优化\n- 修复热门文章数量配置丢失问题', 11, 1, 1, '2021-08-11 05:35:33', NULL, NULL, '2021-08-11 05:35:33'),
+(12, '3.1.1', '工具集成与消息推送\n- 集成二维码自动生成工具\n- 集成飞鸽快信 API\n- 新增 OMS 消息自动推送功能\n- 修复查询字典列表失败问题', 12, 1, 1, '2021-08-19 18:13:15', NULL, NULL, '2021-08-19 18:13:15'),
+(13, '3.1.2', '文章展示优化\n- 修改文章内容图片展示方式\n- 关闭自动生成机制', 13, 1, 1, '2021-06-10 00:02:58', NULL, NULL, '2021-06-10 00:02:58'),
+(14, '3.2.0', '功能优化与 Bug 修复\n- 首页排版优化，抽取公共模板\n- 开发服务器监控功能\n- 移除 OMS 相关代码\n- 优化字典管理功能\n- 新增网站主题管理功能，支持动态修改前端主题\n- 修复字典子表编辑删除按钮无效问题', 14, 1, 1, '2022-06-20 16:03:51', NULL, NULL, '2022-06-20 16:03:51'),
+(15, '4.0.0', '前后端分离改造与开源\n- 完成前后端分离改造\n- 项目开源\n- 数据迁移', 15, 1, 1, '2023-02-21 01:42:28', NULL, NULL, '2023-02-21 01:42:28'),
+(16, '4.1.0', '性能优化与界面优化\n- 修复若干 Bug\n- 优化弹幕墙弹幕信息显示，屏蔽敏感词\n- 相册及说说页面排版优化', 16, 1, 1, '2023-04-22 02:12:14', NULL, NULL, '2023-04-22 02:12:14'),
+(17, '4.2.0', '架构重构与模块复用\n- 重构项目目录结构\n- 抽离并复用公共模块（序号生成、消息推送、文件上传等）\n- 提升整体可维护性', 17, 1, 1, '2023-07-12 20:21:15', NULL, NULL, '2023-07-12 20:21:15');
 
 /*Table structure for table `file_storage` */
 DROP TABLE IF EXISTS `file_storage`;
@@ -1173,6 +1177,8 @@ INSERT INTO `i18n_message` (`code`, `locale`, `message`, `type`) VALUES
 ('VERSION_VERSIONNAME_REQUIRED', 'en-US', 'Version name cannot be blank', 'common'),
 ('VERSION_UPDATECONTENT_REQUIRED', 'zh-CN', '修订内容不能为空', 'common'),
 ('VERSION_UPDATECONTENT_REQUIRED', 'en-US', 'Update content cannot be blank', 'common'),
+('VERSION_STALE', 'zh-CN', '版本已变更或仍处于发布状态，请刷新后重试', 'common'),
+('VERSION_STALE', 'en-US', 'Version changed or still published. Refresh and try again.', 'common'),
 ('VERSION_VERSIONNAME_EXISTS', 'zh-CN', '版本已存在', 'common'),
 ('VERSION_VERSIONNAME_EXISTS', 'en-US', 'Version already exist', 'common'),
 -- 存储相关
@@ -2440,3 +2446,31 @@ CREATE TABLE IF NOT EXISTS resource_state (
  HEALTH VARCHAR(20) DEFAULT NULL COMMENT '读取检查结果',
  PRIMARY KEY (FILE_ID), KEY idx_trash (TRASH_TIME)
 ) ENGINE=InnoDB COMMENT='资源检查与回收状态表';
+
+/*
+已有库升级说明：版本维护与外观管理（仅旧库首次升级时选中以下语句执行）。
+新库已包含这些定义，不需要执行本段。请先备份，检查重名并处理后再执行 ALTER。
+原库版本默认不公开，在版本维护中逐条确认后打开“门户公开”。
+
+SELECT TRIM(VERSION_NAME), COUNT(*) FROM `version` GROUP BY TRIM(VERSION_NAME) HAVING COUNT(*) > 1;
+
+ALTER TABLE `version`
+    CONVERT TO CHARACTER SET utf8mb4,
+    ADD COLUMN PUBLISHED_AT DATETIME DEFAULT NULL COMMENT '发布时间，空表示草稿' AFTER UPDATE_CONTENT,
+    ADD UNIQUE KEY uk_version_name (VERSION_NAME),
+    ADD KEY idx_version_public (PUBLISHED_AT, ID);
+
+START TRANSACTION;
+INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4200000000000030110, 4105514175181099008, '外观管理', null, 1, 4, null, 'website-appearance', 'lucide-Paintbrush', 20, null, 0, 1, 0, 1, 1, NOW(), null, null);
+UPDATE permission SET PID = 4200000000000030110
+WHERE ID IN (4105514175185293316, 4105514175185293321) AND PID = 4105514175181099008;
+
+INSERT INTO role_permission_relation (ROLE_ID, PERM_ID, DELETED)
+SELECT DISTINCT ROLE_ID, 4200000000000030110, 0 FROM role_permission_relation
+WHERE PERM_ID IN (4105514175185293316, 4105514175185293321) AND DELETED = 0;
+
+INSERT INTO i18n_message (code, locale, message, type) VALUES
+('VERSION_STALE', 'zh-CN', '版本已变更或仍处于发布状态，请刷新后重试', 'common'),
+('VERSION_STALE', 'en-US', 'Version changed or still published. Refresh and try again.', 'common');
+COMMIT;
+*/

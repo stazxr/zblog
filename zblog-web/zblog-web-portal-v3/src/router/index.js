@@ -20,6 +20,7 @@ const routes = [
       readingRoute('category', 'Category', '分类'),
       readingRoute('column', 'Column', '专栏'),
       ...[
+        ['releases', '更新日志', 'Releases'],
         ['link', '友人帐', 'Friends'],
         ['message', '留言', 'Guestbook'],
         ['album', '相册', 'Collections'],

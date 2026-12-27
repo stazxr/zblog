@@ -30,4 +30,7 @@ public class VersionQueryDto extends PageParam {
      */
     @ApiModelProperty(value = "版本描述", notes = "模糊查询")
     private String updateContent;
+
+    /** 是否公开，空表示全部。 */
+    private Boolean published;
 }

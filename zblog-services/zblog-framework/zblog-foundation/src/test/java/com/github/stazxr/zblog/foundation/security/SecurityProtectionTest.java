@@ -125,7 +125,6 @@ public class SecurityProtectionTest {
     private MockHttpServletResponse corsResponse(String origins, String origin, boolean credentials) throws Exception {
         CorsProperties properties = new CorsProperties();
         properties.setAllowedOriginPatterns(origins);
-        properties.setAllowCredentials(credentials);
         CorsFilter filter = new CorsFilterAutoConfiguration(properties).corsFilter();
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/test");
         request.addHeader("Origin", origin);

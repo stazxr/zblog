@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import javax.validation.constraints.Max;
+import javax.validation.constraints.Size;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
@@ -37,6 +38,7 @@ public class VersionDto extends BaseDto {
      */
     @NotBlank(groups = {Create.class, Update.class}, message = "{VERSION_VERSIONNAME_REQUIRED}")
     @ApiModelProperty("版本名称")
+    @Size(max = 30, groups = {Create.class, Update.class})
     private String versionName;
 
     /**
@@ -44,6 +46,7 @@ public class VersionDto extends BaseDto {
      */
     @NotBlank(groups = {Create.class, Update.class}, message = "{VERSION_UPDATECONTENT_REQUIRED}")
     @ApiModelProperty("版本描述")
+    @Size(max = 2000, groups = {Create.class, Update.class})
     private String updateContent;
 
     /**
@@ -54,4 +57,12 @@ public class VersionDto extends BaseDto {
     @Max(value = 99999, groups = {Create.class, Update.class}, message = "{PARAM_SORT_MAX99999}")
     @ApiModelProperty("版本排序")
     private Integer sort;
+
+    /** 编辑时回传读取到的乐观锁版本。 */
+    @NotNull(groups = Update.class)
+    private Integer version;
+
+    /** 是否在门户公开更新说明。 */
+    @NotNull(groups = {Create.class, Update.class})
+    private Boolean published;
 }
