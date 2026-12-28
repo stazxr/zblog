@@ -14,6 +14,11 @@
         WHERE r.RESOURCE_URI = #{requestUri} AND r.RESOURCE_METHOD IN (#{requestMethod}, '*')
     </select>
 
+    <select id="selectPermissionCodes" resultType="string">
+        SELECT DISTINCT PERM_CODE FROM permission
+        WHERE DELETED = 0 AND PERM_CODE IS NOT NULL AND PERM_CODE != ''
+    </select>
+
     <delete id="deleteAll">
         DELETE FROM resource WHERE RESOURCE_LEVEL >= 0
     </delete>

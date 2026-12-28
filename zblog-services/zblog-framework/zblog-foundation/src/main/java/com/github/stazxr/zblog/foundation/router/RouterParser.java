@@ -4,7 +4,6 @@ import com.github.stazxr.zblog.foundation.context.util.SpringContextHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.servlet.mvc.condition.PatternsRequestCondition;
 import org.springframework.web.servlet.mvc.condition.RequestMethodsRequestCondition;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
@@ -38,13 +37,18 @@ public class RouterParser {
      * @return 资源列表
      */
     public static List<Resource> execute() {
-        List<Resource> resources = new ArrayList<>();
-
         // 从 Spring 容器中获取 RequestMappingHandlerMapping bean
-        RequestMappingHandlerMapping requestMapping = SpringContextHolder.getBean("requestMappingHandlerMapping", RequestMappingHandlerMapping.class);
+        RequestMappingHandlerMapping requestMapping = SpringContextHolder
+            .getBean("requestMappingHandlerMapping", RequestMappingHandlerMapping.class);
 
         // 获取所有的请求处理方法
-        Map<RequestMappingInfo, HandlerMethod> handlerMethodMap = requestMapping.getHandlerMethods();
+        return parse(requestMapping.getHandlerMethods());
+    }
+
+    // 从 MVC 已注册的映射中生成权限资源。
+    static List<Resource> parse(Map<RequestMappingInfo, HandlerMethod> handlerMethodMap) {
+        List<Resource> resources = new ArrayList<>();
+        Map<String, Set<String>> methodsByUri = new HashMap<>();
 
         // 遍历每个请求处理方法
         for (Map.Entry<RequestMappingInfo, HandlerMethod> entry : handlerMethodMap.entrySet()) {
@@ -72,27 +76,22 @@ public class RouterParser {
             Set<String> requestMethods = extractRequestMethods(requestMappingInfo);
 
             // 获取 Router 注解
-            Router router = method.getAnnotation(Router.class);
+            Router router = handlerMethod.getMethodAnnotation(Router.class);
+            if (router != null && router.code().trim().isEmpty()) {
+                throw new IllegalStateException("路由编码为空: " + className + "." + methodName);
+            }
 
             // 为每个 URI 创建一个 Resource 对象
             for (String uri : requestUris) {
                 checkCustomRule(uri);
                 for (String requestMethod : requestMethods) {
-                    Resource resource = new Resource();
-                    resource.setResourceUri(uri);
-                    resource.setResourceMethod(requestMethod);
-                    if (router != null) {
-                        // 如果有 Router 注解，设置相关字段
-                        resource.setResourceName(router.name());
-                        resource.setResourceCode(router.code());
-                        resource.setResourceLevel(router.level());
-                    } else {
-                        // 如果没有 Router 注解，设置默认值，默认资源允许公开访问
-                        resource.setResourceName(null);
-                        resource.setResourceCode(null);
-                        resource.setResourceLevel(RouterLevel.OPEN);
+                    Set<String> methods = methodsByUri.computeIfAbsent(uri, key -> new HashSet<>());
+                    if (methods.contains(ALL_METHOD) || (ALL_METHOD.equals(requestMethod) && !methods.isEmpty())
+                            || !methods.add(requestMethod)) {
+                        throw new IllegalStateException("资源请求方式和路径冲突: " + requestMethod + " " + uri);
                     }
 
+                    Resource resource = newResource(uri, requestMethod, router);
                     resources.add(resource);
                 }
             }
@@ -112,12 +111,7 @@ public class RouterParser {
      * @return URI 列表
      */
     private static Set<String> extractRequestUris(RequestMappingInfo requestMappingInfo) {
-        Set<String> requestUris = new HashSet<>();
-        PatternsRequestCondition prc = requestMappingInfo.getPatternsCondition();
-        if (prc != null && !prc.getPatterns().isEmpty()) {
-            requestUris.addAll(prc.getPatterns());
-        }
-        return requestUris;
+        return requestMappingInfo.getPatternValues();
     }
 
     /**
@@ -165,5 +159,23 @@ public class RouterParser {
                     throw new IllegalStateException("资源编码重复: " + code);
                 }
             });
+    }
+
+    private static Resource newResource(String uri, String requestMethod, Router router) {
+        Resource resource = new Resource();
+        resource.setResourceUri(uri);
+        resource.setResourceMethod(requestMethod);
+        if (router != null) {
+            // 如果有 Router 注解，设置相关字段
+            resource.setResourceName(router.name());
+            resource.setResourceCode(router.code());
+            resource.setResourceLevel(router.level());
+        } else {
+            // 如果没有 Router 注解，设置默认值，默认资源允许公开访问
+            resource.setResourceName(null);
+            resource.setResourceCode(null);
+            resource.setResourceLevel(RouterLevel.OPEN);
+        }
+        return resource;
     }
 }

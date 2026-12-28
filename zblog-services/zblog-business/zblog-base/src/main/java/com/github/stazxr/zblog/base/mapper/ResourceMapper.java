@@ -34,4 +34,9 @@ public interface ResourceMapper {
      * @param resources 资源列表
      */
     void insertBatch(@Param("resources") List<Resource> resources);
+
+    /**
+     * 查询参与资源关联的未删除权限编码
+     */
+    List<String> selectPermissionCodes();
 }
