@@ -170,6 +170,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             // 设置 Authentication 上下文
             setContextAuthentication(request, loginUser);
+            request.setAttribute(JwtConstants.SESSION_ATTRIBUTE, tokenPayload.getSessionId());
 
             // 更新 access token 访问时间
             updateLastAccessTime(tokenPayload, requestTime);

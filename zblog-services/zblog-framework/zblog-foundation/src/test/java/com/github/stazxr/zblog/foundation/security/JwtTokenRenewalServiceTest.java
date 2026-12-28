@@ -7,12 +7,12 @@ import com.github.stazxr.zblog.foundation.security.jwt.exception.JwtException;
 import com.github.stazxr.zblog.foundation.security.jwt.storage.JwtTokenStorage;
 import com.github.stazxr.zblog.foundation.security.jwt.storage.TokenPayload;
 import com.nimbusds.jwt.JWTClaimsSet;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Proxy;
 import java.util.Date;
 
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.fail;
 
 public class JwtTokenRenewalServiceTest {
     @Test

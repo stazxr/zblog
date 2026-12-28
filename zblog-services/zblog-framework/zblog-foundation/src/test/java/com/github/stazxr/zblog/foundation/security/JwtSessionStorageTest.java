@@ -4,9 +4,9 @@ import com.github.stazxr.zblog.foundation.cache.memory.MemoryCache;
 import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
 import com.github.stazxr.zblog.foundation.security.jwt.storage.TokenPayload;
 import com.github.stazxr.zblog.foundation.security.jwt.storage.impl.JwtTokenStorageImpl;
-import org.junit.After;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 import java.util.UUID;
@@ -16,18 +16,18 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class JwtSessionStorageTest {
     private final JwtTokenStorageImpl storage = new JwtTokenStorageImpl();
     private final String uid = "session-test-" + UUID.randomUUID();
 
-    @BeforeClass
+    @BeforeAll
     public static void initializeCache() {
         GlobalCache.init(new MemoryCache<>());
     }
 
-    @After
+    @AfterEach
     public void cleanUp() {
         storage.remove(uid);
     }
@@ -133,5 +133,38 @@ public class JwtSessionStorageTest {
     private boolean renew(String refreshId, String expectedAccessId, String newAccessId) {
         Date now = new Date();
         return storage.renewAccessToken(uid, refreshId, expectedAccessId, newAccessId, now, new Date(now.getTime() + 60000));
+    }
+
+    @Test
+    void oldLogoutCannotRemoveNewLogin() {
+        TokenPayload old = login("a1", "r1");
+        login("a2", "r2");
+        assertFalse(storage.removeSession(uid, old.getSessionId()));
+        assertTrue(renew("r2", "a2", "a3"));
+        assertTrue(storage.removeSession(uid, "r2"));
+        assertNull(storage.get(uid));
+    }
+
+    @Test
+    void simultaneousLogoutAndRenewalCannotReviveSession() throws Exception {
+        login("a1", "r1");
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            Future<Boolean> renewal = pool.submit(() -> {
+                start.await();
+                return renew("r1", "a1", "a2");
+            });
+            Future<Boolean> logout = pool.submit(() -> {
+                start.await();
+                return storage.removeSession(uid, "r1");
+            });
+            start.countDown();
+            assertTrue(logout.get(5, TimeUnit.SECONDS));
+            renewal.get(5, TimeUnit.SECONDS);
+            assertNull(storage.get(uid));
+        } finally {
+            pool.shutdownNow();
+        }
     }
 }

@@ -25,6 +25,17 @@ public class SecurityLogoutServiceImpl implements SecurityLogoutService {
      * @param userId 用户标识
      */
     public void clearUserLoginInfo(String userId) {
+        clearUserLoginInfo(userId, null);
+    }
+
+    /**
+     * 只清除本次认证所属的会话。
+     *
+     * @param userId    用户标识
+     * @param sessionId 会话标识
+     */
+    @Override
+    public void clearUserLoginInfo(String userId, String sessionId) {
         initBeans();
 
         // 在清理操作之前执行自定义逻辑
@@ -33,7 +44,11 @@ public class SecurityLogoutServiceImpl implements SecurityLogoutService {
         boolean success = false;
         try {
             // 更新 JWT Token 状态为已过期
-            jwtTokenStorage.remove(userId);
+            if (sessionId == null) {
+                jwtTokenStorage.remove(userId);
+            } else if (!jwtTokenStorage.removeSession(userId, sessionId)) {
+                return;
+            }
 
             // 清理用户的缓存信息
             SecurityUserCache.remove(userId);

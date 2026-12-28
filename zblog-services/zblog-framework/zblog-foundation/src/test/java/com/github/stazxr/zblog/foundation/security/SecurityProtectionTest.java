@@ -125,11 +125,18 @@ public class SecurityProtectionTest {
     private MockHttpServletResponse corsResponse(String origins, String origin, boolean credentials) throws Exception {
         CorsProperties properties = new CorsProperties();
         properties.setAllowedOriginPatterns(origins);
+        properties.setAllowCredentials(credentials);
         CorsFilter filter = new CorsFilterAutoConfiguration(properties).corsFilter();
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/test");
         request.addHeader("Origin", origin);
         MockHttpServletResponse response = new MockHttpServletResponse();
         filter.doFilter(request, response, (req, res) -> {});
         return response;
+    }
+
+    @Test
+    void wildcardInMixedListAlsoDisablesCredentials() throws Exception {
+        assertNull(corsResponse("https://example.test, *", "https://other.test", true)
+                .getHeader("Access-Control-Allow-Credentials"));
     }
 }

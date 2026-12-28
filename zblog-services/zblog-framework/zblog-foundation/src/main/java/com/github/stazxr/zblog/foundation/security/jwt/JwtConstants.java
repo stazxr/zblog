@@ -41,4 +41,9 @@ public final class JwtConstants {
      * Token认证异常标识
      */
     public static final String __TOKEN_ERROR = "__TOKEN_ERROR";
+
+    /**
+     * 仅由认证过滤器写入的当前登录周期标识
+     */
+    public static final String SESSION_ATTRIBUTE = JwtConstants.class.getName() + ".session";
 }

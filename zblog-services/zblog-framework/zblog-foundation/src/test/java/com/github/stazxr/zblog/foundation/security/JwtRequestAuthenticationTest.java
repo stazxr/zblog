@@ -9,6 +9,9 @@ import com.github.stazxr.zblog.foundation.context.entity.ContextTag;
 import com.github.stazxr.zblog.foundation.router.RouterLevel;
 import com.github.stazxr.zblog.foundation.security.authz.metadata.SecurityResourceService;
 import com.github.stazxr.zblog.foundation.security.cache.SecurityUserCache;
+import com.github.stazxr.zblog.foundation.security.authn.handler.LogoutHandlerImpl;
+import com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.properties.JwtCookieProperties;
+import com.github.stazxr.zblog.foundation.security.service.SecurityLogoutService;
 import com.github.stazxr.zblog.foundation.security.core.SecurityUser;
 import com.github.stazxr.zblog.foundation.security.core.TokenError;
 import com.github.stazxr.zblog.foundation.security.core.UserStatus;
@@ -274,5 +277,18 @@ public class JwtRequestAuthenticationTest {
         assertEquals(401, response.getStatus());
         assertEquals(expected, error.get());
         assertNull(SecurityUtils.getAuthentication());
+    }
+
+    @Test
+    void logoutUsesAuthenticatedSession() throws Exception {
+        SecurityLogoutService service = org.mockito.Mockito.mock(SecurityLogoutService.class);
+        LogoutHandlerImpl handler = new LogoutHandlerImpl();
+        handler.setJwtCookieProperties(new JwtCookieProperties());
+        handler.setClearUserLoginManager(service);
+        MockHttpServletRequest request = request(true);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        filter.doFilter(request, response, (req, res) ->
+                handler.logout(request, response, SecurityContextHolder.getContext().getAuthentication()));
+        org.mockito.Mockito.verify(service).clearUserLoginInfo(uid, "RTK_test");
     }
 }

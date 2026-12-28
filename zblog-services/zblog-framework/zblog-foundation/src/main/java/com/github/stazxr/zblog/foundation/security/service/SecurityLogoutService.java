@@ -13,4 +13,14 @@ public interface SecurityLogoutService {
      * @param userId 用户标识
      */
     void clearUserLoginInfo(String userId);
+
+    /**
+     * 只清除本次认证所属的会话。
+     *
+     * @param userId    用户标识
+     * @param sessionId 会话标识
+     */
+    default void clearUserLoginInfo(String userId, String sessionId) {
+        clearUserLoginInfo(userId);
+    }
 }

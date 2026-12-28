@@ -49,7 +49,10 @@ public class LogoutHandlerImpl implements LogoutHandler {
                 return;
             }
             SecurityUser user = (SecurityUser) authentication.getPrincipal();
-            securityLogoutService.clearUserLoginInfo(String.valueOf(user.getId()));
+            String sessionId = (String) request.getAttribute(JwtConstants.SESSION_ATTRIBUTE);
+            if (sessionId != null) {
+                securityLogoutService.clearUserLoginInfo(String.valueOf(user.getId()), sessionId);
+            }
             log.info("用户 [{}] 登出成功", user.getUsername());
         } catch (Exception e) {
             log.error("登出异常", e);

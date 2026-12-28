@@ -62,9 +62,9 @@ public interface JwtTokenStorage {
      * 记录令牌访问时间。
      *
      * @param token 令牌信息
-     * @param time  访问时间
+     * @param accessTime  访问时间
      */
-    void updateAccessTime(TokenPayload token, Date time);
+    void updateAccessTime(TokenPayload token, Date accessTime);
 
     /**
      * 加载令牌访问时间
@@ -72,4 +72,13 @@ public interface JwtTokenStorage {
      * @param token 令牌信息
      */
     void loadLastAccessTime(TokenPayload token);
+
+    /**
+     * 仅删除指定登录周期的会话，避免旧请求注销新登录。
+     *
+     * @param uid 用户的唯一标识符（通常是用户 ID）
+     * @param sessionId 会话ID
+     * @return 是否删除成功
+     */
+    boolean removeSession(String uid, String sessionId);
 }

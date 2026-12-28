@@ -30,6 +30,13 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
         }
     }
 
+    /**
+     * 存储令牌。
+     *
+     * @param uid      用户的唯一标识符（通常是用户 ID）
+     * @param token    令牌信息
+     * @param duration 令牌的有效时间，单位为秒
+     */
     @Override
     public void put(String uid, TokenPayload token, int duration) {
         validateToken(uid, token);
@@ -41,7 +48,7 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
         try {
             String key = tokenKey(uid);
             TokenPayload current = GlobalCache.get(key);
-            if (current != null && !sameSession(current, token)) {
+            if (current != null && sameSession(current, token)) {
                 GlobalCache.remove(tokenAccessTimeKey(current));
             }
             GlobalCache.put(key, token.copy(), duration, TimeUnit.SECONDS);
@@ -50,6 +57,12 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
         }
     }
 
+    /**
+     * 更新访问令牌
+     *
+     * @param uid      用户的唯一标识符（通常是用户 ID）
+     * @param token    令牌信息
+     */
     @Override
     public void update(String uid, TokenPayload token) {
         validateToken(uid, token);
@@ -58,7 +71,7 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
         try {
             String key = tokenKey(uid);
             TokenPayload current = GlobalCache.get(key);
-            if (current == null || !sameSession(current, token)) {
+            if (current == null || sameSession(current, token)) {
                 throw new IllegalStateException("会话已过期或发生变化");
             }
             TokenPayload updated = current.copy();
@@ -86,6 +99,18 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
         }
     }
 
+    /**
+     * 条件更新访问令牌。只有当前会话、刷新令牌和原访问令牌均匹配，且会话未过期、未被踢出时才允许更新。
+     * 不延长会话有效期。
+     *
+     * @param uid 用户ID
+     * @param refreshTokenId 当前刷新令牌ID
+     * @param expectedAccessTokenId 读取会话时的访问令牌ID
+     * @param accessTokenId 新访问令牌ID
+     * @param renewTime 续签时间
+     * @param expirationTime 刷新令牌过期时间（提交时再次检查）
+     * @return 是否成功提交续签
+     */
     @Override
     public boolean renewAccessToken(String uid, String refreshTokenId, String expectedAccessTokenId,
                                     String accessTokenId, Date renewTime, Date expirationTime) {
@@ -112,6 +137,12 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
         }
     }
 
+    /**
+     * 获取令牌。
+     *
+     * @param uid 用户的唯一标识符（通常是用户 ID）
+     * @return 令牌信息，若不存在则返回 null
+     */
     @Override
     public TokenPayload get(String uid) {
         ReentrantLock lock = getLock(uid);
@@ -129,21 +160,34 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
         }
     }
 
+    /**
+     * 移除令牌。
+     *
+     * @param uid 用户的唯一标识符（通常是用户 ID）
+     */
     @Override
     public void remove(String uid) {
-        ReentrantLock lock = getLock(uid);
-        lock.lock();
-        try {
-            TokenPayload token = GlobalCache.get(tokenKey(uid));
-            GlobalCache.remove(tokenKey(uid));
-            if (token != null) {
-                GlobalCache.remove(tokenAccessTimeKey(token));
-            }
-        } finally {
-            lock.unlock();
-        }
+        removeCurrent(uid, null);
     }
 
+    /**
+     * 仅删除指定登录周期的会话，避免旧请求注销新登录。
+     *
+     * @param uid 用户的唯一标识符（通常是用户 ID）
+     * @param sessionId 会话ID
+     * @return 是否删除成功
+     */
+    @Override
+    public boolean removeSession(String uid, String sessionId) {
+        return removeCurrent(uid, Objects.requireNonNull(sessionId, "sessionId"));
+    }
+
+    /**
+     * 记录令牌访问时间。
+     *
+     * @param token 令牌信息
+     * @param accessTime  访问时间
+     */
     @Override
     public void updateAccessTime(TokenPayload token, Date accessTime) {
         Objects.requireNonNull(token, "token");
@@ -153,7 +197,7 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
         try {
             String key = tokenKey(token.getUserId());
             TokenPayload current = GlobalCache.get(key);
-            if (current == null || current.isKickOut() || !sameSession(current, token)) {
+            if (current == null || current.isKickOut() || sameSession(current, token)) {
                 return;
             }
             long ttl = GlobalCache.expire(key);
@@ -170,6 +214,11 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
         }
     }
 
+    /**
+     * 加载令牌访问时间
+     *
+     * @param token 令牌信息
+     */
     @Override
     public void loadLastAccessTime(TokenPayload token) {
         String millis = GlobalCache.get(tokenAccessTimeKey(token));
@@ -177,6 +226,22 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
         Date previous = token.getLastAccessTime();
         if (previous == null || (latest != null && latest.after(previous))) {
             token.setLastAccessTime(latest == null ? null : new Date(latest.getTime()));
+        }
+    }
+
+    // 管理端可按用户强制下线，普通注销必须匹配原会话。
+    private boolean removeCurrent(String uid, String expectedSession) {
+        ReentrantLock lock = getLock(uid);
+        lock.lock();
+        try {
+            TokenPayload token = GlobalCache.get(tokenKey(uid));
+            if (token == null || (expectedSession != null && !expectedSession.equals(token.getSessionId()))) {
+                return false;
+            }
+            GlobalCache.remove(tokenKey(uid), tokenAccessTimeKey(token));
+            return true;
+        } finally {
+            lock.unlock();
         }
     }
 
@@ -196,9 +261,11 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
     }
 
     private boolean sameSession(TokenPayload current, TokenPayload token) {
-        return Objects.equals(current.getUserId(), token.getUserId())
-                && Objects.equals(current.getRefreshTokenId(), token.getRefreshTokenId())
-                && (current.getRefreshTokenId() != null || Objects.equals(current.getAccessTokenId(), token.getAccessTokenId()));
+        return !Objects.equals(current.getUserId(), token.getUserId())
+            || !Objects.equals(current.getRefreshTokenId(), token.getRefreshTokenId())
+            || (current.getRefreshTokenId() == null
+                && !Objects.equals(current.getAccessTokenId(), token.getAccessTokenId())
+        );
     }
 
     private String tokenKey(String uid) {
@@ -207,8 +274,7 @@ public class JwtTokenStorageImpl implements JwtTokenStorage {
 
     // 开启续签时，同一登录周期复用刷新令牌ID；否则使用访问令牌ID隔离不同登录。
     private String tokenAccessTimeKey(TokenPayload token) {
-        String sessionId = token.getRefreshTokenId() == null ? token.getAccessTokenId() : token.getRefreshTokenId();
-        return String.format(TOKEN_ACCESS_TIME_CACHE_KEY, token.getUserId(), sessionId);
+        return String.format(TOKEN_ACCESS_TIME_CACHE_KEY, token.getUserId(), token.getSessionId());
     }
 
     private ReentrantLock getLock(String uid) {

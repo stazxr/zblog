@@ -3,14 +3,14 @@ package com.github.stazxr.zblog.foundation.security;
 import com.github.stazxr.zblog.foundation.security.jwt.JwtCookies;
 import com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.properties.JwtCookieProperties;
 import com.github.stazxr.zblog.foundation.security.authn.handler.LogoutHandlerImpl;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseCookie;
 import javax.servlet.http.HttpServletResponse;
 import java.lang.reflect.Proxy;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class JwtCookiesTest {
     @Test

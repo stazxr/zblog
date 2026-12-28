@@ -1,5 +1,7 @@
 package com.github.stazxr.zblog.foundation.security.jwt.storage;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.io.Serializable;
 import java.util.Date;
 
@@ -126,5 +128,15 @@ public class TokenPayload implements Serializable {
 
     private static Date copyDate(Date value) {
         return value == null ? null : new Date(value.getTime());
+    }
+
+    /**
+     * 续签不改变登录周期，关闭续签时使用访问令牌编号
+     *
+     * @return JWT ID
+     */
+    @JsonIgnore
+    public String getSessionId() {
+        return refreshTokenId == null ? accessTokenId : refreshTokenId;
     }
 }
