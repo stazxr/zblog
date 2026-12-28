@@ -1,5 +1,6 @@
 package com.github.stazxr.zblog.foundation.idempotence;
 
+import com.github.stazxr.zblog.foundation.cache.Cache;
 import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
 import com.github.stazxr.zblog.foundation.exception.SystemException;
 import com.github.stazxr.zblog.foundation.exception.code.CommonErrorCode;
@@ -12,10 +13,13 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.expression.EvaluationContext;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
-import org.springframework.expression.spel.support.StandardEvaluationContext;
+import org.springframework.aop.support.AopUtils;
+import org.springframework.context.expression.MethodBasedEvaluationContext;
+import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.stereotype.Component;
 
 import java.lang.reflect.Method;
+import java.util.UUID;
 
 /**
  * 幂等切面
@@ -29,6 +33,7 @@ import java.lang.reflect.Method;
 public class IdempotentAspect {
     private static final String KEY_PREFIX = "idempotent:";
 
+    private final DefaultParameterNameDiscoverer names = new DefaultParameterNameDiscoverer();
     private final SpelExpressionParser parser = new SpelExpressionParser();
 
     @Around("@annotation(idempotent)")
@@ -36,7 +41,9 @@ public class IdempotentAspect {
         String key = buildKey(joinPoint, idempotent.key());
         String cacheKey = KEY_PREFIX + key;
 
-        Boolean success = GlobalCache.setIfAbsent(cacheKey, 1, idempotent.expire(), idempotent.timeUnit());
+        Cache.toPositiveMillis(idempotent.expire(), idempotent.timeUnit());
+        String owner = UUID.randomUUID().toString();
+        Boolean success = GlobalCache.setIfAbsent(cacheKey, owner, idempotent.expire(), idempotent.timeUnit());
         if (!Boolean.TRUE.equals(success)) {
             // 已执行或处理中
             String message = idempotent.message();
@@ -52,7 +59,11 @@ public class IdempotentAspect {
             return joinPoint.proceed();
         } catch (Throwable ex) {
             // 如果执行失败，释放幂等锁
-            GlobalCache.remove(cacheKey);
+            try {
+                GlobalCache.removeIfEquals(cacheKey, owner);
+            } catch (RuntimeException releaseFailure) {
+                ex.addSuppressed(releaseFailure);
+            }
             throw ex;
         }
     }
@@ -63,18 +74,17 @@ public class IdempotentAspect {
     private String buildKey(ProceedingJoinPoint joinPoint, String spelKey) {
         try {
             MethodSignature signature = (MethodSignature) joinPoint.getSignature();
-            EvaluationContext context = new StandardEvaluationContext();
-            Method method = signature.getMethod();
-            context.setVariable("_c", method.getClass().getName());
+            Object target = joinPoint.getTarget();
+            Class<?> type = target == null ? signature.getDeclaringType() : AopUtils.getTargetClass(target);
+            Method method = AopUtils.getMostSpecificMethod(signature.getMethod(), type);
+
+            Object rootObject = target == null ? type : target;
+            EvaluationContext context = new MethodBasedEvaluationContext(rootObject, method, joinPoint.getArgs(), names);
+            context.setVariable("_c", type.getName());
             context.setVariable("_m", method.getName());
-            String[] paramNames = signature.getParameterNames();
-            Object[] args = joinPoint.getArgs();
-            for (int i = 0; i < paramNames.length; i++) {
-                context.setVariable(paramNames[i], args[i]);
-            }
 
             String value = parser.parseExpression(spelKey).getValue(context, String.class);
-            if (value == null || "".equals(value.trim())) {
+            if (value == null || value.trim().isEmpty()) {
                 throw new IllegalArgumentException("Idempotent key cannot be empty");
             }
             return value;

@@ -22,9 +22,22 @@ import java.util.regex.Pattern;
  * @since 2024-08-21
  */
 public class TimeMap<K, V> {
-    private final ConcurrentHashMap<K, V> dataMap;
+    private final ConcurrentHashMap<K, Entry<V>> dataMap;
 
-    private final ConcurrentHashMap<K, Instant> expiredDateMap;
+    /** 值与到期时间一起替换，清理旧记录时不会删除同键的新值。 */
+    private static final class Entry<V> {
+        final V value;
+        final Instant deadline;
+
+        Entry(V value, long millis) {
+            this.value = value;
+            this.deadline = millis < 0 ? null : Instant.now().plusMillis(millis);
+        }
+
+        boolean expired(Instant now) {
+            return deadline != null && !now.isBefore(deadline);
+        }
+    }
 
     /**
      * 创建一个新的 TimeMap 实例，使用默认的线程池名称。
@@ -40,7 +53,6 @@ public class TimeMap<K, V> {
      */
     public TimeMap(String name) {
         dataMap = new ConcurrentHashMap<>();
-        expiredDateMap = new ConcurrentHashMap<>();
         startExpiredCheckThread(name);
     }
 
@@ -62,25 +74,15 @@ public class TimeMap<K, V> {
      * @param expireTime 过期时间（毫秒）
      */
     public V put(K key, V value, long expireTime) {
-        if (key != null) {
-            if (value == null) {
-                // 删除
-                expiredDateMap.remove(key);
-                dataMap.remove(key);
-            } else {
-                // 新增
-                if (expireTime >= 0) {
-                    Instant expireDate = Instant.now().plus(Duration.ofMillis(expireTime));
-                    expiredDateMap.put(key, expireDate);
-                } else {
-                    expiredDateMap.remove(key);
-                }
-                dataMap.put(key, value);
-                return value;
-            }
+        if (key == null) {
+            return null;
         }
-
-        return null;
+        if (value == null) {
+            remove(key);
+        } else {
+            dataMap.put(key, new Entry<>(value, expireTime));
+        }
+        return value;
     }
 
     /**
@@ -90,17 +92,12 @@ public class TimeMap<K, V> {
      * @return 值，如果键过期则返回 null
      */
     public V get(K key) {
-        if (key != null) {
-            Instant expireDate = expiredDateMap.get(key);
-            if (expireDate != null && Instant.now().isAfter(expireDate)) {
-                // 惰性删除过期的键
-                dataMap.remove(key);
-                expiredDateMap.remove(key);
-            }
-            return dataMap.get(key);
+        Entry<V> entry = key == null ? null : dataMap.get(key);
+        if (entry != null && entry.expired(Instant.now())) {
+            dataMap.remove(key, entry);
+            return null;
         }
-
-        return null;
+        return entry == null ? null : entry.value;
     }
 
     /**
@@ -116,7 +113,10 @@ public class TimeMap<K, V> {
             Pattern p = Pattern.compile(regex);
             dataMap.forEach((k, v) -> {
                 if (p.matcher(k.toString()).matches()) {
-                    result.put(k, v);
+                    V value = get(k);
+                    if (value != null) {
+                        result.put(k, value);
+                    }
                 }
             });
         }
@@ -130,17 +130,7 @@ public class TimeMap<K, V> {
      * @return boolean，如果键存在则返回 true
      */
     public boolean containsKey(K key) {
-        if (key != null) {
-            Instant expireDate = expiredDateMap.get(key);
-            if (expireDate != null && Instant.now().isAfter(expireDate)) {
-                // 惰性删除过期的键
-                dataMap.remove(key);
-                expiredDateMap.remove(key);
-            }
-            return dataMap.containsKey(key);
-        }
-
-        return false;
+        return get(key) != null;
     }
 
     /**
@@ -150,22 +140,12 @@ public class TimeMap<K, V> {
      * @return TTL
      */
     public Long getExpire(K key) {
-        boolean contain1 = dataMap.containsKey(key);
-        Instant expireAt = expiredDateMap.get(key);
-        if (contain1) {
-            if (expireAt == null) {
-                return -1L;
-            }
-            long ttlMills = Duration.between(Instant.now(), expireAt).toMillis();
-            // TTL 小于等于 0 表示已经过期
-            if (ttlMills <= 0) {
-                return -2L;
-            } else {
-                return ttlMills;
-            }
-        } else {
+        Entry<V> entry = dataMap.get(key);
+        Instant now = Instant.now();
+        if (entry == null || entry.expired(now)) {
             return -2L;
         }
+        return entry.deadline == null ? -1L : Math.max(1L, Duration.between(now, entry.deadline).toMillis());
     }
 
     /**
@@ -176,7 +156,6 @@ public class TimeMap<K, V> {
     public void remove(K key) {
         if (key != null) {
             dataMap.remove(key);
-            expiredDateMap.remove(key);
         }
     }
 
@@ -185,7 +164,6 @@ public class TimeMap<K, V> {
      */
     public void clear() {
         dataMap.clear();
-        expiredDateMap.clear();
     }
 
     /**
@@ -202,15 +180,12 @@ public class TimeMap<K, V> {
     private void checkExpiredDateMap() {
         while (true) {
             ThreadUtils.sleepMinute(5);
-            if (expiredDateMap.size() > 0) {
-                Instant now = Instant.now();
-                expiredDateMap.forEach((key, expireDate) -> {
-                    if (now.isAfter(expireDate)) {
-                        dataMap.remove(key);
-                        expiredDateMap.remove(key);
-                    }
-                });
-            }
+            Instant now = Instant.now();
+            dataMap.forEach((key, entry) -> {
+                if (entry.expired(now)) {
+                    dataMap.remove(key, entry);
+                }
+            });
         }
     }
 
