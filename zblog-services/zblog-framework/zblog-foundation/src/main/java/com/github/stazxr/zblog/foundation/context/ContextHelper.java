@@ -6,14 +6,13 @@ import com.github.stazxr.zblog.foundation.sequence.util.SequenceUtils;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Utility class for managing CoreContext based on HTTP request headers.
  *
  * <p>
  * 根据请求头构建 CoreContext，并支持清理上下文。
- * 使用缓存和允许标签集合，提高请求处理性能。
+ * 只读取当前允许的请求头，系统标签由服务端维护。
  * </p>
  *
  * @author SunTao
@@ -21,8 +20,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class ContextHelper implements AutoCloseable {
 
-    /** 缓存 header 是否允许，key: header name 小写, value: 是否允许 */
-    private static final Map<String, Boolean> HEADER_CACHE = new ConcurrentHashMap<>();
+    private static final Set<String> RESERVED = new HashSet<>(Arrays.asList(
+            TagConstants.LOGIN_ID_TAG, TagConstants.TRACE_ID_TAG, TagConstants.SYS_CODE_TAG,
+            TagConstants.APP_CODE_TAG, TagConstants.DEPLOY_AREA_TAG, TagConstants.DEPLOY_CENTER_TAG,
+            TagConstants.DEPLOY_UNIT_TAG, TagConstants.DEPLOY_IP_TAG, TagConstants.DEPLOY_CODE_TAG));
 
     /**
      * 根据请求头创建 CoreContext。
@@ -40,13 +41,7 @@ public class ContextHelper implements AutoCloseable {
                     String headerName = headerNames.nextElement();
                     String keyLower = headerName.toLowerCase(Locale.ROOT);
                     // 登录用户ID只能由认证成功后的服务端代码写入，不信任客户端请求头。
-                    if (TagConstants.LOGIN_ID_TAG.equalsIgnoreCase(keyLower)) {
-                        continue;
-                    }
-
-                    // 缓存判断 header 是否允许
-                    Boolean allowed = HEADER_CACHE.computeIfAbsent(keyLower, allowedHeaders::contains);
-                    if (allowed) {
+                    if (!RESERVED.contains(keyLower) && allowedHeaders.contains(keyLower)) {
                         String value = request.getHeader(headerName);
                         if (value != null) {
                             tags.add(new ContextTag(headerName, value));

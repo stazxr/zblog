@@ -14,6 +14,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -68,7 +69,7 @@ public class ContextFilter extends OncePerRequestFilter {
         if (contextProperties != null && contextProperties.getTagNames() != null) {
             allowedHeaderSet.addAll(contextProperties.getTagNames()
                     .stream()
-                    .map(String::toLowerCase)
+                    .map(name -> name.toLowerCase(Locale.ROOT))
                     .collect(Collectors.toSet()));
             log.info("ContextFilter allowed headers initialized: {}", allowedHeaderSet);
         }

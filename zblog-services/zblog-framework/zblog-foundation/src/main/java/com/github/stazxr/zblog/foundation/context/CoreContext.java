@@ -7,13 +7,16 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.HashMap;
+import java.util.stream.Collectors;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 核心上下文管理类（CoreContext）。
  *
  * <p>
- * 每个 CoreContext 实例持有自己的上下文 Map 和缓存 Map，用于存储允许的上下文标签。
+ * 每个 CoreContext 实例持有自己的上下文 Map 和只读标签集合，用于存储允许的上下文标签。
  * CoreContext 实例通常通过 {@link CoreContextHolder} 以线程本地 ThreadLocal 的方式管理，
  * 保证线程安全。
  * </p>
@@ -22,15 +25,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * @since 2024-07-02
  */
 public class CoreContext {
-
     /** 线程上下文标签 Map，存储 key-value 对 */
     private final Map<String, String> contextMap = new ConcurrentHashMap<>();
 
-    /** 标签缓存 Map，用于标记哪些标签是允许的 */
-    private final Map<String, Boolean> cacheMap = new ConcurrentHashMap<>();
-
-    /** 配置的上下文属性 */
-    private final ContextProperties contextProperties;
+    /** 快照之间只共享只读的标签集合。 */
+    private final Set<String> allowedTags;
 
     /**
      * 构造函数
@@ -38,7 +37,12 @@ public class CoreContext {
      * @param contextProperties 上下文配置属性
      */
     public CoreContext(ContextProperties contextProperties) {
-        this.contextProperties = contextProperties;
+        this(Collections.unmodifiableSet(contextProperties.getTagNames().stream()
+                .map(name -> name.toLowerCase(Locale.ROOT)).collect(Collectors.toSet())));
+    }
+
+    private CoreContext(Set<String> allowedTags) {
+        this.allowedTags = allowedTags;
     }
 
     /**
@@ -65,18 +69,7 @@ public class CoreContext {
         if (contextTag == null || contextTag.getTagName() == null) return;
 
         String key = contextTag.getTagName().toLowerCase(Locale.ROOT);
-        Boolean allowed = cacheMap.get(key);
-
-        // 缓存不存在时，判断是否允许
-        if (allowed == null) {
-            allowed = contextProperties.getTagNames()
-                    .stream()
-                    .anyMatch(tag -> tag.toLowerCase(Locale.ROOT).equals(key));
-            cacheMap.put(key, allowed);
-        }
-
-        // 允许的标签才存入 contextMap
-        if (allowed) {
+        if (allowedTags.contains(key) && contextTag.getTagValue() != null) {
             contextMap.put(key, contextTag.getTagValue());
         }
     }
@@ -95,9 +88,8 @@ public class CoreContext {
      * 复制上下文。
      */
     public CoreContext copy() {
-        CoreContext copy = new CoreContext(contextProperties);
+        CoreContext copy = new CoreContext(allowedTags);
         copy.contextMap.putAll(contextMap);
-        copy.cacheMap.putAll(cacheMap);
         return copy;
     }
 
@@ -110,7 +102,7 @@ public class CoreContext {
      * @return 上下文 Map 的只读副本
      */
     public Map<String, String> getContextMap() {
-        return Collections.unmodifiableMap(contextMap);
+        return Collections.unmodifiableMap(new HashMap<>(contextMap));
     }
 
     /**
@@ -123,10 +115,9 @@ public class CoreContext {
     }
 
     /**
-     * 清空上下文，包括标签 Map 和缓存 Map。
+     * 清空当前上下文的标签值。
      */
     public void clear() {
         contextMap.clear();
-        cacheMap.clear();
     }
 }

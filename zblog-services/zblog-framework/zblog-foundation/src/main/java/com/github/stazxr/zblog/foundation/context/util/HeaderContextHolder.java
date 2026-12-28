@@ -53,16 +53,14 @@ public final class HeaderContextHolder {
      *
      * @param properties ContextProperties bean
      */
-    public static void init(ContextProperties properties) {
+    public static synchronized void init(ContextProperties properties) {
         if (properties == null) {
             throw new IllegalArgumentException("ContextProperties must not be null.");
         }
 
-        if (!initialized.compareAndSet(false, true)) {
+        if (initialized.get()) {
             throw new IllegalStateException("HeaderContextHolder has already been initialized.");
         }
-
-        contextProperties = properties;
 
         ContextProperties.Deploy deploy = properties.getDeploy();
         if (deploy != null && StringUtils.isNotBlank(deploy.getDeployIp())) {
@@ -71,6 +69,9 @@ public final class HeaderContextHolder {
         } else {
             log.warn("Deploy information is incomplete, deployCode not generated.");
         }
+
+        contextProperties = properties;
+        initialized.set(true);
     }
 
     private static void checkInitialized() {

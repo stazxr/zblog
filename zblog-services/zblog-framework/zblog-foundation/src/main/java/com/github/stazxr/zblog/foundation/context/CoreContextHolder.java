@@ -19,7 +19,18 @@ import com.github.stazxr.zblog.foundation.context.util.SpringContextHolder;
  * @since 2024-07-02
  */
 class CoreContextHolder {
-    private static final TransmittableThreadLocal<CoreContext> CONTEXT = new TransmittableThreadLocal<>();
+    private static final TransmittableThreadLocal<CoreContext> CONTEXT = new TransmittableThreadLocal<CoreContext>() {
+        @Override
+        public CoreContext copy(CoreContext parent) {
+            return parent == null ? null : parent.copy();
+        }
+
+        // 工作线程只能在任务提交时接收快照，不能永久继承创建者的请求。
+        @Override
+        protected CoreContext childValue(CoreContext parent) {
+            return null;
+        }
+    };
 
     /** 初始化 CoreContext */
     public static void init() {
@@ -43,7 +54,8 @@ class CoreContextHolder {
 
     /** 复制 CoreContext */
     public static CoreContext copy() {
-        return CONTEXT.get().copy();
+        CoreContext current = CONTEXT.get();
+        return current == null ? null : current.copy();
     }
 
     /** 清理 CoreContext */
