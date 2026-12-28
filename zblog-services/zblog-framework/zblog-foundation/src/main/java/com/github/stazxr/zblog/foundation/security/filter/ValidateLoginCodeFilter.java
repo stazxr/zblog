@@ -104,15 +104,16 @@ public class ValidateLoginCodeFilter extends OncePerRequestFilter {
             throw new LoginNumCodeException(LoginNumCodeErrorCode.ELOGNC001);
         }
 
-        // 获取后台缓存的验证码并校验
-        String cacheCode = captchaHandler.getCaptchaText(uuid);
-        if (cacheCode == null) {
-            throw new LoginNumCodeException(LoginNumCodeErrorCode.ELOGNC002);
-        }
-
-        // 验证用户输入的验证码是否正确
-        if (!captchaHandler.verifyCaptcha(uuid, code)) {
-            throw new LoginNumCodeException(LoginNumCodeErrorCode.ELOGNC003);
+        // 校验验证码
+        switch (captchaHandler.verifyCaptcha(uuid, code)) {
+            case SUCCESS:
+                return;
+            case EXPIRED:
+                throw new LoginNumCodeException(LoginNumCodeErrorCode.ELOGNC002);
+            case INCORRECT:
+                throw new LoginNumCodeException(LoginNumCodeErrorCode.ELOGNC003);
+            default:
+                throw new LoginNumCodeException(LoginNumCodeErrorCode.ELOGNC000);
         }
     }
 

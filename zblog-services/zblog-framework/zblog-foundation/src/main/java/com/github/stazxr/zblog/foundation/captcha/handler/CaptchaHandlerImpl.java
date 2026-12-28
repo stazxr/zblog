@@ -3,6 +3,7 @@ package com.github.stazxr.zblog.foundation.captcha.handler;
 import com.github.stazxr.zblog.foundation.captcha.Captcha;
 import com.github.stazxr.zblog.foundation.captcha.CaptchaCache;
 import com.github.stazxr.zblog.foundation.captcha.CaptchaException;
+import com.github.stazxr.zblog.foundation.captcha.CaptchaVerifyResult;
 import com.github.stazxr.zblog.foundation.captcha.factory.CaptchaFactory;
 
 /**
@@ -31,28 +32,14 @@ public class CaptchaHandlerImpl implements CaptchaHandler {
     }
 
     /**
-     * 获取指定验证码的内容。
+     * 一次性校验验证码。无论输入是否匹配，已找到的验证码都会失效。
      *
-     * @param captchaId 验证码的唯一标识符
-     * @return 验证码的内容，如果验证码不存在或已过期则返回 {@code null}
+     * @param captchaId 验证码唯一标识
+     * @param text 用户输入的验证码
+     * @return 校验结果
      */
     @Override
-    public String getCaptchaText(String captchaId) {
-        return CaptchaCache.get(captchaId);
-    }
-
-    /**
-     * 验证验证码的正确性。
-     *
-     * @param captchaId 验证码的唯一标识符
-     * @param text      用户输入的验证码文本
-     * @return 如果验证码文本正确则返回 {@code true}，否则返回 {@code false}
-     */
-    @Override
-    public boolean verifyCaptcha(String captchaId, String text) {
-        String captchaText = getCaptchaText(captchaId);
-        boolean result = captchaText != null && captchaText.equals(text);
-        CaptchaCache.remove(captchaId); // 验证完成移除缓存
-        return result;
+    public CaptchaVerifyResult verifyCaptcha(String captchaId, String text) {
+        return CaptchaCache.consumeAndVerify(captchaId, text);
     }
 }

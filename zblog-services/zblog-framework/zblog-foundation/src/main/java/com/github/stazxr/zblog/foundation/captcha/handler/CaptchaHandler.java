@@ -2,11 +2,12 @@ package com.github.stazxr.zblog.foundation.captcha.handler;
 
 import com.github.stazxr.zblog.foundation.captcha.Captcha;
 import com.github.stazxr.zblog.foundation.captcha.CaptchaException;
+import com.github.stazxr.zblog.foundation.captcha.CaptchaVerifyResult;
 
 /**
  * 用于处理验证码的接口。
  * <p>
- * 该接口定义了创建验证码、获取验证码内容以及验证验证码的方法。
+ * 该接口定义了创建和校验验证码的方法。
  * </p>
  *
  * @author SunTao
@@ -23,20 +24,11 @@ public interface CaptchaHandler {
     Captcha createCaptcha(String key) throws CaptchaException;
 
     /**
-     * 获取指定验证码的内容。
+     * 一次性校验验证码。无论输入是否匹配，已找到的验证码都会失效。
      *
-     * @param captchaId 验证码的唯一标识符
-     * @return 验证码的内容
+     * @param captchaId 验证码唯一标识
+     * @param text 用户输入的验证码
+     * @return 校验结果
      */
-    String getCaptchaText(String captchaId);
-
-    /**
-     * 验证验证码的正确性。
-     *
-     * @param captchaId 验证码的唯一标识符
-     * @param text 用户输入的验证码文本
-     * @return 如果验证码文本正确则返回 {@code true}，否则返回 {@code false}
-     */
-    boolean verifyCaptcha(String captchaId, String text);
+    CaptchaVerifyResult verifyCaptcha(String captchaId, String text);
 }
-
