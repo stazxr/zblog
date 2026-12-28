@@ -32,16 +32,21 @@ public class FilterOrderPrinter implements SmartLifecycle {
     }
 
     @Override
-    @SuppressWarnings("all")
+    @SuppressWarnings("rawtypes")
     public void start() {
         try {
             Map<String, FilterRegistrationBean> beans = context.getBeansOfType(FilterRegistrationBean.class);
             log.info("========== Filter Execution Order ==========");
-            groupByOrder(beans).forEach((order, names) -> {
-                if (names.size() > 1) {
-                    log.warn("过滤器顺序相同，请核对映射范围: order={}, filters={}", order, names);
-                } else {
-                    log.info("order={} -> {}", order, names.get(0));
+            groupByOrder(beans).forEach((order, mappings) -> {
+                for (int i = 0; i < mappings.size(); i++) {
+                    FilterMapping current = mappings.get(i);
+                    log.info("order={} -> {}", order, current);
+                    for (int k = 0; k < i; k++) {
+                        FilterMapping previous = mappings.get(k);
+                        if (current.overlaps(previous)) {
+                            log.warn("过滤器同序且映射可能重叠，需核对执行顺序 order={}, filters=[{}, {}]", order, previous, current);
+                        }
+                    }
                 }
             });
             log.info("=============================================");
@@ -54,15 +59,16 @@ public class FilterOrderPrinter implements SmartLifecycle {
 
     /** 只对已启用的注册项分组，保留同序号的所有过滤器供冲突检查。 */
     @SuppressWarnings("rawtypes")
-    static Map<Integer, List<String>> groupByOrder(Map<String, FilterRegistrationBean> beans) {
-        Map<Integer, List<String>> orders = new TreeMap<>();
+    static Map<Integer, List<FilterMapping>> groupByOrder(Map<String, FilterRegistrationBean> beans) {
+        Map<Integer, List<FilterMapping>> orders = new TreeMap<>();
         beans.forEach((name, bean) -> {
             if (bean.isEnabled()) {
-                orders.computeIfAbsent(
-                    bean.getOrder(), key -> new ArrayList<>()
-                ).add(
-                    name + " (" + bean.getFilter().getClass().getSimpleName() + ")"
-                );
+                try {
+                    FilterMapping mapping = new FilterMapping(name, bean);
+                    orders.computeIfAbsent(bean.getOrder(), key -> new ArrayList<>()).add(mapping);
+                } catch (RuntimeException ex) {
+                    log.error("读取过滤器注册信息失败，已跳过 {}", name, ex);
+                }
             }
         });
         return orders;

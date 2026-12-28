@@ -9,7 +9,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.HashMap;
-import java.util.stream.Collectors;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -31,18 +30,30 @@ public class CoreContext {
     /** 快照之间只共享只读的标签集合。 */
     private final Set<String> allowedTags;
 
+    /** 从配置共享的只读请求头白名单。 */
+    private final Set<String> allowedHeaders;
+
     /**
      * 构造函数
      *
      * @param contextProperties 上下文配置属性
      */
     public CoreContext(ContextProperties contextProperties) {
-        this(Collections.unmodifiableSet(contextProperties.getTagNames().stream()
-                .map(name -> name.toLowerCase(Locale.ROOT)).collect(Collectors.toSet())));
+        this(contextProperties.getAllowedTags(), contextProperties.getAllowedHeaders());
     }
 
-    private CoreContext(Set<String> allowedTags) {
+    private CoreContext(Set<String> allowedTags, Set<String> allowedHeaders) {
         this.allowedTags = allowedTags;
+        this.allowedHeaders = allowedHeaders;
+    }
+
+    /**
+     * 获取当前上下文可从请求头读取的标签。
+     *
+     * @return 只读的自定义请求头集合
+     */
+    Set<String> getAllowedHeaders() {
+        return allowedHeaders;
     }
 
     /**
@@ -88,7 +99,7 @@ public class CoreContext {
      * 复制上下文。
      */
     public CoreContext copy() {
-        CoreContext copy = new CoreContext(allowedTags);
+        CoreContext copy = new CoreContext(allowedTags, allowedHeaders);
         copy.contextMap.putAll(contextMap);
         return copy;
     }

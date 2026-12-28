@@ -5,7 +5,7 @@ import com.github.stazxr.zblog.foundation.context.entity.ContextTag;
 import com.github.stazxr.zblog.foundation.sequence.util.SequenceUtils;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.*;
+import java.util.Set;
 
 /**
  * Utility class for managing CoreContext based on HTTP request headers.
@@ -20,42 +20,26 @@ import java.util.*;
  */
 public class ContextHelper implements AutoCloseable {
 
-    private static final Set<String> RESERVED = new HashSet<>(Arrays.asList(
-            TagConstants.LOGIN_ID_TAG, TagConstants.TRACE_ID_TAG, TagConstants.SYS_CODE_TAG,
-            TagConstants.APP_CODE_TAG, TagConstants.DEPLOY_AREA_TAG, TagConstants.DEPLOY_CENTER_TAG,
-            TagConstants.DEPLOY_UNIT_TAG, TagConstants.DEPLOY_IP_TAG, TagConstants.DEPLOY_CODE_TAG));
-
     /**
-     * 根据请求头创建 CoreContext。
+     * 创建请求上下文，读取自定义请求头并生成服务端流水号。
      *
-     * @param request HTTP 请求对象
-     * @param allowedHeaders 小写允许 header 集合，由 Filter 初始化
+     * @param request HTTP 请求对象，可为空
+     * @param allowedHeaders 允许读取的小写请求头名称，仅可缩小配置中的自定义标签范围
      */
     public static void createContext(HttpServletRequest request, Set<String> allowedHeaders) {
-        CoreContextHolder.init();
-        List<ContextTag> tags = new ArrayList<>();
-        if (request != null && !allowedHeaders.isEmpty()) {
-            Enumeration<String> headerNames = request.getHeaderNames();
-            if (headerNames != null) {
-                while (headerNames.hasMoreElements()) {
-                    String headerName = headerNames.nextElement();
-                    String keyLower = headerName.toLowerCase(Locale.ROOT);
-                    // 登录用户ID只能由认证成功后的服务端代码写入，不信任客户端请求头。
-                    if (!RESERVED.contains(keyLower) && allowedHeaders.contains(keyLower)) {
-                        String value = request.getHeader(headerName);
-                        if (value != null) {
-                            tags.add(new ContextTag(headerName, value));
-                        }
+        CoreContext context = CoreContextHolder.get();
+        if (request != null) {
+            // Servlet 按大小写不敏感的方式查找请求头，无需遍历客户端提交的全部名称。
+            for (String name : context.getAllowedHeaders()) {
+                if (allowedHeaders.contains(name)) {
+                    String value = request.getHeader(name);
+                    if (value != null) {
+                        context.put(new ContextTag(name, value));
                     }
                 }
             }
         }
-
-        // 生成 traceId
-        tags.add(new ContextTag(TagConstants.TRACE_ID_TAG, String.valueOf(SequenceUtils.getId())));
-
-        // 写入 CoreContext
-        Context.putAll(tags);
+        context.put(new ContextTag(TagConstants.TRACE_ID_TAG, String.valueOf(SequenceUtils.getId())));
     }
 
     /**

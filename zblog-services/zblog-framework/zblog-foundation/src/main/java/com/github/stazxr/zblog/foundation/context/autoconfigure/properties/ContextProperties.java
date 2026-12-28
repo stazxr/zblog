@@ -18,8 +18,11 @@ import java.io.Serializable;
 import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * Configuration properties for ZBLOG context tags.
@@ -72,6 +75,12 @@ public class ContextProperties implements Serializable, InitializingBean {
     /** List of all context tags */
     private List<ContextTag> tags = new ArrayList<>();
 
+    /** 全部上下文标签，包含系统标签与自定义标签。 */
+    private Set<String> allowedTags;
+
+    /** 仅允许自定义标签从客户端请求头取值。 */
+    private Set<String> allowedHeaders = Collections.emptySet();
+
     // ====================== Getters / Setters ======================
 
     public String getSysCode() {
@@ -107,27 +116,48 @@ public class ContextProperties implements Serializable, InitializingBean {
     }
 
     /**
-     * Get only tag names.
+     * 获取按配置顺序排列的标签名称。
      *
-     * @return List of tag names
+     * @return 全部上下文标签名称
      */
     public List<String> getTagNames() {
-        return this.tags.stream().map(ContextTag::getTagName).collect(Collectors.toList());
+        return new ArrayList<>(getAllowedTags());
     }
 
-    // ====================== Lifecycle Methods ======================
+    /**
+     * 获取允许写入上下文的标签集合，初始化前仅反映当前已绑定的配置。
+     *
+     * @return 小写、只读的上下文标签集合
+     */
+    public Set<String> getAllowedTags() {
+        if (allowedTags != null) {
+            return allowedTags;
+        }
+        Set<String> names = new LinkedHashSet<>();
+        if (tags != null) {
+            for (ContextTag tag : tags) {
+                names.add(normalizeName(tag));
+            }
+        }
+        return Collections.unmodifiableSet(names);
+    }
 
     /**
-     * Initializes the bean after properties are set.
+     * 获取允许从客户端请求头读取的标签，初始化前不接受任何请求头。
      *
-     * <p>
-     * Loads default tags from YAML and merges them with custom tags.
-     * Default tags cannot be overridden.
-     * </p>
+     * @return 小写、只读的自定义请求头集合
+     */
+    public Set<String> getAllowedHeaders() {
+        return allowedHeaders;
+    }
+
+    /**
+     * 校验上下文配置，完成标签加载后再发布系统信息。
      *
-     * @throws ContextException if YAML loading fails
-     * @throws SocketException if local ip fails
-     * @throws UnknownHostException if local ip fails
+     * @throws SocketException 获取本机网络信息失败
+     * @throws UnknownHostException 无法解析本机地址
+     * @throws IllegalArgumentException 缺少系统或应用编码
+     * @throws ContextException 标签配置加载失败
      */
     @Override
     public void afterPropertiesSet() throws SocketException, UnknownHostException {
@@ -143,56 +173,65 @@ public class ContextProperties implements Serializable, InitializingBean {
         // Initialize deployment information.
         initializeDeploy();
 
-        // Initialize global static access.
+        initializeTags();
         HeaderContextHolder.init(this);
+    }
 
-        try (InputStream is = this.getClass().getResourceAsStream(DEFAULT_MUSES_TAGS_FILE)) {
-            if (is == null) {
-                log.warn("Default tags file {} not found, skipping default tags load.", DEFAULT_MUSES_TAGS_FILE);
-                if (this.tags == null) {
-                    this.tags = new ArrayList<>();
+    /**
+     * 加载系统标签并合并自定义配置，系统标签优先，同名自定义标签只保留第一项。
+     *
+     * @throws ContextException 默认标签文件缺失、为空或标签配置无效
+     */
+    void initializeTags() {
+        try (InputStream input = ContextProperties.class.getResourceAsStream(DEFAULT_MUSES_TAGS_FILE)) {
+            if (input == null) {
+                throw new IllegalStateException("缺少系统标签文件 " + DEFAULT_MUSES_TAGS_FILE);
+            }
+            ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
+            ContextProperties defaults = mapper.readValue(input, ContextProperties.class);
+            Set<String> system = defaults.getAllowedTags();
+            if (system.isEmpty()) {
+                throw new IllegalStateException("系统标签不能为空");
+            }
+
+            Set<String> all = new LinkedHashSet<>(system);
+            Set<String> headers = new LinkedHashSet<>();
+            List<ContextTag> merged = new ArrayList<>();
+            for (String name : system) {
+                merged.add(new ContextTag(name, null));
+            }
+            if (tags != null) {
+                for (ContextTag tag : tags) {
+                    String name = normalizeName(tag);
+                    if (system.contains(name)) {
+                        log.warn("自定义标签与系统标签重名，已忽略请求头配置 {}", name);
+                    } else if (all.add(name)) {
+                        headers.add(name);
+                        merged.add(new ContextTag(name, tag.getTagValue()));
+                    }
                 }
-                return;
             }
-
-            ObjectMapper objectMapper = new ObjectMapper(new YAMLFactory());
-            ContextProperties defaultProps = objectMapper.readValue(is, ContextProperties.class);
-
-            log.info("Loading default context tags: {}", defaultProps.getTagNames());
-            addTags(defaultProps.getTags());
-        } catch (Exception e) {
-            throw new ContextException(ContextErrorCode.ZCXT001, e);
-        } finally {
-            if (this.tags != null) {
-                log.info("Loaded all context tags: {}", this.tags.stream().map(ContextTag::getTagName).collect(Collectors.toList()));
-            }
+            tags = merged;
+            allowedTags = Collections.unmodifiableSet(all);
+            allowedHeaders = Collections.unmodifiableSet(headers);
+            log.info("上下文标签初始化完成，系统标签 {}，自定义请求头 {}", system, headers);
+        } catch (Exception ex) {
+            throw new ContextException(ContextErrorCode.ZCXT001, ex);
         }
     }
 
     /**
-     * Merge default tags with custom tags.
+     * 去除标签名两端空白并统一为小写。
      *
-     * <p>
-     * Default tags cannot be overridden.
-     * </p>
-     *
-     * @param defaultTags default tags loaded from YAML
+     * @param tag 上下文标签
+     * @return 规范化后的标签名
+     * @throws IllegalArgumentException 标签或标签名为空
      */
-    private void addTags(List<ContextTag> defaultTags) {
-        if (this.tags == null) {
-            this.tags = new ArrayList<>(defaultTags);
-        } else {
-            List<ContextTag> merged = new ArrayList<>(defaultTags);
-            for (ContextTag customTag : this.tags) {
-                if (merged.contains(customTag)) {
-                    // Prevent overriding default tags
-                    log.warn("Tag '{}' cannot be customized; using default value.", customTag.getTagName());
-                } else {
-                    merged.add(customTag);
-                }
-            }
-            this.tags = merged;
+    private static String normalizeName(ContextTag tag) {
+        if (tag == null || StringUtils.isBlank(tag.getTagName())) {
+            throw new IllegalArgumentException("上下文标签名不能为空");
         }
+        return tag.getTagName().trim().toLowerCase(Locale.ROOT);
     }
 
     /**

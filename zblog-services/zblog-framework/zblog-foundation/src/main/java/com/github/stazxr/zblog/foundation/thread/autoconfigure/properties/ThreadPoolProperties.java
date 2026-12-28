@@ -142,4 +142,14 @@ public class ThreadPoolProperties {
     public void setMonitorInterval(long monitorInterval) {
         this.monitorInterval = monitorInterval;
     }
+
+    /** 初始化前检查线程池容量、超时和监控周期。 */
+    public void validate() {
+        if (coreSize < 0 || maxSize <= 0 || coreSize > maxSize) {
+            throw new IllegalArgumentException("线程池需满足 0 <= coreSize <= maxSize 且 maxSize > 0");
+        }
+        if (queueCapacity < 0 || keepAliveSeconds < 0 || awaitTerminationSeconds < 0 || monitorInterval <= 0) {
+            throw new IllegalArgumentException("线程池队列容量和超时不能为负数，监控周期必须为正数");
+        }
+    }
 }
