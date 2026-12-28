@@ -34,8 +34,12 @@ public class MailTemplateSender {
      */
     public void send(MailReceiver receiver, MailTemplate template, Map<String, Object> variables) {
         try {
-            // 公共变量
+            template.validateVariables(variables);
             Context ctx = new Context();
+            if (variables != null) {
+                ctx.setVariables(variables);
+            }
+            // 模板路径和站点信息由系统指定，业务变量不能覆盖。
             ctx.setVariable("year", DateUtils.formatNow("yyyy"));
             MailTemplateProperties.Website website = mailTemplateProperties.getWebsite();
             if (website != null) {
@@ -47,13 +51,11 @@ public class MailTemplateSender {
             }
             ctx.setVariable("content", template.getContentTemplate());
 
-            // 业务变量
-            if (variables != null && variables.size() > 0) {
-                variables.forEach(ctx::setVariable);
-            }
-
             // 发送邮件
             String html = templateEngine.process("mail/layout", ctx);
+            if (html == null || html.trim().isEmpty()) {
+                throw new IllegalStateException("邮件模板渲染结果为空");
+            }
             mailService.sendHtmlMail(receiver, template.getSubject(), html);
         } catch (MailException e) {
             // 邮件服务器故障
