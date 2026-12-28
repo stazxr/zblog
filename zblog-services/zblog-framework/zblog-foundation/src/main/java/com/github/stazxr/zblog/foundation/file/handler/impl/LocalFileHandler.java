@@ -8,6 +8,8 @@ import com.github.stazxr.zblog.foundation.file.handler.FileHandlerEnum;
 import com.github.stazxr.zblog.foundation.file.model.FileInfo;
 
 import java.io.*;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -35,17 +37,23 @@ public class LocalFileHandler extends AbstractFileHandler {
         // 获取文件信息，并创建目录
         String storageLocation = fileInfo.getStorageLocation();
         File dest = new File(storageLocation).getCanonicalFile();
-        if (!dest.getParentFile().exists() && !dest.getParentFile().mkdirs()) {
-            throw new IOException("上传目录创建失败，" + dest.getParentFile().getAbsolutePath());
-        }
-
-        // 上传文件
-        try (OutputStream out = Files.newOutputStream(dest.toPath())) {
-            byte[] buffer = new byte[BUFFER_SIZE];
-            int read;
-            while ((read = inputStream.read(buffer)) != -1) {
-                out.write(buffer, 0, read);
+        Path directory = Files.createDirectories(dest.toPath().getParent());
+        // 在同一目录写完后再发布，避免读取到半个文件。
+        Path staged = Files.createTempFile(directory, ".upload-", ".tmp");
+        try {
+            Files.copy(inputStream, staged, StandardCopyOption.REPLACE_EXISTING);
+            try {
+                Files.move(staged, dest.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(staged, dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
+        } catch (IOException | RuntimeException failure) {
+            try {
+                Files.deleteIfExists(staged);
+            } catch (IOException cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+            throw failure;
         }
     }
 
