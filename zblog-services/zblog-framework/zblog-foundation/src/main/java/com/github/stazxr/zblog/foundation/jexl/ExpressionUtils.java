@@ -10,6 +10,7 @@ import org.apache.commons.jexl3.*;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,15 +50,11 @@ public class ExpressionUtils {
      * @return 计算结果, 计算错误返回 { ExpressionUtils.DATA_ERROR }
      */
     public static String executeScript(String script) {
-        try {
+        try (ListHandler.Scope ignored = new ListHandler.Scope()) {
             return String.valueOf(calculateScript(script, null, null, null));
         } catch (Exception e) {
             log.error("数据计算错误：{}", script, e);
             return DATA_ERROR;
-        } finally {
-            ListHandler.removeKeys();
-            ListHandler.removeRankKeys();
-            ListHandler.removeOriginData();
         }
     }
 
@@ -69,17 +66,13 @@ public class ExpressionUtils {
      * @return 计算结果, 计算错误返回 { ExpressionUtils.DATA_ERROR }
      */
     public static String executeScript(String script, Map<String, Object> data) {
-        try {
-            Map<String, String> newVarMap = variableRestructure(data.keySet());
+        try (ListHandler.Scope ignored = new ListHandler.Scope()) {
+            Map<String, String> newVarMap = data == null ? Collections.emptyMap() : variableRestructure(data.keySet());
             String newScript = expressionRestructure(script, newVarMap);
             return String.valueOf(calculateScript(newScript, newVarMap, data, null));
         } catch (Exception e) {
-            log.error("数据计算错误：{}, {}", script, e);
+            log.error("数据计算错误：{}", script, e);
             return DATA_ERROR;
-        } finally {
-            ListHandler.removeKeys();
-            ListHandler.removeRankKeys();
-            ListHandler.removeOriginData();
         }
     }
 
@@ -94,7 +87,11 @@ public class ExpressionUtils {
     public static String executeScript(String script, Map<String, Object> data, DecimalFormat format) {
         String result = executeScript(script, data);
         if (StringUtils.isNotBlank(result) && !DATA_ERROR.equals(result)) {
-            result = format.format(result);
+            try {
+                result = format.format(new BigDecimal(result));
+            } catch (NumberFormatException invalid) {
+                return DATA_ERROR;
+            }
         }
 
         return result;
@@ -108,7 +105,7 @@ public class ExpressionUtils {
      * @return 计算结果, 计算错误返回 { ExpressionUtils.DATA_ERROR }
      */
     public static String executeScript(String script, List<Map<String, Object>> dataList) {
-        Map<String, String> newVarMap = variableRestructure(dataList.get(0).keySet());
+        Map<String, String> newVarMap = variableRestructure(firstRow(dataList).keySet());
         return executeScript(script, dataList, newVarMap);
     }
 
@@ -146,17 +143,13 @@ public class ExpressionUtils {
      * @return 计算结果, 计算错误返回 { ExpressionUtils.DATA_ERROR }
      */
     public static String executeScript(String script, List<Map<String, Object>> dataList, Map<String, String> varMap, Map<String, Class<?>> custom) {
-        try {
+        try (ListHandler.Scope ignored = new ListHandler.Scope()) {
             String newScript = expressionRestructure(script, varMap);
             ListHandler.setOriginData(dataList);
-            return String.valueOf(calculateScript(newScript, varMap, dataList.get(0), custom));
+            return String.valueOf(calculateScript(newScript, varMap, firstRow(dataList), custom));
         } catch (Exception e) {
-            log.error("数据计算错误：{}, {}", script, e);
+            log.error("数据计算错误：{}", script, e);
             return DATA_ERROR;
-        } finally {
-            ListHandler.removeKeys();
-            ListHandler.removeRankKeys();
-            ListHandler.removeOriginData();
         }
     }
 
@@ -167,15 +160,11 @@ public class ExpressionUtils {
      * @return 计算结果, 计算错误返回 { ExpressionUtils.DATA_ERROR }
      */
     public static String executeExpression(String expression) {
-        try {
+        try (ListHandler.Scope ignored = new ListHandler.Scope()) {
             return String.valueOf(calculateExpression(expression, null, null, null));
         } catch (Exception e) {
             log.error("数据计算错误：{}", expression, e);
             return DATA_ERROR;
-        } finally {
-            ListHandler.removeKeys();
-            ListHandler.removeRankKeys();
-            ListHandler.removeOriginData();
         }
     }
 
@@ -187,17 +176,13 @@ public class ExpressionUtils {
      * @return 计算结果, 计算错误返回 { ExpressionUtils.DATA_ERROR }
      */
     public static String executeExpression(String expression, Map<String, Object> data) {
-        try {
-            Map<String, String> newVarMap = variableRestructure(data.keySet());
+        try (ListHandler.Scope ignored = new ListHandler.Scope()) {
+            Map<String, String> newVarMap = data == null ? Collections.emptyMap() : variableRestructure(data.keySet());
             String newExpression = expressionRestructure(expression, newVarMap);
             return String.valueOf(calculateExpression(newExpression, newVarMap, data, null));
         } catch (Exception e) {
             log.error("数据计算错误：{}", expression, e);
             return DATA_ERROR;
-        } finally {
-            ListHandler.removeKeys();
-            ListHandler.removeRankKeys();
-            ListHandler.removeOriginData();
         }
     }
 
@@ -212,7 +197,11 @@ public class ExpressionUtils {
     public static String executeExpression(String expression, Map<String, Object> data, DecimalFormat format) {
         String result = executeExpression(expression, data);
         if (StringUtils.isNotBlank(result) && !DATA_ERROR.equals(result)) {
-            result = format.format(result);
+            try {
+                result = format.format(new BigDecimal(result));
+            } catch (NumberFormatException invalid) {
+                return DATA_ERROR;
+            }
         }
 
         return result;
@@ -272,7 +261,7 @@ public class ExpressionUtils {
         String oldVar, newVar;
         script = "(".concat(script).concat(")");
         for (String key : vars.keySet()) {
-            oldVar = "([^a-zA-Z0-9_\\u4e00-\\u9fa5'\"])".concat("[$]{0,1}" + key).concat("([^a-zA-Z0-9_\\u4e00-\\u9fa5'\"])");
+            oldVar = "([^a-zA-Z0-9_\\u4e00-\\u9fa5'\"])".concat("[$]{0,1}" + java.util.regex.Pattern.quote(key)).concat("([^a-zA-Z0-9_\\u4e00-\\u9fa5'\"])");
             newVar = "$1".concat(vars.get(key)).concat("$2");
             script = script.replaceAll(oldVar, newVar);
         }
@@ -297,5 +286,10 @@ public class ExpressionUtils {
         }
 
         return map;
+    }
+
+    /** 空列表也允许执行 count、sum 等聚合。 */
+    private static Map<String, Object> firstRow(List<Map<String, Object>> rows) {
+        return rows == null || rows.isEmpty() || rows.get(0) == null ? Collections.emptyMap() : rows.get(0);
     }
 }

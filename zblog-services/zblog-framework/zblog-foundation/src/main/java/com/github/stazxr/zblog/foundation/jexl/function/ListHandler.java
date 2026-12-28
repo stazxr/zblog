@@ -4,6 +4,7 @@ import com.github.stazxr.zblog.foundation.jexl.ExpressionUtils;
 import com.github.stazxr.zblog.util.collection.CollectionUtils;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -35,6 +36,8 @@ public class ListHandler {
     }
 
     public static void setOriginData(List<Map<String, Object>> data) {
+        removeKeys();
+        removeRankKeys();
         ORIGIN_DATA.set(data);
     }
 
@@ -61,18 +64,13 @@ public class ListHandler {
         if (result != null) {
             return new BigDecimal(result.toString());
         } else {
-            List<Map<String, Object>> mapList = ORIGIN_DATA.get();
-            Optional<Map<String, Object>> max = mapList.stream().max(Comparator.comparing((data) -> getBigDecimal(fieldName, data)));
-            if (max.isPresent()) {
-                Map<String, Object> maxObject = max.get();
-                Object maxResult = getResult(fieldName, maxObject);
-                if (maxResult != null) {
-                    setDataFromLocal("MAX", fieldName, maxResult);
-                    return new BigDecimal(maxResult.toString());
-                }
+            List<Map<String, Object>> mapList = rows();
+            BigDecimal value = mapList.stream().map(row -> getBigDecimal(fieldName, row))
+                    .max(BigDecimal::compareTo).orElse(null);
+            if (value != null) {
+                setDataFromLocal("MAX", fieldName, value);
             }
-
-            return null;
+            return value;
         }
     }
 
@@ -87,18 +85,13 @@ public class ListHandler {
         if (result != null) {
             return new BigDecimal(result.toString());
         } else {
-            List<Map<String, Object>> mapList = ORIGIN_DATA.get();
-            Optional<Map<String, Object>> min = mapList.stream().min(Comparator.comparing((data) -> getBigDecimal(fieldName, data)));
-            if (min.isPresent()) {
-                Map<String, Object> minObject = min.get();
-                Object minResult = getResult(fieldName, minObject);
-                if (minResult != null) {
-                    setDataFromLocal("MIN", fieldName, minResult);
-                    return new BigDecimal(minResult.toString());
-                }
+            List<Map<String, Object>> mapList = rows();
+            BigDecimal value = mapList.stream().map(row -> getBigDecimal(fieldName, row))
+                    .min(BigDecimal::compareTo).orElse(null);
+            if (value != null) {
+                setDataFromLocal("MIN", fieldName, value);
             }
-
-            return null;
+            return value;
         }
     }
 
@@ -113,7 +106,7 @@ public class ListHandler {
         if (null != result) {
             return new BigDecimal(result.toString());
         } else {
-            BigDecimal countResult = new BigDecimal((ORIGIN_DATA.get()).size());
+            BigDecimal countResult = BigDecimal.valueOf(rows().size());
             setDataFromLocal("COUNT", fieldName, countResult);
             return countResult;
         }
@@ -130,7 +123,7 @@ public class ListHandler {
         if (result != null) {
             return new BigDecimal(result.toString());
         } else {
-            List<Map<String, Object>> mapList = ORIGIN_DATA.get();
+            List<Map<String, Object>> mapList = rows();
             BigDecimal sumResult = mapList.stream().map((data) -> getBigDecimal(fieldName, data)).reduce(BigDecimal.ZERO, BigDecimal::add);
             setDataFromLocal("SUM", fieldName, sumResult);
             return sumResult;
@@ -148,36 +141,48 @@ public class ListHandler {
         if (null != result) {
             return new BigDecimal(result.toString());
         } else {
-            List<Map<String, Object>> mapList = ORIGIN_DATA.get();
-            double sum = mapList.stream().mapToDouble((data) -> getDouble(fieldName, data)).sum();
-            BigDecimal avgResult = new BigDecimal(sum / (double) mapList.size());
+            List<Map<String, Object>> mapList = rows();
+            if (mapList.isEmpty()) {
+                return null;
+            }
+            BigDecimal avgResult = sum(fieldName).divide(BigDecimal.valueOf(mapList.size()), MathContext.DECIMAL128);
             setDataFromLocal("AVG", fieldName, avgResult);
             return avgResult;
         }
     }
 
     /**
-     * 取排名为 number 的值
+     * 按升序取第 number 个值，名次从 1 开始，非法或越界返回 null
      *
      * @param fieldName 字段名称
      * @param number    排名
      * @return BigDecimal
      */
     public static BigDecimal rank(String fieldName, String number) {
-        Object result = getDataFromLocal("RANK", fieldName);
-        if (null != result) {
-            return new BigDecimal(result.toString());
-        } else {
-            List<Map<String, Object>> mapList = ORIGIN_DATA.get();
-            List<Map<String, Object>> newMapList = mapList.stream().sorted(Comparator.comparing((data) -> getBigDecimal(fieldName, data))).collect(Collectors.toList());
-            Object rankAscResult = getResult(fieldName, newMapList.get(Integer.parseInt(number) - 1));
-            if (rankAscResult != null) {
-                setDataFromLocal("RANK", fieldName, rankAscResult);
-                return new BigDecimal(rankAscResult.toString());
-            }
-
+        int position;
+        try {
+            position = Integer.parseInt(number);
+        } catch (NumberFormatException invalid) {
             return null;
         }
+        List<Map<String, Object>> data = rows();
+        if (position <= 0 || position > data.size()) {
+            return null;
+        }
+        Map<String, List<Map<String, Object>>> rankings = RANK_KEYS.get();
+        if (rankings == null) {
+            rankings = new HashMap<>();
+            RANK_KEYS.set(rankings);
+        }
+        List<Map<String, Object>> sorted = rankings.computeIfAbsent(fieldName, field -> data.stream()
+                .sorted(Comparator.comparing(row -> getBigDecimal(field, row))).collect(Collectors.toList()));
+        return getBigDecimal(fieldName, sorted.get(position - 1));
+    }
+
+    /** 非列表表达式没有数据行。 */
+    private static List<Map<String, Object>> rows() {
+        List<Map<String, Object>> data = ORIGIN_DATA.get();
+        return data == null ? Collections.emptyList() : data;
     }
 
     private static Object getDataFromLocal(String funcName, String fieldName) {
@@ -195,13 +200,6 @@ public class ListHandler {
         KEYS.set(keysMap);
     }
 
-    private static BigDecimal getNumeric(Object number) {
-        try {
-            return new BigDecimal(Objects.toString(number));
-        } catch (Exception var2) {
-            return null;
-        }
-    }
 
     private static BigDecimal getBigDecimal(String fieldName, Map<String, Object> data) {
         String pattern = "^[a-zA-Z\\d_\\u4e00-\\u9fa5]+$";
@@ -210,7 +208,7 @@ public class ListHandler {
             String value = ExpressionUtils.executeExpression(expression, data);
             return new BigDecimal(value);
         } else {
-            if (data.containsKey(fieldName)) {
+            if (data != null && data.get(fieldName) != null) {
                 return new BigDecimal(data.get(fieldName).toString());
             } else {
                 return BigDecimal.ZERO;
@@ -218,23 +216,33 @@ public class ListHandler {
         }
     }
 
-    private static Double getDouble(String fieldName, Map<String, Object> data) {
-        String pattern = "^[a-zA-Z\\d_\\u4e00-\\u9fa5]+$";
-        if (!Pattern.matches(pattern, fieldName)) {
-            String expression = "(" + fieldName + ")";
-            String value = ExpressionUtils.executeExpression(expression, data);
-            return Double.parseDouble(value);
-        } else {
-            if (data.containsKey(fieldName)) {
-                return Double.parseDouble(data.get(fieldName).toString());
-            } else {
-                return Double.parseDouble("0");
+
+    /** 每次执行拥有独立聚合数据，嵌套的行表达式结束后恢复外层缓存。 */
+    public static final class Scope implements AutoCloseable {
+        private final Map<String, Object> keys = KEYS.get();
+        private final List<Map<String, Object>> data = ORIGIN_DATA.get();
+        private final Map<String, List<Map<String, Object>>> ranks = RANK_KEYS.get();
+
+        public Scope() {
+            removeKeys();
+            removeRankKeys();
+            removeOriginData();
+        }
+
+        @Override
+        public void close() {
+            removeKeys();
+            removeRankKeys();
+            removeOriginData();
+            if (data != null) {
+                ORIGIN_DATA.set(data);
+            }
+            if (keys != null) {
+                KEYS.set(keys);
+            }
+            if (ranks != null) {
+                RANK_KEYS.set(ranks);
             }
         }
-    }
-
-    private static Object getResult(String fieldName, Map<String, Object> minObject) {
-        String pattern = "^[a-zA-Z\\d_\\u4e00-\\u9fa5]+$";
-        return !Pattern.matches(pattern, fieldName) ? minObject.get("result") : minObject.get(fieldName);
     }
 }

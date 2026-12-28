@@ -91,12 +91,13 @@ public class ArithmeticHandler {
      * @return BigDecimal
      */
     public static BigDecimal limit(Object value, Object maxvalue, Object minvalue) {
-        double v = new BigDecimal(nullToString(value, "0")).doubleValue();
-        double maxV = new BigDecimal(nullToString(maxvalue, "0")).doubleValue();
-        double minV = new BigDecimal(nullToString(minvalue, "0")).doubleValue();
-        return v > maxV ? new BigDecimal(nullToString(maxvalue, "0")) :
-            (v < minV ? new BigDecimal(nullToString(minvalue, "0")) :
-            new BigDecimal(nullToString(value, "0")));
+        BigDecimal number = new BigDecimal(nullToString(value, "0"));
+        BigDecimal max = new BigDecimal(nullToString(maxvalue, "0"));
+        BigDecimal min = new BigDecimal(nullToString(minvalue, "0"));
+        if (min.compareTo(max) > 0) {
+            throw new IllegalArgumentException("下限不能大于上限");
+        }
+        return number.max(min).min(max);
     }
 
     /**
