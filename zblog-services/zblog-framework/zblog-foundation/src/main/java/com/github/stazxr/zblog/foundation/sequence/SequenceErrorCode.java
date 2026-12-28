@@ -12,7 +12,9 @@ public enum SequenceErrorCode implements ErrorCode {
     /** 时钟被回拨 */
     SSEQGA000("error.system.seqg.clock_rollback"),
     /** 序号生成器未配置 */
-    SSEQGA001("error.system.seqg.not_configured");
+    SSEQGA001("error.system.seqg.not_configured"),
+    /** 序号耗尽且等待系统时间推进失败 */
+    SSEQGA002("error.system.seqg.wait_failed");
 
     private final String i18nKey;
 

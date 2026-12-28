@@ -7,6 +7,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Calendar;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -89,9 +91,11 @@ public class SnowflakeSequenceGenerator extends BaseWorkSequenceGenerator {
      */
     private static final long SEQUENCE_MASK = (1 << SEQUENCE_BITS) - 1;
 
-    /**
-     * 单位毫秒内的序列 [0, SEQUENCE_MASK]
-     */
+    /** 允许的最大回拨毫秒数及序号耗尽时的等待上限。 */
+    private static final long MAX_ROLLBACK_MILLIS = 5L;
+    private static final long MAX_WAIT_NANOS = TimeUnit.MILLISECONDS.toNanos(50);
+
+    /** 单位毫秒内的序列 [0, SEQUENCE_MASK]。 */
     private long sequence;
 
     /**
@@ -150,22 +154,13 @@ public class SnowflakeSequenceGenerator extends BaseWorkSequenceGenerator {
         long currentTime, seq;
         lock.lock();
         try {
-            currentTime = timeMillsGen();
-            if (currentTime < lastTime) {
-                // 时钟被回拨，直接拒绝服务
-                throw new SequenceException(SequenceErrorCode.SSEQGA000);
+            currentTime = checkedTime();
+            if (currentTime == lastTime && sequence == SEQUENCE_MASK) {
+                // 等到时间推进后再重置序号。等待失败时保留已耗尽的状态。
+                currentTime = waitUntilNextMillis(lastTime);
             }
-
-            if (currentTime == lastTime) {
-                if (0L == (sequence = ++sequence & SEQUENCE_MASK)) {
-                    lastTime = waitUntilNextMillis(currentTime);
-                }
-            } else {
-                lastTime = currentTime;
-                sequence = 0L;
-            }
-
-            currentTime = lastTime;
+            sequence = currentTime == lastTime ? sequence + 1 : 0;
+            lastTime = currentTime;
             seq = sequence;
         } finally {
             lock.unlock();
@@ -176,12 +171,29 @@ public class SnowflakeSequenceGenerator extends BaseWorkSequenceGenerator {
                 | (getMachineId() << MACHINE_ID_SHIFT) | seq);
     }
 
-    private long waitUntilNextMillis(long fromMills) {
-        long nextMills = timeMillsGen();
-        while (nextMills <= fromMills) {
-            nextMills = timeMillsGen();
+    // 小幅回拨时沿用上一毫秒的剩余序号，禁止时间戳倒退
+    private long checkedTime() {
+        long now = timeMillsGen();
+        if (now < lastTime - MAX_ROLLBACK_MILLIS) {
+            log.error("时钟回拨 {}ms，停止生成序号，数据中心={}，机器={}", lastTime - now, datacenterId, machineId);
+            throw new SequenceException(SequenceErrorCode.SSEQGA000);
         }
-        return nextMills;
+        return Math.max(lastTime, now);
+    }
+
+    // 同一毫秒序号耗尽后限时等待，响应线程中断
+    private long waitUntilNextMillis(long fromMills) {
+        long start = System.nanoTime();
+        while (true) {
+            long next = checkedTime();
+            if (next > fromMills) {
+                return next;
+            }
+            if (Thread.currentThread().isInterrupted() || System.nanoTime() - start >= MAX_WAIT_NANOS) {
+                throw new SequenceException(SequenceErrorCode.SSEQGA002);
+            }
+            LockSupport.parkNanos(100_000L);
+        }
     }
 
     /**
