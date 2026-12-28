@@ -27,8 +27,14 @@ public class DatabasePropertySourceInitializer implements ApplicationContextInit
 
         // 将自定义的属性源附加到环境中
         MutablePropertySources propertySources = environment.getPropertySources();
-        propertySources.addAfter("configurationProperties", new DatabasePropertySource("databaseProperties"));
+
+        // 保持原有优先级，数据库属性优先于常规配置文件。允许启动参数直接禁用数据库读取。
+        if (!environment.getProperty("zblog.props.enabled", Boolean.class, true)
+                || propertySources.contains("databaseProperties")) {
+            return;
+        }
         ConfigurationPropertySources.attach(environment);
+        propertySources.addAfter("configurationProperties", new DatabasePropertySource("databaseProperties"));
     }
 
     @Override

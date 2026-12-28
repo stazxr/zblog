@@ -31,6 +31,10 @@ public class PropsDriverManagerDataSource extends DriverManagerDataSource {
     public PropsDriverManagerDataSource(Properties config) {
         this.setDriverClassName(config.getProperty("zblog.props.db-driver"));
         this.setUrl(config.getProperty("zblog.props.db-url"));
+        Properties options = new Properties();
+        options.setProperty("connectTimeout", String.valueOf(timeout(config, "connect-timeout-ms", 5000)));
+        options.setProperty("socketTimeout", String.valueOf(timeout(config, "socket-timeout-ms", 15000)));
+        setConnectionProperties(options);
         this.setUsername(config.getProperty("zblog.props.db-user"));
         this.setEncryptorFile(config.getProperty("zblog.props.encryptor-file"));
         this.setEncryptorKey(config.getProperty("zblog.props.encryptor-key"));
@@ -67,7 +71,7 @@ public class PropsDriverManagerDataSource extends DriverManagerDataSource {
                 Encryptor encryptor = (Encryptor) ObjectStreamUtils.readFile(absolutePath);
                 password = encryptor.decrypt(password);
             } catch (Exception e) {
-                log.error("解密密码失败, encryptorFile={}", encryptorFile, e);
+                throw new IllegalStateException("启动配置数据库密码解密失败，请检查加密配置", e);
             } finally {
                 EncryptorContext.remove();
             }
@@ -115,5 +119,19 @@ public class PropsDriverManagerDataSource extends DriverManagerDataSource {
      */
     public void setEncryptorKey(String encryptorKey) {
         this.encryptorKey = encryptorKey;
+    }
+
+    /** 读取正整数超时值，避免使用全局 DriverManager 超时影响业务数据源。 */
+    public static int timeout(Properties config, String suffix, int defaultValue) {
+        String key = "zblog.props." + suffix;
+        try {
+            int value = Integer.parseInt(config.getProperty(key, Integer.toString(defaultValue)).trim());
+            if (value > 0) {
+                return value;
+            }
+        } catch (NumberFormatException ignored) {
+            // 统一提示配置项名称。
+        }
+        throw new IllegalArgumentException(key + " 必须为正整数");
     }
 }

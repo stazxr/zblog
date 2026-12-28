@@ -1,5 +1,7 @@
 package com.github.stazxr.zblog.foundation.log.context;
 
+import com.alibaba.ttl.TransmittableThreadLocal;
+
 /**
  * 日志链路上下文, 保存 TraceId 和请求开始时间.
  *
@@ -7,8 +9,19 @@ package com.github.stazxr.zblog.foundation.log.context;
  * @since 2024-05-19
  */
 public class LogTraceContext {
-    private static final ThreadLocal<String> TRACE_ID = new ThreadLocal<>();
-    private static final ThreadLocal<Long> START_TIME = new ThreadLocal<>();
+    // 只通过任务装饰器传递，避免线程池新建线程时继承请求数据。
+    private static final ThreadLocal<String> TRACE_ID = new TransmittableThreadLocal<String>() {
+        @Override
+        protected String childValue(String parent) {
+            return null;
+        }
+    };
+    private static final ThreadLocal<Long> START_TIME = new TransmittableThreadLocal<Long>() {
+        @Override
+        protected Long childValue(Long parent) {
+            return null;
+        }
+    };
 
     public static void setTraceId(String id) {
         TRACE_ID.set(id);

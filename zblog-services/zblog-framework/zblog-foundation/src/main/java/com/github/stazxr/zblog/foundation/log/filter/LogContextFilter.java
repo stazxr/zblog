@@ -38,6 +38,8 @@ public class LogContextFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
+        String previousTrace = LogTraceContext.getTraceId();
+        long previousStart = LogTraceContext.getStartTime();
         Map<String, String> previous = MDC.getCopyOfContextMap();
         try {
             String traceId = (String) request.getAttribute(TRACE);
@@ -69,6 +71,12 @@ public class LogContextFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
         } finally {
             LogTraceContext.clear();
+            if (previousTrace != null) {
+                LogTraceContext.setTraceId(previousTrace);
+            }
+            if (previousStart > 0) {
+                LogTraceContext.setStartTime(previousStart);
+            }
             if (previous == null || previous.isEmpty()) {
                 MDC.clear();
             } else {

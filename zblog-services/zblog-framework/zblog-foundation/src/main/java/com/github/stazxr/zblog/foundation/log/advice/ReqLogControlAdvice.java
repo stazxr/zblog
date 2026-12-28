@@ -53,7 +53,7 @@ public class ReqLogControlAdvice implements HandlerInterceptor, Ordered {
                 ApiVersion version = method.getMethodAnnotation(ApiVersion.class);
                 String fields = String.join("|", LogUtil.field(LogTraceContext.getTraceId()),
                         LogUtil.field(router.code()), LogUtil.field(version == null ? "" : version.value()),
-                        "", LogUtil.field(IpUtils.getIp(request)));
+                        "", LogUtil.field(IpUtils.getTrustedIp(request)));
                 request.setAttribute(FLOW, new Flow(fields));
                 log.info("REQ|{}|", fields);
             }

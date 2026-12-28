@@ -4,7 +4,7 @@ import com.alibaba.fastjson2.filter.ValueFilter;
 import com.github.stazxr.zblog.foundation.mask.MaskScene;
 import com.github.stazxr.zblog.foundation.mask.MaskUtil;
 import com.github.stazxr.zblog.foundation.mask.core.FieldMask;
-import com.github.stazxr.zblog.util.collection.CollectionUtils;
+import com.alibaba.fastjson2.annotation.JSONField;
 import org.springframework.lang.NonNull;
 
 import java.lang.reflect.Field;
@@ -54,6 +54,10 @@ public class MaskFilter implements ValueFilter {
                     FieldMask mask = field.getAnnotation(FieldMask.class);
                     if (mask != null) {
                         masks.putIfAbsent(field.getName(), mask);
+                        JSONField alias = field.getAnnotation(JSONField.class);
+                        if (alias != null && !alias.name().isEmpty()) {
+                            masks.putIfAbsent(alias.name(), mask);
+                        }
                     }
                 }
             }
@@ -77,33 +81,34 @@ public class MaskFilter implements ValueFilter {
      * @return Desensitized field value
      */
     protected Object doMaskValue(FieldMask fieldMask, Object value) {
-        if (value instanceof String) {
-            return MaskUtil.desensitized(String.valueOf(value), fieldMask.type());
-        }
-        if (value instanceof Collection) {
-            List<Object> maskList = new ArrayList<>();
-            ((Collection<?>) value).forEach(k -> {
-                if (k instanceof String) {
-                    maskList.add(MaskUtil.desensitized(String.valueOf(k), fieldMask.type()));
-                } else {
-                    maskList.add(doMaskValue(fieldMask, k));
-                }
-            });
-            return maskList;
-        }
-        if (value instanceof Map) {
-            Map<?, ?> newMap = (Map<?, ?>) value;
-            Map<Object, Object> maskMap = new HashMap<>(CollectionUtils.mapSize(newMap.size()));
-            newMap.forEach((k, v) -> {
-                if (v instanceof String) {
-                    maskMap.put(k, MaskUtil.desensitized((String) v, fieldMask.type()));
-                } else {
-                    maskMap.put(k, doMaskValue(fieldMask, v));
-                }
-            });
-            return maskMap;
-        }
+        return maskValue(fieldMask, value, new IdentityHashMap<>());
+    }
 
-        return value;
+    /** 仅检测当前递归路径，重复引用仍正常脱敏，不修改原始数据。 */
+    private Object maskValue(FieldMask mask, Object value, IdentityHashMap<Object, Boolean> path) {
+        if (value instanceof CharSequence) {
+            return MaskUtil.desensitized(value.toString(), mask.type());
+        }
+        if (!(value instanceof Collection || value instanceof Map || value instanceof Object[])) {
+            return value;
+        }
+        if (path.size() >= 64 || path.put(value, Boolean.TRUE) != null) {
+            return "***";
+        }
+        try {
+            if (value instanceof Map) {
+                Map<Object, Object> result = new LinkedHashMap<>();
+                ((Map<?, ?>) value).forEach((key, item) -> result.put(key, maskValue(mask, item, path)));
+                return result;
+            }
+            Collection<?> items = value instanceof Object[] ? Arrays.asList((Object[]) value) : (Collection<?>) value;
+            List<Object> result = new ArrayList<>(items.size());
+            for (Object item : items) {
+                result.add(maskValue(mask, item, path));
+            }
+            return result;
+        } finally {
+            path.remove(value);
+        }
     }
 }

@@ -28,7 +28,7 @@ public class DatabasePropertySource extends PropertySource<Map<String, Object>> 
     /**
      * 配置信息
      */
-    Properties config = new Properties();
+    private final Properties config = new Properties();
 
     /**
      * Spring JDBC Template
@@ -45,6 +45,18 @@ public class DatabasePropertySource extends PropertySource<Map<String, Object>> 
     public DatabasePropertySource(String name) {
         super(name, new HashMap<>());
         loadConfigFile();
+        String enabled = config.getProperty("zblog.props.enabled", "false").trim();
+        if ("false".equalsIgnoreCase(enabled)) {
+            return;
+        }
+        if (!"true".equalsIgnoreCase(enabled)) {
+            throw new IllegalStateException("zblog.props.enabled 只能为 true 或 false");
+        }
+        for (String key : new String[]{"db-driver", "db-url", "load-sql"}) {
+            if (StringUtils.isBlank(config.getProperty("zblog.props." + key))) {
+                throw new IllegalStateException(PROPS_FILE + " 缺少 zblog.props." + key);
+            }
+        }
         initJdbcTemplate();
         initSource();
     }
@@ -72,6 +84,8 @@ public class DatabasePropertySource extends PropertySource<Map<String, Object>> 
                 if (file.exists() && file.isFile()) {
                     log.info("Loading external config file [{}]", file.getAbsolutePath());
                     is = Files.newInputStream(file.toPath());
+                } else {
+                    log.warn("外部启动配置不存在，将尝试从 classpath 加载: {}", file.getAbsolutePath());
                 }
             }
 
@@ -89,12 +103,13 @@ public class DatabasePropertySource extends PropertySource<Map<String, Object>> 
                 config.load(inputStream);
             }
         } catch (Exception e) {
-            throw new IllegalStateException("Load config file catch exception[file=" + PROPS_FILE + "]", e);
+            throw new IllegalStateException("无法加载启动配置 " + PROPS_FILE + "，请检查 zblog.config.path 或 classpath", e);
         }
     }
 
     private void initJdbcTemplate() {
         jdbcTemplate = new JdbcTemplate(new PropsDriverManagerDataSource(config));
+        jdbcTemplate.setQueryTimeout(PropsDriverManagerDataSource.timeout(config, "query-timeout-seconds", 15));
     }
 
     /**
@@ -122,27 +137,30 @@ public class DatabasePropertySource extends PropertySource<Map<String, Object>> 
      * @return 加载的配置数据，以 Map 的形式返回
      */
     private Map<String, Object> loadPropertiesFromDatabase() {
+        Map<String, Object> properties = new HashMap<>(64);
         try {
-            Map<String, Object> properties = new HashMap<>(64);
-            String enabled = config.getProperty("zblog.props.enabled");
-            if (Boolean.TRUE.toString().equals(enabled)) {
-                jdbcTemplate.query(config.getProperty("zblog.props.load-sql"), resultSet -> {
-                    String name = resultSet.getString("k");
-                    String value = resultSet.getString("v");
-                    if (StringUtils.isBlank(value)) {
-                        properties.put(name, "");
-                    } else {
-                        if ("true".equals(value) || "false".equals(value)) {
-                            properties.put(name, Boolean.valueOf(value));
-                        } else {
-                            properties.put(name, value);
-                        }
-                    }
-                });
-            }
+            jdbcTemplate.query(config.getProperty("zblog.props.load-sql"), resultSet -> {
+                addProperty(properties, resultSet.getString("k"), resultSet.getString("v"));
+            });
             return properties;
-        } catch (Exception e) {
-            throw new IllegalStateException("Load properties from database catch exception", e);
+        } catch (org.springframework.dao.DataAccessException e) {
+            throw new IllegalStateException("读取启动配置失败，请检查数据库连接、超时及 zblog.props.load-sql", e);
+        }
+    }
+
+    /** 重复键不依赖数据库返回顺序覆盖，错误消息只包含配置键。 */
+    static void addProperty(Map<String, Object> properties, String name, String value) {
+        if (StringUtils.isBlank(name)) {
+            throw new IllegalStateException("数据库配置键不能为空");
+        }
+        String key = name.trim();
+        if (properties.containsKey(key)) {
+            throw new IllegalStateException("数据库配置键重复: " + key);
+        }
+        if ("true".equals(value) || "false".equals(value)) {
+            properties.put(key, Boolean.valueOf(value));
+        } else {
+            properties.put(key, StringUtils.isBlank(value) ? "" : value);
         }
     }
 }
