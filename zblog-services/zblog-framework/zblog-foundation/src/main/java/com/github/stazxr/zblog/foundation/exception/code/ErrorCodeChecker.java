@@ -4,7 +4,8 @@ import org.reflections.Reflections;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -35,7 +36,7 @@ public class ErrorCodeChecker {
         Set<Class<? extends ErrorCode>> classes = reflections.getSubTypesOf(ErrorCode.class);
 
         int totalCount = 0;
-        Set<String> codes = new HashSet<>();
+        Map<String, String> codes = new HashMap<>();
 
         for (Class<? extends ErrorCode> clazz : classes) {
             if (!clazz.isEnum()) continue;
@@ -45,12 +46,13 @@ public class ErrorCodeChecker {
                 // 获取错误码
                 String code = errorCode.getCode();
                 // 格式校验
-                if (!ErrorCodeRule.ROLE.matcher(code).matches()) {
+                if (code == null || !ErrorCodeRule.ROLE.matcher(code).matches()) {
                     throw new IllegalStateException("ErrorCode 格式错误: " + clazz.getSimpleName() + "." + code);
                 }
                 // 重复性校验
-                if (!codes.add(code)) {
-                    throw new IllegalStateException("ErrorCode 重复: " + clazz.getSimpleName() + "." + code);
+                String previous = codes.putIfAbsent(code, clazz.getName());
+                if (previous != null) {
+                    throw new IllegalStateException("ErrorCode 重复: " + code + " (" + previous + ", " + clazz.getName() + ")");
                 }
             }
         }

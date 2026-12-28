@@ -109,7 +109,7 @@ public class PortalController {
     @ApiOperation(value = "记录访客信息")
     @ApiVersion(value = BaseConst.ApiVersion.V_P_1_0_0)
     @Router(name = "记录访客信息", code = "PORTA001", level = RouterLevel.OPEN)
-    @RateLimit(count = 1, time = 3600, enableIp = true, fallback = RateLimitFallback.SUCCESS)
+    @RateLimit(count = 1, time = 3600, enableApi = false, enableIp = true, fallback = RateLimitFallback.SUCCESS)
     public void recordVisitor(HttpServletRequest request) {
         portalService.recordVisitor(request);
     }
@@ -151,7 +151,7 @@ public class PortalController {
     @ApiOperation(value = "新增弹幕")
     @ApiVersion(value = BaseConst.ApiVersion.V_P_1_0_0)
     @Router(name = "新增弹幕", code = "PORTA003", level = RouterLevel.OPEN)
-    @RateLimit(count = 5, time = 60, enableIp = true, message = "{PORTAL_BARRAGE_MESSAGE_RATE_LIMIT}")
+    @RateLimit(count = 5, time = 60, enableApi = false, enableIp = true, message = "{PORTAL_BARRAGE_MESSAGE_RATE_LIMIT}")
     public void addBarrageMessage(HttpServletRequest request, @RequestBody @Validated BarrageMessageDto barrageMessageDto) {
         portalService.addBarrageMessage(request, barrageMessageDto);
     }
@@ -171,7 +171,7 @@ public class PortalController {
     })
     @ApiVersion(value = BaseConst.ApiVersion.V_P_1_0_0)
     @Router(name = "点赞弹幕", code = "PORTU001", level = RouterLevel.OPEN)
-    @RateLimit(count = 60, time = 180, enableIp = true)
+    @RateLimit(count = 60, time = 180, enableApi = false, enableIp = true)
     public boolean likeBarrageMessage(HttpServletRequest request, @RequestParam Long barrageMessageId) {
         return portalService.likeBarrageMessage(request, barrageMessageId);
     }
@@ -199,7 +199,7 @@ public class PortalController {
     @ApiOperation(value = "友链申请")
     @ApiVersion(value = BaseConst.ApiVersion.V_P_1_0_0)
     @Router(name = "友链申请", code = "PORTA004", level = RouterLevel.OPEN)
-    @RateLimit(count = 2, time = 60, enableIp = true)
+    @RateLimit(count = 2, time = 60, enableApi = false, enableIp = true)
     public void applyFriendLink(@RequestBody @Validated ApplyFriendLinkDto friendLinkDto) {
         portalService.applyFriendLink(friendLinkDto);
     }
@@ -218,7 +218,7 @@ public class PortalController {
     })
     @ApiVersion(value = BaseConst.ApiVersion.V_P_1_0_0)
     @Router(name = "记录友链点击日志", code = "PORTA005", level = RouterLevel.OPEN)
-    @RateLimit(count = 1000, time = 86400, enableIp = true)
+    @RateLimit(count = 1000, time = 86400, enableApi = false, enableIp = true)
     public void recordFriendLinkClickLog(HttpServletRequest request, @RequestParam Long friendLinkId) {
         portalService.recordFriendLinkClickLog(request, friendLinkId);
     }
@@ -289,7 +289,7 @@ public class PortalController {
     @ApiOperation(value = "新增评论")
     @ApiVersion(value = BaseConst.ApiVersion.V_P_1_0_0)
     @Router(name = "新增评论", code = "PORTA006", level = RouterLevel.OPEN)
-    @RateLimit(count = 10, time = 60, enableIp = true)
+    @RateLimit(count = 10, time = 60, enableApi = false, enableIp = true)
     public SaveCommentResBo saveComment(HttpServletRequest request, @RequestBody CommentDto commentDto) {
         return portalService.saveComment(request, commentDto);
     }
@@ -309,7 +309,7 @@ public class PortalController {
     })
     @ApiVersion(value = BaseConst.ApiVersion.V_P_1_0_0)
     @Router(name = "点赞评论", code = "PORTU002", level = RouterLevel.OPEN)
-    @RateLimit(count = 60, time = 120, enableIp = true)
+    @RateLimit(count = 60, time = 120, enableApi = false, enableIp = true)
     public boolean saveComment(HttpServletRequest request, @RequestParam Long commentId) {
         return portalService.likeComment(request, commentId);
     }
@@ -327,7 +327,7 @@ public class PortalController {
     })
     @ApiVersion(value = BaseConst.ApiVersion.V_P_1_0_0)
     @Router(name = "删除评论", code = "PORTD001", level = RouterLevel.OPEN)
-    @RateLimit(count = 60, time = 120, enableIp = true)
+    @RateLimit(count = 60, time = 120, enableApi = false, enableIp = true)
     public void deleteComment(@RequestParam Long commentId) {
         portalService.deleteComment(commentId);
     }

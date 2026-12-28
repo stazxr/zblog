@@ -107,7 +107,7 @@ public class ArithmeticHandler {
      * @return boolean
      */
     public static boolean isNull(Object obj) {
-        return (obj == null || (obj instanceof String && ("null".equals(obj) || ((String) obj).trim().length() == 0)));
+        return (obj == null || (obj instanceof String && ("null".equals(obj) || ((String) obj).trim().isEmpty())));
     }
 
     /**

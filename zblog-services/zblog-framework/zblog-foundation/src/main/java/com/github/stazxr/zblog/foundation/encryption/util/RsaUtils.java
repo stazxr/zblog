@@ -34,7 +34,7 @@ public class RsaUtils {
         PublicKey publicKey = keyFactory.generatePublic(x509EncodedKeySpec2);
         Cipher cipher = Cipher.getInstance("RSA");
         cipher.init(Cipher.ENCRYPT_MODE, publicKey);
-        byte[] result = doLongerCipherFinal(Cipher.ENCRYPT_MODE, cipher, text.getBytes());
+        byte[] result = doLongerCipherFinal(Cipher.ENCRYPT_MODE, cipher, text.getBytes(StandardCharsets.UTF_8));
         return Base64Util.encode(result);
     }
 
@@ -53,7 +53,7 @@ public class RsaUtils {
         Cipher cipher = Cipher.getInstance("RSA");
         cipher.init(Cipher.DECRYPT_MODE, publicKey);
         byte[] result = doLongerCipherFinal(Cipher.DECRYPT_MODE, cipher, Base64Util.decode(text));
-        return new String(result);
+        return decodeText(result);
     }
 
     /**
@@ -70,7 +70,7 @@ public class RsaUtils {
         PrivateKey privateKey = keyFactory.generatePrivate(pkcs8EncodedKeySpec);
         Cipher cipher = Cipher.getInstance("RSA");
         cipher.init(Cipher.ENCRYPT_MODE, privateKey);
-        byte[] result = doLongerCipherFinal(Cipher.ENCRYPT_MODE, cipher, text.getBytes());
+        byte[] result = doLongerCipherFinal(Cipher.ENCRYPT_MODE, cipher, text.getBytes(StandardCharsets.UTF_8));
         return Base64Util.encode(result);
     }
 
@@ -89,7 +89,7 @@ public class RsaUtils {
         Cipher cipher = Cipher.getInstance("RSA");
         cipher.init(Cipher.DECRYPT_MODE, privateKey);
         byte[] result = doLongerCipherFinal(Cipher.DECRYPT_MODE, cipher, Base64Util.decode(text));
-        return new String(result);
+        return decodeText(result);
     }
 
     /**
@@ -108,7 +108,7 @@ public class RsaUtils {
         SecureRandom secureRandom = new SecureRandom(seed.getBytes(StandardCharsets.UTF_8));
         cipher.init(Cipher.DECRYPT_MODE, privateKey, secureRandom);
         byte[] result = doLongerCipherFinal(Cipher.DECRYPT_MODE, cipher, Base64Util.decode(text));
-        return new String(result);
+        return decodeText(result);
     }
 
     /**
@@ -180,9 +180,12 @@ public class RsaUtils {
         }
     }
 
-    public static void main(String[] args) throws NoSuchAlgorithmException {
-        RsaKeyPair rsaKeyPair = generateKeyPair();
-        System.out.println(rsaKeyPair.getPrivateKey());
-        System.out.println(rsaKeyPair.getPublicKey());
+    // 新文本统一为 UTF-8，旧环境非 UTF-8 的历史密文仍可按原平台编码读取。
+    private static String decodeText(byte[] bytes) {
+        try {
+            return StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString();
+        } catch (java.nio.charset.CharacterCodingException legacy) {
+            return new String(bytes, java.nio.charset.Charset.defaultCharset());
+        }
     }
 }

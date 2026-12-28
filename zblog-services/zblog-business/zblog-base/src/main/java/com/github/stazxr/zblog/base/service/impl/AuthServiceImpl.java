@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.base.service.impl;
 
 import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
+import com.github.stazxr.zblog.foundation.encryption.util.Md5Utils;
 import com.github.stazxr.zblog.foundation.security.SecurityUtils;
 import com.github.stazxr.zblog.foundation.security.jwt.JwtConstants;
 import com.github.stazxr.zblog.foundation.security.jwt.autoconfigure.properties.JwtCookieProperties;
@@ -25,12 +26,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Service;
-import org.springframework.util.DigestUtils;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Date;
 import java.util.List;
@@ -76,7 +75,7 @@ public class AuthServiceImpl implements AuthService {
 
         // 沿用管理端的 MD5 权限编码格式，服务端保留原始权限编码
         loginUser.setPerms(user.getPerms().stream()
-                .map(code -> DigestUtils.md5DigestAsHex(code.getBytes(StandardCharsets.UTF_8)))
+                .map(Md5Utils::md5)
                 .collect(Collectors.toList()));
 
         // 查询用户菜单列表
