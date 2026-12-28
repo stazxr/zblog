@@ -6,11 +6,17 @@ import com.github.stazxr.zblog.foundation.order.FilterOrder;
 import com.github.stazxr.zblog.foundation.rest.IgnoreResult;
 import com.github.stazxr.zblog.foundation.rest.Result;
 import com.github.stazxr.zblog.foundation.rest.autoconfigure.properties.RestProperties;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONWriter;
+import org.springframework.core.io.Resource;
+import org.springframework.http.converter.ByteArrayHttpMessageConverter;
+import org.springframework.http.converter.ResourceHttpMessageConverter;
+import org.springframework.http.converter.ResourceRegionHttpMessageConverter;
+import org.springframework.http.converter.StringHttpMessageConverter;
+import org.springframework.http.server.ServletServerHttpResponse;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import org.springframework.core.MethodParameter;
 import org.springframework.core.Ordered;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.server.ServerHttpRequest;
@@ -20,7 +26,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
 import java.util.Collections;
-import java.util.LinkedHashMap;
+import java.util.Map;
+import java.io.InputStream;
 import java.util.List;
 
 /**
@@ -31,7 +38,6 @@ import java.util.List;
  */
 @RestControllerAdvice
 public class ResultAdvice implements ResponseBodyAdvice<Object>, Ordered {
-    private static final Logger log = LoggerFactory.getLogger(ResultAdvice.class);
 
     private final String errorPath;
 
@@ -49,49 +55,53 @@ public class ResultAdvice implements ResponseBodyAdvice<Object>, Ordered {
     @Override
     public boolean supports(MethodParameter returnType, @Nullable Class<? extends HttpMessageConverter<?>> clazz) {
         // 如果方法上有 @IgnoreResult 注解，不包装
-        return !returnType.hasMethodAnnotation(IgnoreResult.class);
+        return !returnType.hasMethodAnnotation(IgnoreResult.class)
+                && (clazz == null || (!ByteArrayHttpMessageConverter.class.isAssignableFrom(clazz)
+                && !ResourceHttpMessageConverter.class.isAssignableFrom(clazz)
+                && !ResourceRegionHttpMessageConverter.class.isAssignableFrom(clazz)));
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Object beforeBodyWrite(Object data, @Nullable MethodParameter parameter,
             @Nullable MediaType mediaType, @Nullable Class<? extends HttpMessageConverter<?>> clazz,
             ServerHttpRequest request, @Nullable ServerHttpResponse response) {
-        final String urlParamSplit = "\\?";
-        String uri = request.getURI().getPath().split(urlParamSplit)[0];
-        if (notPackageUriList.contains(uri)) {
+        String uri = request.getURI().getPath();
+        if (notPackageUriList.contains(uri) || data instanceof Resource || data instanceof byte[]
+                || data instanceof InputStream || data instanceof StreamingResponseBody
+                || (mediaType != null && MediaType.TEXT_EVENT_STREAM.equalsTypeAndSubtype(mediaType))) {
             return data;
         }
-
-        if (data == null) {
-            return Result.success();
-        }
-
-        if (Result.class.isAssignableFrom(data.getClass())) {
-            return data;
-        }
-
-        if (errorPath.equals(uri)) {
-            Integer statusCode = HttpStatus.INTERNAL_SERVER_ERROR.value();
-            try {
-                LinkedHashMap<String, Object> map = (LinkedHashMap<String, Object>) data;
-                statusCode = (Integer) map.getOrDefault("status", "500");
-            } catch (Exception e) {
-                log.error("ResultAdvice.beforeBodyWrite catch eor", e);
+        if (response instanceof ServletServerHttpResponse) {
+            int status = ((ServletServerHttpResponse) response).getServletResponse().getStatus();
+            if (status == 204 || status == 205 || status == 304) {
+                return null;
             }
+        }
+        if (data instanceof Result) {
+            return data;
+        }
 
-            if (HttpStatus.NOT_FOUND.value() == statusCode) {
-                // 不包装 404 异常
+        Result<?> result;
+        if (uri.equals(errorPath)) {
+            Object status = data instanceof Map ? ((Map<?, ?>) data).get("status") : null;
+            if ("404".equals(String.valueOf(status))) {
+                // 保留原有 404 响应协议。
                 return data;
             }
-
-            // 返回默认错误信息
-            String errorCode = ErrorCode.DEFAULT_SYSTEM_ERROR_CODE;
-            String errorMessage = MessageSupportLoader.getMessage("error.system.unknown");
-            return Result.failure(errorCode, errorMessage).data(data);
+            result = Result.failure(ErrorCode.DEFAULT_SYSTEM_ERROR_CODE,
+                    MessageSupportLoader.getMessage("error.system.unknown"));
+        } else {
+            result = data == null ? Result.success() : Result.success().data(data);
         }
 
-        return Result.success().data(data);
+        // Spring 已按方法声明选择字符串转换器，不能直接交给它 Result 对象。
+        if (clazz != null && StringHttpMessageConverter.class.isAssignableFrom(clazz)) {
+            if (response != null) {
+                response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+            }
+            return JSON.toJSONString(result, JSONWriter.Feature.WriteMapNullValue, JSONWriter.Feature.WriteLongAsString);
+        }
+        return result;
     }
 
     @Override

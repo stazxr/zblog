@@ -12,7 +12,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -41,21 +40,20 @@ public class ExceptionAdvice implements Ordered {
      */
     @ExceptionHandler(ServiceException.class)
     public Result<Void> handleService(ServiceException e) {
-        return Result.failure(e.getCode(), e.getMessage());
+        return Result.failure(e.hasErrorCode() ? e.getCode() : ErrorCode.DEFAULT_SYSTEM_ERROR_CODE, e.getMessage());
     }
 
     /**
      * 技术异常
      */
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler(SystemException.class)
     public Result<Void> handleSystem(SystemException e) {
         log.error("SystemException occurred", e);
-        String errorCode = ErrorCode.DEFAULT_SYSTEM_ERROR_CODE;
-        String errorMessage = e.getMessage();
         if (e.hasErrorCode()) {
-            errorCode = e.getCode();
+            return Result.failure(e.getCode(), e.getMessage());
         }
-        return Result.failure(errorCode, errorMessage);
+        return Result.failure(ErrorCode.DEFAULT_SYSTEM_ERROR_CODE, MessageSupportLoader.getMessage("error.system.unknown"));
     }
 
     /**
@@ -83,6 +81,7 @@ public class ExceptionAdvice implements Ordered {
      * 异常兜底
      */
     @ExceptionHandler(Throwable.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public Result<Void> handleThrowable(Throwable e) {
         log.error("Unhandled exception occurred", e);
         String errorCode = ErrorCode.DEFAULT_SYSTEM_ERROR_CODE;
