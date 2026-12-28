@@ -1,23 +1,25 @@
 package com.github.stazxr.zblog.base.service.impl;
 
-import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
-import com.github.stazxr.zblog.foundation.router.Resource;
-import com.github.stazxr.zblog.foundation.router.RouterParser;
-import com.github.stazxr.zblog.foundation.security.authz.metadata.ResourceCacheService;
 import com.github.stazxr.zblog.base.mapper.ResourceMapper;
 import com.github.stazxr.zblog.core.base.BaseConst;
+import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
+import com.github.stazxr.zblog.foundation.router.Resource;
 import com.github.stazxr.zblog.foundation.router.RouterLevel;
-import org.springframework.transaction.annotation.Transactional;
-import java.util.Set;
-import java.util.TreeSet;
-import java.util.stream.Collectors;
+import com.github.stazxr.zblog.foundation.router.RouterParser;
+import com.github.stazxr.zblog.foundation.security.authz.metadata.ResourceCacheService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * 资源缓存服务的数据库实现。
@@ -102,24 +104,50 @@ public class DatabaseResourceServiceImpl implements ResourceCacheService, Comman
                 (resources.size() + batchSize - 1) / batchSize, System.currentTimeMillis() - start);
     }
 
-    // 只报告编码差异，保留管理员配置及前端独立权限。
+    /**
+     * 检查接口与权限编码的对应关系，仅记录告警，不修改权限数据。
+     *
+     * @param resources 启动时解析的接口资源
+     */
     private void checkPermissions(List<Resource> resources) {
-        Set<String> unmatched = new TreeSet<>(resourceMapper.selectPermissionCodes());
-        Set<String> missing = new TreeSet<>();
-        for (Resource resource : resources) {
-            String code = resource.getResourceCode();
-            if (code != null && !unmatched.remove(code) && resource.getResourceLevel() == RouterLevel.PERM) {
-                missing.add(code);
+        Set<String> permissionCodes = new HashSet<>(resourceMapper.selectPermissionCodes());
+
+        // 接口存在，但权限表中不存在对应权限
+        List<Resource> missing = findMissingPermissions(resources, permissionCodes);
+        if (!missing.isEmpty()) {
+            log.warn("发现受控接口缺少对应权限，共 {} 个", missing.size());
+            for (Resource resource : missing) {
+                log.warn("[{}] {} {} {}", resource.getResourceCode(), resource.getResourceName(),
+                        resource.getResourceMethod(), resource.getResourceUri());
             }
         }
 
-        if (!missing.isEmpty()) {
-            log.warn("受控接口缺少对应权限 {} 个，示例 {}", missing.size(),
-                    missing.stream().limit(10).collect(Collectors.toList()));
+        // 从权限表编码中排除所有已关联接口的编码，剩余项可能是前端独立权限。
+        Set<String> unmatched = new TreeSet<>(permissionCodes);
+        for (Resource resource : resources) {
+            if (resource.getResourceCode() != null) {
+                unmatched.remove(resource.getResourceCode());
+            }
         }
         if (!unmatched.isEmpty()) {
             log.warn("未关联接口的权限 {} 个，可能含前端独立权限，示例 {}", unmatched.size(),
                     unmatched.stream().limit(10).collect(Collectors.toList()));
         }
+    }
+
+    /**
+     * 按接口编码查找权限表中缺少对应记录的受控接口。
+     *
+     * @param resources 启动时解析的接口资源
+     * @param permissionCodes 权限表中未删除的权限编码
+     * @return 按接口编码升序排列的缺失权限接口列表
+     */
+    static List<Resource> findMissingPermissions(List<Resource> resources, Set<String> permissionCodes) {
+        return resources.stream()
+                .filter(resource -> resource.getResourceLevel() == RouterLevel.PERM)
+                .filter(resource -> resource.getResourceCode() != null)
+                .filter(resource -> !permissionCodes.contains(resource.getResourceCode()))
+                .sorted(Comparator.comparing(Resource::getResourceCode))
+                .collect(Collectors.toList());
     }
 }

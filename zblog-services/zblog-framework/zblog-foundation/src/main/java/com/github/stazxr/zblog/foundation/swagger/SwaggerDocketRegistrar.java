@@ -24,7 +24,8 @@ import springfox.documentation.spring.web.plugins.Docket;
 
 import javax.annotation.PostConstruct;
 import java.util.Objects;
-import java.util.Optional;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -39,6 +40,7 @@ import java.util.stream.Collectors;
  * @since 2026-06-12
  */
 @Component
+@ConditionalOnProperty(name = "zblog.base.swagger.enable", havingValue = "true")
 @RequiredArgsConstructor
 public class SwaggerDocketRegistrar implements ApplicationContextAware {
     private static final Logger log = LoggerFactory.getLogger(SwaggerDocketRegistrar.class);
@@ -56,7 +58,7 @@ public class SwaggerDocketRegistrar implements ApplicationContextAware {
 
     @PostConstruct
     public void init() {
-        if (Boolean.FALSE.equals(swaggerProperties.getEnable())) {
+        if (!Boolean.TRUE.equals(swaggerProperties.getEnable())) {
             return;
         }
 
@@ -76,8 +78,9 @@ public class SwaggerDocketRegistrar implements ApplicationContextAware {
         TreeSet<String> collect = handlerMapping.getHandlerMethods()
             .values()
             .stream()
-            .map(this::extractVersion)
+            .map(SwaggerDocketRegistrar::extractVersion)
             .filter(Objects::nonNull)
+            .filter(version -> !version.isEmpty())
             .collect(Collectors.toCollection(TreeSet::new));
         collect.remove("default");
         return collect;
@@ -86,20 +89,18 @@ public class SwaggerDocketRegistrar implements ApplicationContextAware {
     /**
      * 提取版本号（类 + 方法）
      */
-    private String extractVersion(HandlerMethod handlerMethod) {
-        // 方法优先
-        ApiVersion methodAnno = handlerMethod.getMethodAnnotation(ApiVersion.class);
-        if (methodAnno != null) {
-            return methodAnno.value();
+    static String extractVersion(HandlerMethod handlerMethod) {
+        ApiVersion annotation = handlerMethod.getMethodAnnotation(ApiVersion.class);
+        if (annotation == null) {
+            annotation = AnnotatedElementUtils.findMergedAnnotation(handlerMethod.getBeanType(), ApiVersion.class);
         }
-
-        return null;
+        return annotation == null ? null : annotation.value().trim();
     }
 
     public Docket defaultDocket() {
         return new Docket(DocumentationType.OAS_30)
             .enable(swaggerProperties.getEnable())
-            .apiInfo(apiInfo())
+            .apiInfo(apiInfo(swaggerProperties.getVersion()))
             .groupName("default")
             .select()
             .apis(RequestHandlerSelectors.withMethodAnnotation(Router.class))
@@ -110,27 +111,19 @@ public class SwaggerDocketRegistrar implements ApplicationContextAware {
     private Docket createDocket(String version) {
         return new Docket(DocumentationType.OAS_30)
             .enable(swaggerProperties.getEnable())
-            .apiInfo(apiInfo())
+            .apiInfo(apiInfo(version))
             .groupName(version)
             .select()
-            .apis(input -> {
-                if (input.isAnnotatedWith(ApiVersion.class)) {
-                    Optional<ApiVersion> annotation = input.findAnnotation(ApiVersion.class);
-                    if (annotation.isPresent()) {
-                        return annotation.get().value().equals(version);
-                    }
-                }
-                return false;
-            })
+            .apis(input -> version.equals(extractVersion(input.getHandlerMethod())))
             .paths(PathSelectors.any())
             .build();
     }
 
-    private ApiInfo apiInfo() {
+    private ApiInfo apiInfo(String version) {
         return new ApiInfoBuilder()
             .title(swaggerProperties.getTitle())
             .description(swaggerProperties.getDescription())
-            .version(swaggerProperties.getVersion())
+            .version(version)
             .termsOfServiceUrl(swaggerProperties.getServerUrl())
             .license(swaggerProperties.getLicense())
             .licenseUrl(swaggerProperties.getLicenseUrl())
