@@ -188,7 +188,7 @@ public class LogAspect {
 
         // 获取请求信息
         String ua = IpUtils.getUserAgent(request);
-        String requestIp = IpUtils.getIp(request);
+        String requestIp = IpUtils.getTrustedIp(request);
 
         log.setRequestIp(requestIp);
         log.setRequestUri(request.getRequestURI());

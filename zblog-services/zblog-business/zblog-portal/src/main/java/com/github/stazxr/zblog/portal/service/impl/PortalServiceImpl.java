@@ -241,7 +241,7 @@ public class PortalServiceImpl implements PortalService {
         }
 
         // 获取请求信息
-        String ip = IpUtils.getIp(request);
+        String ip = IpUtils.getTrustedIp(request);
         String ua = IpUtils.getUserAgent(request);
         LocalDateTime now = LocalDateTime.now();
         Long userId = SecurityUtils.isAuthenticated() ? SecurityUtils.getLoginId() : null;
@@ -321,7 +321,7 @@ public class PortalServiceImpl implements PortalService {
             visitorLog.setTitle(title);
             visitorLog.setType(type);
             visitorLog.setReferer(request.getHeader("Referer"));
-            fillVisitorLogIpInfo(visitorLog, IpUtils.getIp(request));
+            fillVisitorLogIpInfo(visitorLog, IpUtils.getTrustedIp(request));
             fillVisitorLogUserAgent(visitorLog, IpUtils.getUserAgent(request));
             visitorLog.setVisitTime(LocalDateTime.now());
             visitorLogMapper.insert(visitorLog);
@@ -410,7 +410,7 @@ public class PortalServiceImpl implements PortalService {
         if (newLike != null) {
             newLike.setId(SequenceUtils.getId());
             newLike.setBarrageMessageId(barrageMessageId);
-            newLike.setIp(IpUtils.getIp(request));
+            newLike.setIp(IpUtils.getTrustedIp(request));
             newLike.setUserAgent(IpUtils.getUserAgent(request));
             newLike.setCreateTime(LocalDateTime.now());
             barrageMessageLikeMapper.insert(newLike);
@@ -498,7 +498,7 @@ public class PortalServiceImpl implements PortalService {
             clickLog.setId(SequenceUtils.getId());
             clickLog.setLinkId(friendLinkId);
             clickLog.setVisitorId(Context.get("x-visitor-id"));
-            clickLog.setIp(IpUtils.getIp(request));
+            clickLog.setIp(IpUtils.getTrustedIp(request));
             clickLog.setCreateTime(LocalDateTime.now());
             friendLinkClickLogMapper.insert(clickLog);
             friendLinkStatMapper.incrementClickCount(friendLinkId);
@@ -738,7 +738,7 @@ public class PortalServiceImpl implements PortalService {
         // 设置其他信息并入库
         comment.setLikeCount(0);
         comment.setReplyCount(0);
-        comment.setIpAddress(IpUtils.getIp(request));
+        comment.setIpAddress(IpUtils.getTrustedIp(request));
         comment.setIpSource(IpRegionUtils.getRegion(comment.getIpAddress()));
         comment.setUserAgent(IpUtils.getUserAgent(request));
         comment.setCreateTime(now);
@@ -796,7 +796,7 @@ public class PortalServiceImpl implements PortalService {
         } else {
             // 点赞
             commentLike.setId(SequenceUtils.getId());
-            String ip = IpUtils.getIp(request);
+            String ip = IpUtils.getTrustedIp(request);
             commentLike.setIpAddress(ip);
             commentLike.setIpSource(IpRegionUtils.getRegion(ip));
             commentLike.setCreateTime(LocalDateTime.now());
@@ -1060,7 +1060,7 @@ public class PortalServiceImpl implements PortalService {
                 message.setAuditStatus(BarrageMessageAuditStatus.PENDING.getStatus());
         }
 
-        String ip = IpUtils.getIp(request);
+        String ip = IpUtils.getTrustedIp(request);
         String userAgent = IpUtils.getUserAgent(request);
         message.setIp(ip);
         message.setIpRegion(IpRegionUtils.getRegion(ip));

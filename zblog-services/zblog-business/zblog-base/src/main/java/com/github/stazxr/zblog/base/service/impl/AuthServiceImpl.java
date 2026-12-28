@@ -156,7 +156,7 @@ public class AuthServiceImpl implements AuthService {
             log.info("[AUTH_REFRESH] success, userId={}, accessJwtId={}", userId, accessJwtId);
             return true;
         } catch (Exception e) {
-            log.error("[AUTH_REFRESH] unexpected error, ip={}", IpUtils.getIp(request), e);
+            log.error("[AUTH_REFRESH] unexpected error, ip={}", IpUtils.getTrustedIp(request), e);
             return false;
         } finally {
             if (lockKey != null) {

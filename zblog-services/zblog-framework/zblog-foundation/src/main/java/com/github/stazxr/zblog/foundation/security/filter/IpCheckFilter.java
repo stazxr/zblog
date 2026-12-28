@@ -33,7 +33,7 @@ public class IpCheckFilter extends OncePerRequestFilter {
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain) throws ServletException, IOException {
         // 获取请求IP
-        String requestIp = IpUtils.getIp(request);
+        String requestIp = IpUtils.getTrustedIp(request);
 
         // 黑名单优先。白名单不绕过后续认证和授权。
         if (BlackWhiteListCache.isBlacklisted(requestIp)) {

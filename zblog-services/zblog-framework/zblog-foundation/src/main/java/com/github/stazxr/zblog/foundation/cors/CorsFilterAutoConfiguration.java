@@ -33,8 +33,10 @@ public class CorsFilterAutoConfiguration {
         config.setAllowedOriginPatterns(Arrays.asList(corsProperties.getAllowedOriginPatternArray()));
         config.addAllowedHeader("*");
         config.addAllowedMethod("*");
-        config.setAllowCredentials(true);
+        boolean unrestricted = Arrays.asList(corsProperties.getAllowedOriginPatternArray()).contains("*");
+        config.setAllowCredentials(corsProperties.isAllowCredentials() && !unrestricted);
         config.addExposedHeader(JwtConstants.X_TOKEN_STATUS);
+        config.addExposedHeader("X-Trace-Id");
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);

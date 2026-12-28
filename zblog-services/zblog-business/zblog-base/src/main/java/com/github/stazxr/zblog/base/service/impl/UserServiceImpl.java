@@ -132,7 +132,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         ThrowUtils.throwIfNull(user, UserErrorCode.EUSERA008);
         Long userId = user.getId();
         // 获取代理信息
-        String loginIp = IpUtils.getIp(request);
+        String loginIp = IpUtils.getTrustedIp(request);
         String ua = IpUtils.getUserAgent(request);
         UserAgent userAgent = UserAgentUtil.parse(ua);
         // 获取用户登录信息

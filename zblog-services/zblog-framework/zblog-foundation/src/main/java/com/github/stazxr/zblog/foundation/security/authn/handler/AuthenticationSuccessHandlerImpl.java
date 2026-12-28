@@ -65,7 +65,7 @@ public class AuthenticationSuccessHandlerImpl implements AuthenticationSuccessHa
             SecurityUser securityUser = (SecurityUser) authentication.getPrincipal();
             String userId = String.valueOf(securityUser.getId());
             String username = securityUser.getUsername();
-            String userIp = IpUtils.getIp(request);
+            String userIp = IpUtils.getTrustedIp(request);
             log.info("用户 {} 登录成功，IP: {}", username, userIp);
 
             // 生成新的 Token

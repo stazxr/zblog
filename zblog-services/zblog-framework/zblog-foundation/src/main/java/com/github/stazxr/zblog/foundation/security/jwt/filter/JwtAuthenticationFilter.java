@@ -231,7 +231,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (jwtProperties.isCheckIpChange()) {
             try {
                 String loginIp = claimsSet.getStringClaim(JwtConstants.LOGIN_IP_KEY);
-                String requestIp = IpUtils.getIp(request);
+                String requestIp = IpUtils.getTrustedIp(request);
                 if (StringUtils.isNotBlank(loginIp) && loginIp.equals(requestIp)) {
                     return;
                 }

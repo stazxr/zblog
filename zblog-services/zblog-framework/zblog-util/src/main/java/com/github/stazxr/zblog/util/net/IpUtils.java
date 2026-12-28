@@ -6,7 +6,8 @@ import cn.hutool.json.JSONUtil;
 import com.github.stazxr.zblog.util.Constants;
 import com.github.stazxr.zblog.util.math.Base36Converter;
 import com.github.stazxr.zblog.util.math.BigIntegerLongConversion;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.servlet.http.HttpServletRequest;
 import java.net.UnknownHostException;
@@ -14,15 +15,16 @@ import java.util.*;
 
 /**
  * IP address utility class.
- *
+ * <p>
  * IPv4 addresses are represented as 32-bit unsigned integers [0, 2^32-1].
  * Each octet (segment) of the IP address is represented by numbers ranging from 0 to 255.
  *
  * @author SunTao
  * @since 2022-05-31
  */
-@Slf4j
 public class IpUtils {
+    private static final Logger log = LoggerFactory.getLogger(IpUtils.class);
+
     /**
      * 省
      */
@@ -133,6 +135,11 @@ public class IpUtils {
         }
 
         return ip;
+    }
+
+    public static String getTrustedIp(HttpServletRequest request) {
+        // 可信代理的地址转换统一交由容器执行
+        return request.getRemoteAddr();
     }
 
     /**
@@ -310,7 +317,7 @@ public class IpUtils {
 
     private static boolean ipIsEmpty(String ip) {
         final String unknown = "unknown";
-        return ip == null || ip.length() == 0 || unknown.equalsIgnoreCase(ip);
+        return ip == null || ip.isEmpty() || unknown.equalsIgnoreCase(ip);
     }
 
     private static void putCache(String ip, int ipLocationType, String address) {

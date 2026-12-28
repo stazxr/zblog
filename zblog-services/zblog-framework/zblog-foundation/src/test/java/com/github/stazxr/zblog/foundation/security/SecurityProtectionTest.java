@@ -36,7 +36,7 @@ public class SecurityProtectionTest {
         request.setRemoteAddr("192.0.2.10");
         request.addHeader("X-Real-IP", "192.0.2.20");
         request.addHeader("X-Forwarded-For", "192.0.2.30");
-        assertEquals("192.0.2.10", IpUtils.getIp(request));
+        assertEquals("192.0.2.10", IpUtils.getTrustedIp(request));
     }
 
     @Test

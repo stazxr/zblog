@@ -29,7 +29,7 @@ public class RateLimitKeyBuilder {
 
         // IP 维度
         if (rule.isEnableIp()) {
-            keys.add("limit:ip:" + IpUtils.getIp(request) + ":" + uri);
+            keys.add("limit:ip:" + IpUtils.getTrustedIp(request) + ":" + uri);
         }
 
         // 用户维度
