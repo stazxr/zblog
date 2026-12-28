@@ -29,11 +29,7 @@ public class I18nUtils {
      * @param source Spring 提供的 MessageSource 实例
      * @throws IllegalArgumentException 如果 source 为 null
      */
-    public static void setMessageSource(MessageSource source) {
-        if (messageSource != null) {
-            log.warn("I18nUtils 已经注入过 MessageSource，忽略重复注入: {}", source.getClass().getName());
-            return;
-        }
+    public static synchronized void setMessageSource(MessageSource source) {
         if (source == null) {
             throw new IllegalArgumentException("MessageSource 不能为 null");
         }
@@ -49,19 +45,6 @@ public class I18nUtils {
     }
 
     /**
-     * 获取已注入的 MessageSource
-     *
-     * @return MessageSource 实例
-     * @throws IllegalStateException 如果未初始化
-     */
-    private static MessageSource getMessageSource() {
-        if (messageSource == null) {
-            throw new IllegalStateException("MessageSource 未初始化，请在 Spring 启动时调用 I18nUtils.setMessageSource()");
-        }
-        return messageSource;
-    }
-
-    /**
      * 根据国际化消息文本
      *
      * @param code           消息编码
@@ -73,7 +56,9 @@ public class I18nUtils {
     public static String getMessage(@NonNull String code, Object[] args, String defaultMessage, Locale locale) {
         Locale targetLocale = locale != null ? locale : resolveLocale();
         try {
-            return getMessageSource().getMessage(code, args, defaultMessage != null ? defaultMessage : code, targetLocale);
+            MessageSource source = messageSource;
+            String fallback = defaultMessage == null ? code : defaultMessage;
+            return source == null ? fallback : source.getMessage(code, args, fallback, targetLocale);
         } catch (Exception e) {
             log.error("[i18n] 获取消息失败: code={}, locale={}, error={}", code, targetLocale, e.getMessage(), e);
             return defaultMessage != null ? defaultMessage : code;

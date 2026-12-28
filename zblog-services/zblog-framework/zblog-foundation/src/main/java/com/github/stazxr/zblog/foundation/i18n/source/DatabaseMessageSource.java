@@ -1,7 +1,6 @@
 package com.github.stazxr.zblog.foundation.i18n.source;
 
 import com.github.stazxr.zblog.foundation.i18n.autoconfigure.properties.I18nProperties;
-import com.github.stazxr.zblog.util.thread.ThreadUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.lang.NonNull;
@@ -55,11 +54,15 @@ public class DatabaseMessageSource extends AbstractMessageSource implements Runn
     }
 
     @Override
+    @SuppressWarnings("all")
     public void run() {
         while (running) {
             try {
                 loadMessages();
-                ThreadUtils.sleepMillisecond(i18nProperties.getCacheTtl());
+                Thread.sleep(i18nProperties.getCacheTtl());
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return;
             } catch (Exception e) {
                 log.error("[i18n] 刷新国际化缓存失败", e);
             }
@@ -82,7 +85,7 @@ public class DatabaseMessageSource extends AbstractMessageSource implements Runn
                     continue;
                 }
 
-                Properties props = newMessageCache.computeIfAbsent(locale, k -> new Properties());
+                Properties props = newMessageCache.computeIfAbsent(locale.replace('_', '-'), k -> new Properties());
                 props.setProperty(code, message);
             }
 
@@ -100,13 +103,19 @@ public class DatabaseMessageSource extends AbstractMessageSource implements Runn
     }
 
     @Override
-    protected MessageFormat resolveCode(@NonNull String code, Locale locale) {
-        Properties properties = messageCache.get(locale.toLanguageTag());
-        if (properties == null) {
-            return null;
-        }
-        String message = properties.getProperty(code);
-        return message != null ? new MessageFormat(message, locale) : null;
+    protected MessageFormat resolveCode(@NonNull String code, @NonNull Locale locale) {
+        String message = resolveCodeWithoutArguments(code, locale);
+        return message == null ? null : new MessageFormat(message, locale);
+    }
+
+    /** 无参消息保留校验模板中的命名占位符和单引号。 */
+    @Override
+    protected String resolveCodeWithoutArguments(@NonNull String code, Locale locale) {
+        Map<String, Properties> snapshot = messageCache;
+        Properties exact = snapshot.get(locale.toLanguageTag());
+        String message = exact == null ? null : exact.getProperty(code);
+        Properties language = snapshot.get(locale.getLanguage());
+        return message != null || language == null ? message : language.getProperty(code);
     }
 
     @PreDestroy

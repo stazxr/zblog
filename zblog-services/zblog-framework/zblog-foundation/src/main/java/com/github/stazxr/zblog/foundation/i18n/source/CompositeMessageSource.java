@@ -60,7 +60,7 @@ public class CompositeMessageSource implements MessageSource {
 
         try {
             // 再查 fallback
-            return fallbackMessageSource.getMessage(code, args, locale);
+            return fallbackMessageSource.getMessage(code, args, defaultMessage != null ? defaultMessage : code, locale);
         } catch (NoSuchMessageException ignored) {
         } catch (Exception e) {
             log.error("[i18n] 备消息源异常: code={}, locale={}", code, locale, e);

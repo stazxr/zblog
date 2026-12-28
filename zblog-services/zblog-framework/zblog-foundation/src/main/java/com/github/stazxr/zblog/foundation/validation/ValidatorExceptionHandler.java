@@ -10,7 +10,12 @@ import org.springframework.beans.TypeMismatchException;
 import org.springframework.core.Ordered;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindException;
-import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -36,7 +41,8 @@ public class ValidatorExceptionHandler implements Ordered {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
         ErrorCode errorCode = ValidationErrorCode.EVALIA000;
-        String message = ex.getBindingResult().getFieldErrors().stream().findFirst().map(FieldError::getDefaultMessage).orElse(errorCode.getMessage());
+        String message = ex.getBindingResult().getAllErrors().stream().findFirst()
+                .map(ObjectError::getDefaultMessage).orElseGet(errorCode::getMessage);
         log.debug("参数校验失败: {}", message);
         return failure(errorCode.getCode(), message);
     }
@@ -54,14 +60,38 @@ public class ValidatorExceptionHandler implements Ordered {
         UnexpectedTypeException.class,
         ConstraintViolationException.class,
         ServletRequestBindingException.class,
-        HttpRequestMethodNotSupportedException.class,
+        HttpMessageNotReadableException.class,
         MissingServletRequestParameterException.class
     })
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> badRequestExceptionHandler(Exception ex) {
-        log.warn("请求参数格式错误: {}", ex.getMessage());
+        log.debug("请求参数格式错误: {}", ex.getClass().getSimpleName());
         ErrorCode errorCode = ValidationErrorCode.EVALIA002;
         return failure(errorCode.getCode(), errorCode.getMessage());
+    }
+
+    /** 保留 405 及服务端支持的请求方式。 */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<Result<Void>> methodNotAllowed(HttpRequestMethodNotSupportedException ex) {
+        HttpHeaders headers = new HttpHeaders();
+        if (ex.getSupportedHttpMethods() != null) {
+            headers.setAllow(ex.getSupportedHttpMethods());
+        }
+        return new ResponseEntity<>(badRequestExceptionHandler(ex), headers, HttpStatus.METHOD_NOT_ALLOWED);
+    }
+
+    /** 请求体类型不受支持。 */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+    public Result<Void> unsupportedMedia(HttpMediaTypeNotSupportedException ex) {
+        return badRequestExceptionHandler(ex);
+    }
+
+    /** 兼容开启未匹配路由抛出异常的 MVC 配置。 */
+    @ExceptionHandler(NoHandlerFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Result<Void> notFound(NoHandlerFoundException ex) {
+        return Result.failure("404", HttpStatus.NOT_FOUND.getReasonPhrase());
     }
 
     private Result<Void> failure(String errorCode, String errorMessage) {

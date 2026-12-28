@@ -20,7 +20,8 @@ public class PhoneValidator implements ConstraintValidator<Phone, String> {
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
         if (value == null || value.isEmpty()) {
-            return false;
+            // 必填字段由 @NotBlank 约束。
+            return true;
         }
         return value.matches(PHONE_REGEX);
     }

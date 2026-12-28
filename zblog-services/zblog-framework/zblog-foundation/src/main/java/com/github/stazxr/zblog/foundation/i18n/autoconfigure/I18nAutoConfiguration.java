@@ -64,7 +64,7 @@ public class I18nAutoConfiguration {
         messageSource.setBasenames(properties.getBasenames().toArray(new String[0]));
         messageSource.setDefaultEncoding(properties.getEncode());
         messageSource.setFallbackToSystemLocale(false);
-        messageSource.setUseCodeAsDefaultMessage(true); // code 兜底
+        messageSource.setUseCodeAsDefaultMessage(false); // 由组合消息源优先使用调用方提供的默认文案
         return messageSource;
     }
 
