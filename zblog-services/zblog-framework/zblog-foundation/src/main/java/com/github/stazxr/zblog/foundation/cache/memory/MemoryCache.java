@@ -6,7 +6,7 @@ import com.github.stazxr.zblog.foundation.cache.CacheSample;
 import com.github.stazxr.zblog.util.collection.TimeMap;
 
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
@@ -23,9 +23,13 @@ public class MemoryCache<K, V> extends BaseCache<K, V> {
     protected final TimeMap<K, V> cacheMap = new TimeMap<>();
 
     /**
-     * 本地锁池（避免全局锁）
+     * 固定分段锁，避免缓存键过期后仍被锁池引用
      */
-    private final ConcurrentHashMap<K, Object> lockMap = new ConcurrentHashMap<>();
+    private final Object[] locks = new Object[256];
+
+    public MemoryCache() {
+        java.util.Arrays.setAll(locks, index -> new Object());
+    }
 
     /**
      * 获取缓存值
@@ -64,11 +68,8 @@ public class MemoryCache<K, V> extends BaseCache<K, V> {
             return;
         }
 
-        if (timeout > 0) {
-            long millis = unit.toMillis(timeout);
-            cacheMap.put(key, value, millis);
-        } else {
-            cacheMap.put(key, value);
+        synchronized (getLock(key)) {
+            cacheMap.put(key, value, timeout > 0 ? Cache.toPositiveMillis(timeout, unit) : -1);
         }
     }
 
@@ -80,8 +81,9 @@ public class MemoryCache<K, V> extends BaseCache<K, V> {
     @Override
     public void remove(K key) {
         if (key != null) {
-            cacheMap.remove(key);
-            lockMap.remove(key);
+            synchronized (getLock(key)) {
+                cacheMap.remove(key);
+            }
         }
     }
 
@@ -118,11 +120,7 @@ public class MemoryCache<K, V> extends BaseCache<K, V> {
                 return false;
             }
 
-            if (timeout > 0) {
-                cacheMap.put(key, value, unit.toMillis(timeout));
-            } else {
-                cacheMap.put(key, value);
-            }
+            put(key, value, timeout, unit);
 
             return true;
         }
@@ -158,11 +156,7 @@ public class MemoryCache<K, V> extends BaseCache<K, V> {
 
             // 5, 写入缓存（遵循 put 的 TTL 语义）
             if (value != null) {
-                if (timeout > 0) {
-                    cacheMap.put(key, value, unit.toMillis(timeout));
-                } else {
-                    cacheMap.put(key, value);
-                }
+                put(key, value, timeout, unit);
             }
 
             return value;
@@ -214,7 +208,7 @@ public class MemoryCache<K, V> extends BaseCache<K, V> {
     }
 
     private Object getLock(K key) {
-        return lockMap.computeIfAbsent(key, k -> new Object());
+        return locks[key.hashCode() & (locks.length - 1)];
     }
 
     /**
@@ -245,11 +239,39 @@ public class MemoryCache<K, V> extends BaseCache<K, V> {
      */
     @Override
     public boolean evict(K key) {
-        if (getTtl(key) == -2L) {
-            return false;
-        }
-        remove(key);
-        return true;
+        return getAndRemove(key) != null;
     }
 
+    /**
+     * 原子取出并删除，未命中返回 null。
+     *
+     * @param key 缓存键
+     * @return 缓存值
+     */
+    @Override
+    public V getAndRemove(K key) {
+        synchronized (getLock(key)) {
+            V value = get(key);
+            cacheMap.remove(key);
+            return value;
+        }
+    }
+
+    /**
+     * 仅当当前值与给定的非空值一致时删除。
+     *
+     * @param key 缓存键
+     * @param expected 期望值
+     * @return 是否删除成功
+     */
+    @Override
+    public boolean removeIfEquals(K key, V expected) {
+        synchronized (getLock(key)) {
+            if (!Objects.requireNonNull(expected).equals(get(key))) {
+                return false;
+            }
+            cacheMap.remove(key);
+            return true;
+        }
+    }
 }

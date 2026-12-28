@@ -5,6 +5,7 @@ import com.github.stazxr.zblog.foundation.cache.Cache;
 import com.github.stazxr.zblog.foundation.cache.CacheSample;
 import com.github.stazxr.zblog.foundation.exception.SystemException;
 import com.github.stazxr.zblog.util.StringUtils;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.connection.RedisServerCommands;
 import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.RedisCallback;
@@ -37,20 +38,34 @@ public class RedisCache<K, V> extends BaseCache<K, V> {
     /** 默认锁超时时间（秒） */
     private static final Duration LOCK_TTL = Duration.ofSeconds(10);
 
-    /** Lua 脚本：仅当值匹配时才删除锁 */
-    private static final DefaultRedisScript<Long> UNLOCK_SCRIPT;
+    /** 原子读取并删除缓存。 */
+    private static final DefaultRedisScript<Object> CONSUME_SCRIPT =
+            loadScript("lua/cache_consume.lua", Object.class);
 
-    static {
-        UNLOCK_SCRIPT = new DefaultRedisScript<>();
-        UNLOCK_SCRIPT.setScriptText(
-                "if redis.call('get', KEYS[1]) == ARGV[1] then " +
-                        " return redis.call('del', KEYS[1]) " +
-                        "else return 0 end"
-        );
-        UNLOCK_SCRIPT.setResultType(Long.class);
-    }
+    /** 匹配缓存值后删除，也用于释放当前持有者的锁。 */
+    private static final DefaultRedisScript<Long> UNLOCK_SCRIPT =
+            loadScript("lua/cache_remove_if_equals.lua", Long.class);
+
+    /** 原子比较并写入较大的长整数。 */
+    private static final DefaultRedisScript<String> PUT_IF_GREATER =
+            loadScript("lua/cache_put_if_greater.lua", String.class);
 
     private final RedisTemplate<String, Object> redisTemplate;
+
+    /**
+     * 从类路径加载 Redis 脚本，供同类缓存操作复用。
+     *
+     * @param path 脚本在类路径下的资源路径
+     * @param resultType 脚本返回值类型
+     * @param <T> 脚本返回值的 Java 类型
+     * @return 指定资源和返回值类型的 Redis 脚本
+     */
+    private static <T> DefaultRedisScript<T> loadScript(String path, Class<T> resultType) {
+        DefaultRedisScript<T> script = new DefaultRedisScript<>();
+        script.setLocation(new ClassPathResource(path));
+        script.setResultType(resultType);
+        return script;
+    }
 
     public RedisCache(RedisTemplate<String, Object> redisTemplate) {
         this.redisTemplate = redisTemplate;
@@ -87,10 +102,20 @@ public class RedisCache<K, V> extends BaseCache<K, V> {
         redisTemplate.execute((RedisCallback<Void>) connection -> {
             try (Cursor<byte[]> cursor = connection.scan(options)) {
                 while (cursor.hasNext()) {
-                    byte[] keyBytes = cursor.next();
-                    K key = (K) redisTemplate.getStringSerializer().deserialize(keyBytes);
-                    V value = (V) redisTemplate.opsForValue().get(key);
-                    result.put(key, value);
+                    List<byte[]> keys = new ArrayList<>(200);
+                    while (keys.size() < 200 && cursor.hasNext()) {
+                        keys.add(cursor.next());
+                    }
+                    List<byte[]> values = connection.mGet(keys.toArray(new byte[0][]));
+                    for (int i = 0; i < keys.size(); i++) {
+                        if (values.get(i) != null) {
+                            Object value = redisTemplate.getValueSerializer().deserialize(values.get(i));
+                            if (value != null && !NULL_VALUE.equals(value)) {
+                                K key = (K) redisTemplate.getStringSerializer().deserialize(keys.get(i));
+                                result.put(key, (V) value);
+                            }
+                        }
+                    }
                 }
             } catch (Exception e) {
                 throw new SystemException("Redis scan error", e);
@@ -112,11 +137,14 @@ public class RedisCache<K, V> extends BaseCache<K, V> {
     @Override
     public void put(K key, V value, long timeout, TimeUnit unit) {
         String redisKey = buildKey(key);
-        Object storeValue = value == null ? NULL_VALUE : value;
+        if (value == null) {
+            remove(key);
+            return;
+        }
         if (timeout > 0) {
-            redisTemplate.opsForValue().set(redisKey, storeValue, timeout, unit);
+            redisTemplate.opsForValue().set(redisKey, value, Cache.toPositiveMillis(timeout, unit), TimeUnit.MILLISECONDS);
         } else {
-            redisTemplate.opsForValue().set(redisKey, storeValue);
+            redisTemplate.opsForValue().set(redisKey, value);
         }
     }
 
@@ -154,7 +182,7 @@ public class RedisCache<K, V> extends BaseCache<K, V> {
 
         String redisKey = buildKey(key);
         if (timeout > 0) {
-            return redisTemplate.opsForValue().setIfAbsent(redisKey, value, timeout, unit);
+            return redisTemplate.opsForValue().setIfAbsent(redisKey, value, Cache.toPositiveMillis(timeout, unit), TimeUnit.MILLISECONDS);
         } else {
             return redisTemplate.opsForValue().setIfAbsent(redisKey, value);
         }
@@ -183,41 +211,32 @@ public class RedisCache<K, V> extends BaseCache<K, V> {
     public V getOrLoad(K key, Supplier<V> loader, long timeout, TimeUnit unit) {
         String redisKey = buildKey(key);
 
-        // 1, 先读缓存
-        V value = (V) redisTemplate.opsForValue().get(redisKey);
-        if (value != null) {
-            return NULL_VALUE.equals(value) ? null : value;
-        }
-
-        // 2, 尝试获取分布式锁（防缓存击穿）
         String lockKey = LOCK_PREFIX + redisKey;
-        String lockValue = UUID.randomUUID().toString();
-        boolean locked = Boolean.TRUE.equals(
-            redisTemplate.opsForValue().setIfAbsent(lockKey, lockValue, LOCK_TTL)
-        );
-
-        try {
-            if (locked) {
-                // 3, 双重检查
-                value = (V) redisTemplate.opsForValue().get(redisKey);
-                if (value != null) {
-                    return NULL_VALUE.equals(value) ? null : value;
+        String owner = UUID.randomUUID().toString();
+        long start = System.nanoTime();
+        while (true) {
+            Object value = redisTemplate.opsForValue().get(redisKey);
+            if (value != null) {
+                return NULL_VALUE.equals(value) ? null : (V) value;
+            }
+            if (Boolean.TRUE.equals(redisTemplate.opsForValue().setIfAbsent(lockKey, owner, LOCK_TTL))) {
+                try {
+                    value = redisTemplate.opsForValue().get(redisKey);
+                    if (value != null) {
+                        return NULL_VALUE.equals(value) ? null : (V) value;
+                    }
+                    V loaded = loader.get();
+                    // 慢加载期间可能已有其他请求写入，不能覆盖新值。
+                    V stored = loaded == null ? (V) NULL_VALUE : loaded;
+                    return Boolean.TRUE.equals(setIfAbsent(key, stored, timeout, unit)) ? loaded : get(key);
+                } finally {
+                    redisTemplate.execute(UNLOCK_SCRIPT, Collections.singletonList(lockKey), owner);
                 }
-
-                // 4, 加载数据
-                V newValue = loader.get();
-                put(key, newValue, timeout, unit);
-                return newValue;
-            } else {
-                // 5, 未拿到锁，短暂等待后重试一次
-                sleep50();
-                value = (V) redisTemplate.opsForValue().get(redisKey);
-                return NULL_VALUE.equals(value) ? null : value;
             }
-        } finally {
-            if (locked) {
-                redisTemplate.execute(UNLOCK_SCRIPT, Collections.singletonList(lockKey), lockValue);
+            if (System.nanoTime() - start >= LOCK_TTL.toNanos()) {
+                throw new SystemException("等待缓存加载超时");
             }
+            sleep50();
         }
     }
 
@@ -243,25 +262,6 @@ public class RedisCache<K, V> extends BaseCache<K, V> {
     protected String buildKey(K key) {
         return String.valueOf(key);
     }
-
-    /**
-     * 单键 Lua 脚本保证多实例并发更新时比较与写入不可分割。
-     * 按符号、长度和字典序比较，负数反向排序，避免 Lua 浮点数丢失 long 精度。
-     * 缓存保存 JSON 字符串以兼容 Jackson，脚本返回原始十进制字符串。
-     */
-    private static final DefaultRedisScript<String> PUT_IF_GREATER = new DefaultRedisScript<>(
-            "local raw = redis.call('GET', KEYS[1]); "
-            + "local value = ARGV[1]; "
-            + "if raw then "
-            + "  local old = cjson.decode(raw); "
-            + "  local neg = string.sub(old, 1, 1) == '-'; "
-            + "  if neg ~= (string.sub(value, 1, 1) == '-') then "
-            + "    if not neg then return old end; "
-            + "  elseif #old ~= #value then "
-            + "    if (#old > #value) ~= neg then return old end; "
-            + "  elseif old == value or (old > value) ~= neg then return old end; "
-            + "end; "
-            + "redis.call('PSETEX', KEYS[1], ARGV[2], cjson.encode(value)); return value;", String.class);
 
     /**
      * 通过 Lua 脚本原子比较并写入较大值。按十进制字符串比较，避免大整数转换为浮点数时丢失精度。
@@ -332,7 +332,6 @@ public class RedisCache<K, V> extends BaseCache<K, V> {
         return redisTemplate.delete(buildKey(key));
     }
 
-
     /**
      * 通过 DBSIZE 查询当前数据库的键数，通过 INFO 查询整个实例的已用内存和命中率。命令受限时保留已获取的指标。
      *
@@ -366,11 +365,39 @@ public class RedisCache<K, V> extends BaseCache<K, V> {
         return result;
     }
 
+    /**
+     * 原子取出并删除，未命中返回 null。
+     *
+     * @param key 缓存键
+     * @return 缓存值
+     */
+    @Override
+    @SuppressWarnings("unchecked")
+    public V getAndRemove(K key) {
+        Object value = redisTemplate.execute(CONSUME_SCRIPT, Collections.singletonList(buildKey(key)));
+        return NULL_VALUE.equals(value) ? null : (V) value;
+    }
+
+    /**
+     * 仅当当前值与给定的非空值一致时删除。
+     *
+     * @param key 缓存键
+     * @param expected 期望值
+     * @return 是否删除成功
+     */
+    @Override
+    public boolean removeIfEquals(K key, V expected) {
+        Objects.requireNonNull(expected);
+        Long result = redisTemplate.execute(UNLOCK_SCRIPT, Collections.singletonList(buildKey(key)), expected);
+        return Long.valueOf(1L).equals(result);
+    }
+
     private void sleep50() {
         try {
             Thread.sleep(50);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            throw new SystemException("等待缓存加载被中断", e);
         }
     }
 }

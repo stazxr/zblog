@@ -183,4 +183,23 @@ public final class GlobalCache {
         checkInitialized();
         return CACHE.metrics();
     }
+
+    /** 原子消费一次性缓存。 */
+    @SuppressWarnings("unchecked")
+    public static <T> T getAndRemove(String key) {
+        checkInitialized();
+        return (T) CACHE.getAndRemove(key);
+    }
+
+    /** 仅释放当前请求持有的记录。 */
+    public static boolean removeIfEquals(String key, Object expected) {
+        checkInitialized();
+        return CACHE.removeIfEquals(key, expected);
+    }
+
+    /** 仅扫描数据，避免为在线会话逐条查询 TTL。 */
+    public static Map<String, Object> scanValues(String pattern) {
+        checkInitialized();
+        return CACHE.scan(pattern);
+    }
 }

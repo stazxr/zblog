@@ -200,4 +200,21 @@ public interface Cache<K, V> {
     default Map<String, Object> metrics() {
         return java.util.Collections.emptyMap();
     }
+
+    /**
+     * 原子取出并删除，未命中返回 null。
+     *
+     * @param key 缓存键
+     * @return 缓存值
+     */
+    V getAndRemove(K key);
+
+    /**
+     * 仅当当前值与给定的非空值一致时删除。
+     *
+     * @param key 缓存键
+     * @param expected 期望值
+     * @return 是否删除成功
+     */
+    boolean removeIfEquals(K key, V expected);
 }
