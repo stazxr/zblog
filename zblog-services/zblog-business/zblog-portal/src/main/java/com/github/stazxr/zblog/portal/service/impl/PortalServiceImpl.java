@@ -1,5 +1,7 @@
 package com.github.stazxr.zblog.portal.service.impl;
 
+import com.github.stazxr.zblog.base.operations.EditorialService;
+import com.github.stazxr.zblog.base.operations.PolicyService;
 import com.github.stazxr.zblog.portal.domain.entity.ArticleReaction;
 import com.github.stazxr.zblog.portal.mapper.ArticleReactionMapper;
 import com.github.stazxr.zblog.portal.domain.dto.ArticleReactionDto;
@@ -89,9 +91,11 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class PortalServiceImpl implements PortalService {
-    private final com.github.stazxr.zblog.base.operations.EditorialService editorial;
-    private final com.github.stazxr.zblog.base.operations.PolicyService policies;
     private static final Logger log = LoggerFactory.getLogger(PortalServiceImpl.class);
+
+    private final EditorialService editorial;
+
+    private final PolicyService policies;
 
     private final PortalMapper portalMapper;
 
@@ -702,7 +706,7 @@ public class PortalServiceImpl implements PortalService {
         String content = CommentContentParser.parse(comment.getContent(),
             emojiNames -> {
                 Map<String, String> result = new LinkedHashMap<>();
-                if (emojiNames != null && emojiNames.size() > 0) {
+                if (emojiNames != null && !emojiNames.isEmpty()) {
                     List<CommentEmojiVo> commentEmojiVos = commentEmojiMapper.selectCommentEmojisNames(emojiNames);
                     for (CommentEmojiVo commentEmojiVo : commentEmojiVos) {
                         result.put(commentEmojiVo.getName(), commentEmojiVo.getUrl());
@@ -712,7 +716,7 @@ public class PortalServiceImpl implements PortalService {
             },
             imageIds -> {
                 Map<Long, String> result = new LinkedHashMap<>();
-                if (imageIds != null && imageIds.size() > 0) {
+                if (imageIds != null && !imageIds.isEmpty()) {
                     for (Long imageId : imageIds) {
                         FileVo fileVo = fileMapper.selectFileDetailById(imageId);
                         if (fileVo != null && comment.getUserId() != null && comment.getUserId().equals(fileVo.getCreateUser())
@@ -1061,19 +1065,10 @@ public class PortalServiceImpl implements PortalService {
         message.setIp(ip);
         message.setIpRegion(IpRegionUtils.getRegion(ip));
         message.setUserAgent(userAgent);
-        message.setDeviceId(buildDeviceId(ip, userAgent));
+        message.setDeviceId(Md5Utils.md5(ip + userAgent));
         message.setColor("#FFFFFF");
         message.setCreateTime(now);
         return message;
-    }
-
-    private String buildDeviceId(String ip, String ua) {
-        try {
-            return Md5Utils.md5(ip + ua);
-        } catch (Exception e) {
-            log.error("build deviceId exception", e);
-            return null;
-        }
     }
 
     private void fillVisitorIpInfo(Visitor visitor, String ip) {

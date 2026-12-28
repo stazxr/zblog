@@ -33,7 +33,7 @@ public class ChatController {
     @ApiOperation("小隅流式对话")
     @ApiVersion(BaseConst.ApiVersion.V_P_1_0_0)
     @Router(name = "小隅流式对话", code = "XIAOQ002", level = RouterLevel.OPEN)
-    @RateLimit(count = 5, time = 60, enableIp = true)
+    @RateLimit(count = 5, time = 60, enableApi = false, enableIp = true)
     public void chat(@Valid @RequestBody ChatDto dto, HttpServletResponse response) throws IOException {
         response.setContentType("text/event-stream;charset=UTF-8");
         response.setHeader("Cache-Control", "no-store");

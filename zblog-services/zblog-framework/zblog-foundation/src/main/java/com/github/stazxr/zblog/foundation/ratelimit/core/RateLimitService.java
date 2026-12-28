@@ -4,6 +4,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -26,14 +27,27 @@ public class RateLimitService {
      * 尝试获取限流许可
      */
     public boolean tryAcquire(String key, int time, int count) {
+        return tryAcquire(Collections.singletonList(key), time, count);
+    }
+
+    /**
+     * 同一请求的各维度全部通过才计数
+     */
+    public boolean tryAcquire(List<String> keys, int time, int count) {
+        if (time <= 0 || count <= 0) {
+            throw new IllegalArgumentException("限流时间和次数必须为正数");
+        }
+        if (keys.isEmpty()) {
+            return true;
+        }
         long now = System.currentTimeMillis();
 
         // 执行 Lua
         Long result = redisTemplate.execute(
                 script,
-                Collections.singletonList(key),
+                keys,
                 String.valueOf(now),
-                String.valueOf(time * 1000),
+                String.valueOf(time * 1000L),
                 String.valueOf(count),
                 UUID.randomUUID().toString()
         );

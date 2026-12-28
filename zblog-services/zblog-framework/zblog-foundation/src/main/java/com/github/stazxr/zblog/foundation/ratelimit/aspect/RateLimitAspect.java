@@ -47,6 +47,7 @@ public class RateLimitAspect {
 
     @Around("@annotation(rateLimit)")
     public Object around(ProceedingJoinPoint pjp, RateLimit rateLimit) throws Throwable {
+        boolean allowed = true;
         try {
             ServletRequestAttributes attr = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
             if (attr != null) {
@@ -55,25 +56,22 @@ public class RateLimitAspect {
                 // 获取规则（可从 Redis 动态获取）
                 RateLimitRule rule = buildRule(rateLimit);
                 // 获取用户ID
-                String userId = getUserId();
+                String userId = rule.isEnableUser() ? getUserId() : null;
                 // 构建多维 key
                 List<String> keys = RateLimitKeyBuilder.buildKeys(request, rule, userId);
                 // 任一维度超限即拒绝
-                for (String key : keys) {
-                    boolean pass = rateLimitService.tryAcquire(key, rule.getTime(), rule.getCount());
-                    if (!pass) {
-                        return handleRateLimit(pjp, rateLimit);
-                    }
-                }
+                allowed = rateLimitService.tryAcquire(keys, rule.getTime(), rule.getCount());
             }
         } catch (RateLimitException e) {
             throw e;
         } catch (Exception e) {
             log.error("RateLimitAspect error", e);
+            if (rateLimit.failClosed()) {
+                throw new RateLimitException(CommonErrorCode.SBASEA001);
+            }
         }
 
-        // call api
-        return pjp.proceed();
+        return allowed ? pjp.proceed() : handleRateLimit(pjp, rateLimit);
     }
 
     private Object handleRateLimit(ProceedingJoinPoint pjp, RateLimit rateLimit) {

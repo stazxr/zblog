@@ -28,7 +28,7 @@ public class AssistantController {
     @ApiOperation("读取公开文章来源")
     @ApiVersion(BaseConst.ApiVersion.V_P_1_0_0)
     @Router(name = "读取公开文章来源", code = "XIAOQ004", level = RouterLevel.OPEN)
-    @RateLimit(count = 30, time = 60, enableIp = true)
+    @RateLimit(count = 30, time = 60, enableApi = false, enableIp = true)
     public SourceVo article(@RequestParam("id") String id) {
         return knowledgeService.article(id);
     }
@@ -37,7 +37,7 @@ public class AssistantController {
     @ApiOperation("向小隅提问")
     @ApiVersion(BaseConst.ApiVersion.V_P_1_0_0)
     @Router(name = "向小隅提问", code = "XIAOQ001", level = RouterLevel.OPEN)
-    @RateLimit(count = 20, time = 60, enableIp = true)
+    @RateLimit(count = 20, time = 60, enableApi = false, enableIp = true)
     public AnswerVo ask(@Valid @RequestBody AskDto dto) {
         return assistantService.ask(dto);
     }

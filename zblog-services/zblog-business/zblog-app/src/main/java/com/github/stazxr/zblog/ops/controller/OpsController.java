@@ -64,7 +64,7 @@ public class OpsController {
     @ApiOperation("检查服务状态")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "检查服务状态", code = "OPSHQ001", level = RouterLevel.PERM)
-    @RateLimit(count = 6, time = 60, enableIp = true)
+    @RateLimit(count = 6, time = 60, enableApi = false, enableIp = true)
     public List<Check> health() {
         return probes.check();
     }
@@ -82,7 +82,7 @@ public class OpsController {
     @ApiOperation("执行数据库备份")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "执行数据库备份", code = "BKUPA001", level = RouterLevel.PERM)
-    @RateLimit(count = 2, time = 60, enableIp = true)
+    @RateLimit(count = 2, time = 60, enableApi = false, enableIp = true)
     public boolean backup() {
         return backup.start();
     }
@@ -91,7 +91,7 @@ public class OpsController {
     @ApiOperation("校验备份文件")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "校验备份文件", code = "BKUPQ002", level = RouterLevel.PERM)
-    @RateLimit(count = 6, time = 60, enableIp = true)
+    @RateLimit(count = 6, time = 60, enableApi = false, enableIp = true)
     public boolean verify(@Valid @RequestBody OpsDto.Verify dto) {
         return backup.verify(dto.getId());
     }

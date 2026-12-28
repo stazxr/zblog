@@ -58,7 +58,7 @@ public class NoticeController {
     @ApiOperation("发布后台公告")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "发布后台公告", code = "NTFCA001")
-    @RateLimit(count = 6, time = 60, enableIp = true)
+    @RateLimit(count = 6, time = 60, enableApi = false, enableIp = true)
     public long publish(@Valid @RequestBody NoticeDto dto) {
         return noticeService.publish(dto);
     }

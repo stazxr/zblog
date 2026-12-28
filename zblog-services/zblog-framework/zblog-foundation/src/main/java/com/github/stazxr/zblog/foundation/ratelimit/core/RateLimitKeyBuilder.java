@@ -5,6 +5,7 @@ import com.github.stazxr.zblog.util.net.IpUtils;
 import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 构建 Redis 限流 Key
@@ -18,12 +19,17 @@ public class RateLimitKeyBuilder {
      */
     public static List<String> buildKeys(HttpServletRequest request, RateLimitRule rule, String userId) {
         List<String> keys = new ArrayList<>();
-        String uri = request.getRequestURI().toLowerCase();
-        String ip = IpUtils.getIp(request);
+        String uri = request.getRequestURI().toLowerCase(Locale.ROOT);
+
+        // 多维限流的键按接口共享 Redis Cluster 哈希槽。
+        int dimensions = (rule.isEnableIp() ? 1 : 0) + (rule.isEnableUser() ? 1 : 0) + (rule.isEnableApi() ? 1 : 0);
+        if (dimensions > 1) {
+            uri = "{" + uri + "}";
+        }
 
         // IP 维度
         if (rule.isEnableIp()) {
-            keys.add("limit:ip:" + ip + ":" + uri);
+            keys.add("limit:ip:" + IpUtils.getIp(request) + ":" + uri);
         }
 
         // 用户维度

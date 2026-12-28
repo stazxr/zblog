@@ -1,6 +1,5 @@
 package com.github.stazxr.zblog.base.controller;
 
-import com.github.stazxr.zblog.foundation.cache.CacheInfo;
 import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
 import com.github.stazxr.zblog.foundation.exception.ThrowUtils;
 import com.github.stazxr.zblog.foundation.router.ApiVersion;
@@ -51,14 +50,11 @@ public class SessionController {
     @Router(name = "查询在线用户列表", code = "SESSQ001")
     public List<TokenPayload> scan() {
         List<TokenPayload> tokenPayloads = new ArrayList<>();
-        List<CacheInfo> users = GlobalCache.scan(LOGIN_USER_KEY + "*", true);
-        if (!users.isEmpty()) {
-            for (CacheInfo user : users) {
-                if (user.getValue() instanceof TokenPayload) {
-                    TokenPayload token = (TokenPayload) user.getValue();
-                    jwtTokenStorage.loadLastAccessTime(token);
-                    tokenPayloads.add(token);
-                }
+        for (Object value : GlobalCache.scanValues(LOGIN_USER_KEY + "*").values()) {
+            if (value instanceof TokenPayload) {
+                TokenPayload token = (TokenPayload) value;
+                jwtTokenStorage.loadLastAccessTime(token);
+                tokenPayloads.add(token);
             }
         }
         return tokenPayloads;

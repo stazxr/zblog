@@ -70,7 +70,7 @@ public class MailCenterController {
     @ApiOperation("测试邮件连接")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "测试邮件连接", code = "MAILT001")
-    @RateLimit(count = 3, time = 60, enableIp = true)
+    @RateLimit(count = 3, time = 60, enableApi = false, enableIp = true)
     public TestResult testMailConnection(@RequestBody @Valid MailConfigDto mailConfigDto) {
         return verify(mailConfigDto, false);
     }
@@ -85,7 +85,7 @@ public class MailCenterController {
     @ApiOperation("发送测试邮件")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "发送测试邮件", code = "MAILT002")
-    @RateLimit(count = 3, time = 60, enableIp = true)
+    @RateLimit(count = 3, time = 60, enableApi = false, enableIp = true)
     public TestResult sendTestMail(@RequestBody @Valid MailConfigDto mailConfigDto) {
         return verify(mailConfigDto, true);
     }
@@ -114,7 +114,7 @@ public class MailCenterController {
     @ApiOperation("重试失败邮件")
     @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "重试失败邮件", code = "MAILU002")
-    @RateLimit(count = 3, time = 60, enableIp = true)
+    @RateLimit(count = 3, time = 60, enableApi = false, enableIp = true)
     public String retryMail(@RequestBody @Valid MailConfigDto mailConfigDto) {
         return mailSendService.retryMail(mailConfigDto.getId());
     }

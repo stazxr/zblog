@@ -42,7 +42,7 @@ public @interface RateLimit {
     boolean enableUser() default false;
 
     /**
-     * 是否启用接口限流
+     * 是否启用整个接口共享的额度。仅按 IP 或用户计数时须显式关闭
      */
     boolean enableApi() default true;
 
@@ -52,4 +52,9 @@ public @interface RateLimit {
      * @return 默认拒绝
      */
     RateLimitFallback fallback() default RateLimitFallback.REJECT;
+
+    /**
+     * 限流服务异常时是否拒绝请求，默认沿用原有的放行策略
+     */
+    boolean failClosed() default false;
 }
