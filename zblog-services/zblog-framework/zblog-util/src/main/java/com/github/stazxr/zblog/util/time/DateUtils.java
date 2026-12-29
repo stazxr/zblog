@@ -681,22 +681,17 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils {
      * @return { 开始时间, 结束时间 }
      */
     public static String[] getQuarterRange(String year, int quarter, String formatter) {
-        Assert.isTrue(quarter <= 0 || quarter >= 5, "季度的有效范围为: [1, 2, 3, 4]");
+        Assert.isTrue(quarter >= 1 && quarter <= 4, "季度的有效范围为: [1, 2, 3, 4]");
 
-        // 开始日期
+        // 直接指定季度首日，避免沿用当前日期导致短月份溢出。
         Calendar start = Calendar.getInstance();
-        start.set(Calendar.YEAR, Integer.parseInt(year));
-        start.set(Calendar.MONTH, (quarter - 1) * 3);
-        start.set(Calendar.DATE, start.getActualMinimum(Calendar.DATE));
-        start.set(Calendar.DAY_OF_MONTH, start.getActualMinimum(Calendar.DAY_OF_MONTH));
+        start.clear();
+        start.set(Integer.parseInt(year), (quarter - 1) * 3, 1);
         setActualMinimumDay(start);
 
-        // 结束日期
-        Calendar end = Calendar.getInstance();
-        end.set(Calendar.YEAR, Integer.parseInt(year));
-        end.set(Calendar.MONTH, ((quarter - 1) * 3) + 2);
-        end.set(Calendar.DATE, end.getActualMaximum(Calendar.DATE));
-        end.set(Calendar.DAY_OF_MONTH, end.getActualMaximum(Calendar.DATE));
+        Calendar end = (Calendar) start.clone();
+        end.add(Calendar.MONTH, 3);
+        end.add(Calendar.DAY_OF_MONTH, -1);
         setActualMaximumDay(end);
 
         // return

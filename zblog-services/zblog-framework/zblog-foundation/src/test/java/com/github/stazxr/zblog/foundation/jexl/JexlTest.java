@@ -2,8 +2,9 @@ package com.github.stazxr.zblog.foundation.jexl;
 
 import cn.hutool.core.math.Calculator;
 import com.github.stazxr.zblog.foundation.jexl.ExpressionUtils;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -16,7 +17,9 @@ import java.util.Map;
  * @author Thomas Sun
  * @since 2022-05-25
  */
-@Ignore
+
+@Tag("manual")
+@Disabled("历史手工示例，运行前检查本机环境和文件路径")
 public class JexlTest {
     @Test
     public void test1() {

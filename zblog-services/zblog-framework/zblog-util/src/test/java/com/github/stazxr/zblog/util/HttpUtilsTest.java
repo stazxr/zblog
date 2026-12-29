@@ -3,8 +3,9 @@ package com.github.stazxr.zblog.util;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.github.stazxr.zblog.util.http.HttpUtils;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -15,9 +16,11 @@ import java.util.Map;
  * @author Thomas Sun
  * @since 2022-09-07
  */
+@Tag("manual")
+@Disabled("历史手工示例，运行前检查本机环境和文件路径")
 public class HttpUtilsTest {
     @Test
-    @Ignore
+
     public void test1() throws Exception {
         Map<String, Object> param = new HashMap<>();
         param.put("corpid", "corpid");

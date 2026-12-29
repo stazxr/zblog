@@ -1,8 +1,9 @@
 package com.github.stazxr.zblog.util;
 
 import com.github.stazxr.zblog.util.thread.ThreadUtils;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,9 +14,11 @@ import java.util.List;
  * @author Thomas Sun
  * @since 2022-09-28
  */
+@Tag("manual")
+@Disabled("历史手工示例，运行前检查本机环境和文件路径")
 public class ThreadTest {
     @Test
-    @Ignore
+
     public void test1() throws Exception {
         List<Thread> workers = new ArrayList<Thread>() {{
             add(ThreadUtils.runThread(() -> thread1()));

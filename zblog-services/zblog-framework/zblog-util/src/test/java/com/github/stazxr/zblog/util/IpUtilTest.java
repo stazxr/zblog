@@ -1,23 +1,15 @@
 package com.github.stazxr.zblog.util;
 
 import com.github.stazxr.zblog.util.net.IpUtils;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
+import static org.junit.jupiter.api.Assertions.*;
 
-@Ignore
-public class IpUtilTest {
+class IpUtilTest {
     @Test
-    public void testAllMethod() throws Exception {
-        long ipNum = IpUtils.formatIpToNum("192.123.27.2");
-        System.out.println("192.123.27.2 > " + ipNum);
-        String ip = IpUtils.parseNumToIp(ipNum);
-        System.out.println(ipNum + " > " + ip);
-
-        String charFromIpString = IpUtils.get7CharFromIpString("192.255.27.2", 3);
-        System.out.println("[192.255.27.2, 3] > " + charFromIpString);
-        String[] ipInfoFromChar = IpUtils.parse7CharToIpCountAry(charFromIpString);
-        System.out.println(charFromIpString + " > " + Arrays.toString(ipInfoFromChar));
+    void ipv4RoundTripIncludesUnsignedAddresses() {
+        for (String address : new String[]{"0.0.0.0", "127.0.0.1", "192.123.27.2", "255.255.255.255"}) {
+            assertEquals(address, IpUtils.parseNumToIp(IpUtils.formatIpToNum(address)));
+        }
     }
 }

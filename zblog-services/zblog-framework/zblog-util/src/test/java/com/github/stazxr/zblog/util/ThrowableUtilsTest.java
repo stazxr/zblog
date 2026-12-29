@@ -1,16 +1,16 @@
 package com.github.stazxr.zblog.util;
 
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class ThrowableUtilsTest {
+import static org.junit.jupiter.api.Assertions.*;
+
+class ThrowableUtilsTest {
     @Test
-    @Ignore
-    public void test1() throws Exception {
-        try {
-             throw new RuntimeException("Test exception");
-        } catch (Exception e) {
-            System.out.println(ThrowableUtils.getStackTrace(e));
-        }
+    void stackTracePreservesTheCause() {
+        Throwable cause = new IllegalArgumentException("missing field");
+        String trace = ThrowableUtils.getStackTrace(new IllegalStateException("failed", cause));
+        assertTrue(trace.contains("IllegalStateException: failed"));
+        assertTrue(trace.contains("IllegalArgumentException: missing field"));
+        assertEquals("", ThrowableUtils.getStackTrace(null));
     }
 }

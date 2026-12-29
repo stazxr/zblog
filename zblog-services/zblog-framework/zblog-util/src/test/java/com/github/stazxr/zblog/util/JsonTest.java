@@ -2,8 +2,9 @@ package com.github.stazxr.zblog.util;
 
 import com.alibaba.fastjson2.JSON;
 import lombok.Data;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -16,15 +17,17 @@ import java.util.Map;
  * @author Thomas Sun
  * @since 2022-09-07
  */
+@Tag("manual")
+@Disabled("历史手工示例，运行前检查本机环境和文件路径")
 public class JsonTest {
     @Test
-    @Ignore
+
     public void test1() throws Exception {
         System.out.println(JSON.toJSONString(null));
     }
 
     @Test
-    @Ignore
+
     public void test2() throws Exception {
         List<Object> argList = new ArrayList<>();
         User user = new User();

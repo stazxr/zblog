@@ -1,12 +1,14 @@
 package com.github.stazxr.zblog.util;
 
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.List;
 
-@Ignore
+@Tag("manual")
+@Disabled("历史手工示例，运行前检查本机环境和文件路径")
 public class ForeachTest {
     @Test
     public void test1() throws Exception {

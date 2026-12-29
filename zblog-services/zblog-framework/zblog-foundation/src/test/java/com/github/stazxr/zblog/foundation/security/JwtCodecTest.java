@@ -9,9 +9,10 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import com.nimbusds.jwt.JWTClaimsSet;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import java.util.Arrays;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class JwtCodecTest {
     @Test
@@ -24,10 +25,10 @@ public class JwtCodecTest {
         assertEquals("user", decoder.decode(token).getSubject());
     }
 
-    @Test(expected = JwtException.class)
+    @Test
     public void rejectsUnsupportedSigningAlgorithm() throws Exception {
         RSAKey key = new RSAKeyGenerator(2048).keyID("first").generate();
-        new NimbusJwsEncoder(new ImmutableJWKSet<>(new JWKSet(key)))
-            .encode(JWSAlgorithm.RS512, new JWTClaimsSet.Builder().subject("user").build());
+        assertThrows(JwtException.class, () -> new NimbusJwsEncoder(new ImmutableJWKSet<>(new JWKSet(key)))
+            .encode(JWSAlgorithm.RS512, new JWTClaimsSet.Builder().subject("user").build()));
     }
 }

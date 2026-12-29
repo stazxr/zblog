@@ -1,11 +1,9 @@
 package com.github.stazxr.zblog.foundation.encryption.rsa;
 
 import com.github.stazxr.zblog.foundation.encryption.rsa.RsaEncryptor2;
-import org.junit.Assert;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
-@Ignore
 public class RsaEncryptor2Test {
     @Test
     public void testRsaEncryptor2() {
@@ -13,6 +11,6 @@ public class RsaEncryptor2Test {
         String plainTest = "RSA加解密测试";
         String encrypt = encryptor.encrypt(plainTest);
         String decrypt = encryptor.decrypt(encrypt);
-        Assert.assertNotSame(plainTest, decrypt);
+        Assertions.assertEquals(plainTest, decrypt);
     }
 }

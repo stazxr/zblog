@@ -1,8 +1,9 @@
 package com.github.stazxr.zblog.util;
 
 import com.github.stazxr.zblog.util.time.DateUtils;
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.text.ParseException;
 import java.time.LocalDate;
@@ -17,9 +18,11 @@ import static com.github.stazxr.zblog.util.time.DateUtils.YMD_PATTERN;
  * @author Thomas Sun
  * @since 2022-08-19
  */
+@Tag("manual")
+@Disabled("历史手工示例，运行前检查本机环境和文件路径")
 public class DateUtilsTest {
     @Test
-    @Ignore
+
     public void test1() throws Exception {
         System.out.println(DateUtils.getCurQuarterNum());
         System.out.println(DateUtils.getQuarterNum(DateUtils.parseDate("2022-06-12", "yyyy-MM-dd")));
@@ -28,7 +31,7 @@ public class DateUtilsTest {
     }
 
     @Test
-    @Ignore
+
     public void test2() throws Exception {
         System.out.println(DateUtils.getCurQuarterName());
         System.out.println(DateUtils.getQuarterName(DateUtils.parseDate("2022-06-12", "yyyy-MM-dd")));
@@ -37,14 +40,14 @@ public class DateUtilsTest {
     }
 
     @Test
-    @Ignore
+
     public void test3() {
         System.out.println(DateUtils.getCompareDate("2022-01-01"));
         System.out.println(DateUtils.getCompareDate(DateUtils.format(DateUtils.findDate(-1, null), "yyyy-MM-dd")));
     }
 
     @Test
-    @Ignore
+
     public void test4() {
         // 开始日期: 0, 3, 6, 9
         Calendar start = Calendar.getInstance();
@@ -73,7 +76,7 @@ public class DateUtilsTest {
     }
 
     @Test
-    @Ignore
+
     public void test5() {
         System.out.println(Arrays.toString(DateUtils.getQuarterRange("2022", 1)));
         System.out.println(Arrays.toString(DateUtils.getQuarterRange("2022", 2)));
@@ -95,7 +98,7 @@ public class DateUtilsTest {
     }
 
     @Test
-    @Ignore
+
     public void test6() {
         Calendar calendar = Calendar.getInstance();
         calendar.add(Calendar.MONTH, -3 * 2);
@@ -106,7 +109,7 @@ public class DateUtilsTest {
     }
 
     @Test
-    @Ignore
+
     public void test7() throws ParseException {
         String date = "2022-01-23";
         Date dateTime = DateUtils.parseDate(date, YMD_PATTERN);
@@ -115,7 +118,7 @@ public class DateUtilsTest {
     }
 
     @Test
-    @Ignore
+
     public void test8() throws ParseException {
         // 开始日期
         Calendar start = Calendar.getInstance();
@@ -143,7 +146,7 @@ public class DateUtilsTest {
     }
 
     @Test
-    @Ignore
+
     public void test9() {
         String hour = "";
         Calendar calendar = Calendar.getInstance();
@@ -152,7 +155,7 @@ public class DateUtilsTest {
     }
 
     @Test
-    @Ignore
+
     public void test10() throws ParseException {
         Date choose = DateUtils.parseDate("2023-12-24", YMD_PATTERN);
 
@@ -172,7 +175,7 @@ public class DateUtilsTest {
     }
 
     @Test
-    @Ignore
+
     public void test11() throws ParseException {
         Date lastDate = DateUtils.parseDate("2023-02-26", DateUtils.YMD_PATTERN);
         Calendar calendar = Calendar.getInstance();
@@ -190,7 +193,7 @@ public class DateUtilsTest {
     }
 
     @Test
-    @Ignore
+
     public void test12() throws ParseException {
         Date date = DateUtils.parseDate("2023-11-26", DateUtils.YMD_PATTERN);
         List<String> months = Arrays.asList(DateUtils.MONTH_ZH);
@@ -205,7 +208,7 @@ public class DateUtilsTest {
     }
 
     @Test
-    @Ignore
+
     public void test13() throws ParseException {
         LocalDate localDate = LocalDate.now();
         System.out.println(localDate);

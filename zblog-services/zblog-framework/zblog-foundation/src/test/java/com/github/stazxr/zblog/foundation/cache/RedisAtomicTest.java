@@ -100,6 +100,26 @@ class RedisAtomicTest {
      * 验证外置比较脚本能准确处理负数、跨符号更新和相邻的长整数边界值。
      */
     @Test
+    void competingNodesReplaceOnlyOneSnapshotAndKeepExpiry() {
+        String key = UUID.randomUUID().toString();
+        cache.put(key, new TokenPayload(key, "test", new Date(), "old", "session"), 30, TimeUnit.SECONDS);
+        long ttl = cache.getTtl(key);
+        TokenPayload snapshot = (TokenPayload) cache.get(key);
+        long winners = IntStream.range(0, 16).parallel().filter(i -> {
+            TokenPayload next = snapshot.copy();
+            next.setAccessTokenId("new" + i);
+            return cache.replaceIfEquals(key, snapshot, next);
+        }).count();
+        assertEquals(1, winners);
+        assertTrue(cache.getTtl(key) > 0 && cache.getTtl(key) <= ttl);
+        assertFalse(cache.removeIfEquals(key, snapshot));
+        TokenPayload latest = (TokenPayload) cache.getAndRemove(key);
+        assertTrue(latest.getAccessTokenId().startsWith("new"));
+        assertFalse(cache.replaceIfEquals(key, latest, snapshot));
+        assertNull(cache.get(key));
+    }
+
+    @Test
     void putIfGreaterPreservesLongPrecision() {
         String key = UUID.randomUUID().toString();
         assertEquals(Long.MIN_VALUE, cache.putIfGreater(key, Long.MIN_VALUE, 30, TimeUnit.SECONDS));

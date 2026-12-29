@@ -1,14 +1,16 @@
 package com.github.stazxr.zblog.foundation.mask;
 
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Ignore
+@Tag("manual")
+@Disabled("历史手工示例，运行前检查本机环境和文件路径")
 public class MaskTest {
     @Test
     public void testMark() {
