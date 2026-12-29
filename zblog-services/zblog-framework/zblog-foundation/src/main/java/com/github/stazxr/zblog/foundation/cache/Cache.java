@@ -217,4 +217,14 @@ public interface Cache<K, V> {
      * @return 是否删除成功
      */
     boolean removeIfEquals(K key, V expected);
+
+    /**
+     * 仅当旧值匹配且尚未过期时原子替换，保留原到期时间。
+     *
+     * @param key 缓存键
+     * @param expected 读取的旧值
+     * @param replacement 新值
+     * @return 是否替换成功，永久键或已失效的键返回 false
+     */
+    boolean replaceIfEquals(K key, V expected, V replacement);
 }

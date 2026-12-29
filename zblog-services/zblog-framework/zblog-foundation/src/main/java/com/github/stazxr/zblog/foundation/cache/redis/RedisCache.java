@@ -50,6 +50,10 @@ public class RedisCache<K, V> extends BaseCache<K, V> {
     private static final DefaultRedisScript<String> PUT_IF_GREATER =
             loadScript("lua/cache_put_if_greater.lua", String.class);
 
+    /** 仅当旧值匹配且尚未过期时原子替换，保留原到期时间。 */
+    private static final DefaultRedisScript<Long> REPLACE_SCRIPT =
+            loadScript("lua/cache_replace_if_equals.lua", Long.class);
+
     private final RedisTemplate<String, Object> redisTemplate;
 
     /**
@@ -389,6 +393,25 @@ public class RedisCache<K, V> extends BaseCache<K, V> {
     public boolean removeIfEquals(K key, V expected) {
         Objects.requireNonNull(expected);
         Long result = redisTemplate.execute(UNLOCK_SCRIPT, Collections.singletonList(buildKey(key)), expected);
+        return Long.valueOf(1L).equals(result);
+    }
+
+    /**
+     * 仅当旧值匹配且尚未过期时原子替换，保留原到期时间。
+     *
+     * @param key 缓存键
+     * @param expected 读取的旧值
+     * @param replacement 新值
+     * @return 是否替换成功，永久键或已失效的键返回 false
+     */
+    @Override
+    public boolean replaceIfEquals(K key, V expected, V replacement) {
+        Long result = redisTemplate.execute(
+            REPLACE_SCRIPT,
+            Collections.singletonList(buildKey(key)),
+            Objects.requireNonNull(expected),
+            Objects.requireNonNull(replacement)
+        );
         return Long.valueOf(1L).equals(result);
     }
 

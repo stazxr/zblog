@@ -92,6 +92,11 @@ public class DatabaseResourceServiceImpl implements ResourceCacheService, Comman
             throw new IllegalStateException("未解析到任何接口，保留原有资源");
         }
 
+        if (!Integer.valueOf(1).equals(resourceMapper.lockForSync())) {
+            throw new IllegalStateException("资源同步锁未初始化，保留原有资源");
+        }
+
+        // 资源权限检查
         checkPermissions(resources);
 
         int batchSize = 50;

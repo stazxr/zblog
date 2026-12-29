@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
@@ -32,6 +33,11 @@ public class TimeMap<K, V> {
         Entry(V value, long millis) {
             this.value = value;
             this.deadline = millis < 0 ? null : Instant.now().plusMillis(millis);
+        }
+
+        Entry(V value, Instant deadline) {
+            this.value = value;
+            this.deadline = deadline;
         }
 
         boolean expired(Instant now) {
@@ -83,6 +89,24 @@ public class TimeMap<K, V> {
             dataMap.put(key, new Entry<>(value, expireTime));
         }
         return value;
+    }
+
+    /**
+     * 仅当旧值匹配且尚未过期时原子替换，保留原到期时间。
+     *
+     * @param key 缓存键
+     * @param expected 读取的旧值
+     * @param replacement 新值
+     * @return 是否替换成功，永久键或已失效的键返回 false
+     */
+    public boolean replaceIfEquals(K key, V expected, V replacement) {
+        Objects.requireNonNull(expected);
+        Objects.requireNonNull(replacement);
+
+        Entry<V> entry = dataMap.get(key);
+        return entry != null && entry.deadline != null && expected.equals(entry.value)
+                && !entry.expired(Instant.now())
+                && dataMap.replace(key, entry, new Entry<>(replacement, entry.deadline));
     }
 
     /**

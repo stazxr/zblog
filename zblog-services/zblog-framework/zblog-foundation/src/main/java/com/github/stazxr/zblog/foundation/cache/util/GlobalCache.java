@@ -191,6 +191,19 @@ public final class GlobalCache {
         return (T) CACHE.getAndRemove(key);
     }
 
+    /**
+     * 仅当旧值匹配且尚未过期时原子替换，保留原到期时间。
+     *
+     * @param key 缓存键
+     * @param expected 读取的旧值
+     * @param replacement 新值
+     * @return 是否替换成功，永久键或已失效的键返回 false
+     */
+    public static boolean replaceIfEquals(String key, Object expected, Object replacement) {
+        checkInitialized();
+        return CACHE.replaceIfEquals(key, expected, replacement);
+    }
+
     /** 仅释放当前请求持有的记录。 */
     public static boolean removeIfEquals(String key, Object expected) {
         checkInitialized();
