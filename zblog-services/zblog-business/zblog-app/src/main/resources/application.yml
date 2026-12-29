@@ -1,6 +1,10 @@
 server:
   port: ${SERVER_PORT:8081} # 应用端口
+  forward-headers-strategy: native # 与 deploy/nginx.conf 的 X-Real-IP 配置保持一致
   tomcat:
+    remoteip:
+      remote-ip-header: X-Real-IP
+      internal-proxies: '${zblog.server.remoteIp.internalProxies}' # Tomcat 可信内部代理 IP 正则
     max-swallow-size: -1 # 不限制吞吐大小
 
 spring:
