@@ -22,7 +22,9 @@ public enum ColumnErrorCode implements ErrorCode {
     /** 重复选文 */
     ECOLUA005("COLUMN_ARTICLE_DUPLICATE"),
     /** 选文标题重复 */
-    ECOLUA006("COLUMN_ARTICLE_TITLE_DUPLICATE");
+    ECOLUA006("COLUMN_ARTICLE_TITLE_DUPLICATE"),
+    /** 专栏版本冲突 */
+    ECOLUA007("COLUMN_VERSION_CONFLICT");
 
     private final String i18nKey;
 

@@ -61,7 +61,7 @@ public class AuditChain {
         List<ProcessorTrace> traces = new ArrayList<>(); // 执行链路追踪（用于审计 & 排查问题）
 
         // ========== 2. 按 order 排序 ==========
-        List<AuditProcessorProperties> processors = policy.getProcessors();
+        List<AuditProcessorProperties> processors = new ArrayList<>(policy.getProcessors());
         processors.sort(Comparator.comparingInt(AuditProcessorProperties::getOrder));
 
         // ========== 3. 执行 Processor 链 ==========
@@ -114,6 +114,8 @@ public class AuditChain {
                     // 经过替换后，文本为空字符串
                     result.setDecision(AuditDecision.MANUAL);
                     result.setReason("经过替换后，文本为空");
+                    trace.setStatus(result.getDecision().name());
+                    trace.setReason(result.getReason());
                 } else {
                     content = result.getContent();
                     context.setContent(content);

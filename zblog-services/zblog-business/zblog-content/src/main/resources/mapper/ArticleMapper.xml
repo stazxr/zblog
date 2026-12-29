@@ -132,6 +132,19 @@
         ORDER BY a.UPDATE_TIME DESC
     </select>
 
+    <sql id="columnCandidate">
+        a.DELETE_FLAG = 0 AND a.ARTICLE_STATUS = 5 AND a.VERSION != 0
+        AND av.ARTICLE_PERM IN (1, 2) AND av.PUBLISH_TIME &lt;= NOW()
+    </sql>
+
+    <select id="selectColumnCandidateIds" resultType="java.lang.Long">
+        SELECT a.ID FROM article a
+        INNER JOIN article_version av ON av.ARTICLE_ID = a.ID AND av.VERSION = a.VERSION
+        WHERE <include refid="columnCandidate"/>
+        AND a.ID IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+
     <select id="selectAuditAndPublishList" resultType="com.github.stazxr.zblog.content.domain.vo.ArticleVo">
         SELECT
             a.ID, a.ARTICLE_STATUS,
@@ -188,7 +201,12 @@
         <choose>
             <!-- 1：已发布（不包含私密文章） -->
             <when test='query.tagStatus == "1"'>
-                AND a.VERSION != 0 AND av.ARTICLE_PERM != 3
+                <choose>
+                    <when test="query.columnCandidate == true">
+                        AND <include refid="columnCandidate"/>
+                    </when>
+                    <otherwise>AND a.VERSION != 0 AND av.ARTICLE_PERM != 3</otherwise>
+                </choose>
             </when>
             <!-- 2：待审核 -->
             <when test='query.tagStatus == "2"'>

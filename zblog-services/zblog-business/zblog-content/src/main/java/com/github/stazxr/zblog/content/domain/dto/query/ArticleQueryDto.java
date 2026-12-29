@@ -31,6 +31,12 @@ public class ArticleQueryDto extends PageParam {
     private String tagStatus;
 
     /**
+     * 仅显示可加入专栏的已发布版本
+     */
+    @ApiModelProperty("仅显示可加入专栏的已发布版本")
+    private Boolean columnCandidate;
+
+    /**
      * 文章标题
      */
     @ApiModelProperty("文章标题")

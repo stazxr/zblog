@@ -29,6 +29,12 @@ public class ColumnDto extends BaseDto {
     @ApiModelProperty("专栏id")
     private Long id;
 
+    @Null(groups = Create.class, message = "{TECH_PARAM_INVALID1}")
+    @NotNull(groups = Update.class, message = "{TECH_PARAM_MISS}")
+    @Min(value = 1, groups = Update.class)
+    @ApiModelProperty("编辑时传入查询专栏详情返回的版本号")
+    private Integer version;
+
     /**
      * 专栏名称
      */
@@ -72,6 +78,7 @@ public class ColumnDto extends BaseDto {
      * 专栏选文
      */
     @Valid
+    @NotNull(groups = {Create.class, Update.class}, message = "{TECH_PARAM_MISS}")
     @ApiModelProperty("文章列表，按目录顺序提交")
     private List<ArticleColumnDto> articleList;
 }

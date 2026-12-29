@@ -12,6 +12,7 @@ import com.github.stazxr.zblog.core.base.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * 文章管理数据层
@@ -20,6 +21,14 @@ import java.util.List;
  * @since 2021-02-23
  */
 public interface ArticleMapper extends BaseMapper<Article> {
+    /**
+     * 批量查询允许加入专栏的文章 ID。
+     *
+     * @param ids 非空的候选文章 ID 集合
+     * @return 当前已发布且非私密的文章 ID
+     */
+    List<Long> selectColumnCandidateIds(@Param("ids") Set<Long> ids);
+
     /**
      * 分页查询我的文章列表
      *

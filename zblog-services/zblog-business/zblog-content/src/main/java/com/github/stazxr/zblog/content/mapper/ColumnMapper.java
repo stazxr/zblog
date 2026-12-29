@@ -26,7 +26,4 @@ public interface ColumnMapper extends BaseMapper<Column> {
 
     /** 检查路径标识是否重复 */
     boolean existsColumnSlug(Column column);
-
-    /** 删除专栏 */
-    int deleteColumn(@Param("columnId") Long columnId);
 }

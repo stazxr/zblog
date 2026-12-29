@@ -35,6 +35,11 @@ import java.util.List;
 @Service
 public class HostMonitorServiceImpl implements HostMonitorService {
     /**
+     * 保留相邻采样的 CPU 计数，避免每次刷新都重新初始化系统探测器
+     */
+    private final SystemInfo systemInfo = new SystemInfo();
+
+    /**
      * 百分比格式
      */
     private static final ThreadLocal<DecimalFormat> RATE_FORMAT = ThreadLocal.withInitial(() -> new DecimalFormat("0.00"));
@@ -48,7 +53,6 @@ public class HostMonitorServiceImpl implements HostMonitorService {
     public HostData queryHostData() {
         HostData hostData = new HostData();
 
-        SystemInfo systemInfo = new SystemInfo();
         OperatingSystem os = systemInfo.getOperatingSystem();
         HardwareAbstractionLayer hal = systemInfo.getHardware();
 

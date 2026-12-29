@@ -57,7 +57,7 @@ async function load(next = 1) {
   error.value = false
   try {
     const result = await articleApi.pageAuditAndPublishList(
-      { title: applied, page: next, pageSize: 10, tagStatus: '1', articleStatus: 5 },
+      { title: applied, page: next, pageSize: 10, tagStatus: '1', articleStatus: 5, columnCandidate: true },
       { silent: true, dataOnly: true }
     )
     if (request !== sequence) return

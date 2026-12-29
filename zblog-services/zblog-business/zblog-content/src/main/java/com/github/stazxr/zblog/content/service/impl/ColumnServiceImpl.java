@@ -7,11 +7,8 @@ import com.github.stazxr.zblog.content.converter.ColumnConverter;
 import com.github.stazxr.zblog.content.domain.dto.ArticleColumnDto;
 import com.github.stazxr.zblog.content.domain.dto.ColumnDto;
 import com.github.stazxr.zblog.content.domain.dto.query.ColumnQueryDto;
-import com.github.stazxr.zblog.content.domain.entity.Article;
 import com.github.stazxr.zblog.content.domain.entity.ArticleColumn;
 import com.github.stazxr.zblog.content.domain.entity.Column;
-import com.github.stazxr.zblog.content.domain.enums.ArticleDeleteFlag;
-import com.github.stazxr.zblog.content.domain.enums.ArticleStatus;
 import com.github.stazxr.zblog.content.domain.error.ColumnErrorCode;
 import com.github.stazxr.zblog.content.domain.vo.ArticleColumnVo;
 import com.github.stazxr.zblog.content.domain.vo.ColumnVo;
@@ -115,8 +112,8 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
         ThrowUtils.throwIfNull(dbColumn, BaseErrorCode.ECOREA001);
         // 专栏信息检查
         checkColumn(column, columnDto.getArticleList());
-        // 编辑专栏
-        ThrowUtils.when(!updateById(column)).system(BaseErrorCode.SCOREA002);
+        // 使用客户端读取的版本执行乐观锁更新，冲突时保留原目录。
+        ThrowUtils.throwIf(column.getVersion() == null || !updateById(column), ColumnErrorCode.ECOLUA007);
         // 保存专栏文章信息
         saveArticles(column.getId(), columnDto.getArticleList());
     }
@@ -139,6 +136,10 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
     }
 
     private void checkColumn(Column column, List<ArticleColumnDto> articleColumns) {
+        ThrowUtils.throwIfNull(articleColumns, ColumnErrorCode.ECOLUA002);
+        for (ArticleColumnDto article : articleColumns) {
+            ThrowUtils.throwIfNull(article, ColumnErrorCode.ECOLUA003);
+        }
         column.setName(column.getName().trim());
         column.setSlug(column.getSlug().trim());
         column.setDescription(column.getDescription() == null ? "" : column.getDescription().trim());
@@ -147,34 +148,34 @@ public class ColumnServiceImpl extends ServiceImpl<ColumnMapper, Column> impleme
         ThrowUtils.throwIf(column.getEnabled() && articleColumns.isEmpty(), ColumnErrorCode.ECOLUA002);
     }
 
-    // 校验文章可见性，按提交顺序保存目录标题，未指定时沿用已发布标题
+    /**
+     * 按提交顺序替换专栏目录，显式提交空列表时清空草稿目录。
+     *
+     * @param columnId 专栏 ID
+     * @param articles 选文列表
+     */
     private void saveArticles(Long columnId, List<ArticleColumnDto> articles) {
-        articleColumnMapper.deleteByColumnId(columnId);
-        if (articles.isEmpty()) {
-            return;
+        Set<Long> ids = new LinkedHashSet<>();
+        for (ArticleColumnDto article : articles) {
+            ThrowUtils.throwIfNull(article.getArticleId(), ColumnErrorCode.ECOLUA003);
+            ThrowUtils.throwIf(StringUtils.isBlank(article.getArticleTitle()), ColumnErrorCode.ECOLUA004);
+            ThrowUtils.throwIf(!ids.add(article.getArticleId()), ColumnErrorCode.ECOLUA005);
+        }
+        if (!ids.isEmpty()) {
+            ThrowUtils.throwIf(articleMapper.selectColumnCandidateIds(ids).size() != ids.size(), ColumnErrorCode.ECOLUA003);
         }
 
-        Set<Long> ids = new LinkedHashSet<>();
-        List<ArticleColumn> items = new ArrayList<>();
+        articleColumnMapper.deleteByColumnId(columnId);
+        if (ids.isEmpty()) {
+            return;
+        }
+        List<ArticleColumn> items = new ArrayList<>(ids.size());
         for (ArticleColumnDto article : articles) {
-            Long articleId = article.getArticleId();
-            String articleTitle = article.getArticleTitle();
-
-            ThrowUtils.throwIf(articleId == null, ColumnErrorCode.ECOLUA003);
-            ThrowUtils.throwIf(StringUtils.isBlank(articleTitle), ColumnErrorCode.ECOLUA004);
-
-            Article dbArticle = articleMapper.selectById(articleId);
-            ThrowUtils.throwIf(dbArticle == null
-                    || !ArticleDeleteFlag.DEFAULT.getValue().equals(dbArticle.getDeleteFlag())
-                    || ArticleStatus.OFFLINE.getValue().equals(dbArticle.getArticleStatus()),
-                    ColumnErrorCode.ECOLUA003);
-            ThrowUtils.throwIf(!ids.add(articleId), ColumnErrorCode.ECOLUA005);
-
             ArticleColumn item = new ArticleColumn();
             item.setId(SequenceUtils.getId());
             item.setColumnId(columnId);
-            item.setArticleId(articleId);
-            item.setArticleTitle(articleTitle.trim());
+            item.setArticleId(article.getArticleId());
+            item.setArticleTitle(article.getArticleTitle().trim());
             item.setSort(items.size() + 1);
             items.add(item);
         }

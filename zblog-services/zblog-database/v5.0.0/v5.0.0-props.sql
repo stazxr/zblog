@@ -16,12 +16,13 @@ CREATE TABLE `sys_props`  (
   `GROUP` varchar(30) NOT NULL COMMENT 'props 所属组',
   `REMARK` varchar(300) DEFAULT NULL COMMENT '备注',
   INDEX `idx_props_key`(`KEY`) USING BTREE,
-  UNIQUE KEY `uk_idx_props` (`KEY`, `GROUP`)
-) ENGINE = MyISAM CHARACTER SET = utf8 COLLATE = utf8_bin COMMENT = '系统配置表' ROW_FORMAT = DYNAMIC;
+  PRIMARY KEY (`GROUP`, `KEY`)
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_bin COMMENT = '系统配置表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_props
 -- ----------------------------
+INSERT INTO `sys_props` VALUES ('zblog.server.remoteIp.internalProxies', '127[.]0[.]0[.]1|0:0:0:0:0:0:0:1|::1', 'zblog.service', 'Tomcat 可信内部代理 IP 正则，默认仅信任本机回环地址。禁止留空或匹配全部地址，修改后重启生效');
 INSERT INTO `sys_props` VALUES ('zblog.security.PrivateKey', 'MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDUPu7F/BhTalpYTESI/jnT+TKyN5M7HrC/jIjRLBZOT1kFz9FcBaJiWgHMmcuCPxVoE64UNNMdx4FvX7lC12ROcincMqUujH+41pPFsS77nntI4HDUviqzk3MtfOovOp/XMX40MhX7twVprXMa/ElS/8AvsooD0nELEsk2Lpr+Qwgwn5jfNF0d+EHJhv2HuPfW8VOXWI7bp2m4US24Hciwt+jv+bLstljSwP9AiY/KV49Ud84PC/Nu4gW1pyLSn/ovG4RgRmhxEJR9Z0H6V8uSosK0XlFMhinyqMsmdxdbqhVTofC6Yi5FSkvYsH1xOvOzhD9ssNaoF0OUIqjhQJlxAgMBAAECggEASANCSHKMXmELXkIiTsjTHhTDGqy4i6qSFau9EBuBRfiuH8avJiXTPsODMMRNxFdbEAD9Y2W467WxOPSliwRByEv73/ZfDTgmbbSAVucTJdRTyBo+rjAHlP5GafykCHo/mWf1hggoZUtnzr9G+rT2u+6CaqyNH1bbfAJXusZ9WB8P46kLvlr7X22NfgJteGiG7uWF4f0EodIax9XMv+KAPQaMpTHa0oP17x+7xtJOn4djXVzpQynzlEYazrp9W1IIEJPvYQpbdkNi6hOUnLJjEps42miOCWkBnUpxQc5Ik6+YXXltYEN4Xh0E7LNnolCJVJlDgm6wIciKwdnpIhZT8QKBgQD0GWshFom9KOdLztByo0EIWnypF3hwLeplfGh9I93PnAWTfosBTJBNHEv1SkL3MEX9dWXFNsjtOztJOZMC4l/Tu7VTY2ejESM+P1upm3K5WfH+/AgWsyF//Q1dMerQOSf2Jq56DEnP34qN2Cv2t6udCMb/o3RwjAwU2x1++4Zb/wKBgQDel/Q7pcYwk7+3K5MWw5xeqTZlPmcol9UYMrElHa0RQ2ggKh2wbIn442JazId3SRZHoLavLoZ1QJKHvwXBd1OXSvdMyqd1GZLg1yM8FJRMsgJ3TUwL4WH1ReuTZGmHE9yoiOUnouUbMK6HsAQVvagSf2vIbJnmW36sXp0Nk2TKjwKBgHvA70lFLevS8wDCB3g3QF9F0PHBTnRBMxbkrezT5D6/MSyH+V1dPcN6VyAy2CSOOs23WTNVBSUQ5IvJPrk1n7Ou9M0kFoTbyWxjnsssXkuOSFwn1sn7Yz6KQt4+0ndiotnu3oJN/JYBFTO4pwFcOQtSSeGNMxlkRzPDqv6X8pRtAoGBALe/kGm8ywJGtTgrzFw6Vdb+sFybSuUDkXFMR1dwS/G4RzhmC+QbdTnz2rlBpYIe3zl5vdSW/3/DMjLEyaePLX3y8Hp/wAS2e70HW5q5EkLNn6OEN4aHIyop8fHWLhbHmpu1hhVWLvJnGWwBLR4VVa0PapYksFasqMD5yYPvbICZAoGBAIeMFMBZHy1RFpzRrUxhQYoxaXbuAnxdj2NTxXS4sTYYNo7CUMQz2pIjxUV5M5126C1ggF8tvIw0GSJcWV1MJC0k4WBdTK69Q2V5WOPMIXnatl8sBMzd8dPQ6eYY8DHuVveB1SNC5k9AAx/FXlWCOXSJ8kmkY34AhC9b7BirETQL', 'zblog.service', '默认私钥');
 INSERT INTO `sys_props` VALUES ('zblog.security.PublicKey', 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1D7uxfwYU2paWExEiP450/kysjeTOx6wv4yI0SwWTk9ZBc/RXAWiYloBzJnLgj8VaBOuFDTTHceBb1+5QtdkTnIp3DKlLox/uNaTxbEu+557SOBw1L4qs5NzLXzqLzqf1zF+NDIV+7cFaa1zGvxJUv/AL7KKA9JxCxLJNi6a/kMIMJ+Y3zRdHfhByYb9h7j31vFTl1iO26dpuFEtuB3IsLfo7/my7LZY0sD/QImPylePVHfODwvzbuIFtaci0p/6LxuEYEZocRCUfWdB+lfLkqLCtF5RTIYp8qjLJncXW6oVU6HwumIuRUpL2LB9cTrzs4Q/bLDWqBdDlCKo4UCZcQIDAQAB', 'zblog.service', '默认公钥');
 INSERT INTO `sys_props` VALUES ('zblog.multipart.maxFileSize', '200MB', 'zblog.service', '限制单个文件上传大小');

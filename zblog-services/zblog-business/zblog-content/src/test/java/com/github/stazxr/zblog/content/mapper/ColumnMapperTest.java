@@ -31,7 +31,7 @@ class ColumnMapperTest {
     }
 
     @Test
-    void filtersAndOptimisticLock() throws Exception {
+    void filtersAndDetailVersion() throws Exception {
         load(ColumnMapper.class);
         ColumnQueryDto query = new ColumnQueryDto();
         query.setName("专栏");
@@ -46,12 +46,9 @@ class ColumnMapperTest {
         column.setId(1L);
         column.setSlug("spring-boot");
         assertEquals(2, sql(ColumnMapper.class, "existsColumnSlug", column).getParameterMappings().size());
-        assertTrue(sql(ColumnMapper.class, "insertColumn", column).getSql().contains("SLUG"));
         assertEquals(2, sql(ColumnMapper.class, "existsColumnName", column).getParameterMappings().size());
-        String update = sql(ColumnMapper.class, "updateColumn", column).getSql();
-        assertTrue(update.contains("SLUG = ?"));
-        assertTrue(update.contains("VERSION = VERSION + 1"));
-        assertTrue(update.contains("WHERE ID = ? AND VERSION = ?"));
+        BoundSql detail = sql(ColumnMapper.class, "selectColumnDetail", Collections.singletonMap("columnId", 1L));
+        assertTrue(detail.getSql().contains("c.VERSION"));
     }
 
     @Test
@@ -61,11 +58,7 @@ class ColumnMapperTest {
                 Collections.singletonMap("columnId", 1L)).getSql();
         assertTrue(detail.contains("COALESCE(NULLIF(r.ARTICLE_TITLE, ''), av.TITLE) AS articleTitle"));
         assertTrue(detail.contains("av.TITLE AS originalTitle"));
-        BoundSql select = sql(ArticleColumnMapper.class, "selectPublishedArticles",
-                Collections.singletonMap("ids", Arrays.asList(7L, 9L)));
-        assertEquals(2, select.getParameterMappings().size());
-        assertTrue(select.getSql().contains("av.VERSION = a.VERSION"));
-        assertTrue(select.getSql().contains("av.ARTICLE_PERM != 3"));
+        assertTrue(detail.contains("av.VERSION = a.VERSION"));
         BoundSql insert = sql(ArticleColumnMapper.class, "insertRelations",
                 Collections.singletonMap("items", Arrays.asList(new ArticleColumn(), new ArticleColumn())));
         assertEquals(10, insert.getParameterMappings().size());

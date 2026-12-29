@@ -22,6 +22,9 @@ public class ColumnVo extends BaseVo {
     @ApiModelProperty("专栏id")
     private Long id;
 
+    @ApiModelProperty("专栏版本号")
+    private Integer version;
+
     /**
      * 专栏名称
      */
