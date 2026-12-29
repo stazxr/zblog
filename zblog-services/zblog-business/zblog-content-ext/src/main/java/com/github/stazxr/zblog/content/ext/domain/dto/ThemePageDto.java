@@ -2,24 +2,20 @@ package com.github.stazxr.zblog.content.ext.domain.dto;
 
 import com.github.stazxr.zblog.foundation.validation.group.Create;
 import com.github.stazxr.zblog.foundation.validation.group.Update;
-import com.github.stazxr.zblog.core.base.BaseDto;
+import com.github.stazxr.zblog.core.base.VersionedDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import javax.validation.constraints.NotNull;
 
 /**
- * 主题页面信息
+ * 主题页面DTO
  *
  * @author SunTao
  * @since 2026-06-14
  */
-@Getter
-@Setter
 @ApiModel("主题页面DTO")
-public class ThemePageDto extends BaseDto {
+public class ThemePageDto extends VersionedDto {
     private static final long serialVersionUID = 6923634728898744749L;
 
     /**
@@ -54,4 +50,44 @@ public class ThemePageDto extends BaseDto {
      */
     @ApiModelProperty("页面预览图id")
     private Long pageCoverId;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getThemeId() {
+        return themeId;
+    }
+
+    public void setThemeId(Long themeId) {
+        this.themeId = themeId;
+    }
+
+    public Long getPageId() {
+        return pageId;
+    }
+
+    public void setPageId(Long pageId) {
+        this.pageId = pageId;
+    }
+
+    public String getPageCover() {
+        return pageCover;
+    }
+
+    public void setPageCover(String pageCover) {
+        this.pageCover = pageCover;
+    }
+
+    public Long getPageCoverId() {
+        return pageCoverId;
+    }
+
+    public void setPageCoverId(Long pageCoverId) {
+        this.pageCoverId = pageCoverId;
+    }
 }

@@ -999,6 +999,8 @@ INSERT INTO `i18n_message` (`code`, `locale`, `message`, `type`) VALUES
 ('NO_DATA_EDIT_PERMISSION', 'en-US', 'You do not have permission to edit this data', 'common'),
 ('NO_DATA_DELETE_PERMISSION', 'zh-CN', '您无权删除该数据', 'common'),
 ('NO_DATA_DELETE_PERMISSION', 'en-US', 'You do not have permission to delete this data', 'common'),
+('DATA_VERSION_CONFLICT', 'zh-CN', '数据已被其他人修改，请刷新后重新编辑', 'common'),
+('DATA_VERSION_CONFLICT', 'en-US', 'This record has changed. Refresh and edit it again.', 'common'),
 ('SEQUENCE_SERVER_ERROR', 'zh-CN', '序号服务异常[A000]，请稍后再试', 'common'),
 ('SEQUENCE_SERVER_ERROR', 'en-US', 'Sequence server error [A000]', 'common'),
 ('PARAM_SORT_REQUIRED', 'zh-CN', '请输入排序值', 'common'),
@@ -1598,7 +1600,7 @@ CREATE TABLE website_config (
   -- 第三方服务
   STATISTICS_CODE TEXT DEFAULT NULL COMMENT '网站统计代码',
   -- 系统参数
-  VERSION INT DEFAULT 1 COMMENT '版本号',
+  VERSION INT NOT NULL DEFAULT 1 COMMENT '乐观锁',
   CREATE_TIME DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   UPDATE_TIME DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (ID)

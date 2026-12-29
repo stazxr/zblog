@@ -3,7 +3,7 @@
 <mapper namespace="com.github.stazxr.zblog.content.ext.mapper.WebsiteLinkConfigMapper">
     <select id="selectWebsiteLinkList" resultType="com.github.stazxr.zblog.content.ext.domain.vo.WebsiteLinkConfigVo">
         SELECT
-            ID, LINK_NAME, LINK_TYPE, LINK_URL, LINK_ICON, SORT, ENABLED, CREATE_TIME, UPDATE_TIME
+            ID, LINK_NAME, LINK_TYPE, LINK_URL, LINK_ICON, SORT, ENABLED, VERSION, CREATE_TIME, UPDATE_TIME
         FROM website_link_config
         <where>
             <if test="query.linkName != null and query.linkName != ''">
@@ -22,7 +22,7 @@
 
     <select id="selectWebsiteLinkDetail" resultType="com.github.stazxr.zblog.content.ext.domain.vo.WebsiteLinkConfigVo">
         SELECT
-            ID, LINK_NAME, LINK_TYPE, LINK_URL, LINK_ICON, SORT, ENABLED, CREATE_TIME, UPDATE_TIME
+            ID, LINK_NAME, LINK_TYPE, LINK_URL, LINK_ICON, SORT, ENABLED, VERSION, CREATE_TIME, UPDATE_TIME
         FROM website_link_config
         WHERE ID = #{websiteLinkId}
     </select>

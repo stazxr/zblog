@@ -145,7 +145,8 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
         // 上级分类校验
         ThrowUtils.throwIf(dbCategory.getPid() == 0 && category.getPid() != 0, CategoryErrorCode.ECATEA006);
         ThrowUtils.throwIf(dbCategory.getPid() != 0 && category.getPid() == 0, CategoryErrorCode.ECATEA006);
-
+        // 编辑分类
+        ThrowUtils.throwIf(category.getVersion() == null || !updateById(category), BaseErrorCode.ECOREA005);
         // 检查图片
         if (categoryDto.getImageId() != null) {
             if (StringUtils.isBlank(dbCategory.getImageUrl()) || !dbCategory.getImageUrl().equals(category.getImageUrl())) {
@@ -157,8 +158,6 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
                 deleteCategoryImage(category.getId());
             }
         }
-        // 编辑分类
-        ThrowUtils.when(!updateById(category)).system(BaseErrorCode.SCOREA002);
     }
 
     /**

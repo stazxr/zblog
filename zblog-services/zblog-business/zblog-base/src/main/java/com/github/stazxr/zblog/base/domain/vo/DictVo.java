@@ -1,32 +1,28 @@
 package com.github.stazxr.zblog.base.domain.vo;
 
 import com.github.stazxr.zblog.base.domain.enums.DictType;
-import com.github.stazxr.zblog.core.base.BaseVo;
+import com.github.stazxr.zblog.core.base.VersionedVo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 /**
- * 字典信息
+ * 字典VO
  *
  * @author SunTao
  * @since 2022-09-20
  */
-@Getter
-@Setter
 @ApiModel("字典VO")
-public class DictVo extends BaseVo {
+public class DictVo extends VersionedVo {
     private static final long serialVersionUID = 3006167677027752347L;
 
     /**
-     * 字典ID
+     * 字典id
      */
     @ApiModelProperty("字典id")
     private Long id;
 
     /**
-     * 上级字典ID
+     * 字典pid
      */
     @ApiModelProperty("字典pid")
     private Long pid;
@@ -79,11 +75,85 @@ public class DictVo extends BaseVo {
     @ApiModelProperty("子节点数")
     private int subCount;
 
-    /**
-     * 是否包含子节点
-     */
-    @ApiModelProperty("是否包含子节点")
-    private Boolean hasChildren;
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getPid() {
+        return pid;
+    }
+
+    public void setPid(Long pid) {
+        this.pid = pid;
+    }
+
+    public String getDictName() {
+        return dictName;
+    }
+
+    public void setDictName(String dictName) {
+        this.dictName = dictName;
+    }
+
+    public Integer getDictType() {
+        return dictType;
+    }
+
+    public void setDictType(Integer dictType) {
+        this.dictType = dictType;
+    }
+
+    public String getDictKey() {
+        return dictKey;
+    }
+
+    public void setDictKey(String dictKey) {
+        this.dictKey = dictKey;
+    }
+
+    public String getDictValue() {
+        return dictValue;
+    }
+
+    public void setDictValue(String dictValue) {
+        this.dictValue = dictValue;
+    }
+
+    public Integer getDictSort() {
+        return dictSort;
+    }
+
+    public void setDictSort(Integer dictSort) {
+        this.dictSort = dictSort;
+    }
+
+    public String getDictDesc() {
+        return dictDesc;
+    }
+
+    public void setDictDesc(String dictDesc) {
+        this.dictDesc = dictDesc;
+    }
+
+    public Boolean getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    public int getSubCount() {
+        return subCount;
+    }
+
+    public void setSubCount(int subCount) {
+        this.subCount = subCount;
+    }
 
     public Boolean getHasChildren() {
         if (DictType.ITEM.getValue().equals(this.dictType)) {

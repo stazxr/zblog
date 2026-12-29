@@ -2,25 +2,21 @@ package com.github.stazxr.zblog.content.ext.domain.dto;
 
 import com.github.stazxr.zblog.foundation.validation.group.Create;
 import com.github.stazxr.zblog.foundation.validation.group.Update;
-import com.github.stazxr.zblog.core.base.BaseDto;
+import com.github.stazxr.zblog.core.base.VersionedDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
 /**
- * 敏感词信息
+ * 敏感词DTO
  *
  * @author SunTao
  * @since 2026-07-23
  */
-@Getter
-@Setter
 @ApiModel("敏感词DTO")
-public class SensitiveWordDto extends BaseDto {
+public class SensitiveWordDto extends VersionedDto {
     private static final long serialVersionUID = -5354240181727096000L;
 
     /**
@@ -49,4 +45,36 @@ public class SensitiveWordDto extends BaseDto {
      */
     @ApiModelProperty("备注")
     private String remark;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getWord() {
+        return word;
+    }
+
+    public void setWord(String word) {
+        this.word = word;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    public String getRemark() {
+        return remark;
+    }
+
+    public void setRemark(String remark) {
+        this.remark = remark;
+    }
 }

@@ -107,7 +107,7 @@ public class DictServiceImpl extends ServiceImpl<DictMapper, Dict> implements Di
         // 字典信息检查
         checkDict(dict);
         // 编辑字典
-        ThrowUtils.when(!updateById(dict)).system(BaseErrorCode.SCOREA002);
+        ThrowUtils.throwIf(dict.getVersion() == null || !updateById(dict), BaseErrorCode.ECOREA005);
     }
 
     /**

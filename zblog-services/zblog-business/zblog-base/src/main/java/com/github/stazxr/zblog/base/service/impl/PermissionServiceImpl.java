@@ -164,7 +164,7 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
         // 权限信息检查
         checkPermission(permission);
         // 编辑权限
-        ThrowUtils.when(!updateById(permission)).system(BaseErrorCode.SCOREA002);
+        ThrowUtils.throwIf(permission.getVersion() == null || !updateById(permission), BaseErrorCode.ECOREA005);
         // 删除相关缓存
         if (StringUtils.isNotBlank(dbPermission.getPermCode()) || StringUtils.isNotBlank(permission.getPermCode())) {
             removeCache(dbPermission.getPermCode(), permission.getPermCode());

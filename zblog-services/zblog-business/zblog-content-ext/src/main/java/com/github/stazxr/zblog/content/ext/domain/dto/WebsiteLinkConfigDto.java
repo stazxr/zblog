@@ -1,28 +1,24 @@
 package com.github.stazxr.zblog.content.ext.domain.dto;
 
+import com.github.stazxr.zblog.core.base.VersionedDto;
 import com.github.stazxr.zblog.foundation.validation.group.Create;
 import com.github.stazxr.zblog.foundation.validation.group.Update;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
-import java.io.Serializable;
 
 /**
- * 网站链接配置信息
+ * 网站链接配置DTO
  *
  * @author SunTao
  * @since 2026-08-22
  */
-@Getter
-@Setter
-@ApiModel("网站配置VO")
-public class WebsiteLinkConfigDto implements Serializable {
+@ApiModel("网站链接配置DTO")
+public class WebsiteLinkConfigDto extends VersionedDto {
     private static final long serialVersionUID = 620060912562241496L;
 
     /**
@@ -73,4 +69,60 @@ public class WebsiteLinkConfigDto implements Serializable {
     @NotNull(groups = {Create.class, Update.class}, message = "{WEBSITE_LINK_ENABLED_REQUIRED}")
     @ApiModelProperty("是否启用")
     private Boolean enabled;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getLinkName() {
+        return linkName;
+    }
+
+    public void setLinkName(String linkName) {
+        this.linkName = linkName;
+    }
+
+    public String getLinkType() {
+        return linkType;
+    }
+
+    public void setLinkType(String linkType) {
+        this.linkType = linkType;
+    }
+
+    public String getLinkUrl() {
+        return linkUrl;
+    }
+
+    public void setLinkUrl(String linkUrl) {
+        this.linkUrl = linkUrl;
+    }
+
+    public String getLinkIcon() {
+        return linkIcon;
+    }
+
+    public void setLinkIcon(String linkIcon) {
+        this.linkIcon = linkIcon;
+    }
+
+    public Integer getSort() {
+        return sort;
+    }
+
+    public void setSort(Integer sort) {
+        this.sort = sort;
+    }
+
+    public Boolean getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
+    }
 }

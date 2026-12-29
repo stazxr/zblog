@@ -2,24 +2,20 @@ package com.github.stazxr.zblog.content.ext.domain.vo;
 
 import com.github.stazxr.zblog.content.ext.domain.enums.ThemeOwnerType;
 import com.github.stazxr.zblog.content.ext.domain.enums.ThemeType;
-import com.github.stazxr.zblog.core.base.BaseVo;
+import com.github.stazxr.zblog.core.base.VersionedVo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.util.List;
 
 /**
- * 主题信息
+ * 主题VO
  *
  * @author SunTao
  * @since 2026-06-14
  */
-@Getter
-@Setter
 @ApiModel("主题VO")
-public class ThemeVo extends BaseVo {
+public class ThemeVo extends VersionedVo {
     private static final long serialVersionUID = -3434434170467181151L;
 
     /**
@@ -83,14 +79,124 @@ public class ThemeVo extends BaseVo {
     private String description;
 
     /**
+     * 主题强调色，留空时沿用门户配色
+     */
+    @ApiModelProperty("主题强调色，留空时沿用门户配色")
+    private String themeColor;
+
+    /**
+     * 封面深色遮罩的不透明度（百分比）
+     */
+    @ApiModelProperty("封面深色遮罩的不透明度（百分比）")
+    private Integer maskOpacity = 35;
+
+    /**
      * 主题封面列表
      */
     @ApiModelProperty("主题封面列表")
     private List<ThemePageVo> pageList;
 
-    /** 主题强调色，留空时沿用门户配色。 */
-    private String themeColor;
+    public Long getId() {
+        return id;
+    }
 
-    /** 封面深色遮罩的不透明度（百分比）。 */
-    private Integer maskOpacity = 35;
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getThemeName() {
+        return themeName;
+    }
+
+    public void setThemeName(String themeName) {
+        this.themeName = themeName;
+    }
+
+    public ThemeType getThemeType() {
+        return themeType;
+    }
+
+    public void setThemeType(ThemeType themeType) {
+        this.themeType = themeType;
+    }
+
+    public ThemeOwnerType getOwnerType() {
+        return ownerType;
+    }
+
+    public void setOwnerType(ThemeOwnerType ownerType) {
+        this.ownerType = ownerType;
+    }
+
+    public Long getOwnerId() {
+        return ownerId;
+    }
+
+    public void setOwnerId(Long ownerId) {
+        this.ownerId = ownerId;
+    }
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
+    }
+
+    public Boolean getDefault() {
+        return isDefault;
+    }
+
+    public void setDefault(Boolean aDefault) {
+        isDefault = aDefault;
+    }
+
+    public Boolean getActive() {
+        return isActive;
+    }
+
+    public void setActive(Boolean active) {
+        isActive = active;
+    }
+
+    public String getPreviewCover() {
+        return previewCover;
+    }
+
+    public void setPreviewCover(String previewCover) {
+        this.previewCover = previewCover;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getThemeColor() {
+        return themeColor;
+    }
+
+    public void setThemeColor(String themeColor) {
+        this.themeColor = themeColor;
+    }
+
+    public Integer getMaskOpacity() {
+        return maskOpacity;
+    }
+
+    public void setMaskOpacity(Integer maskOpacity) {
+        this.maskOpacity = maskOpacity;
+    }
+
+    public List<ThemePageVo> getPageList() {
+        return pageList;
+    }
+
+    public void setPageList(List<ThemePageVo> pageList) {
+        this.pageList = pageList;
+    }
 }

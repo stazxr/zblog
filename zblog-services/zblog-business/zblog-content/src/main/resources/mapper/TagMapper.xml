@@ -11,6 +11,7 @@
             ANY_VALUE(t.SEO_DESCRIPTION) AS SEO_DESCRIPTION,
             ANY_VALUE(t.SEO_SEARCH) AS SEO_SEARCH,
             ANY_VALUE(t.ENABLED) AS ENABLED,
+            ANY_VALUE(t.VERSION) AS VERSION,
             COUNT(atr.ARTICLE_ID) AS ARTICLE_COUNT
         FROM tag t
         LEFT JOIN article_tag_relation atr ON atr.TAG_ID = t.ID AND atr.DELETED = 0
@@ -52,7 +53,7 @@
             t.ID, t.NAME, t.SLUG,
             t.SEO_TITLE, t.SEO_KEYWORDS, t.SEO_DESCRIPTION,
             t.SEO_SEARCH, t.ENABLED,
-            CREATE_TIME, UPDATE_TIME,
+            t.CREATE_TIME, t.UPDATE_TIME, t.VERSION,
             (SELECT u.USERNAME FROM user u WHERE u.ID = t.CREATE_USER) AS CREATE_USERNAME,
             (SELECT u.USERNAME FROM user u WHERE u.ID = t.UPDATE_USER) AS UPDATE_USERNAME,
             (SELECT COUNT(ARTICLE_ID) FROM article_tag_relation atr WHERE atr.TAG_ID = t.ID AND atr.DELETED = 0) AS ARTICLE_COUNT

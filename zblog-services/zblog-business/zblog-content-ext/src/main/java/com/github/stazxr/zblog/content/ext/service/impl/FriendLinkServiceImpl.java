@@ -104,7 +104,7 @@ public class FriendLinkServiceImpl extends ServiceImpl<FriendLinkMapper, FriendL
         // 友链信息检查
         checkFriendLink(friendLink);
         // 编辑友链
-        ThrowUtils.when(!updateById(friendLink)).system(BaseErrorCode.SCOREA002);
+        ThrowUtils.throwIf(friendLink.getVersion() == null || !updateById(friendLink), BaseErrorCode.ECOREA005);
     }
 
     /**

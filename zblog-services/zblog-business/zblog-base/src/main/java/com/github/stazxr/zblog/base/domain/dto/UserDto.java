@@ -3,11 +3,9 @@ package com.github.stazxr.zblog.base.domain.dto;
 import com.alibaba.fastjson2.annotation.JSONField;
 import com.github.stazxr.zblog.foundation.validation.group.Create;
 import com.github.stazxr.zblog.foundation.validation.group.Update;
-import com.github.stazxr.zblog.core.base.BaseDto;
+import com.github.stazxr.zblog.core.base.VersionedDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
@@ -15,15 +13,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 用户更新字段信息
+ * 用户DTO
  *
  * @author SunTao
  * @since 2022-07-31
  */
-@Getter
-@Setter
-@ApiModel("用户信息")
-public class UserDto extends BaseDto {
+@ApiModel("用户DTO")
+public class UserDto extends VersionedDto {
     private static final long serialVersionUID = -2949645121252776835L;
 
     /**
@@ -73,4 +69,60 @@ public class UserDto extends BaseDto {
      */
     @ApiModelProperty("角色id列表")
     private List<Long> roleIds;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public Integer getUserType() {
+        return userType;
+    }
+
+    public void setUserType(Integer userType) {
+        this.userType = userType;
+    }
+
+    public Integer getUserStatus() {
+        return userStatus;
+    }
+
+    public void setUserStatus(Integer userStatus) {
+        this.userStatus = userStatus;
+    }
+
+    public LocalDateTime getExpireTime() {
+        return expireTime;
+    }
+
+    public void setExpireTime(LocalDateTime expireTime) {
+        this.expireTime = expireTime;
+    }
+
+    public List<Long> getRoleIds() {
+        return roleIds;
+    }
+
+    public void setRoleIds(List<Long> roleIds) {
+        this.roleIds = roleIds;
+    }
 }

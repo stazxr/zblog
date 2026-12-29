@@ -1,22 +1,17 @@
 package com.github.stazxr.zblog.content.ext.domain.vo;
 
-import com.alibaba.fastjson2.annotation.JSONField;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 敏感词信息
+ * 敏感词VO
  *
  * @author SunTao
  * @since 2026-07-23
  */
-@Getter
-@Setter
 @ApiModel("敏感词VO")
 public class SensitiveWordVo implements Serializable {
     private static final long serialVersionUID = 694331411528529511L;
@@ -70,10 +65,15 @@ public class SensitiveWordVo implements Serializable {
     private String createUsername;
 
     /**
+     * 乐观锁版本号
+     */
+    @ApiModelProperty("乐观锁版本号")
+    private Integer version;
+
+    /**
      * 创建时间
      */
     @ApiModelProperty("创建时间")
-    @JSONField(format = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
 
     /**
@@ -92,6 +92,109 @@ public class SensitiveWordVo implements Serializable {
      * 修改时间
      */
     @ApiModelProperty("修改时间")
-    @JSONField(format = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getWord() {
+        return word;
+    }
+
+    public void setWord(String word) {
+        this.word = word;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public Integer getLevel() {
+        return level;
+    }
+
+    public void setLevel(Integer level) {
+        this.level = level;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    public String getRemark() {
+        return remark;
+    }
+
+    public void setRemark(String remark) {
+        this.remark = remark;
+    }
+
+    public Long getCreateUser() {
+        return createUser;
+    }
+
+    public void setCreateUser(Long createUser) {
+        this.createUser = createUser;
+    }
+
+    public String getCreateUsername() {
+        return createUsername;
+    }
+
+    public void setCreateUsername(String createUsername) {
+        this.createUsername = createUsername;
+    }
+
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
+    }
+
+    public LocalDateTime getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(LocalDateTime createTime) {
+        this.createTime = createTime;
+    }
+
+    public Long getUpdateUser() {
+        return updateUser;
+    }
+
+    public void setUpdateUser(Long updateUser) {
+        this.updateUser = updateUser;
+    }
+
+    public Long getUpdateUsername() {
+        return updateUsername;
+    }
+
+    public void setUpdateUsername(Long updateUsername) {
+        this.updateUsername = updateUsername;
+    }
+
+    public LocalDateTime getUpdateTime() {
+        return updateTime;
+    }
+
+    public void setUpdateTime(LocalDateTime updateTime) {
+        this.updateTime = updateTime;
+    }
 }

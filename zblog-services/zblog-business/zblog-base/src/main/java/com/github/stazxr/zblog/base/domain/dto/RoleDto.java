@@ -2,25 +2,21 @@ package com.github.stazxr.zblog.base.domain.dto;
 
 import com.github.stazxr.zblog.foundation.validation.group.Create;
 import com.github.stazxr.zblog.foundation.validation.group.Update;
-import com.github.stazxr.zblog.core.base.BaseDto;
+import com.github.stazxr.zblog.core.base.VersionedDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
 /**
- * 角色信息
+ * 角色DTO
  *
  * @author SunTao
  * @since 2025-09-13
  */
-@Getter
-@Setter
 @ApiModel("角色DTO")
-public class RoleDto extends BaseDto {
+public class RoleDto extends VersionedDto {
     private static final long serialVersionUID = 5704217272490958998L;
 
     /**
@@ -56,4 +52,44 @@ public class RoleDto extends BaseDto {
     @NotNull(groups = {Create.class, Update.class}, message = "{ROLE_ENABLED_REQUIRED}")
     @ApiModelProperty(value = "角色状态")
     private Boolean enabled;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getRoleName() {
+        return roleName;
+    }
+
+    public void setRoleName(String roleName) {
+        this.roleName = roleName;
+    }
+
+    public String getRoleCode() {
+        return roleCode;
+    }
+
+    public void setRoleCode(String roleCode) {
+        this.roleCode = roleCode;
+    }
+
+    public String getRoleDesc() {
+        return roleDesc;
+    }
+
+    public void setRoleDesc(String roleDesc) {
+        this.roleDesc = roleDesc;
+    }
+
+    public Boolean getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
+    }
 }

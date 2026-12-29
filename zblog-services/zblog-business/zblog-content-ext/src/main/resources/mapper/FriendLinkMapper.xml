@@ -6,7 +6,7 @@
             fl.ID, fl.NAME, fl.URL, fl.LOGO, fl.DESCRIPTION, fl.LINK_TYPE,
             fl.STATUS, fl.IS_VISIBLE, fl.ALLOW_FOLLOW, fl.CHECK_ENABLED, fl.SORT, fl.CREATE_TIME,
             fls.CLICK_COUNT, fls.DAY_CLICK, fls.WEEK_CLICK, fls.MONTH_CLICK, fls.LAST_CLICK_TIME,
-            flh.STATUS AS CHECK_STATUS
+            flh.STATUS AS CHECK_STATUS, fl.VERSION
         FROM friend_link fl
         LEFT JOIN friend_link_stat fls ON fls.LINK_ID = fl.ID
         LEFT JOIN friend_link_health flh ON flh.LINK_ID = fl.ID
@@ -43,7 +43,7 @@
             fl.ID, fl.NAME, fl.URL, fl.LOGO, fl.DESCRIPTION, fl.LINK_TYPE, fl.EMAIL, fl.CONTACT,
             fl.STATUS, fl.IS_VISIBLE, fl.ALLOW_FOLLOW, fl.CHECK_ENABLED, fl.SORT,
             fl.CREATE_TIME, fl.UPDATE_TIME, flh.STATUS AS CHECK_STATUS,
-            fls.CLICK_COUNT, fls.DAY_CLICK, fls.WEEK_CLICK, fls.MONTH_CLICK, fls.LAST_CLICK_TIME,
+            fls.CLICK_COUNT, fls.DAY_CLICK, fls.WEEK_CLICK, fls.MONTH_CLICK, fls.LAST_CLICK_TIME, fl.VERSION,
             (SELECT u.USERNAME FROM user u WHERE u.ID = fl.CREATE_USER) AS CREATE_USERNAME,
             (SELECT u.USERNAME FROM user u WHERE u.ID = fl.UPDATE_USER) AS UPDATE_USERNAME
         FROM friend_link fl

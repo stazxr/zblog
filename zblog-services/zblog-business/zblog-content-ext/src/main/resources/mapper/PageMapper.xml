@@ -3,7 +3,8 @@
 <mapper namespace="com.github.stazxr.zblog.content.ext.mapper.PageMapper">
     <select id="selectPageList" resultType="com.github.stazxr.zblog.content.ext.domain.vo.PageVo">
         SELECT
-            p.ID, p.PAGE_NAME, p.PAGE_LABEL, p.DISPLAY_MODE, p.BANNER_HEIGHT, p.PAGE_SORT, p.CREATE_TIME, p.UPDATE_TIME,
+            p.ID, p.PAGE_NAME, p.PAGE_LABEL, p.DISPLAY_MODE, p.BANNER_HEIGHT,
+            p.PAGE_SORT, p.CREATE_TIME, p.UPDATE_TIME, p.VERSION,
             (SELECT USERNAME FROM user u WHERE u.ID = p.CREATE_USER) AS CREATE_USERNAME,
             (SELECT USERNAME FROM user u WHERE u.ID = p.UPDATE_USER) AS UPDATE_USERNAME
         FROM page p
@@ -22,7 +23,8 @@
 
     <select id="selectPageDetail" resultType="com.github.stazxr.zblog.content.ext.domain.vo.PageVo">
         SELECT
-            p.ID, p.PAGE_NAME, p.PAGE_LABEL, p.DISPLAY_MODE, p.BANNER_HEIGHT, p.PAGE_SORT, p.CREATE_TIME, p.UPDATE_TIME,
+            p.ID, p.PAGE_NAME, p.PAGE_LABEL, p.DISPLAY_MODE, p.BANNER_HEIGHT,
+            p.PAGE_SORT, p.CREATE_TIME, p.UPDATE_TIME, p.VERSION,
             (SELECT u.USERNAME FROM user u WHERE u.ID = p.CREATE_USER) AS CREATE_USERNAME,
             (SELECT u.USERNAME FROM user u WHERE u.ID = p.UPDATE_USER) AS UPDATE_USERNAME
         FROM page p

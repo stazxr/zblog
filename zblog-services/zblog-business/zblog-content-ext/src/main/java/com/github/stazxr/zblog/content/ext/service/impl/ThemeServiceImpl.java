@@ -138,6 +138,10 @@ public class ThemeServiceImpl extends ServiceImpl<ThemeMapper, Theme> implements
         ThrowUtils.throwIfNull(dbTheme, BaseErrorCode.ECOREA001);
         // 主题信息检查
         checkTheme(theme);
+        // 编辑主题
+        theme.setUpdateUser(SecurityUtils.getLoginId());
+        theme.setUpdateTime(DateUtils.formatNow(DateUtils.YMD_HMS_PATTERN));
+        ThrowUtils.throwIf(theme.getVersion() == null || !baseMapper.updateThemeBaseInfo(theme), BaseErrorCode.ECOREA005);
         // 检查图片
         if (themeDto.getPreviewCoverId() != null) {
             if (StringUtils.isBlank(dbTheme.getPreviewCover()) || !dbTheme.getPreviewCover().equals(theme.getPreviewCover())) {
@@ -149,10 +153,6 @@ public class ThemeServiceImpl extends ServiceImpl<ThemeMapper, Theme> implements
                 deleteThemeImage(theme.getId());
             }
         }
-        // 编辑主题
-        theme.setUpdateUser(SecurityUtils.getLoginId());
-        theme.setUpdateTime(DateUtils.formatNow(DateUtils.YMD_HMS_PATTERN));
-        ThrowUtils.when(!baseMapper.updateThemeBaseInfo(theme)).system(BaseErrorCode.SCOREA002);
     }
 
     /**
@@ -295,12 +295,12 @@ public class ThemeServiceImpl extends ServiceImpl<ThemeMapper, Theme> implements
         ThrowUtils.throwIfNull(dbThemePage, BaseErrorCode.ECOREA001);
         // 检查图片
         ThrowUtils.throwIfBlank(themePageDto.getPageCover(), ThemeErrorCode.ETHEMA006);
+        // 编辑主题页面
+        ThrowUtils.throwIf(themePage.getVersion() == null || themePageMapper.updateById(themePage) != 1, BaseErrorCode.ECOREA005);
         if (themePageDto.getPageCoverId() != null) {
             deleteThemePageImage(themePage.getId());
             insertThemePageImage(themePage.getId(), themePageDto.getPageCoverId());
         }
-        // 编辑主题页面
-        ThrowUtils.when(themePageMapper.updateById(themePage) != 1).system(BaseErrorCode.SCOREA002);
     }
 
     /**

@@ -118,7 +118,7 @@ public class PageServiceImpl extends ServiceImpl<PageMapper, Page> implements Pa
         // 页面信息检查
         checkPage(page);
         // 编辑页面
-        ThrowUtils.when(!updateById(page)).system(BaseErrorCode.SCOREA002);
+        ThrowUtils.throwIf(page.getVersion() == null || !updateById(page), BaseErrorCode.ECOREA005);
     }
 
     /**

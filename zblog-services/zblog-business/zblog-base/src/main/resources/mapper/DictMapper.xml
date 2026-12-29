@@ -3,7 +3,7 @@
 <mapper namespace="com.github.stazxr.zblog.base.mapper.DictMapper">
     <select id="selectDictList" resultType="com.github.stazxr.zblog.base.domain.vo.DictVo">
         SELECT
-            ID, DICT_NAME, DICT_TYPE, DICT_KEY, DICT_VALUE, DICT_SORT, DICT_DESC, ENABLED,
+            ID, DICT_NAME, DICT_TYPE, DICT_KEY, DICT_VALUE, DICT_SORT, DICT_DESC, ENABLED, VERSION,
             (SELECT COUNT(1) FROM dict WHERE PID = d.ID AND DELETED = 0) subCount
         FROM dict d
         WHERE DELETED = 0 AND DICT_TYPE = 1
@@ -16,7 +16,7 @@
 
     <select id="selectChildList" resultType="com.github.stazxr.zblog.base.domain.vo.DictVo">
         SELECT
-            ID, PID, DICT_NAME, DICT_TYPE, DICT_KEY, DICT_VALUE, DICT_SORT, DICT_DESC, ENABLED,
+            ID, PID, DICT_NAME, DICT_TYPE, DICT_KEY, DICT_VALUE, DICT_SORT, DICT_DESC, ENABLED, VERSION,
             CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME
         FROM dict d
         WHERE DELETED = 0 AND DICT_TYPE = 2 AND PID = #{pid} ORDER BY DICT_SORT
@@ -24,7 +24,7 @@
 
     <select id="selectDictDetail" resultType="com.github.stazxr.zblog.base.domain.vo.DictVo">
         SELECT
-            d.ID, d.PID, d.DICT_NAME, d.DICT_TYPE, d.DICT_KEY, d.DICT_VALUE, d.DICT_SORT, d.DICT_DESC, d.ENABLED,
+            d.ID, d.PID, d.DICT_NAME, d.DICT_TYPE, d.DICT_KEY, d.DICT_VALUE, d.DICT_SORT, d.DICT_DESC, d.ENABLED, d.VERSION,
             d.CREATE_USER, d.CREATE_TIME, d.UPDATE_USER, d.UPDATE_TIME,
             (SELECT COUNT(1) FROM dict d2 WHERE d2.PID = d.ID AND DELETED = 0) AS subCount,
             (SELECT USERNAME FROM user u WHERE u.ID = d.CREATE_USER) AS CREATE_USERNAME,

@@ -2,11 +2,9 @@ package com.github.stazxr.zblog.content.ext.domain.dto;
 
 import com.github.stazxr.zblog.foundation.validation.group.Create;
 import com.github.stazxr.zblog.foundation.validation.group.Update;
-import com.github.stazxr.zblog.core.base.BaseDto;
+import com.github.stazxr.zblog.core.base.VersionedDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -14,15 +12,13 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
 /**
- * 友链信息
+ * 友链DTO
  *
  * @author SunTao
  * @since 2021-03-16
  */
-@Getter
-@Setter
 @ApiModel("友链DTO")
-public class FriendLinkDto extends BaseDto {
+public class FriendLinkDto extends VersionedDto {
     private static final long serialVersionUID = 9022736711594848655L;
 
     /**
@@ -106,4 +102,100 @@ public class FriendLinkDto extends BaseDto {
     @Max(value = 99999, groups = {Create.class, Update.class}, message = "{PARAM_SORT_MAX99999}")
     @ApiModelProperty("排序值（越大越靠前）")
     private Integer sort;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getUrl() {
+        return url;
+    }
+
+    public void setUrl(String url) {
+        this.url = url;
+    }
+
+    public String getLogo() {
+        return logo;
+    }
+
+    public void setLogo(String logo) {
+        this.logo = logo;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Integer getLinkType() {
+        return linkType;
+    }
+
+    public void setLinkType(Integer linkType) {
+        this.linkType = linkType;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getContact() {
+        return contact;
+    }
+
+    public void setContact(String contact) {
+        this.contact = contact;
+    }
+
+    public Boolean getVisible() {
+        return isVisible;
+    }
+
+    public void setVisible(Boolean visible) {
+        isVisible = visible;
+    }
+
+    public Boolean getAllowFollow() {
+        return allowFollow;
+    }
+
+    public void setAllowFollow(Boolean allowFollow) {
+        this.allowFollow = allowFollow;
+    }
+
+    public Boolean getCheckEnabled() {
+        return checkEnabled;
+    }
+
+    public void setCheckEnabled(Boolean checkEnabled) {
+        this.checkEnabled = checkEnabled;
+    }
+
+    public Integer getSort() {
+        return sort;
+    }
+
+    public void setSort(Integer sort) {
+        this.sort = sort;
+    }
 }

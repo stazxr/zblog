@@ -4,7 +4,7 @@
     <select id="selectThemeList" resultType="com.github.stazxr.zblog.content.ext.domain.vo.ThemeVo">
         SELECT
             t.ID, t.THEME_NAME, t.THEME_TYPE, t.OWNER_TYPE, t.OWNER_ID, u.USERNAME AS OWNER_NAME,
-            t.IS_DEFAULT, t.IS_ACTIVE, t.PREVIEW_COVER, t.THEME_COLOR, t.MASK_OPACITY, t.DESCRIPTION
+            t.IS_DEFAULT, t.IS_ACTIVE, t.PREVIEW_COVER, t.THEME_COLOR, t.MASK_OPACITY, t.DESCRIPTION, t.VERSION
         FROM theme t
         LEFT JOIN user u ON u.ID = t.OWNER_ID
         <where>
@@ -35,7 +35,8 @@
     <select id="selectThemeDetail" resultType="com.github.stazxr.zblog.content.ext.domain.vo.ThemeVo">
         SELECT
             t.ID, t.THEME_NAME, t.THEME_TYPE, t.OWNER_TYPE, t.OWNER_ID, u.USERNAME AS OWNER_NAME,
-            t.IS_DEFAULT, t.IS_ACTIVE, t.PREVIEW_COVER, t.THEME_COLOR, t.MASK_OPACITY, t.DESCRIPTION, t.CREATE_TIME, t.UPDATE_TIME,
+            t.IS_DEFAULT, t.IS_ACTIVE, t.PREVIEW_COVER, t.THEME_COLOR, t.MASK_OPACITY,
+            t.DESCRIPTION, t.VERSION, t.CREATE_TIME, t.UPDATE_TIME,
             (SELECT u.USERNAME FROM user u WHERE u.ID = t.CREATE_USER) AS CREATE_USERNAME,
             (SELECT u.USERNAME FROM user u WHERE u.ID = t.UPDATE_USER) AS UPDATE_USERNAME
         FROM theme t
@@ -47,8 +48,8 @@
         UPDATE theme SET
             THEME_COLOR = #{t.themeColor}, MASK_OPACITY = COALESCE(#{t.maskOpacity}, 35),
             THEME_NAME = #{t.themeName}, DESCRIPTION = #{t.description}, PREVIEW_COVER = #{t.previewCover},
-            UPDATE_USER = #{t.updateUser}, UPDATE_TIME = #{t.updateTime}
-        WHERE ID = #{t.id}
+            UPDATE_USER = #{t.updateUser}, UPDATE_TIME = #{t.updateTime}, VERSION = VERSION + 1
+        WHERE ID = #{t.id} AND VERSION = #{t.version}
     </update>
 
     <update id="inactiveUserTheme">

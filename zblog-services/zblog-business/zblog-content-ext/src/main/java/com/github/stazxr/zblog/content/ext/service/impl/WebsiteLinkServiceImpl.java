@@ -100,7 +100,7 @@ public class WebsiteLinkServiceImpl extends ServiceImpl<WebsiteLinkConfigMapper,
         // 网站链接信息检查
         checkWebsiteLink(websiteLinkConfig);
         // 编辑网站链接
-        ThrowUtils.when(!updateById(websiteLinkConfig)).system(BaseErrorCode.SCOREA002);
+        ThrowUtils.throwIf(websiteLinkConfig.getVersion() == null || !updateById(websiteLinkConfig), BaseErrorCode.ECOREA005);
     }
 
     /**

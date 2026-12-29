@@ -5,7 +5,7 @@
         SELECT
             p.ID, p.PID, p.PERM_NAME, p.PERM_CODE, p.PERM_TYPE, p.PERM_LEVEL,
             p.COMPONENT_NAME, p.ROUTER_PATH,
-            p.ICON, p.SORT, p.CACHEABLE, p.HIDDEN, p.ENABLED
+            p.ICON, p.SORT, p.CACHEABLE, p.HIDDEN, p.ENABLED, p.VERSION
         FROM permission p WHERE p.DELETED = 0
         <if test="blurry != null and blurry != ''">
             <bind name="blurryBind" value="'%' + blurry + '%'"/>
@@ -27,7 +27,7 @@
         SELECT
             p.ID, p.PID, p.PERM_NAME, p.PERM_CODE, p.PERM_TYPE, p.PERM_LEVEL,
             p.COMPONENT_NAME, p.ROUTER_PATH, p.ICON, p.SORT,
-            p.CACHEABLE, p.HIDDEN, p.ENABLED, p.CREATE_TIME, p.UPDATE_TIME,
+            p.CACHEABLE, p.HIDDEN, p.ENABLED, p.CREATE_TIME, p.UPDATE_TIME, p.VERSION,
             (SELECT u.USERNAME FROM user u WHERE u.ID = p.CREATE_USER) AS CREATE_USERNAME,
             (SELECT u.USERNAME FROM user u WHERE u.ID = p.UPDATE_USER) AS UPDATE_USERNAME
         FROM permission p

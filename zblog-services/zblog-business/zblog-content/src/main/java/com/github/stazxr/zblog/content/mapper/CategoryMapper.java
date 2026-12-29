@@ -30,36 +30,4 @@ public interface CategoryMapper extends BaseMapper<Category> {
      * @return CategoryVo
      */
     CategoryVo selectCategoryDetail(@Param("categoryId") Long categoryId);
-
-
-//
-//    /**
-//     * 查询类别对应的文章数目
-//     *
-//     * @param categoryId 类别ID
-//     * @return Count
-//     */
-//    Long selectArticleCountByCategory(@Param("categoryId") Long categoryId);
-//
-//    /**
-//     * 根据类别名称查询类别信息
-//     *
-//     * @param name 类别名称
-//     * @return Category
-//     */
-//    Category selectByCategoryName(@Param("name") String name);
-//
-//    /**
-//     * 查询前台分类列表
-//     *
-//     * @return CategoryList
-//     */
-//    List<CategoryVo> selectWebCategoryList();
-//
-//    /**
-//     * 获取分类专栏列表
-//     *
-//     * @return CategoryVos
-//     */
-//    List<CategoryVo> selectWebBoardCategoryList();
 }

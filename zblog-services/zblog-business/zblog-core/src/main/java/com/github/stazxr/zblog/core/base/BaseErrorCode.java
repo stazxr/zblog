@@ -19,6 +19,8 @@ public enum BaseErrorCode implements ErrorCode {
     ECOREA003("NO_DATA_EDIT_PERMISSION"),
     /** 没有数据删除权限 */
     ECOREA004("NO_DATA_DELETE_PERMISSION"),
+    /** 编辑时数据版本已变化 */
+    ECOREA005("DATA_VERSION_CONFLICT"),
 
     /* ***** 技术异常 ***** */
 

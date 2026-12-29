@@ -3,11 +3,9 @@ package com.github.stazxr.zblog.content.ext.domain.dto;
 import com.github.stazxr.zblog.foundation.validation.group.Create;
 import com.github.stazxr.zblog.foundation.validation.group.Update;
 import com.github.stazxr.zblog.content.ext.domain.enums.PageDisplayMode;
-import com.github.stazxr.zblog.core.base.BaseDto;
+import com.github.stazxr.zblog.core.base.VersionedDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -15,15 +13,13 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
 /**
- * 页面信息
+ * 页面DTO
  *
  * @author SunTao
  * @since 2026-06-12
  */
-@Getter
-@Setter
 @ApiModel("页面DTO")
-public class PageDto extends BaseDto {
+public class PageDto extends VersionedDto {
     private static final long serialVersionUID = -7906206907400313717L;
 
     /**
@@ -63,8 +59,59 @@ public class PageDto extends BaseDto {
     @ApiModelProperty("页面排序")
     private Integer pageSort;
 
-    /** 横幅高度（像素），0 使用页面推荐高度。 */
+    /**
+     * 横幅高度（像素），0 使用页面推荐高度
+     */
     @Min(value = 0, groups = {Create.class, Update.class})
     @Max(value = 900, groups = {Create.class, Update.class})
+    @ApiModelProperty("横幅高度（像素），0 使用页面推荐高度")
     private Integer bannerHeight = 0;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getPageName() {
+        return pageName;
+    }
+
+    public void setPageName(String pageName) {
+        this.pageName = pageName;
+    }
+
+    public String getPageLabel() {
+        return pageLabel;
+    }
+
+    public void setPageLabel(String pageLabel) {
+        this.pageLabel = pageLabel;
+    }
+
+    public PageDisplayMode getDisplayMode() {
+        return displayMode;
+    }
+
+    public void setDisplayMode(PageDisplayMode displayMode) {
+        this.displayMode = displayMode;
+    }
+
+    public Integer getPageSort() {
+        return pageSort;
+    }
+
+    public void setPageSort(Integer pageSort) {
+        this.pageSort = pageSort;
+    }
+
+    public Integer getBannerHeight() {
+        return bannerHeight;
+    }
+
+    public void setBannerHeight(Integer bannerHeight) {
+        this.bannerHeight = bannerHeight;
+    }
 }

@@ -109,7 +109,7 @@ public class TagServiceImpl extends ServiceImpl<TagMapper, Tag> implements TagSe
         // 标签信息检查
         checkTag(tag);
         // 编辑标签
-        ThrowUtils.when(!updateById(tag)).system(BaseErrorCode.SCOREA002);
+        ThrowUtils.throwIf(tag.getVersion() == null || !updateById(tag), BaseErrorCode.ECOREA005);
     }
 
     /**

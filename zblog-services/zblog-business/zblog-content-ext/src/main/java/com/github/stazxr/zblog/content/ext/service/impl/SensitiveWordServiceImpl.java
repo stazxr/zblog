@@ -88,7 +88,7 @@ public class SensitiveWordServiceImpl implements SensitiveWordService {
         sensitiveWord.setUpdateUser(SecurityUtils.getLoginId());
         sensitiveWord.setUpdateTime(LocalDateTime.now());
         // 编辑敏感词
-        ThrowUtils.when(sensitiveWordExtMapper.updateById(sensitiveWord) != 1).system(BaseErrorCode.SCOREA002);
+        ThrowUtils.throwIf(sensitiveWord.getVersion() == null || sensitiveWordExtMapper.updateById(sensitiveWord) != 1, BaseErrorCode.ECOREA005);
     }
 
     /**
@@ -121,6 +121,7 @@ public class SensitiveWordServiceImpl implements SensitiveWordService {
     private SensitiveWord dtoToEntity(SensitiveWordDto sensitiveWordDto) {
         SensitiveWord sensitiveWord = new SensitiveWord();
         sensitiveWord.setId(sensitiveWordDto.getId());
+        sensitiveWord.setVersion(sensitiveWordDto.getVersion());
         sensitiveWord.setWord(sensitiveWordDto.getWord());
         sensitiveWord.setStatus(sensitiveWordDto.getStatus());
         sensitiveWord.setRemark(sensitiveWordDto.getRemark());

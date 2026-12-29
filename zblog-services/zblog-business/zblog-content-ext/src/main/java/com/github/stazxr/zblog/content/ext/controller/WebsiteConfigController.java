@@ -43,13 +43,14 @@ public class WebsiteConfigController {
      * 编辑网站配置
      *
      * @param websiteConfigDto 网站配置信息
+     * @return 保存后的版本号
      */
     @Log
     @PostMapping(value = "/edit")
     @ApiOperation(value = "编辑网站配置")
     @ApiVersion(value = BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "编辑网站配置", code = "WEBCU001")
-    public void editWebsiteConfig(@RequestBody @Validated WebsiteConfigDto websiteConfigDto) {
-        websiteConfigService.editWebsiteConfig(websiteConfigDto);
+    public Integer editWebsiteConfig(@RequestBody @Validated WebsiteConfigDto websiteConfigDto) {
+        return websiteConfigService.editWebsiteConfig(websiteConfigDto);
     }
 }

@@ -1,21 +1,17 @@
 package com.github.stazxr.zblog.content.domain.vo;
 
-import com.github.stazxr.zblog.core.base.BaseVo;
+import com.github.stazxr.zblog.core.base.VersionedVo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 /**
- * 标签信息
+ * 标签VO
  *
  * @author SunTao
  * @since 2022-11-24
  */
-@Getter
-@Setter
 @ApiModel("标签VO")
-public class TagVo extends BaseVo {
+public class TagVo extends VersionedVo {
     private static final long serialVersionUID = -8204822974488033568L;
 
     /**
@@ -71,4 +67,76 @@ public class TagVo extends BaseVo {
      */
     @ApiModelProperty("关联文章数")
     private Integer articleCount;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getSlug() {
+        return slug;
+    }
+
+    public void setSlug(String slug) {
+        this.slug = slug;
+    }
+
+    public String getSeoTitle() {
+        return seoTitle;
+    }
+
+    public void setSeoTitle(String seoTitle) {
+        this.seoTitle = seoTitle;
+    }
+
+    public String getSeoKeywords() {
+        return seoKeywords;
+    }
+
+    public void setSeoKeywords(String seoKeywords) {
+        this.seoKeywords = seoKeywords;
+    }
+
+    public String getSeoDescription() {
+        return seoDescription;
+    }
+
+    public void setSeoDescription(String seoDescription) {
+        this.seoDescription = seoDescription;
+    }
+
+    public Boolean getSeoSearch() {
+        return seoSearch;
+    }
+
+    public void setSeoSearch(Boolean seoSearch) {
+        this.seoSearch = seoSearch;
+    }
+
+    public Boolean getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
+    }
+
+    public Integer getArticleCount() {
+        return articleCount;
+    }
+
+    public void setArticleCount(Integer articleCount) {
+        this.articleCount = articleCount;
+    }
 }

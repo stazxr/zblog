@@ -21,6 +21,7 @@ public interface WebsiteConfigService {
      * 编辑网站配置
      *
      * @param websiteConfigDto 网站配置信息
+     * @return 保存后的版本号
      */
-    void editWebsiteConfig(WebsiteConfigDto websiteConfigDto);
+    Integer editWebsiteConfig(WebsiteConfigDto websiteConfigDto);
 }

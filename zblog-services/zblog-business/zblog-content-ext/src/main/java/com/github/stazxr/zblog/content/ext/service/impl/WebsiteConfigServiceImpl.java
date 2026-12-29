@@ -61,10 +61,11 @@ public class WebsiteConfigServiceImpl implements WebsiteConfigService {
      * 编辑网站配置
      *
      * @param websiteConfigDto 网站配置信息
+     * @return 保存后的版本号
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void editWebsiteConfig(WebsiteConfigDto websiteConfigDto) {
+    public Integer editWebsiteConfig(WebsiteConfigDto websiteConfigDto) {
         WebsiteConfig websiteConfig = websiteConfigConverter.dtoToEntity(websiteConfigDto);
         if (websiteConfig.getFooterNavbarSwitch() == null) {
             websiteConfig.setFooterNavbarSwitch(true);
@@ -94,25 +95,31 @@ public class WebsiteConfigServiceImpl implements WebsiteConfigService {
             websiteConfig.setWebsiteAuthorAvatar(websiteAuthor.getHeadImgUrl());
         }
 
-        int updateRow = websiteConfigMapper.updateById(websiteConfig);
-        ThrowUtils.when(updateRow != 1).system(BaseErrorCode.SCOREA002);
+        ThrowUtils.throwIf(websiteConfig.getVersion() == null || websiteConfigMapper.updateById(websiteConfig) != 1,
+                BaseErrorCode.ECOREA005);
 
         // 更新表情包
         List<CommentEmojiDto> commentEmojis = websiteConfigDto.getCommentEmojis();
-        if (commentEmojis.size() > 0) {
+        if (!commentEmojis.isEmpty()) {
             commentEmojiMapper.deleteAll();
-            List<CommentEmoji> commentEmojiList = new ArrayList<>();
-            for (int i = 0; i < commentEmojis.size(); i++) {
-                CommentEmojiDto commentEmoji = commentEmojis.get(i);
-                CommentEmoji emoji = new CommentEmoji();
-                emoji.setId(SequenceUtils.getId());
-                emoji.setName(commentEmoji.getName());
-                emoji.setCode("[" + commentEmoji.getName() + "]");
-                emoji.setUrl(commentEmoji.getUrl());
-                emoji.setSort(i + 1);
-                commentEmojiList.add(emoji);
-            }
+            List<CommentEmoji> commentEmojiList = getCommentEmojis(commentEmojis);
             commentEmojiMapper.insertBatch(commentEmojiList);
         }
+        return websiteConfig.getVersion();
+    }
+
+    private static List<CommentEmoji> getCommentEmojis(List<CommentEmojiDto> commentEmojis) {
+        List<CommentEmoji> commentEmojiList = new ArrayList<>();
+        for (int i = 0; i < commentEmojis.size(); i++) {
+            CommentEmojiDto commentEmoji = commentEmojis.get(i);
+            CommentEmoji emoji = new CommentEmoji();
+            emoji.setId(SequenceUtils.getId());
+            emoji.setName(commentEmoji.getName());
+            emoji.setCode("[" + commentEmoji.getName() + "]");
+            emoji.setUrl(commentEmoji.getUrl());
+            emoji.setSort(i + 1);
+            commentEmojiList.add(emoji);
+        }
+        return commentEmojiList;
     }
 }

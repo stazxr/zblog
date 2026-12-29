@@ -2,8 +2,7 @@ package com.github.stazxr.zblog.content.ext.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import lombok.Getter;
-import lombok.Setter;
+import com.baomidou.mybatisplus.annotation.Version;
 
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -15,8 +14,6 @@ import java.time.LocalDateTime;
  * @author SunTao
  * @since 2026-08-20
  */
-@Getter
-@Setter
 @TableName("website_config")
 public class WebsiteConfig implements Serializable {
     private static final long serialVersionUID = 8221576795332750887L;
@@ -160,6 +157,7 @@ public class WebsiteConfig implements Serializable {
     /**
      * 版本号
      */
+    @Version
     private Integer version;
 
     /**
@@ -171,4 +169,244 @@ public class WebsiteConfig implements Serializable {
      * 更新时间
      */
     private LocalDateTime updateTime;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getWebsiteName() {
+        return websiteName;
+    }
+
+    public void setWebsiteName(String websiteName) {
+        this.websiteName = websiteName;
+    }
+
+    public String getWebsiteTitle() {
+        return websiteTitle;
+    }
+
+    public void setWebsiteTitle(String websiteTitle) {
+        this.websiteTitle = websiteTitle;
+    }
+
+    public String getWebsiteIntro() {
+        return websiteIntro;
+    }
+
+    public void setWebsiteIntro(String websiteIntro) {
+        this.websiteIntro = websiteIntro;
+    }
+
+    public String getWebsiteLogo() {
+        return websiteLogo;
+    }
+
+    public void setWebsiteLogo(String websiteLogo) {
+        this.websiteLogo = websiteLogo;
+    }
+
+    public String getWebsiteFavicon() {
+        return websiteFavicon;
+    }
+
+    public void setWebsiteFavicon(String websiteFavicon) {
+        this.websiteFavicon = websiteFavicon;
+    }
+
+    public String getWebsiteCover() {
+        return websiteCover;
+    }
+
+    public void setWebsiteCover(String websiteCover) {
+        this.websiteCover = websiteCover;
+    }
+
+    public LocalDate getWebsiteCreateTime() {
+        return websiteCreateTime;
+    }
+
+    public void setWebsiteCreateTime(LocalDate websiteCreateTime) {
+        this.websiteCreateTime = websiteCreateTime;
+    }
+
+    public String getWebsiteAuthorId() {
+        return websiteAuthorId;
+    }
+
+    public void setWebsiteAuthorId(String websiteAuthorId) {
+        this.websiteAuthorId = websiteAuthorId;
+    }
+
+    public String getWebsiteAuthorName() {
+        return websiteAuthorName;
+    }
+
+    public void setWebsiteAuthorName(String websiteAuthorName) {
+        this.websiteAuthorName = websiteAuthorName;
+    }
+
+    public String getWebsiteAuthorAvatar() {
+        return websiteAuthorAvatar;
+    }
+
+    public void setWebsiteAuthorAvatar(String websiteAuthorAvatar) {
+        this.websiteAuthorAvatar = websiteAuthorAvatar;
+    }
+
+    public String getWebsiteNotice() {
+        return websiteNotice;
+    }
+
+    public void setWebsiteNotice(String websiteNotice) {
+        this.websiteNotice = websiteNotice;
+    }
+
+    public String getWebsiteKeywords() {
+        return websiteKeywords;
+    }
+
+    public void setWebsiteKeywords(String websiteKeywords) {
+        this.websiteKeywords = websiteKeywords;
+    }
+
+    public String getWebsiteDescription() {
+        return websiteDescription;
+    }
+
+    public void setWebsiteDescription(String websiteDescription) {
+        this.websiteDescription = websiteDescription;
+    }
+
+    public String getFooterSignature() {
+        return footerSignature;
+    }
+
+    public void setFooterSignature(String footerSignature) {
+        this.footerSignature = footerSignature;
+    }
+
+    public Boolean getFooterNavbarSwitch() {
+        return footerNavbarSwitch;
+    }
+
+    public void setFooterNavbarSwitch(Boolean footerNavbarSwitch) {
+        this.footerNavbarSwitch = footerNavbarSwitch;
+    }
+
+    public String getFooterBackground() {
+        return footerBackground;
+    }
+
+    public void setFooterBackground(String footerBackground) {
+        this.footerBackground = footerBackground;
+    }
+
+    public String getFontUrl() {
+        return fontUrl;
+    }
+
+    public void setFontUrl(String fontUrl) {
+        this.fontUrl = fontUrl;
+    }
+
+    public Boolean getFriendLinkApplySwitch() {
+        return friendLinkApplySwitch;
+    }
+
+    public void setFriendLinkApplySwitch(Boolean friendLinkApplySwitch) {
+        this.friendLinkApplySwitch = friendLinkApplySwitch;
+    }
+
+    public Integer getFriendLinkCheckFailedCount() {
+        return friendLinkCheckFailedCount;
+    }
+
+    public void setFriendLinkCheckFailedCount(Integer friendLinkCheckFailedCount) {
+        this.friendLinkCheckFailedCount = friendLinkCheckFailedCount;
+    }
+
+    public Boolean getCommentGuestSwitch() {
+        return commentGuestSwitch;
+    }
+
+    public void setCommentGuestSwitch(Boolean commentGuestSwitch) {
+        this.commentGuestSwitch = commentGuestSwitch;
+    }
+
+    public Integer getBarrageMessageLoadSize() {
+        return barrageMessageLoadSize;
+    }
+
+    public void setBarrageMessageLoadSize(Integer barrageMessageLoadSize) {
+        this.barrageMessageLoadSize = barrageMessageLoadSize;
+    }
+
+    public String getDefaultArticleCover() {
+        return defaultArticleCover;
+    }
+
+    public void setDefaultArticleCover(String defaultArticleCover) {
+        this.defaultArticleCover = defaultArticleCover;
+    }
+
+    public Boolean getHttpsSwitch() {
+        return httpsSwitch;
+    }
+
+    public void setHttpsSwitch(Boolean httpsSwitch) {
+        this.httpsSwitch = httpsSwitch;
+    }
+
+    public String getWebsiteIcpNo() {
+        return websiteIcpNo;
+    }
+
+    public void setWebsiteIcpNo(String websiteIcpNo) {
+        this.websiteIcpNo = websiteIcpNo;
+    }
+
+    public String getWebsitePoliceNo() {
+        return websitePoliceNo;
+    }
+
+    public void setWebsitePoliceNo(String websitePoliceNo) {
+        this.websitePoliceNo = websitePoliceNo;
+    }
+
+    public String getStatisticsCode() {
+        return statisticsCode;
+    }
+
+    public void setStatisticsCode(String statisticsCode) {
+        this.statisticsCode = statisticsCode;
+    }
+
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
+    }
+
+    public LocalDateTime getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(LocalDateTime createTime) {
+        this.createTime = createTime;
+    }
+
+    public LocalDateTime getUpdateTime() {
+        return updateTime;
+    }
+
+    public void setUpdateTime(LocalDateTime updateTime) {
+        this.updateTime = updateTime;
+    }
 }

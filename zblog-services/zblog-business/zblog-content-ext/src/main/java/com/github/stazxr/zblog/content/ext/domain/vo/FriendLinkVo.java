@@ -1,25 +1,20 @@
 package com.github.stazxr.zblog.content.ext.domain.vo;
 
 import com.github.stazxr.zblog.content.ext.util.FriendLinkHotUtils;
-import com.github.stazxr.zblog.core.base.BaseVo;
+import com.github.stazxr.zblog.core.base.VersionedVo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
-import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
 
 /**
- * 友链信息
+ * 友链VO
  *
  * @author SunTao
  * @since 2021-03-16
  */
-@Getter
-@Setter
 @ApiModel("友链VO")
-public class FriendLinkVo extends BaseVo {
+public class FriendLinkVo extends VersionedVo {
     private static final long serialVersionUID = 9022736711594848655L;
 
     /**
@@ -128,20 +123,165 @@ public class FriendLinkVo extends BaseVo {
      * 上次访问时间
      */
     @ApiModelProperty("上次访问时间")
-    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime lastClickTime;
-
-    /**
-     * 热力值
-     */
-    @ApiModelProperty("热力值")
-    private Long hotValue;
 
     /**
      * 健康检测结果
      */
     @ApiModelProperty("健康检测结果")
     private Boolean checkStatus;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getUrl() {
+        return url;
+    }
+
+    public void setUrl(String url) {
+        this.url = url;
+    }
+
+    public String getLogo() {
+        return logo;
+    }
+
+    public void setLogo(String logo) {
+        this.logo = logo;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public Integer getLinkType() {
+        return linkType;
+    }
+
+    public void setLinkType(Integer linkType) {
+        this.linkType = linkType;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getContact() {
+        return contact;
+    }
+
+    public void setContact(String contact) {
+        this.contact = contact;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    public Boolean getVisible() {
+        return isVisible;
+    }
+
+    public void setVisible(Boolean visible) {
+        isVisible = visible;
+    }
+
+    public Boolean getAllowFollow() {
+        return allowFollow;
+    }
+
+    public void setAllowFollow(Boolean allowFollow) {
+        this.allowFollow = allowFollow;
+    }
+
+    public Boolean getCheckEnabled() {
+        return checkEnabled;
+    }
+
+    public void setCheckEnabled(Boolean checkEnabled) {
+        this.checkEnabled = checkEnabled;
+    }
+
+    public Integer getSort() {
+        return sort;
+    }
+
+    public void setSort(Integer sort) {
+        this.sort = sort;
+    }
+
+    public Long getClickCount() {
+        return clickCount;
+    }
+
+    public void setClickCount(Long clickCount) {
+        this.clickCount = clickCount;
+    }
+
+    public Integer getDayClick() {
+        return dayClick;
+    }
+
+    public void setDayClick(Integer dayClick) {
+        this.dayClick = dayClick;
+    }
+
+    public Integer getWeekClick() {
+        return weekClick;
+    }
+
+    public void setWeekClick(Integer weekClick) {
+        this.weekClick = weekClick;
+    }
+
+    public Integer getMonthClick() {
+        return monthClick;
+    }
+
+    public void setMonthClick(Integer monthClick) {
+        this.monthClick = monthClick;
+    }
+
+    public LocalDateTime getLastClickTime() {
+        return lastClickTime;
+    }
+
+    public void setLastClickTime(LocalDateTime lastClickTime) {
+        this.lastClickTime = lastClickTime;
+    }
+
+    public Boolean getCheckStatus() {
+        return checkStatus;
+    }
+
+    public void setCheckStatus(Boolean checkStatus) {
+        this.checkStatus = checkStatus;
+    }
 
     /**
      * 计算友链热度

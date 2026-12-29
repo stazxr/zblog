@@ -2,11 +2,9 @@ package com.github.stazxr.zblog.base.domain.dto;
 
 import com.github.stazxr.zblog.foundation.validation.group.Create;
 import com.github.stazxr.zblog.foundation.validation.group.Update;
-import com.github.stazxr.zblog.core.base.BaseDto;
+import com.github.stazxr.zblog.core.base.VersionedDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -14,26 +12,24 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
 /**
- * DictDto
+ * 字典DTO
  *
  * @author SunTao
  * @since 2022-09-21
  */
-@Getter
-@Setter
 @ApiModel("字典DTO")
-public class DictDto extends BaseDto {
+public class DictDto extends VersionedDto {
     private static final long serialVersionUID = 517310641739041347L;
 
     /**
-     * 字典ID
+     * 字典id
      */
     @NotNull(groups = Update.class, message = "{TECH_PARAM_MISS}")
     @ApiModelProperty("字典id")
     private Long id;
 
     /**
-     * 上级字典ID
+     * 字典pid
      */
     @ApiModelProperty("字典pid")
     private Long pid;
@@ -59,7 +55,7 @@ public class DictDto extends BaseDto {
     private String dictKey;
 
     /**
-     * 字典Value
+     * 字典value
      */
     @ApiModelProperty("字典value")
     private String dictValue;
@@ -84,4 +80,76 @@ public class DictDto extends BaseDto {
      */
     @ApiModelProperty("是否启用")
     private Boolean enabled;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getPid() {
+        return pid;
+    }
+
+    public void setPid(Long pid) {
+        this.pid = pid;
+    }
+
+    public String getDictName() {
+        return dictName;
+    }
+
+    public void setDictName(String dictName) {
+        this.dictName = dictName;
+    }
+
+    public Integer getDictType() {
+        return dictType;
+    }
+
+    public void setDictType(Integer dictType) {
+        this.dictType = dictType;
+    }
+
+    public String getDictKey() {
+        return dictKey;
+    }
+
+    public void setDictKey(String dictKey) {
+        this.dictKey = dictKey;
+    }
+
+    public String getDictValue() {
+        return dictValue;
+    }
+
+    public void setDictValue(String dictValue) {
+        this.dictValue = dictValue;
+    }
+
+    public Integer getDictSort() {
+        return dictSort;
+    }
+
+    public void setDictSort(Integer dictSort) {
+        this.dictSort = dictSort;
+    }
+
+    public String getDictDesc() {
+        return dictDesc;
+    }
+
+    public void setDictDesc(String dictDesc) {
+        this.dictDesc = dictDesc;
+    }
+
+    public Boolean getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
+    }
 }
