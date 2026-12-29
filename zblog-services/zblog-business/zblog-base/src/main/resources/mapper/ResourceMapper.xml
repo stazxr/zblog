@@ -19,9 +19,9 @@
         WHERE DELETED = 0 AND PERM_CODE IS NOT NULL AND PERM_CODE != ''
     </select>
 
-    <delete id="deleteAll">
-        DELETE FROM resource WHERE RESOURCE_LEVEL >= 0
-    </delete>
+    <select id="lockForSync" resultType="java.lang.Integer" useCache="false" flushCache="true">
+        SELECT ID FROM resource_sync_lock WHERE ID = 1 FOR UPDATE
+    </select>
 
     <insert id="insertBatch">
         INSERT INTO resource
@@ -31,4 +31,8 @@
             (#{resource.resourceName}, #{resource.resourceUri}, #{resource.resourceMethod}, #{resource.resourceCode}, #{resource.resourceLevel})
         </foreach>
     </insert>
+
+    <delete id="deleteAll">
+        DELETE FROM resource WHERE RESOURCE_LEVEL >= 0
+    </delete>
 </mapper>

@@ -15,6 +15,13 @@ import java.util.List;
 @Mapper
 public interface ResourceMapper {
     /**
+     * 在当前事务内锁定资源同步行，提交或回滚时释放。
+     *
+     * @return 同步行 ID，未初始化时为 null
+     */
+    Integer lockForSync();
+
+    /**
      * 根据资源请求地址和资源请求方式查找资源
      *
      * @param requestUri    资源请求地址

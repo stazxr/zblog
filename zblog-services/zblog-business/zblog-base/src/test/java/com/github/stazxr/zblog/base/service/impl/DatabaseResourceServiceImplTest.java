@@ -39,6 +39,7 @@ class DatabaseResourceServiceImplTest {
         Map<RequestMappingInfo, HandlerMethod> routes = new LinkedHashMap<>();
         when(mapping.getHandlerMethods()).thenReturn(routes);
         ResourceMapper mapper = mock(ResourceMapper.class);
+        when(mapper.lockForSync()).thenReturn(null, 1);
         PlatformTransactionManager manager = mock(PlatformTransactionManager.class);
         when(manager.getTransaction(any())).thenAnswer(invocation -> new SimpleTransactionStatus());
         ProxyFactory proxy = new ProxyFactory(new DatabaseResourceServiceImpl(mapper));
@@ -46,17 +47,21 @@ class DatabaseResourceServiceImplTest {
         CommandLineRunner runner = (CommandLineRunner) proxy.getProxy();
         ReflectionTestUtils.setField(SpringContextHolder.class, "applicationContext", context);
         try {
-            assertThrows(IllegalStateException.class, () -> runner.run());
+            assertThrows(IllegalStateException.class, runner::run);
             verify(mapper, never()).deleteAll();
             HandlerMethod handler = new HandlerMethod(this, "endpoint");
             for (int i = 0; i < 51; i++) {
                 routes.put(RequestMappingInfo.paths("/test/" + i).build(), handler);
             }
+            assertThrows(IllegalStateException.class, runner::run);
+            verify(mapper, never()).deleteAll();
             doNothing().doThrow(new IllegalStateException("second batch")).when(mapper).insertBatch(anyList());
-            assertThrows(IllegalStateException.class, () -> runner.run());
-            verify(mapper).deleteAll();
+            assertThrows(IllegalStateException.class, runner::run);
+            org.mockito.InOrder calls = inOrder(mapper);
+            calls.verify(mapper, times(2)).lockForSync();
+            calls.verify(mapper).deleteAll();
             verify(mapper, times(2)).insertBatch(anyList());
-            verify(manager, times(2)).rollback(any());
+            verify(manager, times(3)).rollback(any());
             verify(manager, never()).commit(any());
         } finally {
             ReflectionTestUtils.setField(SpringContextHolder.class, "applicationContext", previous);

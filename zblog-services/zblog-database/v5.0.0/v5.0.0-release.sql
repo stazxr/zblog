@@ -538,6 +538,13 @@ CREATE TABLE `role_permission_relation` (
 
 /*Data for the table `role_permission_relation` */
 
+/* 各实例通过同一行的事务锁串行同步接口资源，空资源表首次启动也能互斥。 */
+DROP TABLE IF EXISTS resource_sync_lock;
+CREATE TABLE resource_sync_lock (
+  ID TINYINT NOT NULL PRIMARY KEY
+) ENGINE=InnoDB COMMENT='接口资源同步锁';
+INSERT INTO resource_sync_lock (ID) VALUES (1);
+
 /*Table structure for table `resource` */
 DROP TABLE IF EXISTS `resource`;
 CREATE TABLE `resource` (
@@ -545,10 +552,10 @@ CREATE TABLE `resource` (
   `RESOURCE_URI` VARCHAR(200) NOT NULL COMMENT '资源请求地址',
   `RESOURCE_METHOD` VARCHAR(10) NOT NULL COMMENT '资源请求方式',
   `RESOURCE_CODE` VARCHAR(200) DEFAULT NULL COMMENT '资源权限编码',
-  `RESOURCE_LEVEL` VARCHAR(200) NOT NULL COMMENT '资源访问等级（默认配置）',
+  `RESOURCE_LEVEL` TINYINT NOT NULL COMMENT '资源访问等级（默认配置）',
   INDEX `RESOURCE_CODE_INDEX` (`RESOURCE_CODE`),
   UNIQUE INDEX `RESOURCE_URL_METHOD_UNI_KEY` (`RESOURCE_URI`, `RESOURCE_METHOD`)
-) ENGINE=MEMORY COMMENT='资源表';
+) ENGINE=InnoDB COMMENT='资源表';
 
 /*Table structure for table `dict` */
 DROP TABLE IF EXISTS `dict`;
@@ -1346,6 +1353,8 @@ INSERT INTO `i18n_message` (`code`, `locale`, `message`, `type`) VALUES
 ('COLUMN_SLUG_REQUIRED', 'en-US', 'TODO', 'common'),
 ('COLUMN_SLUG_PATTERN_INVALID', 'zh-CN', '路径标识请使用小写字母、数字和中划线', 'common'),
 ('COLUMN_SLUG_PATTERN_INVALID', 'en-US', 'TODO', 'common'),
+('COLUMN_VERSION_CONFLICT', 'zh-CN', '专栏已被其他人修改，请重新打开后再提交', 'common'),
+('COLUMN_VERSION_CONFLICT', 'en-US', 'This column has changed. Reopen it before submitting again.', 'common'),
 ('COLUMN_NAME_EXISTS', 'zh-CN', '专栏名称已存在', 'common'),
 ('COLUMN_NAME_EXISTS', 'en-US', 'Column name already exists', 'common'),
 ('COLUMN_SLUG_EXISTS', 'zh-CN', '专栏路径标识已存在', 'common'),
