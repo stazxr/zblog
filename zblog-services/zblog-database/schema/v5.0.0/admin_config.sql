@@ -1,0 +1,5 @@
+CREATE TABLE admin_config(
+  ID BIGINT NOT NULL COMMENT '主键'
+  -- 上传文件白名单配置
+  -- INTERFACE_METRICS_FILTER_LOCAL
+);

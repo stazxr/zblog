@@ -1,0 +1,11 @@
+CREATE TABLE `article_column_relation` (
+  `ID` BIGINT UNSIGNED NOT NULL COMMENT '文章专栏关联id',
+  `COLUMN_ID` BIGINT(64) NOT NULL COMMENT '专栏id',
+  `ARTICLE_ID` BIGINT UNSIGNED NOT NULL COMMENT '文章id',
+  `ARTICLE_TITLE` VARCHAR(150) NOT NULL COMMENT '文章标题',
+  `SORT` INT(11) NOT NULL DEFAULT 99999 COMMENT '排序字段',
+  PRIMARY KEY (`ID`) USING BTREE,
+  KEY `idx_article_column_column_id` (`COLUMN_ID`),
+  KEY `idx_article_column_article_id` (`ARTICLE_ID`),
+  UNIQUE KEY `uk_article_column` (`COLUMN_ID`, `ARTICLE_ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 ROW_FORMAT=DYNAMIC COMMENT='文章专栏关联表';

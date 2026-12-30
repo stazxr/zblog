@@ -1,0 +1,11 @@
+CREATE TABLE `i18n_message` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `code` VARCHAR(255) NOT NULL COMMENT '消息代码，建议带前缀标识类别',
+  `locale` VARCHAR(20) NOT NULL COMMENT '语言标识，如 zh-CN、en-US',
+  `message` VARCHAR(500) NOT NULL COMMENT '国际化文本内容',
+  `type` VARCHAR(100) NOT NULL COMMENT '消息类型',
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_code_locale` (`code`, `locale`)
+) ENGINE=InnoDB COMMENT='国际化消息表';

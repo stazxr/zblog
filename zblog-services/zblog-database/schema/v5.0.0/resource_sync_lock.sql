@@ -1,0 +1,3 @@
+CREATE TABLE resource_sync_lock (
+  ID TINYINT NOT NULL PRIMARY KEY
+) ENGINE=InnoDB COMMENT='接口资源同步锁';

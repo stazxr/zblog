@@ -1,0 +1,1 @@
+INSERT INTO `zblog`.`user_role_relation` (`USER_ID`, `ROLE_ID`, `DELETED`) VALUES (3, 3561010960472735746, 0);
