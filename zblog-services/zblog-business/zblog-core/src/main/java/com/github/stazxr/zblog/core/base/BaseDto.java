@@ -6,14 +6,14 @@ import io.swagger.annotations.ApiModel;
 import java.io.Serializable;
 
 /**
- * 基础请求实体
+ * 基础DTO
  *
  * @author SunTao
  * @since 2021-12-21
  */
 @ApiModel("基础DTO")
 public class BaseDto implements Serializable {
-    private static final long serialVersionUID = -7385869795196886066L;
+    private static final long serialVersionUID = 1L;
 
     @Override
     public String toString() {

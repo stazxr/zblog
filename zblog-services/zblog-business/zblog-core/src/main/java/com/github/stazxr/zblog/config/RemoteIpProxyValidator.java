@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 /**
- * Tomcat 可信代理配置校验器。
+ * Tomcat 可信代理配置校验器
  *
  * @author SunTao
  * @since 2026-12-30
@@ -19,26 +19,28 @@ import java.util.regex.PatternSyntaxException;
 public class RemoteIpProxyValidator implements WebServerFactoryCustomizer<TomcatServletWebServerFactory> {
     private static final String KEY = "zblog.server.remoteIp.internalProxies";
 
-    /** 匹配独立或由竖线分隔的常见通配分支，允许分支使用首尾锚点。 */
+    /**
+     * 匹配独立或由竖线分隔的常见通配分支，允许分支使用首尾锚点
+     */
     private static final Pattern UNRESTRICTED_BRANCH = Pattern.compile(
         "(?:^|\\|)\\^?(?:\\.|\\[0-9\\.\\]|\\[0-9a-f:\\])[+*]\\$?(?:\\||$)", Pattern.CASE_INSENSITIVE
     );
 
-    private final ServerProperties properties;
+    private final ServerProperties serverProperties;
 
-    public RemoteIpProxyValidator(ServerProperties properties) {
-        this.properties = properties;
+    public RemoteIpProxyValidator(ServerProperties serverProperties) {
+        this.serverProperties = serverProperties;
     }
 
     /**
-     * 拒绝空值、非法正则和常见的全地址匹配规则。
+     * 拒绝空值、非法正则和常见的全地址匹配规则
      *
      * @param factory Tomcat 容器工厂
      * @throws IllegalStateException 可信代理配置无效
      */
     @Override
     public void customize(TomcatServletWebServerFactory factory) {
-        String value = properties.getTomcat().getRemoteip().getInternalProxies();
+        String value = serverProperties.getTomcat().getRemoteip().getInternalProxies();
         if (!StringUtils.hasText(value)) {
             throw new IllegalStateException(KEY + " 不能为空，请明确指定可信代理地址");
         }

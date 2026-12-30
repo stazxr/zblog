@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 数据转换器，实现数据对象转实体对象，实体对象转视图对象的方法。
+ * 数据转换器，实现数据对象转实体对象，实体对象转视图对象的方法
  *
  * <p>基础用法：<pre>{@code
  * @Mapper(componentModel = "spring")
@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
  * @param <P> po   BaseEntity 实体对象
  * @param <D> dto  BaseDto    数据对象
  * @param <V> vo   BaseVo     视图对象
+ *
  * @author SunTao
  * @since 2022-06-29
  */
@@ -40,7 +41,8 @@ public interface BaseConverter<P extends BaseEntity, D extends BaseDto, V extend
             // 创建目标实例
             P entity = getEntityClass().getDeclaredConstructor().newInstance();
             // 属性复制
-            BeanUtils.copyProperties(dto, entity);
+            // 审计字段由服务端维护，保留客户端提交的乐观锁版本号。
+            BeanUtils.copyProperties(dto, entity, "createUser", "createTime", "updateUser", "updateTime");
             return entity;
         } catch (Exception e) {
             throw new RuntimeException("对象复制失败", e);
@@ -60,7 +62,7 @@ public interface BaseConverter<P extends BaseEntity, D extends BaseDto, V extend
     /**
      * 实体对象转视图对象
      *
-     * @param po  实体对象
+     * @param po 实体对象
      * @return vo 视图对象
      */
     default V entityToVo(P po) {
@@ -83,7 +85,7 @@ public interface BaseConverter<P extends BaseEntity, D extends BaseDto, V extend
     /**
      * 实体对象列表转视图对象列表
      *
-     * @param poList  实体对象列表
+     * @param poList 实体对象列表
      * @return voList 视图对象列表
      */
     default List<V> entityToVo(List<P> poList) {

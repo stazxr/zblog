@@ -21,6 +21,12 @@ public enum BaseErrorCode implements ErrorCode {
     ECOREA004("NO_DATA_DELETE_PERMISSION"),
     /** 编辑时数据版本已变化 */
     ECOREA005("DATA_VERSION_CONFLICT"),
+    /** 分页参数缺失 */
+    ECOREA006("PAGE_PARAM_MISSING"),
+    /** 分页参数非法 */
+    ECOREA007("PAGE_PARAM_INVALID"),
+    /** 每页条数超过上限 */
+    ECOREA008("PAGE_SIZE_EXCEEDED"),
 
     /* ***** 技术异常 ***** */
 

@@ -1,20 +1,22 @@
 package com.github.stazxr.zblog.core.base;
 
+import com.alibaba.fastjson2.annotation.JSONField;
 import com.github.stazxr.zblog.core.util.ToStringUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 /**
- * 基础响应实体
+ * 基础VO
  *
  * @author SunTao
  * @since 2022-10-06
  */
 @ApiModel("基础VO")
 public class BaseVo implements Serializable {
-    private static final long serialVersionUID = -1239845243956657291L;
+    private static final long serialVersionUID = 1L;
 
     /**
      * 创建用户
@@ -32,7 +34,8 @@ public class BaseVo implements Serializable {
      * 创建时间
      */
     @ApiModelProperty("创建时间")
-    private String createTime;
+    @JSONField(format = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime createTime;
 
     /**
      * 修改用户
@@ -50,7 +53,8 @@ public class BaseVo implements Serializable {
      * 修改时间
      */
     @ApiModelProperty("修改时间")
-    private String updateTime;
+    @JSONField(format = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime updateTime;
 
     public Long getCreateUser() {
         return createUser;
@@ -68,11 +72,11 @@ public class BaseVo implements Serializable {
         this.createUsername = createUsername;
     }
 
-    public String getCreateTime() {
+    public LocalDateTime getCreateTime() {
         return createTime;
     }
 
-    public void setCreateTime(String createTime) {
+    public void setCreateTime(LocalDateTime createTime) {
         this.createTime = createTime;
     }
 
@@ -92,11 +96,11 @@ public class BaseVo implements Serializable {
         this.updateUsername = updateUsername;
     }
 
-    public String getUpdateTime() {
+    public LocalDateTime getUpdateTime() {
         return updateTime;
     }
 
-    public void setUpdateTime(String updateTime) {
+    public void setUpdateTime(LocalDateTime updateTime) {
         this.updateTime = updateTime;
     }
 

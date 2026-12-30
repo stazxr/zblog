@@ -4,15 +4,15 @@ import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.core.incrementer.IdentifierGenerator;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.BlockAttackInnerInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.inner.OptimisticLockerInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
+import com.github.stazxr.zblog.core.base.PageParam;
 import com.github.stazxr.zblog.foundation.sequence.util.SequenceUtils;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Mybatis Plus Config
+ * MybatisPlus配置
  *
  * @author SunTao
  * @since 2020-12-09
@@ -21,7 +21,7 @@ import org.springframework.context.annotation.Configuration;
 @MapperScan("com.github.stazxr.zblog.**.mapper")
 public class MyBatisPlusConfig {
     /**
-     * MybatisPlusInterceptor config
+     * 拦截器配置
      *
      * @return MybatisPlusInterceptor
      */
@@ -29,19 +29,14 @@ public class MyBatisPlusConfig {
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
 
-        // 设置分页拦截器拦截配置
-        PaginationInnerInterceptor paginationInterceptor = new PaginationInnerInterceptor();
-        paginationInterceptor.setDbType(DbType.MYSQL);
-        paginationInterceptor.setMaxLimit(-1L);
-        paginationInterceptor.setOverflow(true);
-        interceptor.addInnerInterceptor(paginationInterceptor);
-
-        // 乐观锁配置
-        interceptor.addInnerInterceptor(new OptimisticLockerInnerInterceptor());
-
-        // 阻止恶意的全表更新删除
+        interceptor.addInnerInterceptor(new RequiredVersionInterceptor());
         interceptor.addInnerInterceptor(new BlockAttackInnerInterceptor());
 
+        // 分页放在最后，基于前置插件处理后的 SQL 统计总数。
+        PaginationInnerInterceptor pagination = new PaginationInnerInterceptor(DbType.MYSQL);
+        pagination.setMaxLimit((long) PageParam.MAX_PAGE_SIZE);
+        pagination.setOverflow(true);
+        interceptor.addInnerInterceptor(pagination);
         return interceptor;
     }
 
