@@ -5,7 +5,7 @@
 在本目录执行 `npm ci` 和 `npm run dev`，默认访问 http://localhost:31943/ 。
 联调时启动 zblog-app 和 zblog-web-login，登录入口默认使用 http://localhost:31945/ ，可通过 VITE_LOGIN_URL 覆盖。
 
-已有数据库升级时，只需从 zblog-services/zblog-database/v5.0.0/v5.0.0-release.sql 提取 article_reaction 建表语句。先建表再启动新版后端，登录后的文章详情、点赞和收藏依赖此表。请勿在已有库重跑整个初始化脚本。
+5.0.0 基线已包含 article_reaction 表。首次安装和升级请按 [数据库说明](../../zblog-services/zblog-database/README.md) 执行。
 
 ## 构建与部署
 

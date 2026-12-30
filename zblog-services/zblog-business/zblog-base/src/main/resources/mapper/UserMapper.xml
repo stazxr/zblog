@@ -3,6 +3,7 @@
 <mapper namespace="com.github.stazxr.zblog.base.mapper.UserMapper">
     <resultMap id="userVoListMap" type="com.github.stazxr.zblog.base.domain.vo.UserVo">
         <result property="id" column="ID" />
+        <result property="version" column="VERSION" />
         <result property="headImgUrl" column="HEAD_IMG_URL" />
         <result property="username" column="USERNAME" />
         <result property="nickname" column="NICKNAME" />
@@ -21,6 +22,7 @@
 
     <resultMap id="userVoDetailMap" type="com.github.stazxr.zblog.base.domain.vo.UserVo">
         <result property="id" column="ID" />
+        <result property="version" column="VERSION" />
         <result property="username" column="USERNAME" />
         <result property="userType" column="USER_TYPE" />
         <result property="userStatus" column="USER_STATUS" />
@@ -116,13 +118,20 @@
 
     <update id="updateLoginInfoWhenSuccess">
         UPDATE user SET
-            SUCCESS_LOGIN_TIME = #{loginTime}, LOGIN_ERROR_COUNT = 0, LOCKED_EXPIRE_TIME = NULL, USER_STATUS = 0
+            VERSION = VERSION + IF(USER_STATUS = 0, 0, 1),
+            SUCCESS_LOGIN_TIME = #{loginTime},
+            LOGIN_ERROR_COUNT = 0,
+            LOCKED_EXPIRE_TIME = NULL,
+            USER_STATUS = 0
         WHERE ID = #{userId}
     </update>
 
     <update id="updateLoginInfoWhenFailed">
         UPDATE user
         <set>
+            <if test="maxFailCount > 0">
+                VERSION = VERSION + IF(LOGIN_ERROR_COUNT + 1 > #{maxFailCount}, 1, 0),
+            </if>
             LOGIN_ERROR_COUNT = LOGIN_ERROR_COUNT + 1
             <if test="maxFailCount > 0">
                 , USER_STATUS = CASE WHEN LOGIN_ERROR_COUNT + 1 > #{maxFailCount} THEN 2 ELSE USER_STATUS END,
@@ -138,7 +147,7 @@
     <update id="resetLoginInfoWhenFailed">
         UPDATE user
         <set>
-            LOGIN_ERROR_COUNT = 1,
+            VERSION = VERSION + 1, LOGIN_ERROR_COUNT = 1,
             <choose>
                 <when test="locked">
                     USER_STATUS = 2, LOCKED_EXPIRE_TIME = #{lockedExpireTime}
@@ -153,7 +162,7 @@
 
     <select id="selectUserList" resultMap="userVoListMap">
         SELECT
-            u.ID, u.HEAD_IMG_URL, u.USERNAME, u.NICKNAME, u.EMAIL, u.USER_TYPE, u.USER_STATUS, u.GENDER,
+            u.ID, u.VERSION, u.HEAD_IMG_URL, u.USERNAME, u.NICKNAME, u.EMAIL, u.USER_TYPE, u.USER_STATUS, u.GENDER,
             DATE_FORMAT(u.SUCCESS_LOGIN_TIME, '%Y-%m-%d %H:%i:%s') AS SUCCESS_LOGIN_TIME, u.CREATE_TIME,
             ull.LOGIN_TYPE, ull.LOGIN_CHAN, ull.LOGIN_PLATFORM, ull.LOGIN_ADDRESS
         FROM user u
@@ -195,7 +204,7 @@
 
     <select id="selectUserDetail" resultMap="userVoDetailMap">
         SELECT
-            u.ID, u.USERNAME, u.USER_TYPE, u.USER_STATUS, u.NICKNAME,
+            u.ID, u.VERSION, u.USERNAME, u.USER_TYPE, u.USER_STATUS, u.NICKNAME,
             u.EMAIL, u.GENDER, u.SIGNATURE, u.WEBSITE, u.HEAD_IMG_URL,
             ur.ROLE_ID, r.ROLE_NAME, u.CREATE_TIME, u.UPDATE_TIME,
             ull.LOGIN_TYPE, ull.LOGIN_CHAN, ull.LOGIN_PLATFORM, ull.LOGIN_BROWSER, ull.LOGIN_BROWSER_VERSION, ull.LOGIN_ADDRESS, ull.USER_AGENT,
@@ -241,26 +250,27 @@
     </select>
 
     <update id="updateUserStatus">
-        UPDATE user SET USER_STATUS = #{status} WHERE ID = #{userId}
+        UPDATE user SET VERSION = VERSION + 1, USER_STATUS = #{status} WHERE ID = #{userId}
     </update>
 
     <update id="updateUserPassword">
         UPDATE user SET
-            PASSWORD = #{password}, CHANGE_PASSWORD_TIME = #{changePasswordTime}, PASSWORD_EXPIRE_TIME = #{passwordExpireTime}
+            VERSION = VERSION + 1, PASSWORD = #{password}, CHANGE_PASSWORD_TIME = #{changePasswordTime}, PASSWORD_EXPIRE_TIME = #{passwordExpireTime}
         WHERE ID = #{userId}
     </update>
 
     <update id="updateUserHeadImg">
-        UPDATE user SET HEAD_IMG_URL = #{headImg} WHERE ID = #{userId}
+        UPDATE user SET VERSION = VERSION + 1, HEAD_IMG_URL = #{headImg} WHERE ID = #{userId}
     </update>
 
     <update id="updateUserEmail">
-        UPDATE user SET EMAIL = #{email} WHERE ID = #{userId}
+        UPDATE user SET VERSION = VERSION + 1, EMAIL = #{email} WHERE ID = #{userId}
     </update>
 
     <update id="updateUserSelf">
         UPDATE user SET
-            NICKNAME = #{u.nickname}, GENDER = #{u.gender}, WEBSITE = #{u.website}, SIGNATURE = #{u.signature},
+            VERSION = VERSION + 1, NICKNAME = #{u.nickname}, GENDER = #{u.gender},
+            WEBSITE = #{u.website}, SIGNATURE = #{u.signature},
             UPDATE_USER = #{updateUser}, UPDATE_TIME = #{updateTime}
         WHERE ID = #{u.userId}
     </update>
@@ -268,6 +278,7 @@
     <select id="existsIgnoreDeleted" resultType="boolean">
         SELECT IF(EXISTS (SELECT 1 FROM user ${ew.customSqlSegment}), 1, 0)
     </select>
+
     <select id="countActiveUser" resultType="int">
         SELECT COUNT(*) FROM user WHERE ID=#{id} AND DELETED=0
     </select>

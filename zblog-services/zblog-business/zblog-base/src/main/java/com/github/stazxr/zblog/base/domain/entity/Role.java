@@ -1,10 +1,9 @@
 package com.github.stazxr.zblog.base.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.Version;
 import com.github.stazxr.zblog.foundation.security.core.SecurityRole;
 import com.github.stazxr.zblog.util.StringUtils;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.util.Objects;
 
@@ -14,8 +13,6 @@ import java.util.Objects;
  * @author SunTao
  * @since 2020-11-15
  */
-@Getter
-@Setter
 @TableName("role")
 public class Role extends SecurityRole {
     private static final long serialVersionUID = 4908839100794920133L;
@@ -43,6 +40,12 @@ public class Role extends SecurityRole {
     private Boolean deleted;
 
     /**
+     * 乐观锁版本号
+     */
+    @Version
+    private Integer version;
+
+    /**
      * 创建用户，存储该实体的创建用户标识。
      */
     @TableField(fill = FieldFill.INSERT)
@@ -65,6 +68,78 @@ public class Role extends SecurityRole {
      */
     @TableField(fill = FieldFill.UPDATE)
     private String updateTime;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getRoleName() {
+        return roleName;
+    }
+
+    public void setRoleName(String roleName) {
+        this.roleName = roleName;
+    }
+
+    public String getRoleDesc() {
+        return roleDesc;
+    }
+
+    public void setRoleDesc(String roleDesc) {
+        this.roleDesc = roleDesc;
+    }
+
+    public Boolean getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(Boolean deleted) {
+        this.deleted = deleted;
+    }
+
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
+    }
+
+    public Long getCreateUser() {
+        return createUser;
+    }
+
+    public void setCreateUser(Long createUser) {
+        this.createUser = createUser;
+    }
+
+    public String getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(String createTime) {
+        this.createTime = createTime;
+    }
+
+    public Long getUpdateUser() {
+        return updateUser;
+    }
+
+    public void setUpdateUser(Long updateUser) {
+        this.updateUser = updateUser;
+    }
+
+    public String getUpdateTime() {
+        return updateTime;
+    }
+
+    public void setUpdateTime(String updateTime) {
+        this.updateTime = updateTime;
+    }
 
     @Override
     public int hashCode() {

@@ -64,4 +64,13 @@ public interface RoleMapper extends BaseMapper<Role> {
      * @return boolean
      */
     boolean existsIgnoreDeleted(@Param(Constants.WRAPPER) LambdaQueryWrapper<Role> queryWrapper);
+
+    /**
+     * 校验并递增角色版本，防止覆盖其他管理员的授权。
+     *
+     * @param roleId 角色编号
+     * @param version 提交的版本号
+     * @return 更新行数
+     */
+    int advanceVersion(@Param("roleId") Long roleId, @Param("version") Integer version);
 }

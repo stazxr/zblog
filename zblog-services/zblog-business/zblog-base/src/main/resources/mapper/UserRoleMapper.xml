@@ -34,4 +34,11 @@
     <select id="selectUserIdsByRoleId" resultType="java.lang.Long">
         SELECT USER_ID FROM user_role_relation WHERE ROLE_ID = #{roleId} AND DELETED = 0
     </select>
+
+    <update id="advanceUserVersions">
+        UPDATE user SET VERSION = VERSION + 1 WHERE DELETED = 0 AND ID IN
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </update>
 </mapper>

@@ -76,9 +76,10 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
         boolean isPending = CommentStatus.PENDING.getValue().equals(dbComment.getStatus());
         boolean isManual = CommentStatus.MANUAL.getValue().equals(dbComment.getStatus());
         ThrowUtils.throwIf(!isPending && !isManual, CommentErrorCode.ECOMNA001);
+        Integer expected = dbComment.getStatus();
         dbComment.setStatus(auditDto.getStatus());
         dbComment.setAuditReason(auditDto.getReason());
-        ThrowUtils.when(!updateById(dbComment)).system(BaseErrorCode.SCOREA002);
+        ThrowUtils.throwIf(baseMapper.auditIfUnchanged(dbComment, expected) != 1, BaseErrorCode.ECOREA005);
         if (dbComment.getParentId() != 0 && CommentStatus.NORMAL.getValue().equals(auditDto.getStatus())) {
             baseMapper.incrementReplyCount(dbComment.getParentId());
         }
@@ -95,8 +96,8 @@ public class CommentServiceImpl extends ServiceImpl<CommentMapper, Comment> impl
         Comment dbComment = baseMapper.selectById(commentId);
         boolean commentNotExist = dbComment == null || CommentStatus.DELETED.getValue().equals(dbComment.getStatus());
         ThrowUtils.throwIf(commentNotExist, BaseErrorCode.ECOREA001);
-        ThrowUtils.when(baseMapper.deleteComment(commentId) != 1).system(BaseErrorCode.SCOREA003);
-        if (dbComment.getParentId() != 0) {
+        ThrowUtils.throwIf(baseMapper.deleteComment(commentId, dbComment.getStatus()) != 1, BaseErrorCode.ECOREA005);
+        if (dbComment.getParentId() != 0 && CommentStatus.NORMAL.getValue().equals(dbComment.getStatus())) {
             baseMapper.decrementReplyCount(dbComment.getParentId());
         }
     }

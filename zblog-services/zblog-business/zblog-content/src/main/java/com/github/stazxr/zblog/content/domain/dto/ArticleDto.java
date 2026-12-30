@@ -3,10 +3,9 @@ package com.github.stazxr.zblog.content.domain.dto;
 import com.github.stazxr.zblog.base.domain.dto.UploadFileDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.List;
@@ -17,8 +16,6 @@ import java.util.List;
  * @author SunTao
  * @since 2026-09-15
  */
-@Getter
-@Setter
 @ApiModel(value = "文章DTO")
 public class ArticleDto implements Serializable {
     private static final long serialVersionUID = 5062863709675309457L;
@@ -151,4 +148,180 @@ public class ArticleDto implements Serializable {
      */
     @ApiModelProperty(value = "发布时间")
     private String publishTime;
+
+    /**
+     * 文章编辑版本号
+     */
+    @NotNull(message = "{TECH_PARAM_MISS}")
+    @Min(value = 1, message = "{TECH_PARAM_INVALID1}")
+    @ApiModelProperty("文章编辑版本号")
+    private Integer lockVersion;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getSlug() {
+        return slug;
+    }
+
+    public void setSlug(String slug) {
+        this.slug = slug;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public void setSummary(String summary) {
+        this.summary = summary;
+    }
+
+    public String getContentMd() {
+        return contentMd;
+    }
+
+    public void setContentMd(String contentMd) {
+        this.contentMd = contentMd;
+    }
+
+    public String getContentHtml() {
+        return contentHtml;
+    }
+
+    public void setContentHtml(String contentHtml) {
+        this.contentHtml = contentHtml;
+    }
+
+    public Integer getCoverImageType() {
+        return coverImageType;
+    }
+
+    public void setCoverImageType(Integer coverImageType) {
+        this.coverImageType = coverImageType;
+    }
+
+    public List<UploadFileDto> getCoverImages() {
+        return coverImages;
+    }
+
+    public void setCoverImages(List<UploadFileDto> coverImages) {
+        this.coverImages = coverImages;
+    }
+
+    public Long getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    public List<String> getTags() {
+        return tags;
+    }
+
+    public void setTags(List<String> tags) {
+        this.tags = tags;
+    }
+
+    public Boolean getCommentFlag() {
+        return commentFlag;
+    }
+
+    public void setCommentFlag(Boolean commentFlag) {
+        this.commentFlag = commentFlag;
+    }
+
+    public Integer getArticleType() {
+        return articleType;
+    }
+
+    public void setArticleType(Integer articleType) {
+        this.articleType = articleType;
+    }
+
+    public String getSourceName() {
+        return sourceName;
+    }
+
+    public void setSourceName(String sourceName) {
+        this.sourceName = sourceName;
+    }
+
+    public String getSourceAuthor() {
+        return sourceAuthor;
+    }
+
+    public void setSourceAuthor(String sourceAuthor) {
+        this.sourceAuthor = sourceAuthor;
+    }
+
+    public String getSourceUrl() {
+        return sourceUrl;
+    }
+
+    public void setSourceUrl(String sourceUrl) {
+        this.sourceUrl = sourceUrl;
+    }
+
+    public Integer getArticlePerm() {
+        return articlePerm;
+    }
+
+    public void setArticlePerm(Integer articlePerm) {
+        this.articlePerm = articlePerm;
+    }
+
+    public String getSeoTitle() {
+        return seoTitle;
+    }
+
+    public void setSeoTitle(String seoTitle) {
+        this.seoTitle = seoTitle;
+    }
+
+    public String getSeoKeywords() {
+        return seoKeywords;
+    }
+
+    public void setSeoKeywords(String seoKeywords) {
+        this.seoKeywords = seoKeywords;
+    }
+
+    public String getSeoDescription() {
+        return seoDescription;
+    }
+
+    public void setSeoDescription(String seoDescription) {
+        this.seoDescription = seoDescription;
+    }
+
+    public String getPublishTime() {
+        return publishTime;
+    }
+
+    public void setPublishTime(String publishTime) {
+        this.publishTime = publishTime;
+    }
+
+    public Integer getLockVersion() {
+        return lockVersion;
+    }
+
+    public void setLockVersion(Integer lockVersion) {
+        this.lockVersion = lockVersion;
+    }
 }

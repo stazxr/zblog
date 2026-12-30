@@ -56,6 +56,7 @@ export default {
       statusList: [],
       formData: {
         id: null,
+        version: null,
         status: null
       },
       formRules: {
@@ -82,6 +83,7 @@ export default {
         .then((res) => {
           const { data } = res
           this.formData.id = data.id
+            this.formData.version = data.version
         })
         .catch(() => {
           this.doClose()
@@ -105,6 +107,7 @@ export default {
           this.submitLoading = true
           const param = {
             friendLinkId: this.formData.id,
+              version: this.formData.version,
             status: this.formData.status
           }
           website
@@ -137,6 +140,7 @@ export default {
     doClose(result = false) {
       this.formData = {
         id: null,
+        version: null,
         status: null
       }
       this.$refs.auditForm.clearValidate()

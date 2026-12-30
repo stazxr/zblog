@@ -64,6 +64,7 @@ import { choices, allowedTypes } from './fields'
 const props = defineProps({ mode: String, row: Object, detail: Object })
 const emit = defineEmits(['saved', 'close'])
 const defaults = {
+  version: null,
   username: '',
   email: '',
   userType: null,

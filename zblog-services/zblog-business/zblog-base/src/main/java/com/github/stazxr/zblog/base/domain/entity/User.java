@@ -1,6 +1,7 @@
 package com.github.stazxr.zblog.base.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.baomidou.mybatisplus.annotation.Version;
 import com.github.stazxr.zblog.foundation.mask.MaskType;
 import com.github.stazxr.zblog.foundation.mask.core.FieldMask;
 import com.github.stazxr.zblog.foundation.security.core.SecurityUser;
@@ -8,8 +9,6 @@ import com.github.stazxr.zblog.foundation.security.core.UserStatus;
 import com.github.stazxr.zblog.foundation.security.core.UserType;
 import com.github.stazxr.zblog.core.util.ToStringUtils;
 import com.github.stazxr.zblog.util.StringUtils;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -20,8 +19,6 @@ import java.util.Objects;
  * @author SunTao
  * @since 2020-11-15
  */
-@Getter
-@Setter
 @TableName(value = "user", excludeProperty = {"authorities", "perms"})
 public class User extends SecurityUser {
     private static final long serialVersionUID = 4174772175234327859L;
@@ -106,6 +103,12 @@ public class User extends SecurityUser {
     private String lastLoginAddress;
 
     /**
+     * 乐观锁版本号
+     */
+    @Version
+    private Integer version;
+
+    /**
      * 是否有效
      */
     @TableLogic
@@ -135,9 +138,174 @@ public class User extends SecurityUser {
     @TableField(fill = FieldFill.UPDATE)
     private String updateTime;
 
+    @Override
+    public Long getId() {
+        return id;
+    }
+
     public void setId(Long id) {
         super.setId(id);
         this.id = id;
+    }
+
+    public String getNickname() {
+        return nickname;
+    }
+
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public Integer getGender() {
+        return gender;
+    }
+
+    public void setGender(Integer gender) {
+        this.gender = gender;
+    }
+
+    public String getSignature() {
+        return signature;
+    }
+
+    public void setSignature(String signature) {
+        this.signature = signature;
+    }
+
+    public String getWebsite() {
+        return website;
+    }
+
+    public void setWebsite(String website) {
+        this.website = website;
+    }
+
+    public String getHeadImgUrl() {
+        return headImgUrl;
+    }
+
+    public void setHeadImgUrl(String headImgUrl) {
+        this.headImgUrl = headImgUrl;
+    }
+
+    public LocalDateTime getExpireTime() {
+        return expireTime;
+    }
+
+    public void setExpireTime(LocalDateTime expireTime) {
+        this.expireTime = expireTime;
+    }
+
+    public LocalDateTime getChangePasswordTime() {
+        return changePasswordTime;
+    }
+
+    public void setChangePasswordTime(LocalDateTime changePasswordTime) {
+        this.changePasswordTime = changePasswordTime;
+    }
+
+    public LocalDateTime getPasswordExpireTime() {
+        return passwordExpireTime;
+    }
+
+    public void setPasswordExpireTime(LocalDateTime passwordExpireTime) {
+        this.passwordExpireTime = passwordExpireTime;
+    }
+
+    public Integer getLoginErrorCount() {
+        return loginErrorCount;
+    }
+
+    public void setLoginErrorCount(Integer loginErrorCount) {
+        this.loginErrorCount = loginErrorCount;
+    }
+
+    public LocalDateTime getLockedExpireTime() {
+        return lockedExpireTime;
+    }
+
+    public void setLockedExpireTime(LocalDateTime lockedExpireTime) {
+        this.lockedExpireTime = lockedExpireTime;
+    }
+
+    public LocalDateTime getSuccessLoginTime() {
+        return successLoginTime;
+    }
+
+    public void setSuccessLoginTime(LocalDateTime successLoginTime) {
+        this.successLoginTime = successLoginTime;
+    }
+
+    public LocalDateTime getLastLoginTime() {
+        return lastLoginTime;
+    }
+
+    public void setLastLoginTime(LocalDateTime lastLoginTime) {
+        this.lastLoginTime = lastLoginTime;
+    }
+
+    public String getLastLoginAddress() {
+        return lastLoginAddress;
+    }
+
+    public void setLastLoginAddress(String lastLoginAddress) {
+        this.lastLoginAddress = lastLoginAddress;
+    }
+
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
+    }
+
+    public Boolean getDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(Boolean deleted) {
+        this.deleted = deleted;
+    }
+
+    public Long getCreateUser() {
+        return createUser;
+    }
+
+    public void setCreateUser(Long createUser) {
+        this.createUser = createUser;
+    }
+
+    public String getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(String createTime) {
+        this.createTime = createTime;
+    }
+
+    public Long getUpdateUser() {
+        return updateUser;
+    }
+
+    public void setUpdateUser(Long updateUser) {
+        this.updateUser = updateUser;
+    }
+
+    public String getUpdateTime() {
+        return updateTime;
+    }
+
+    public void setUpdateTime(String updateTime) {
+        this.updateTime = updateTime;
     }
 
     /**

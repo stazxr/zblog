@@ -154,4 +154,13 @@ public interface ArticleMapper extends BaseMapper<Article> {
      * @return ArticleCountVo
      */
     ArticleCountVo selectAuditAndPublishCountInfo();
+
+    /**
+     * 在业务事务内校验并递增文章编辑版本
+     *
+     * @param articleId 文章编号
+     * @param lockVersion 读取时的编辑版本号
+     * @return 更新行数
+     */
+    int advanceLockVersion(@Param("articleId") Long articleId, @Param("lockVersion") Integer lockVersion);
 }

@@ -487,6 +487,7 @@ export default {
         seoKeywords: '', // SEO 关键字
         seoDescription: '', // SEO 描述
         publishTime: '', // 自动发布时间（仅自动发布支持）
+        lockVersion: null,
         version: 0 // 发布版本
       },
       formRules: {
@@ -720,6 +721,7 @@ export default {
         coverImageType: data.coverImageType == null ? 1 : data.coverImageType,
         coverImages: Array.isArray(data.coverImages) ? data.coverImages : [],
         publishTime: data.publishTime || '',
+        lockVersion: data.lockVersion,
         version: data.version || 0
       }
     },
@@ -894,7 +896,9 @@ export default {
           window.dispatchEvent(new Event('xiaoyu-saved'))
           MusesMessage.success(res.message)
           listChanges.articles++
-          this.savedForm = snapshot
+          if (this.formData.id !== param.id) return
+          this.formData.lockVersion = res.data
+          this.savedForm = JSON.stringify({ ...JSON.parse(snapshot), lockVersion: res.data })
           this.lastAutoSaveContent = param.contentMd
           this.saveTime = this.getCurrentTimeText()
           this.showSaveTimeStatus = true
@@ -912,6 +916,7 @@ export default {
     buildCommonSubmitData() {
       return {
         id: this.formData.id,
+        lockVersion: this.formData.lockVersion,
         title: this.formData.title,
         slug: this.formData.slug,
         summary: this.formData.summary,
@@ -1186,7 +1191,7 @@ export default {
         })
         .catch((error) => {
           console.error('schedule article publish failed', error)
-          MusesMessage.error('定时发布设置失败，请稍后重试')
+          MusesMessage.error(error.message || '定时发布设置失败，请稍后重试')
         })
         .catch(() => {})
         .finally(() => {
@@ -1258,6 +1263,7 @@ export default {
         seoKeywords: '', // SEO 关键字
         seoDescription: '', // SEO 描述
         publishTime: '', // 自动发布时间（仅自动发布支持）
+        lockVersion: null,
         version: 0 // 发布版本
       }
 

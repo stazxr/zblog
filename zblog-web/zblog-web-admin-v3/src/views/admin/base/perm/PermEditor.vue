@@ -87,6 +87,7 @@ import MenuIcon from '@/layouts/MenuIcon.vue'
 const props = defineProps({ mode: String, row: Object, detail: Object })
 const emit = defineEmits(['saved', 'close'])
 const defaults = {
+  version: null,
   pid: 0,
   permName: '',
   permCode: null,

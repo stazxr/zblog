@@ -52,24 +52,30 @@
         WHERE ID = #{t.id} AND VERSION = #{t.version}
     </update>
 
+    <select id="lockThemeGroup" resultType="java.lang.Long">
+        SELECT ID FROM theme WHERE OWNER_TYPE = #{t.ownerType} AND THEME_TYPE = #{t.themeType}
+        <if test="t.ownerId != null">AND OWNER_ID = #{t.ownerId}</if>
+        ORDER BY ID FOR UPDATE
+    </select>
+
     <update id="inactiveUserTheme">
-        UPDATE theme SET IS_ACTIVE = false WHERE OWNER_TYPE = 'USER' AND THEME_TYPE = #{themeType} AND OWNER_ID = #{ownerId}
+        UPDATE theme SET IS_ACTIVE = false, VERSION = VERSION + 1 WHERE OWNER_TYPE = 'USER' AND THEME_TYPE = #{themeType} AND OWNER_ID = #{ownerId} AND IS_ACTIVE = true
     </update>
 
     <update id="updateUserThemeStatus">
-        UPDATE theme SET IS_ACTIVE = #{status} WHERE ID = #{themeId}
+        UPDATE theme SET IS_ACTIVE = #{status}, VERSION = VERSION + 1 WHERE ID = #{themeId} AND VERSION = #{version}
     </update>
 
     <update id="inactiveSystemTheme">
-        UPDATE theme SET IS_DEFAULT = false WHERE OWNER_TYPE = 'SYSTEM' AND THEME_TYPE = #{themeType}
+        UPDATE theme SET IS_DEFAULT = false, VERSION = VERSION + 1 WHERE OWNER_TYPE = 'SYSTEM' AND THEME_TYPE = #{themeType} AND IS_DEFAULT = true
     </update>
 
     <update id="updateSystemThemeStatus">
-        UPDATE theme SET IS_DEFAULT = #{status} WHERE ID = #{themeId}
+        UPDATE theme SET IS_DEFAULT = #{status}, VERSION = VERSION + 1 WHERE ID = #{themeId} AND VERSION = #{version}
     </update>
 
     <update id="upgradeTheme">
-        UPDATE theme SET OWNER_TYPE = 'SYSTEM', OWNER_ID = null, IS_DEFAULT = false, IS_ACTIVE = false WHERE ID = #{themeId}
+        UPDATE theme SET OWNER_TYPE = 'SYSTEM', OWNER_ID = null, IS_DEFAULT = false, IS_ACTIVE = false, VERSION = VERSION + 1 WHERE ID = #{themeId} AND OWNER_TYPE = 'USER'
     </update>
 
     <select id="selectUserCurrentTheme" resultType="com.github.stazxr.zblog.content.ext.domain.vo.ThemeVo">

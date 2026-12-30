@@ -99,14 +99,15 @@ public class ArticleController {
      * 保存文章
      *
      * @param articleDto 文章信息
+     * @return 保存后的编辑版本号
      */
     @Log
     @PostMapping(value = "/saveArticle")
     @ApiOperation(value = "保存文章")
     @ApiVersion(value = BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "保存文章", code = "ARTIU001")
-    public void saveArticle(@RequestBody @Validated ArticleDraftDto articleDto) {
-        articleService.saveArticle(articleDto);
+    public Integer saveArticle(@RequestBody @Validated ArticleDraftDto articleDto) {
+        return articleService.saveArticle(articleDto);
     }
 
     /**
@@ -398,7 +399,7 @@ public class ArticleController {
     @ApiOperation(value = "审核文章")
     @ApiVersion(value = BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "审核文章", code = "ARTIU005")
-    public void reviewArticle(@RequestBody ArticleReviewDto reviewDto) {
+    public void reviewArticle(@RequestBody @Validated ArticleReviewDto reviewDto) {
         articleService.reviewArticle(reviewDto);
     }
 }

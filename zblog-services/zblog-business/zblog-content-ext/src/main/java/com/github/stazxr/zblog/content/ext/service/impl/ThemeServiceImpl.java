@@ -171,12 +171,14 @@ public class ThemeServiceImpl extends ServiceImpl<ThemeMapper, Theme> implements
         // 只允许编辑自己的主题
         Long loginId = SecurityUtils.getLoginId();
         ThrowUtils.throwIf(!loginId.equals(dbTheme.getOwnerId()), ThemeErrorCode.ETHEMA004);
-        if (themeStatusDto.getStatus()) {
+        if (themeStatusDto.getStatus() && !Boolean.TRUE.equals(dbTheme.getIsActive())) {
+            baseMapper.lockThemeGroup(dbTheme);
             // 将主题修改为已激活状态，需要将当前激活的主题置为未激活状态，用户名下每个类别只能有一个激活态的主题
             baseMapper.inactiveUserTheme(dbTheme.getThemeType(), dbTheme.getOwnerId());
         }
 
-        baseMapper.updateUserThemeStatus(themeStatusDto.getThemeId(), themeStatusDto.getStatus());
+        ThrowUtils.throwIf(baseMapper.updateUserThemeStatus(themeStatusDto.getThemeId(), themeStatusDto.getStatus(),
+                themeStatusDto.getVersion()) != 1, BaseErrorCode.ECOREA005);
     }
 
     /**
@@ -192,12 +194,14 @@ public class ThemeServiceImpl extends ServiceImpl<ThemeMapper, Theme> implements
         ThrowUtils.throwIfNull(dbTheme, BaseErrorCode.ECOREA001);
         // 只允许编辑系统主题状态
         ThrowUtils.throwIf(!ThemeOwnerType.SYSTEM.equals(dbTheme.getOwnerType()), ThemeErrorCode.ETHEMA003);
-        if (themeStatusDto.getStatus()) {
+        if (themeStatusDto.getStatus() && !Boolean.TRUE.equals(dbTheme.getIsDefault())) {
+            baseMapper.lockThemeGroup(dbTheme);
             // 将主题修改为普通主题，系统主题每个类别下只能有一个默认主题
             baseMapper.inactiveSystemTheme(dbTheme.getThemeType());
         }
 
-        baseMapper.updateSystemThemeStatus(themeStatusDto.getThemeId(), themeStatusDto.getStatus());
+        ThrowUtils.throwIf(baseMapper.updateSystemThemeStatus(themeStatusDto.getThemeId(), themeStatusDto.getStatus(),
+                themeStatusDto.getVersion()) != 1, BaseErrorCode.ECOREA005);
     }
 
     /**
@@ -212,7 +216,7 @@ public class ThemeServiceImpl extends ServiceImpl<ThemeMapper, Theme> implements
         ThrowUtils.throwIfNull(dbTheme, BaseErrorCode.ECOREA001);
         // 只允许升级用户主题
         ThrowUtils.throwIf(!ThemeOwnerType.USER.equals(dbTheme.getOwnerType()), ThemeErrorCode.ETHEMA005);
-        baseMapper.upgradeTheme(themeId);
+        ThrowUtils.throwIf(baseMapper.upgradeTheme(themeId) != 1, BaseErrorCode.ECOREA005);
     }
 
     /**

@@ -122,8 +122,9 @@ public class FriendLinkServiceImpl extends ServiceImpl<FriendLinkMapper, FriendL
         ThrowUtils.throwIf(!isPending, BarrageMessageErrorCode.EBMESA001);
 
         // 更新审核状态
+        friendLink.setVersion(auditDto.getVersion());
         friendLink.setStatus(auditDto.getStatus());
-        ThrowUtils.when(!updateById(friendLink)).system(BaseErrorCode.SCOREA002);
+        ThrowUtils.throwIf(friendLink.getVersion() == null || !updateById(friendLink), BaseErrorCode.ECOREA005);
     }
 
     /**

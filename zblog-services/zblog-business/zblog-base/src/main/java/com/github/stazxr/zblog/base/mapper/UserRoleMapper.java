@@ -7,6 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * 用户角色数据层
@@ -58,4 +59,12 @@ public interface UserRoleMapper extends BaseMapper<UserRoleRelation> {
      * @return 用户id列表
      */
     List<Long> selectUserIdsByRoleId(@Param("roleId") Long roleId);
+
+    /**
+     * 成员变更时使已打开的用户编辑表单失效
+     *
+     * @param userIds 用户编号集合
+     * @return 更新行数
+     */
+    int advanceUserVersions(@Param("userIds") Set<Long> userIds);
 }

@@ -246,16 +246,18 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
      * 保存文章
      *
      * @param articleDto 文章信息
+     * @return 保存后的编辑版本号
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void saveArticle(ArticleDraftDto articleDto) {
+    public Integer saveArticle(ArticleDraftDto articleDto) {
         // 获取文章信息
         Long articleId = articleDto.getId(); // 文章ID
         Article article = baseMapper.selectById(articleId);
 
         // 检查文章是否允许编辑
         checkArticleEditable(article);
+        advanceLockVersion(article, articleDto.getLockVersion());
 
         // 复制旧数据，用于日志记录
         Article oldArticle = new Article();
@@ -338,6 +340,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
         // 删除临时保存记录
         articleContentDraftRecordMapper.deleteByArticleId(articleDto.getId());
+        return article.getLockVersion();
     }
 
     /**
@@ -903,6 +906,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         Article article = baseMapper.selectById(articleId);
         ThrowUtils.requireNonNull(article, BaseErrorCode.ECOREA001);
 
+        advanceLockVersion(article, reviewDto.getLockVersion());
         // 文章状态校验
         ThrowUtils.throwIf(!ArticleStatus.PENDING_REVIEW.getValue().equals(article.getArticleStatus()), ArticleErrorCode.EARTIA009);
 
@@ -1009,10 +1013,24 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         ThrowUtils.throwIf(!loginId.equals(article.getAuthorId()), BaseErrorCode.ECOREA003);
     }
 
+    /**
+     * 在变更关联记录前取得当前编辑版本，后续失败随事务回滚。
+     *
+     * @param article 数据库中的文章
+     * @param expected 提交的编辑版本号
+     * @throws ServiceException 文章已被其他请求修改
+     */
+    private void advanceLockVersion(Article article, Integer expected) {
+        ThrowUtils.throwIf(expected == null || !expected.equals(article.getLockVersion())
+                || baseMapper.advanceLockVersion(article.getId(), expected) != 1, BaseErrorCode.ECOREA005);
+        article.setLockVersion(expected + 1);
+    }
+
     private void commonPublishCheck(Article article, ArticleDto articleDto) {
         Long articleId = articleDto.getId(); // 文章ID
         // 检查文章是否允许编辑
         checkArticleEditable(article);
+        advanceLockVersion(article, articleDto.getLockVersion());
         // 标签校验
         checkArticleTags(articleId, articleDto.getTags());
         // 封面校验
@@ -1278,6 +1296,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
                 || !ArticleDeleteFlag.DEFAULT.getValue().equals(article.getDeleteFlag())) {
             throw new IllegalStateException("文章已变更");
         }
+        advanceLockVersion(article, article.getLockVersion());
         article.setVersion(version + 1);
         publishArticleVersion(article);
         baseMapper.updateArticleStatus(articleId, ArticleStatus.PUBLISHED.getValue());

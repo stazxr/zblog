@@ -745,7 +745,7 @@ public class PortalServiceImpl implements PortalService {
         commentMapper.insert(comment);
 
         // 更新一级评论回复数量
-        if (comment.getParentId() != 0) {
+        if (comment.getParentId() != 0 && CommentStatus.NORMAL.getValue().equals(comment.getStatus())) {
             commentMapper.incrementReplyCount(comment.getParentId());
         }
 
@@ -828,8 +828,8 @@ public class PortalServiceImpl implements PortalService {
             ThrowUtils.throwIfBlank(visitorId, PortalErrorCode.EPORTA006);
             ThrowUtils.throwIf(!visitorId.equals(comment.getVisitorId()), PortalErrorCode.EPORTA007);
         }
-        ThrowUtils.when(commentMapper.deleteComment(commentId) != 1).system(BaseErrorCode.SCOREA003);
-        if (comment.getParentId() != 0) {
+        ThrowUtils.throwIf(commentMapper.deleteComment(commentId, comment.getStatus()) != 1, BaseErrorCode.ECOREA005);
+        if (comment.getParentId() != 0 && CommentStatus.NORMAL.getValue().equals(comment.getStatus())) {
             commentMapper.decrementReplyCount(comment.getParentId());
         }
     }

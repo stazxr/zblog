@@ -1,10 +1,8 @@
 package com.github.stazxr.zblog.base.domain.vo;
 
-import com.github.stazxr.zblog.core.base.BaseVo;
+import com.github.stazxr.zblog.core.base.VersionedVo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 /**
  * 角色信息
@@ -12,10 +10,8 @@ import lombok.Setter;
  * @author SunTao
  * @since 2022-08-29
  */
-@Getter
-@Setter
 @ApiModel("角色VO")
-public class RoleVo extends BaseVo {
+public class RoleVo extends VersionedVo {
     private static final long serialVersionUID = -5262794053587745904L;
 
     /**
@@ -47,4 +43,44 @@ public class RoleVo extends BaseVo {
      */
     @ApiModelProperty(value = "角色状态")
     private Boolean enabled;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getRoleName() {
+        return roleName;
+    }
+
+    public void setRoleName(String roleName) {
+        this.roleName = roleName;
+    }
+
+    public String getRoleCode() {
+        return roleCode;
+    }
+
+    public void setRoleCode(String roleCode) {
+        this.roleCode = roleCode;
+    }
+
+    public String getRoleDesc() {
+        return roleDesc;
+    }
+
+    public void setRoleDesc(String roleDesc) {
+        this.roleDesc = roleDesc;
+    }
+
+    public Boolean getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
+    }
 }

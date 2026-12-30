@@ -6,6 +6,8 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
 
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 
 /**
@@ -32,6 +34,8 @@ public class BarrageMessageAuditDto extends BaseDto {
      */
     @NotNull(message = "{BARRAGE_MESSAGE_STATUS_REQUIRED}")
     @ApiModelProperty("弹幕状态")
+    @Min(value = 1, message = "{TECH_PARAM_INVALID1}")
+    @Max(value = 2, message = "{TECH_PARAM_INVALID1}")
     private Integer auditStatus;
 
     /**

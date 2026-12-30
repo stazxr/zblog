@@ -3,12 +3,10 @@ package com.github.stazxr.zblog.base.domain.vo;
 import com.github.stazxr.zblog.foundation.mask.MaskScene;
 import com.github.stazxr.zblog.foundation.mask.MaskType;
 import com.github.stazxr.zblog.foundation.mask.core.FieldMask;
-import com.github.stazxr.zblog.core.base.BaseVo;
+import com.github.stazxr.zblog.core.base.VersionedVo;
 import com.github.stazxr.zblog.util.time.DateUtils;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.util.List;
 
@@ -18,10 +16,8 @@ import java.util.List;
  * @author SunTao
  * @since 2022-08-29
  */
-@Getter
-@Setter
 @ApiModel("用户VO")
-public class UserVo extends BaseVo {
+public class UserVo extends VersionedVo {
     private static final long serialVersionUID = -746423782527946064L;
 
     /**
@@ -157,4 +153,180 @@ public class UserVo extends BaseVo {
      */
     @ApiModelProperty(value = "用户对应的角色列表")
     private List<String> roleNames;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public Integer getUserType() {
+        return userType;
+    }
+
+    public void setUserType(Integer userType) {
+        this.userType = userType;
+    }
+
+    public Integer getUserStatus() {
+        return userStatus;
+    }
+
+    public void setUserStatus(Integer userStatus) {
+        this.userStatus = userStatus;
+    }
+
+    public String getExpireTime() {
+        return expireTime;
+    }
+
+    public void setExpireTime(String expireTime) {
+        this.expireTime = expireTime;
+    }
+
+    public String getChangePasswordTime() {
+        return changePasswordTime;
+    }
+
+    public void setChangePasswordTime(String changePasswordTime) {
+        this.changePasswordTime = changePasswordTime;
+    }
+
+    public String getPasswordExpireTime() {
+        return passwordExpireTime;
+    }
+
+    public void setPasswordExpireTime(String passwordExpireTime) {
+        this.passwordExpireTime = passwordExpireTime;
+    }
+
+    public String getNickname() {
+        return nickname;
+    }
+
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public Integer getGender() {
+        return gender;
+    }
+
+    public void setGender(Integer gender) {
+        this.gender = gender;
+    }
+
+    public String getSignature() {
+        return signature;
+    }
+
+    public void setSignature(String signature) {
+        this.signature = signature;
+    }
+
+    public String getWebsite() {
+        return website;
+    }
+
+    public void setWebsite(String website) {
+        this.website = website;
+    }
+
+    public String getHeadImgUrl() {
+        return headImgUrl;
+    }
+
+    public void setHeadImgUrl(String headImgUrl) {
+        this.headImgUrl = headImgUrl;
+    }
+
+    public String getSuccessLoginTime() {
+        return successLoginTime;
+    }
+
+    public void setSuccessLoginTime(String successLoginTime) {
+        this.successLoginTime = successLoginTime;
+    }
+
+    public String getLockedExpireTime() {
+        return lockedExpireTime;
+    }
+
+    public void setLockedExpireTime(String lockedExpireTime) {
+        this.lockedExpireTime = lockedExpireTime;
+    }
+
+    public String getLoginChan() {
+        return loginChan;
+    }
+
+    public void setLoginChan(String loginChan) {
+        this.loginChan = loginChan;
+    }
+
+    public String getLoginPlatform() {
+        return loginPlatform;
+    }
+
+    public void setLoginPlatform(String loginPlatform) {
+        this.loginPlatform = loginPlatform;
+    }
+
+    public String getLoginType() {
+        return loginType;
+    }
+
+    public void setLoginType(String loginType) {
+        this.loginType = loginType;
+    }
+
+    public String getLoginAddress() {
+        return loginAddress;
+    }
+
+    public void setLoginAddress(String loginAddress) {
+        this.loginAddress = loginAddress;
+    }
+
+    public String getUserAgent() {
+        return userAgent;
+    }
+
+    public void setUserAgent(String userAgent) {
+        this.userAgent = userAgent;
+    }
+
+    public List<Long> getRoleIds() {
+        return roleIds;
+    }
+
+    public void setRoleIds(List<Long> roleIds) {
+        this.roleIds = roleIds;
+    }
+
+    public List<String> getRoleNames() {
+        return roleNames;
+    }
+
+    public void setRoleNames(List<String> roleNames) {
+        this.roleNames = roleNames;
+    }
 }

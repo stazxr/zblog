@@ -74,6 +74,7 @@ export default {
       ],
       formData: {
         id: null,
+        version: null,
         word: null,
         remark: null,
         status: 1
@@ -155,6 +156,7 @@ export default {
     doClose(result = false) {
       this.formData = {
         id: null,
+        version: null,
         word: null,
         remark: null,
         status: 1

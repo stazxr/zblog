@@ -54,8 +54,9 @@ public interface ArticleService extends IService<Article> {
      * 保存文章
      *
      * @param articleDto 文章信息
+     * @return 保存后的编辑版本号
      */
-    void saveArticle(ArticleDraftDto articleDto);
+    Integer saveArticle(ArticleDraftDto articleDto);
 
     /**
      * 发布文章

@@ -134,6 +134,7 @@ export default {
       originalPid: null,
       formData: {
         id: null,
+        version: null,
         pid: 0,
         name: null,
         slug: null,
@@ -223,6 +224,7 @@ export default {
       this.originalPid = null
       this.formData = {
         id: null,
+        version: null,
         pid: 0,
         name: null,
         slug: null,

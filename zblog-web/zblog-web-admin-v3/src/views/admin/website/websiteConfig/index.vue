@@ -906,6 +906,7 @@ export default {
         website
           .editWebsiteConfig(param)
           .then((res) => {
+            this.config.version = res.data
             MusesMessage.success(res.message)
             this.originalConfig = JSON.parse(JSON.stringify(this.config))
           })

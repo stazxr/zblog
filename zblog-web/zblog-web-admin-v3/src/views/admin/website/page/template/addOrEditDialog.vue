@@ -90,6 +90,7 @@ export default {
       displayModeList: [],
       formData: {
         id: null,
+        version: null,
         pageName: null,
         pageLabel: null,
         displayMode: 'BANNER',
@@ -195,6 +196,7 @@ export default {
     doClose(result = false) {
       this.formData = {
         id: null,
+        version: null,
         pageName: null,
         pageLabel: null,
         displayMode: 'BANNER',

@@ -72,6 +72,7 @@ export default {
       pageList: [],
       formData: {
         id: null,
+        version: null,
         themeId: null,
         pageId: null,
         pageCover: null,
@@ -186,6 +187,7 @@ export default {
     doClose(result = false) {
       this.formData = {
         id: null,
+        version: null,
         themeId: null,
         pageId: null,
         pageCover: null,

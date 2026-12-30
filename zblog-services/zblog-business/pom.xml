@@ -26,6 +26,7 @@
         <module>zblog-content-ext</module>
         <module>zblog-portal</module>
         <module>zblog-ai</module>
+        <module>zblog-ops</module>
         <module>zblog-app</module>
     </modules>
 </project>

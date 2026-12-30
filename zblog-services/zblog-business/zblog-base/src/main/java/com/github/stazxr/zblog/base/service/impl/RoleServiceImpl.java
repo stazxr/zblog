@@ -142,7 +142,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         // 角色信息检查
         checkRole(role);
         // 编辑角色
-        ThrowUtils.when(!updateById(role)).system(BaseErrorCode.SCOREA002);
+        ThrowUtils.throwIf(role.getVersion() == null || !updateById(role), BaseErrorCode.ECOREA005);
         // 获取当前角色涉及的用户ID列表并清空缓存
         removeCache(role.getId());
     }
@@ -156,6 +156,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     @Transactional(rollbackFor = Exception.class)
     @AuditChange(module = "grant", action = "角色授权", id = "roleId")
     public void authRole(RoleAuthDto authDto) {
+        ThrowUtils.throwIf(roleMapper.advanceVersion(authDto.getRoleId(), authDto.getVersion()) != 1, BaseErrorCode.ECOREA005);
         // 删除数据库存储的角色授权信息
         rolePermMapper.deleteByRoleIdHard(authDto.getRoleId());
         // 保存授权信息
@@ -222,6 +223,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
             return;
         }
 
+        userRoleMapper.advanceUserVersions(userIds);
         for (Long userId : userIds) {
             UserRoleRelation userRole = new UserRoleRelation();
             userRole.setUserId(userId);
@@ -246,6 +248,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
             return;
         }
 
+        userRoleMapper.advanceUserVersions(userIds);
         userRoleMapper.batchDeleteUserRole(userRoleDto);
         userIds.forEach(userId -> SecurityUserCache.remove(String.valueOf(userId)));
     }

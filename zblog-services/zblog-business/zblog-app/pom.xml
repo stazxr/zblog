@@ -35,6 +35,10 @@
             <artifactId>zblog-ai</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-ops</artifactId>
+        </dependency>
         <!-- Springboot Configuration -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -46,6 +50,14 @@
     <build>
         <finalName>zblog</finalName>
         <plugins>
+            <!-- 启动模块仅保留入口，业务测试随各模块运行。 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <failIfNoTests>false</failIfNoTests>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

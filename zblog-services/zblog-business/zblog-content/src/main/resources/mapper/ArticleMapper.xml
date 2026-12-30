@@ -19,6 +19,7 @@
         <result property="commentCount" column="COMMENT_COUNT" />
         <result property="updateTime" column="UPDATE_TIME" />
         <result property="version" column="VERSION" />
+        <result property="lockVersion" column="LOCK_VERSION" />
         <result property="publishTime" column="PUBLISH_TIME" />
     </resultMap>
 
@@ -55,6 +56,7 @@
         <result property="updateTime" column="UPDATE_TIME" />
         <result property="deleteTime" column="DELETE_TIME" />
         <result property="version" column="VERSION" />
+        <result property="lockVersion" column="LOCK_VERSION" />
         <result property="publishTime" column="PUBLISH_TIME" />
     </resultMap>
 
@@ -62,7 +64,7 @@
         SELECT
             a.ID, a.TITLE, a.SUMMARY, a.ARTICLE_TYPE, a.ARTICLE_PERM, a.ARTICLE_STATUS,
             a.COMMENT_FLAG, a.WORDS_COUNT, a.VIEW_COUNT, a.COMMENT_COUNT, a.AUTHOR_ID,
-            a.UPDATE_TIME, a.VERSION, a.DELETE_FLAG, a.COVER_IMAGE_TYPE,
+            a.UPDATE_TIME, a.VERSION, a.LOCK_VERSION, a.DELETE_FLAG, a.COVER_IMAGE_TYPE,
             u.NICKNAME AS AUTHOR_NAME, c.NAME AS CATEGORY_NAME, av.PUBLISH_TIME
         FROM article a
         LEFT JOIN category c ON c.ID = a.CATEGORY_ID
@@ -147,7 +149,7 @@
 
     <select id="selectAuditAndPublishList" resultType="com.github.stazxr.zblog.content.domain.vo.ArticleVo">
         SELECT
-            a.ID, a.ARTICLE_STATUS,
+            a.ID, a.LOCK_VERSION, a.ARTICLE_STATUS,
             <choose>
                 <!-- 已发布：使用正式发布版本的数据 -->
                 <when test='query.tagStatus == "1"'>
@@ -356,7 +358,7 @@
             a.AUTHOR_ID, u.NICKNAME AS AUTHOR_NAME, a.SEO_TITLE, a.SEO_KEYWORDS, a.SEO_DESCRIPTION,
             a.ARTICLE_TYPE, a.ARTICLE_STATUS, a.DELETE_FLAG, a.ARTICLE_PERM, a.SOURCE_NAME, a.SOURCE_AUTHOR, a.SOURCE_URL,
             a.COMMENT_FLAG, a.COVER_IMAGE_TYPE, a.WORDS_COUNT, a.VIEW_COUNT, a.LIKE_COUNT, a.COMMENT_COUNT, a.FAVORITE_COUNT,
-            a.CREATE_TIME, a.UPDATE_TIME, a.DELETE_TIME, a.VERSION, a.EXTRA_INFO, av.PUBLISH_TIME
+            a.CREATE_TIME, a.UPDATE_TIME, a.DELETE_TIME, a.VERSION, a.LOCK_VERSION, a.EXTRA_INFO, av.PUBLISH_TIME
         FROM article a
         LEFT JOIN category c ON c.ID = a.CATEGORY_ID
         LEFT JOIN user u ON u.ID = a.AUTHOR_ID
@@ -370,7 +372,7 @@
             a.SEO_TITLE, a.SEO_KEYWORDS, a.SEO_DESCRIPTION,
             a.ARTICLE_TYPE, a.ARTICLE_STATUS, a.ARTICLE_PERM, a.SOURCE_NAME, a.SOURCE_AUTHOR, a.SOURCE_URL,
             a.COMMENT_FLAG, a.COVER_IMAGE_TYPE, a.WORDS_COUNT, a.VIEW_COUNT, a.LIKE_COUNT, a.COMMENT_COUNT, a.FAVORITE_COUNT,
-            a.CREATE_TIME, a.UPDATE_TIME, a.DELETE_TIME, a.VERSION, a.EXTRA_INFO
+            a.CREATE_TIME, a.UPDATE_TIME, a.DELETE_TIME, a.VERSION, a.LOCK_VERSION, a.EXTRA_INFO
         FROM article a
         WHERE
             a.AUTHOR_ID = #{authorId} AND a.ARTICLE_STATUS = 1 AND a.DELETE_FLAG = 0 AND
@@ -422,14 +424,18 @@
     </update>
 
     <update id="deleteArticle">
-        UPDATE article SET DELETE_FLAG = #{deleteType} WHERE ID = #{articleId}
+        UPDATE article SET LOCK_VERSION = LOCK_VERSION + 1, DELETE_FLAG = #{deleteType} WHERE ID = #{articleId}
     </update>
 
     <update id="deleteArticle3">
-        UPDATE article SET DELETE_FLAG = 2 WHERE AUTHOR_ID = #{authorId} AND DELETE_FLAG = 1
+        UPDATE article SET LOCK_VERSION = LOCK_VERSION + 1, DELETE_FLAG = 2 WHERE AUTHOR_ID = #{authorId} AND DELETE_FLAG = 1
     </update>
 
     <update id="resetArticle">
-        UPDATE article SET DELETE_FLAG = 0, ARTICLE_STATUS = 1 WHERE ID = #{articleId} AND DELETE_FLAG = 1
+        UPDATE article SET LOCK_VERSION = LOCK_VERSION + 1, DELETE_FLAG = 0, ARTICLE_STATUS = 1 WHERE ID = #{articleId} AND DELETE_FLAG = 1
+    </update>
+    <update id="advanceLockVersion">
+        UPDATE article SET LOCK_VERSION = LOCK_VERSION + 1
+        WHERE ID = #{articleId} AND LOCK_VERSION = #{lockVersion} AND DELETE_FLAG = 0
     </update>
 </mapper>

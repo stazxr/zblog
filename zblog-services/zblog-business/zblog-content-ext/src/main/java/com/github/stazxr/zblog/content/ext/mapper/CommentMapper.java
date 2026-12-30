@@ -47,9 +47,10 @@ public interface CommentMapper extends BaseMapper<Comment> {
      * 删除评论
      *
      * @param commentId 评论id
+     * @param expected 删除前状态
      * @return 影响行数
      */
-    int deleteComment(@Param("commentId") Long commentId);
+    int deleteComment(@Param("commentId") Long commentId, @Param("expected") Integer expected);
 
     /**
      * 分页查询评论列表
@@ -66,4 +67,13 @@ public interface CommentMapper extends BaseMapper<Comment> {
      * @return CommentVo
      */
     CommentVo selectCommentDetail(@Param("commentId") Long commentId);
+
+    /**
+     * 仅在审核状态未变化时更新审核字段。
+     *
+     * @param row 审核结果
+     * @param expected 原审核状态
+     * @return 更新行数
+     */
+    int auditIfUnchanged(@Param("row") Comment row, @Param("expected") Integer expected);
 }

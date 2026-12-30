@@ -22,7 +22,7 @@
     </update>
 
     <update id="deleteComment">
-        UPDATE comment SET STATUS = 3 WHERE ID = #{commentId} AND STATUS != 3
+        UPDATE comment SET STATUS = 3 WHERE ID = #{commentId} AND STATUS = #{expected} AND STATUS != 3
     </update>
 
     <select id="selectCommentList" resultType="com.github.stazxr.zblog.content.ext.domain.vo.CommentVo">
@@ -96,4 +96,8 @@
         LEFT JOIN visitor_profile v2 ON v2.VISITOR_ID = c.REPLY_VISITOR_ID
         WHERE c.ID = #{commentId} AND c.STATUS != 3
     </select>
+    <update id="auditIfUnchanged">
+        UPDATE comment SET STATUS = #{row.status}, AUDIT_REASON = #{row.auditReason}
+        WHERE ID = #{row.id} AND STATUS = #{expected}
+    </update>
 </mapper>

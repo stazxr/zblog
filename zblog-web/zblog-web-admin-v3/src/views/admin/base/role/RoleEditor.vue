@@ -34,6 +34,7 @@ import { systemApi } from '@/services/system'
 const props = defineProps({ mode: String, row: Object, detail: Object })
 const emit = defineEmits(['saved', 'close'])
 const defaults = {
+  version: null,
   roleName: '',
   roleCode: '',
   roleDesc: '',

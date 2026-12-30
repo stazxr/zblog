@@ -2,20 +2,17 @@ package com.github.stazxr.zblog.content.domain.dto;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 
 /**
- * 文章审核信息
+ * 文章审核DTO
  *
  * @author SunTao
  * @since 2026-11-17
  */
-@Getter
-@Setter
 @ApiModel(value = "文章审核DTO")
 public class ArticleReviewDto implements Serializable {
     private static final long serialVersionUID = 8707837244254703075L;
@@ -39,4 +36,44 @@ public class ArticleReviewDto implements Serializable {
      */
     @ApiModelProperty(value = "备注")
     private String auditReason;
+
+    /**
+     * 文章编辑版本号
+     */
+    @NotNull(message = "{TECH_PARAM_MISS}")
+    @Min(value = 1, message = "{TECH_PARAM_INVALID1}")
+    @ApiModelProperty("文章编辑版本号")
+    private Integer lockVersion;
+
+    public Long getArticleId() {
+        return articleId;
+    }
+
+    public void setArticleId(Long articleId) {
+        this.articleId = articleId;
+    }
+
+    public Integer getAuditStatus() {
+        return auditStatus;
+    }
+
+    public void setAuditStatus(Integer auditStatus) {
+        this.auditStatus = auditStatus;
+    }
+
+    public String getAuditReason() {
+        return auditReason;
+    }
+
+    public void setAuditReason(String auditReason) {
+        this.auditReason = auditReason;
+    }
+
+    public Integer getLockVersion() {
+        return lockVersion;
+    }
+
+    public void setLockVersion(Integer lockVersion) {
+        this.lockVersion = lockVersion;
+    }
 }

@@ -6,6 +6,8 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
 
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 
 /**
@@ -27,10 +29,16 @@ public class FriendLinkAuditDto extends BaseDto {
     @ApiModelProperty("友链id")
     private Long friendLinkId;
 
+    @NotNull(message = "{TECH_PARAM_MISS}")
+    @ApiModelProperty("乐观锁版本号")
+    private Integer version;
+
     /**
      * 友链状态
      */
     @NotNull(message = "{FRIEND_LINK_STATUS_REQUIRED}")
     @ApiModelProperty("友链状态")
+    @Min(value = 1, message = "{TECH_PARAM_INVALID1}")
+    @Max(value = 2, message = "{TECH_PARAM_INVALID1}")
     private Integer status;
 }

@@ -535,7 +535,7 @@ export default {
         type: 'warning'
       })
         .then(() => {
-          const param = { themeId: this.row.id, status: isActive }
+          const param = { themeId: this.row.id, version: this.row.version, status: isActive }
           return website.editUserThemeStatus(param).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
@@ -589,7 +589,7 @@ export default {
         type: 'warning'
       })
         .then(() => {
-          const param = { themeId: this.row.id, status: isDefault }
+          const param = { themeId: this.row.id, version: this.row.version, status: isDefault }
           return website.editSystemThemeStatus(param).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()

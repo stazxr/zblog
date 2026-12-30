@@ -1,23 +1,19 @@
 package com.github.stazxr.zblog.content.ext.domain.dto;
 
-import com.github.stazxr.zblog.core.base.BaseDto;
+import com.github.stazxr.zblog.core.base.VersionedDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import javax.validation.constraints.NotNull;
 
 /**
- * 主题状态信息
+ * 主题状态DTO
  *
  * @author SunTao
  * @since 2026-06-23
  */
-@Getter
-@Setter
 @ApiModel("主题状态DTO")
-public class ThemeStatusDto extends BaseDto {
+public class ThemeStatusDto extends VersionedDto {
     private static final long serialVersionUID = -3434434170467181151L;
 
     /**
@@ -33,4 +29,20 @@ public class ThemeStatusDto extends BaseDto {
     @NotNull(message = "{THEME_STATUS_REQUIRED}")
     @ApiModelProperty("主题状态")
     private Boolean status;
+
+    public Long getThemeId() {
+        return themeId;
+    }
+
+    public void setThemeId(Long themeId) {
+        this.themeId = themeId;
+    }
+
+    public Boolean getStatus() {
+        return status;
+    }
+
+    public void setStatus(Boolean status) {
+        this.status = status;
+    }
 }

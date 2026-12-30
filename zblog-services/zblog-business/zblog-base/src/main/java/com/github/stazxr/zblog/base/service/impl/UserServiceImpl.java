@@ -278,7 +278,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         // 用户信息检查
         checkUser(user);
         // 编辑用户
-        ThrowUtils.when(!updateById(user)).system(BaseErrorCode.SCOREA002);
+        ThrowUtils.throwIf(user.getVersion() == null || !updateById(user), BaseErrorCode.ECOREA005);
         // 保存角色信息
         insertUserRoleData(user.getId(), userDto.getRoleIds(), false);
         // 清除用户缓存信息

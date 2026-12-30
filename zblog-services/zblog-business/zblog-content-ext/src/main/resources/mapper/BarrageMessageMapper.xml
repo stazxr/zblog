@@ -46,4 +46,9 @@
         ORDER BY bm.CREATE_TIME DESC
         LIMIT #{limit}
     </select>
+    <update id="auditIfUnchanged">
+        UPDATE barrage_message SET AUDIT_STATUS = #{row.auditStatus}, AUDIT_REASON = #{row.auditReason},
+            AUDIT_USER_ID = #{row.auditUserId}, AUDIT_TIME = #{row.auditTime}
+        WHERE ID = #{row.id} AND AUDIT_STATUS = #{expected}
+    </update>
 </mapper>

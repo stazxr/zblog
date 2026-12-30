@@ -101,6 +101,7 @@ export default {
       ],
       formData: {
         id: null,
+        version: null,
         themeName: null,
         themeType: null,
         previewCover: null,
@@ -204,6 +205,7 @@ export default {
     doClose(result = false) {
       this.formData = {
         id: null,
+        version: null,
         themeName: null,
         themeType: null,
         previewCover: null,

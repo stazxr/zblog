@@ -41,4 +41,13 @@ public interface BarrageMessageMapper extends BaseMapper<BarrageMessage> {
      * @return List<BarrageMessageVo>
      */
     List<BarrageMessageVo> selectLastedBarrageMessageList(@Param("limit") int limit);
+
+    /**
+     * 仅在审核状态未变化时更新审核字段。
+     *
+     * @param row 审核结果
+     * @param expected 原审核状态
+     * @return 更新行数
+     */
+    int auditIfUnchanged(@Param("row") BarrageMessage row, @Param("expected") Integer expected);
 }

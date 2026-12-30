@@ -80,7 +80,8 @@ export default {
     }
   },
   methods: {
-    initData(dataId) {
+    initData(dataId, lockVersion) {
+      this.formData.lockVersion = lockVersion
       this.saveError = ''
       this.formData.articleId = dataId
       this.loadAuditStatusList()

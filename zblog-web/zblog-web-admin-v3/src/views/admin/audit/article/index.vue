@@ -584,7 +584,7 @@ export default {
         return
       }
       this.auditDialogVisible = true
-      this.$refs.auditDialogRef.initData(this.row.id)
+      this.$refs.auditDialogRef.initData(this.row.id, this.row.lockVersion)
     },
     auditDone(result = false) {
       this.auditDialogVisible = false

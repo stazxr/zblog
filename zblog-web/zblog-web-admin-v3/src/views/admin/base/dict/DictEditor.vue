@@ -45,6 +45,7 @@ import { choices } from './fields'
 const props = defineProps({ mode: String, row: Object, detail: Object })
 const emit = defineEmits(['saved', 'close'])
 const defaults = {
+  version: null,
   pid: null,
   dictName: '',
   dictKey: null,

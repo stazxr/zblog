@@ -134,6 +134,7 @@ export default {
       ],
       formData: {
         id: null,
+        version: null,
         name: null,
         url: null,
         logo: null,
@@ -189,6 +190,7 @@ export default {
     doClose(result = false) {
       this.formData = {
         id: null,
+        version: null,
         name: null,
         url: null,
         logo: null,

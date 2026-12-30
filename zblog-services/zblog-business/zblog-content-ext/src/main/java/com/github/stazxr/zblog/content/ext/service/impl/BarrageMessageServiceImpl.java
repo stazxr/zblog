@@ -97,11 +97,12 @@ public class BarrageMessageServiceImpl implements BarrageMessageService {
         }
 
         // 更新审核状态
+        Integer expected = barrageMessage.getAuditStatus();
         barrageMessage.setAuditStatus(auditDto.getAuditStatus());
         barrageMessage.setAuditReason(auditDto.getAuditReason());
         barrageMessage.setAuditUserId(SecurityUtils.getLoginId());
         barrageMessage.setAuditTime(LocalDateTime.now());
-        ThrowUtils.when(barrageMessageMapper.updateById(barrageMessage) != 1).system(BaseErrorCode.SCOREA002);
+        ThrowUtils.throwIf(barrageMessageMapper.auditIfUnchanged(barrageMessage, expected) != 1, BaseErrorCode.ECOREA005);
     }
 
     /**

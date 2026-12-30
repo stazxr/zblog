@@ -9,6 +9,8 @@ import com.github.stazxr.zblog.content.ext.domain.vo.ThemeVo;
 import com.github.stazxr.zblog.core.base.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * 主题管理数据层
  *
@@ -16,6 +18,14 @@ import org.apache.ibatis.annotations.Param;
  * @since 2026-06-14
  */
 public interface ThemeMapper extends BaseMapper<Theme> {
+    /**
+     * 按编号锁定同一归属和类型的主题，串行执行组内切换。
+     *
+     * @param theme 目标主题
+     * @return 组内主题编号
+     */
+    List<Long> lockThemeGroup(@Param("t") Theme theme);
+
     /**
      * 分页查询主题列表
      *
@@ -53,8 +63,11 @@ public interface ThemeMapper extends BaseMapper<Theme> {
      *
      * @param themeId 主题id
      * @param status  主题状态
+     * @param version 编辑版本号
+     * @return 更新行数
      */
-    void updateUserThemeStatus(@Param("themeId") Long themeId, @Param("status") Boolean status);
+    int updateUserThemeStatus(@Param("themeId") Long themeId, @Param("status") Boolean status,
+                              @Param("version") Integer version);
 
     /**
      * 设置系统主题状态为普通主题
@@ -68,15 +81,19 @@ public interface ThemeMapper extends BaseMapper<Theme> {
      *
      * @param themeId 主题id
      * @param status  主题状态
+     * @param version 编辑版本号
+     * @return 更新行数
      */
-    void updateSystemThemeStatus(@Param("themeId") Long themeId, @Param("status") Boolean status);
+    int updateSystemThemeStatus(@Param("themeId") Long themeId, @Param("status") Boolean status,
+                              @Param("version") Integer version);
 
     /**
      * 升级用户主题为系统主题
      *
      * @param themeId 主题id
+     * @return 更新行数
      */
-    void upgradeTheme(@Param("themeId") Long themeId);
+    int upgradeTheme(@Param("themeId") Long themeId);
 
     /**
      * 查询用户当前主题

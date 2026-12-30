@@ -14,7 +14,7 @@
 
     <select id="selectRoleList" resultType="com.github.stazxr.zblog.base.domain.vo.RoleVo">
         SELECT
-            r.ID, r.ROLE_NAME, r.ROLE_CODE, r.ROLE_DESC, r.ENABLED, r.CREATE_TIME, r.UPDATE_TIME,
+            r.ID, r.VERSION, r.ROLE_NAME, r.ROLE_CODE, r.ROLE_DESC, r.ENABLED, r.CREATE_TIME, r.UPDATE_TIME,
             (SELECT USERNAME FROM user u WHERE u.ID = r.CREATE_USER) AS CREATE_USERNAME,
             (SELECT USERNAME FROM user u WHERE u.ID = r.UPDATE_USER) AS UPDATE_USERNAME
         FROM role r
@@ -35,7 +35,7 @@
 
     <select id="selectRoleDetail" resultType="com.github.stazxr.zblog.base.domain.vo.RoleVo">
         SELECT
-            r.ID, r.ROLE_NAME, r.ROLE_CODE, r.ROLE_DESC, r.ENABLED, r.CREATE_TIME, r.UPDATE_TIME,
+            r.ID, r.VERSION, r.ROLE_NAME, r.ROLE_CODE, r.ROLE_DESC, r.ENABLED, r.CREATE_TIME, r.UPDATE_TIME,
             (SELECT USERNAME FROM user u WHERE u.ID = r.CREATE_USER) AS CREATE_USERNAME,
             (SELECT USERNAME FROM user u WHERE u.ID = r.UPDATE_USER) AS UPDATE_USERNAME
         FROM role r
@@ -53,4 +53,7 @@
     <select id="existsIgnoreDeleted" resultType="boolean">
         SELECT IF(EXISTS (SELECT 1 FROM role ${ew.customSqlSegment}), 1, 0)
     </select>
+    <update id="advanceVersion">
+        UPDATE role SET VERSION = VERSION + 1 WHERE ID = #{roleId} AND VERSION = #{version} AND DELETED = 0
+    </update>
 </mapper>

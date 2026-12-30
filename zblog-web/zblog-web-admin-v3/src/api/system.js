@@ -87,8 +87,8 @@ export default {
   assigned: (roleId) => {
     return api.httpRequest().get(`${rolesApi}/queryPermIdsByRoleId`, { roleId }, { silent: true, dataOnly: true })
   },
-  authorize: (roleId, permIds) => {
-    return api.httpRequest().post(`${rolesApi}/authRole`, { roleId, permIds }, { silent: true, dataOnly: true })
+  authorize: (roleId, permIds, version) => {
+    return api.httpRequest().post(`${rolesApi}/authRole`, { roleId, permIds, version }, { silent: true, dataOnly: true })
   },
   pagePublicUsers: (params) => {
     return api.httpRequest().get(`${usersApi}/pageListOfPublic`, params, { silent: true, dataOnly: true })

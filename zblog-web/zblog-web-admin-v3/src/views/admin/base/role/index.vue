@@ -191,10 +191,11 @@ async function saveAuth() {
   try {
     const selected = tree.value.getCheckedKeys()
     if (!selected.length) await MusesMessage.confirm('确认清空该角色的所有权限？', '角色授权')
-    await authorize(target.value.id, selected)
+    await authorize(target.value.id, selected, target.value.version)
     refreshAccess()
     mode.value = ''
     MusesMessage.success('授权已保存')
+    await list.value.load()
   } catch (e) {
     if (e instanceof Error) MusesMessage.error(e.message)
   } finally {

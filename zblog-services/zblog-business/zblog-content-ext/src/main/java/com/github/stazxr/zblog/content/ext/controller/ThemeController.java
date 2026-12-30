@@ -107,7 +107,7 @@ public class ThemeController {
     @ApiOperation(value = "设置用户主题状态")
     @ApiVersion(value = BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "设置用户主题状态", code = "THEMU002")
-    public void editUserThemeStatus(@RequestBody ThemeStatusDto themeStatusDto) {
+    public void editUserThemeStatus(@RequestBody @Validated ThemeStatusDto themeStatusDto) {
         themeService.editUserThemeStatus(themeStatusDto);
     }
 
@@ -121,7 +121,7 @@ public class ThemeController {
     @ApiOperation(value = "设置系统主题状态")
     @ApiVersion(value = BaseConst.ApiVersion.V_5_0_0)
     @Router(name = "设置系统主题状态", code = "THEMU003")
-    public void editSystemThemeStatus(@RequestBody ThemeStatusDto themeStatusDto) {
+    public void editSystemThemeStatus(@RequestBody @Validated ThemeStatusDto themeStatusDto) {
         themeService.editSystemThemeStatus(themeStatusDto);
     }
 
