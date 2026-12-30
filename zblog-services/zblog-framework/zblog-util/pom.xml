@@ -15,9 +15,7 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>
-        ZBLOG 框架的工具组件，实现字符串、日期、加解密、IO、Assert、OSS、JSCH 等工具的的封装。
-    </description>
+    <description>通用 Java 工具</description>
 
     <dependencies>
         <!-- hutool -->

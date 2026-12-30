@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto'
 const [command, ...options] = process.argv.slice(2)
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 const baseline = '5.0.0'
+const baselinePath = dir => dir + '/v' + baseline
 const history = 'zblog.schema_migration'
 
 // 5.0.0 基线按依赖顺序组装，配置库单独加载，最后登记安装版本。
@@ -34,6 +35,7 @@ const data = [
 ]
 
 function tableFiles(dir, tables) {
+  dir = baselinePath(dir)
   const expected = new Set(['sys_props', ...tables, 'schema_migration'].map(t => t + '.sql'))
   for (const file of readdirSync(new URL(dir + '/', import.meta.url))) {
     if (/\.sql$/i.test(file) && !expected.has(file)) throw Error('未登记的表文件 ' + dir + '/' + file)
@@ -50,7 +52,7 @@ function tableFiles(dir, tables) {
 }
 
 function registration() {
-  return read('schema/schema_migration.sql') + '\n' + read('data/schema_migration.sql')
+  return read(baselinePath('schema') + '/schema_migration.sql') + '\n' + read(baselinePath('data') + '/schema_migration.sql')
 }
 
 function installation() {
@@ -60,7 +62,7 @@ function installation() {
     'CREATE DATABASE zblog CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;',
     'CREATE DATABASE zblog_props CHARACTER SET utf8 COLLATE utf8_bin;',
     'USE zblog_props;',
-    read('schema/sys_props.sql'), read('data/sys_props.sql'),
+    read(baselinePath('schema') + '/sys_props.sql'), read(baselinePath('data') + '/sys_props.sql'),
     'USE zblog;',
     "SET SESSION sql_mode = 'NO_AUTO_VALUE_ON_ZERO';",
     tableFiles('schema', schema), tableFiles('data', data), registration()

@@ -391,7 +391,22 @@
             </dependency>
             <dependency>
                 <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-common</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
                 <artifactId>zblog-log</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-version</artifactId>
+                <version>${zblog.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.stazxr.zblog</groupId>
+                <artifactId>zblog-friendlink</artifactId>
                 <version>${zblog.version}</version>
             </dependency>
             <dependency>

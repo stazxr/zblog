@@ -271,10 +271,4 @@
         <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
         ORDER BY i.ESSAY_ID, i.SORT, i.ID
     </select>
-    <select id="selectReleases" resultType="com.github.stazxr.zblog.portal.domain.vo.ReleaseVo">
-        SELECT VERSION_NAME, UPDATE_CONTENT, PUBLISHED_AT
-        FROM `version`
-        WHERE PUBLISHED_AT IS NOT NULL AND PUBLISHED_AT &lt;= CURRENT_TIMESTAMP
-        ORDER BY PUBLISHED_AT DESC, ID DESC
-    </select>
 </mapper>

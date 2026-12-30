@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 数据转换器，实现数据对象转实体对象，实体对象转视图对象的方法
+ * 类型转换器，实现数据对象转实体对象，实体对象转视图对象的方法
  *
  * <p>基础用法：<pre>{@code
  * @Mapper(componentModel = "spring")

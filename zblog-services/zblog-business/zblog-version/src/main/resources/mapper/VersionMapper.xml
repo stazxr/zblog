@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.version.mapper.VersionMapper">
+    <select id="selectVersionList" resultType="com.github.stazxr.zblog.version.domain.vo.VersionVo">
+        SELECT
+            v.ID, v.VERSION_NAME, v.UPDATE_CONTENT, v.PUBLISHED_TIME, v.SORT,
+            v.VERSION, v.CREATE_USER, v.CREATE_TIME, v.UPDATE_USER, v.UPDATE_TIME,
+            (SELECT USERNAME FROM user u WHERE u.ID = v.CREATE_USER) AS CREATE_USERNAME,
+            (SELECT USERNAME FROM user u WHERE u.ID = v.UPDATE_USER) AS UPDATE_USERNAME
+        FROM version v
+        <where>
+            <if test="query.versionName != null and query.versionName != ''">
+                <bind name="versionNameBind" value="'%' + query.versionName + '%'"/>
+                AND v.VERSION_NAME LIKE #{versionNameBind}
+            </if>
+            <if test="query.updateContent != null and query.updateContent != ''">
+                <bind name="updateContentBind" value="'%' + query.updateContent + '%'"/>
+                AND v.UPDATE_CONTENT LIKE #{updateContentBind}
+            </if>
+            <if test="query.published != null">
+                <choose>
+                    <when test="query.published">
+                        AND v.PUBLISHED_TIME IS NOT NULL
+                    </when>
+                    <otherwise>
+                        AND v.PUBLISHED_TIME IS NULL
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+        ORDER BY v.SORT DESC, v.ID DESC
+    </select>
+
+    <select id="selectVersionDetail" resultType="com.github.stazxr.zblog.version.domain.vo.VersionVo">
+        SELECT
+            v.ID, v.VERSION_NAME, v.UPDATE_CONTENT, v.PUBLISHED_TIME, v.SORT,
+            v.VERSION, v.CREATE_USER, v.CREATE_TIME, v.UPDATE_USER, v.UPDATE_TIME,
+            (SELECT USERNAME FROM user u WHERE u.ID = v.CREATE_USER) AS CREATE_USERNAME,
+            (SELECT USERNAME FROM user u WHERE u.ID = v.UPDATE_USER) AS UPDATE_USERNAME
+        FROM version v WHERE v.ID = #{versionId}
+    </select>
+
+    <select id="selectPublishedVersions" resultType="com.github.stazxr.zblog.version.api.model.PublishedVersion">
+        SELECT
+            v.VERSION_NAME, v.UPDATE_CONTENT, v.PUBLISHED_TIME
+        FROM version v
+        WHERE v.PUBLISHED_TIME IS NOT NULL AND v.PUBLISHED_TIME &lt;= CURRENT_TIMESTAMP
+        ORDER BY v.PUBLISHED_TIME DESC, v.ID DESC
+    </select>
+
+    <delete id="deleteDraft">
+        DELETE FROM version WHERE ID = #{versionId} AND VERSION = #{version} AND PUBLISHED_TIME IS NULL
+    </delete>
+</mapper>

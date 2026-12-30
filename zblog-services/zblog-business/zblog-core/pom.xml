@@ -14,6 +14,7 @@
     <packaging>jar</packaging>
 
     <name>zblog-core</name>
+    <description>业务开发基础框架</description>
 
     <dependencies>
         <!-- 基础框架 -->

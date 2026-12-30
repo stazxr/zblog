@@ -2,7 +2,6 @@ package com.github.stazxr.zblog.portal.mapper;
 
 import com.github.stazxr.zblog.portal.domain.dto.query.CollectionQueryDto;
 import com.github.stazxr.zblog.portal.domain.vo.CollectionItemVo;
-import com.github.stazxr.zblog.portal.domain.vo.ReleaseVo;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalArticleQueryDto;
@@ -111,7 +110,4 @@ public interface PortalMapper {
 
     /** 批量读取本页随笔配图。 */
     List<CollectionItemVo> selectEssayImages(@Param("ids") List<Long> ids);
-
-    /** 按发布时间查询已公开的版本说明。 */
-    IPage<ReleaseVo> selectReleases(Page<ReleaseVo> page);
 }

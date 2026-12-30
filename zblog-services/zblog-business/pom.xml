@@ -18,8 +18,12 @@
     <name>${project.artifactId}</name>
 
     <modules>
-        <module>zblog-core</module>
-        <module>zblog-log</module>
+        <module>zblog-core</module> <!-- 基础模块 -->
+        <module>zblog-common</module> <!-- 公共模块 -->
+        <module>zblog-log</module> <!-- 日志模块 -->
+        <module>zblog-version</module> <!-- 修订版本模块 -->
+        <module>zblog-friendlink</module> <!-- 友链模块 -->
+
         <module>zblog-base</module>
         <module>zblog-audit</module>
         <module>zblog-content</module>
@@ -29,4 +33,16 @@
         <module>zblog-ops</module>
         <module>zblog-app</module>
     </modules>
+
+    <build>
+        <plugins>
+            <!-- 业务模块按需编写测试，已有测试仍正常执行 -->
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <failIfNoTests>false</failIfNoTests>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

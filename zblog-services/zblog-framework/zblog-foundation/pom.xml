@@ -15,9 +15,7 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>
-        ZBLOG 脚手架，集成了项目所需要的基础功能。
-    </description>
+    <description>通用技术基础设施</description>
 
     <dependencies>
         <!-- Z-BLOG Util -->

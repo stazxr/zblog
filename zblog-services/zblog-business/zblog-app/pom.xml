@@ -17,7 +17,15 @@
     </description>
 
     <dependencies>
-        <!-- Z-BLOG Content -->
+        <!-- Z-BLOG -->
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-version</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-friendlink</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.github.stazxr.zblog</groupId>
             <artifactId>zblog-content</artifactId>

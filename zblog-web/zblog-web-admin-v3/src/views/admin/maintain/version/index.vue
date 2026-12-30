@@ -21,7 +21,7 @@
       >
       <el-button
         v-perm="'VERSD001'"
-        :disabled="!row || !!row.publishedAt || busy"
+        :disabled="!row || !!row.publishedTime || busy"
         @click="submit(row)"
         type="danger"
         plain
@@ -31,7 +31,7 @@
     </template>
     <el-table-column label="发布状态" width="110">
       <template #default="{ row }">
-        <el-tag :type="row.publishedAt ? 'success' : 'info'">{{ row.publishedAt ? '已发布' : '草稿' }}</el-tag>
+        <el-tag :type="row.publishedTime ? 'success' : 'info'">{{ row.publishedTime ? '已发布' : '草稿' }}</el-tag>
       </template>
     </el-table-column>
     <el-table-column
@@ -40,7 +40,7 @@
       :key="key"
       :prop="key"
       :label="label"
-      :min-width="key === 'updateContent' ? 260 : key.endsWith('Time') || key === 'publishedAt' ? 170 : 100"
+      :min-width="key === 'updateContent' ? 260 : key.endsWith('Time') || key === 'publishedTime' ? 170 : 100"
       show-overflow-tooltip
     />
   </muses-list>
@@ -92,7 +92,7 @@ const form = ref({})
 const columns = {
   versionName: '版本名称',
   updateContent: '版本描述',
-  publishedAt: '发布时间',
+  publishedTime: '发布时间',
   sort: '后台排序',
   createUsername: '创建用户',
   createTime: '创建时间',
@@ -109,7 +109,7 @@ async function edit(row) {
       versionName: data.versionName,
       updateContent: data.updateContent,
       version: data.version,
-      published: !!data.publishedAt,
+      published: !!data.publishedTime,
       sort: data.sort
     }
     visible.value = true

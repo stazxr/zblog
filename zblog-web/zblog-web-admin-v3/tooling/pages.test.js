@@ -8,7 +8,7 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import adminPages, { scanPages } from './pages.js'
 
 test('权限表、注册表与动态路由保持一致', async () => {
-  const sql = readFileSync('../../zblog-services/zblog-database/data/permission.sql', 'utf8')
+  const sql = readFileSync('../../zblog-services/zblog-database/data/v5.0.0/permission.sql', 'utf8')
   const nodes = []
   for (const match of sql.matchAll(/^INSERT INTO permission \((.+?)\) VALUES \((.*)\);/gm)) {
     const values = match[2].split(/, */).map((v) => v.replaceAll("'", ''))

@@ -7,7 +7,7 @@
     </v-alert>
     <p v-else-if="!entries.length" class="text-center">暂时没有公开的更新记录</p>
     <article v-for="(entry, index) in entries" :key="entry.versionName">
-      <time :datetime="entry.publishedAt?.slice(0, 10)">{{ entry.publishedAt?.slice(0, 10) }}</time>
+      <time :datetime="entry.publishedTime?.slice(0, 10)">{{ entry.publishedTime?.slice(0, 10) }}</time>
       <div class="notes">
         <h2>
           {{ entry.versionName }}

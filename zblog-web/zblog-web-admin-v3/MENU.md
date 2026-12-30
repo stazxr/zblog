@@ -2,7 +2,7 @@
 
 ## 开发库升级
 
-数据库从 5.0.0 开始管理。菜单初始数据位于 zblog-services/zblog-database/data/permission.sql。新库安装和已有库升级请按 [数据库说明](../../zblog-services/zblog-database/README.md) 执行。后续菜单变更和角色授权调整一并写入对应版本的增量脚本。
+数据库从 5.0.0 开始管理。菜单初始数据位于 zblog-services/zblog-database/data/v5.0.0/permission.sql。新库安装和已有库升级请按 [数据库说明](../../zblog-services/zblog-database/README.md) 执行。后续菜单变更和角色授权调整一并写入对应版本的增量脚本。
 
 前后端一起更新。重新登录，核对普通角色和管理员的菜单、收藏、审核角标及工作台。接口授权仍由后端决定。迁移后不再提供旧版管理端的物理路径字段。
 
