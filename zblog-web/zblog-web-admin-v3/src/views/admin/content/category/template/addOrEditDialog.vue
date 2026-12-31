@@ -90,7 +90,7 @@
 </template>
 
 <script>
-import api from '@/api/content'
+import categoryApi from '@/api/category'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -186,7 +186,7 @@ export default {
     },
     getFirstCategoryList() {
       this.firstCategoryList = []
-      api
+      categoryApi
         .queryFirstCategoryList()
         .then((res) => {
           this.firstCategoryList = res.data || []
@@ -197,7 +197,7 @@ export default {
         })
     },
     queryDetail(dataId) {
-      api
+      categoryApi
         .queryCategoryDetail({ categoryId: dataId })
         .then((res) => {
           const { data } = res
@@ -263,7 +263,7 @@ export default {
           this.submitLoading = true
           if (this.formData.id == null || this.formData.id === '') {
             // add
-            api
+            categoryApi
               .addCategory(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)
@@ -277,7 +277,7 @@ export default {
               })
           } else {
             // edit
-            api
+            categoryApi
               .editCategory(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)

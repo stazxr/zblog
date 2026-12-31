@@ -149,7 +149,7 @@
 </template>
 <script setup>
 import MailHint from './MailHint.vue'
-import { confirmAction, useTask } from '@/services/ops'
+import { confirmAction, useTask } from '@/services/task'
 import api from '@/api/mailCenter'
 const props = defineProps({ history: Boolean })
 const result = ref(null)

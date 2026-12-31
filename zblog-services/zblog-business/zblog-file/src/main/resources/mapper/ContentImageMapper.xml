@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.github.stazxr.zblog.file.mapper.ContentImageMapper">
+
+    <select id="lockImage" resultType="long">
+        SELECT ID FROM file WHERE ID = #{id} AND CREATE_USER = #{owner} FOR UPDATE
+    </select>
+
+    <select id="selectImage" resultType="string">
+        SELECT fs.FILE_TYPE FROM file i JOIN file_storage fs ON fs.ID = i.STORAGE_ID WHERE i.ID = #{id} AND (
+            i.CREATE_USER = #{owner} OR EXISTS (
+                SELECT 1 FROM essay_image r JOIN essay e ON e.ID = r.ESSAY_ID
+                WHERE r.IMAGE_ID = i.ID AND e.VISIBILITY = 1 AND e.DELETED = 0
+            ) OR EXISTS (
+                SELECT 1 FROM album_photo p JOIN album a ON a.ID = p.ALBUM_ID
+                WHERE p.IMAGE_ID = i.ID AND p.DELETED = 0 AND a.VISIBILITY = 1
+            )
+        )
+    </select>
+
+</mapper>

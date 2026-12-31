@@ -1,6 +1,10 @@
 package com.github.stazxr.zblog.ops.domain.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.io.Serializable;
 
 /** 数据库逻辑备份任务表。 */
@@ -28,9 +32,11 @@ public class OpsBackup implements Serializable {
     private String detail;
 
     /** 操作用户，0为定时任务 */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Long createUser;
 
     /** 开始时间 */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private java.time.LocalDateTime createTime;
 
     /** 结束时间 */

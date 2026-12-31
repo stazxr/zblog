@@ -59,7 +59,9 @@
 </template>
 
 <script>
-import website from '@/api/website'
+import pageApi from '@/api/page'
+import themeApi from '@/api/theme'
+import themePageApi from '@/api/themePage'
 import { MoreFilled } from '@element-plus/icons-vue'
 import addOrEditDialog from '@/views/admin/website/theme/config/template/addOrEditDialog.vue'
 export default {
@@ -128,11 +130,11 @@ export default {
         if (!id) return
         this.theme = null
         this.tableData = []
-        website.pageList().then(({ data }) => {
+        pageApi.pageList().then(({ data }) => {
           this.pages = data || []
         }).catch(() => { this.pages = [] })
         if (this.$perm('THEMQ002')) {
-          website.queryThemeDetail({ themeId: id }).then(({ data }) => {
+          themeApi.queryThemeDetail({ themeId: id }).then(({ data }) => {
             if (id === this.themeId) this.theme = data
           }).catch(() => {})
         }
@@ -150,7 +152,7 @@ export default {
     listTableData() {
       const id = this.themeId
       this.tableLoading = true
-      website
+      themePageApi
         .queryThemePageList({ themeId: this.themeId })
         .then(({ data }) => {
           if (id === this.themeId) this.tableData = data || []
@@ -193,7 +195,7 @@ export default {
     deleteThemePage(dataId) {
       MusesMessage.confirmDelete('确认执行删除操作吗？')
         .then(() => {
-          return website.deleteThemePage({ themePageId: dataId }).then((res) => {
+          return themePageApi.deleteThemePage({ themePageId: dataId }).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
           })

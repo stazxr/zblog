@@ -67,7 +67,7 @@
 </template>
 <script setup>
 import MonitorLogList from '@/components/MonitorLogList.vue'
-import api from '@/api/monitor'
+import logApi from '@/api/log'
 defineOptions({ name: 'LogErrors' })
 const tones = { 待处理: 'danger', 处理中: 'warning', 已解决: 'success', 已忽略: 'info' }
 const mode = ref('list')
@@ -87,7 +87,7 @@ async function load() {
   busy.value = true
   error.value = ''
   try {
-    const data = await api.logCenter('incidents', { days: days.value })
+    const data = await logApi.logCenter('incidents', { days: days.value })
     if (id === seq) rows.value = data
   } catch (e) {
     if (id === seq) error.value = e.message
@@ -106,7 +106,7 @@ function editState(row) {
 async function save() {
   saving.value = true
   try {
-    await api.handleIncident(form.value)
+    await logApi.handleIncident(form.value)
     visible.value = false
     await load()
   } catch (e) {

@@ -45,7 +45,7 @@
 </template>
 
 <script>
-import api from '@/api/audit'
+import sensitiveWordApi from '@/api/sensitiveWord'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -111,7 +111,7 @@ export default {
           this.submitLoading = true
           if (this.formData.id === null) {
             // add
-            api
+            sensitiveWordApi
               .addSensitiveWord(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)
@@ -125,7 +125,7 @@ export default {
               })
           } else {
             // edit
-            api
+            sensitiveWordApi
               .editSensitiveWord(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)

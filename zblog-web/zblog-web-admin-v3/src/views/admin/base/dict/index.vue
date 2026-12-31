@@ -70,15 +70,16 @@
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
-import { systemApi, childItems } from '@/services/system'
-import monitorApi from '@/api/monitor'
-const { getOptions } = monitorApi
+import dictService from '@/services/dict'
+import { childItems } from '@/services/dict'
+import dictApi from '@/api/dict'
+const { getOptions } = dictApi
 import { columns, filters as searchKeys, dicts, choices } from './fields'
 import { auditGroup } from '../audit'
 import DictEditor from './DictEditor.vue'
 
 defineOptions({ name: 'Dict' })
-const api = systemApi('dict')
+const api = dictService
 const list = ref()
 const busy = ref(false)
 const options = reactive({})

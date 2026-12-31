@@ -117,10 +117,15 @@
 
         <!-- Mapper -->
         <Logger name="com.github.stazxr.zblog.base.mapper" level="INFO"/>
+        <Logger name="com.github.stazxr.zblog.user.mapper" level="INFO"/>
+        <Logger name="com.github.stazxr.zblog.role.mapper" level="INFO"/>
+        <Logger name="com.github.stazxr.zblog.permission.mapper" level="INFO"/>
+        <Logger name="com.github.stazxr.zblog.dict.mapper" level="INFO"/>
+        <Logger name="com.github.stazxr.zblog.notification.mapper" level="INFO"/>
         <Logger name="com.github.stazxr.zblog.log.mapper" level="INFO"/>
         <Logger name="com.github.stazxr.zblog.audit.mapper" level="INFO"/>
-        <Logger name="com.github.stazxr.zblog.content.mapper" level="INFO"/>
-        <Logger name="com.github.stazxr.zblog.content.ext.mapper" level="INFO"/>
+        <Logger name="com.github.stazxr.zblog.article.mapper" level="INFO"/>
+        <Logger name="com.github.stazxr.zblog.comment.mapper" level="INFO"/>
         <Logger name="com.github.stazxr.zblog.portal.mapper" level="INFO"/>
 
         <Logger name="com.github.stazxr.zblog.foundation.validation.ValidatorExceptionHandler" level="DEBUG"/>

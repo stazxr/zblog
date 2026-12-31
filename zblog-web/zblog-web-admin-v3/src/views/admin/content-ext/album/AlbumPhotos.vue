@@ -51,7 +51,7 @@
   </el-checkbox-group>
 </template>
 <script setup>
-import { photos } from '@/services/journal'
+import { photos } from '@/services/album'
 import ImagePicker from '../ImagePicker.vue'
 
 const props = defineProps({ album: Object, albums: Array, can: Function })

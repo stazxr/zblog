@@ -62,7 +62,7 @@
 </template>
 
 <script>
-import api from '@/api/audit'
+import auditApi from '@/api/audit'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -103,7 +103,7 @@ export default {
       })
     },
     queryDetail(dataId) {
-      api
+      auditApi
         .queryAutoAuditRecordDetail({
           auditRecordId: dataId
         })

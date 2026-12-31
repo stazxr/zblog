@@ -186,9 +186,9 @@
 
 <script>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import api from '@/api/content'
-import managementApi from '@/api/management'
-const { queryConfListByDictKey } = managementApi
+import categoryApi from '@/api/category'
+import dictApi from '@/api/dict'
+const { queryConfListByDictKey } = dictApi
 import detailDialog from '@/views/admin/content/category/template/detailDialog.vue'
 import addOrEditDialog from '@/views/admin/content/category/template/addOrEditDialog.vue'
 export default {
@@ -304,7 +304,7 @@ export default {
     listTableData() {
       const param = { ...this.filters }
       this.tableLoading = true
-      api
+      categoryApi
         .queryCategoryTree(param)
         .then((res) => {
           this.tableData = res.data
@@ -371,7 +371,7 @@ export default {
         type: 'warning'
       })
         .then(() => {
-          return api.deleteCategory({ categoryId: this.row.id }).then((res) => {
+          return categoryApi.deleteCategory({ categoryId: this.row.id }).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
           })

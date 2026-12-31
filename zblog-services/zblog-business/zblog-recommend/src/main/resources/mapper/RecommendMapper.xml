@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.recommend.mapper.RecommendMapper">
+    <select id="selectEligible" resultType="long">
+        SELECT a.id FROM article a JOIN article_version v ON v.article_id=a.id AND v.version=a.version
+        WHERE a.delete_flag=0 AND a.article_status=5 AND v.article_perm&lt;>3 AND a.id IN <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    </select>
+
+    <select id="selectVisible" resultType="long">
+        SELECT a.id FROM article a JOIN article_version v ON v.article_id=a.id AND v.version=a.version
+        WHERE a.delete_flag=0 AND a.article_status=5 AND v.article_perm&lt;>3 AND v.article_perm IN <choose><when test="authenticated">(1,2)</when><otherwise>(1)</otherwise></choose> AND a.id IN <foreach collection="ids" item="id" open="(" close=")" separator=",">#{id}</foreach>
+    </select>
+
+    <select id="selectFeatured" resultType="long">
+        SELECT a.id FROM article a JOIN article_version v ON v.article_id=a.id AND v.version=a.version
+        WHERE a.delete_flag=0 AND a.article_status=5 AND v.article_perm&lt;>3 AND v.article_perm IN <choose><when test="authenticated">(1,2)</when><otherwise>(1)</otherwise></choose>
+        ORDER BY COALESCE(a.view_count,0)+3*COALESCE(a.like_count,0)+5*COALESCE(a.comment_count,0)+4*COALESCE(a.favorite_count,0) DESC,a.view_count DESC,CAST(a.id AS CHAR) LIMIT #{limit}
+    </select>
+</mapper>

@@ -14,6 +14,7 @@
     <artifactId>zblog-business</artifactId>
     <version>5.0.0</version>
     <packaging>pom</packaging>
+    <description>聚合博客业务模块，统一业务模块构建约定</description>
 
     <name>${project.artifactId}</name>
 
@@ -21,13 +22,36 @@
         <module>zblog-core</module> <!-- 基础模块 -->
         <module>zblog-common</module> <!-- 公共模块 -->
         <module>zblog-log</module> <!-- 日志模块 -->
+        <module>zblog-role</module> <!-- 管理角色、角色授权、用户角色关联与接口角色缓存 -->
+        <module>zblog-permission</module> <!-- 管理权限、菜单树、接口资源同步及权限缓存 -->
+        <module>zblog-dict</module> <!-- 管理字典分组、字典项并提供配置值查询 -->
+        <module>zblog-notification</module> <!-- 管理站内通知、公告、投递重试及阅读回执 -->
+        <module>zblog-file</module> <!-- 文件管理模块 -->
         <module>zblog-version</module> <!-- 修订版本模块 -->
+        <module>zblog-appearance</module> <!-- 外观管理模块 -->
+        <module>zblog-visitor</module> <!-- 访客管理模块 -->
+        <module>zblog-site</module> <!-- 网站管理模块 -->
+        <module>zblog-barrage</module> <!-- 弹幕模块 -->
         <module>zblog-friendlink</module> <!-- 友链模块 -->
 
+        <module>zblog-user</module> <!-- 管理用户、个人中心、账号状态、登录日志及微信账号 -->
+        <module>zblog-auth</module> <!-- 提供登录、验证码、令牌刷新、当前用户信息与在线会话管理 -->
+        <module>zblog-policy</module>
+        <module>zblog-log-governance</module>
+        <module>zblog-mail</module>
+        <module>zblog-ranking</module>
+        <module>zblog-recommend</module>
         <module>zblog-base</module>
+        <module>zblog-monitor</module>
         <module>zblog-audit</module>
-        <module>zblog-content</module>
-        <module>zblog-content-ext</module>
+        <module>zblog-category</module> <!-- 分类管理模块 -->
+        <module>zblog-tag</module> <!-- 标签管理模块 -->
+        <module>zblog-column</module> <!-- 管理文章专栏、专栏文章关联及展示顺序 -->
+        <module>zblog-album</module> <!-- 管理相册、封面、照片排序及回收站 -->
+        <module>zblog-essay</module> <!-- 管理随笔、配图、公开范围和评论开关 -->
+        <module>zblog-article</module> <!-- 文章管理模块 -->
+        <module>zblog-comment</module> <!-- 评论管理模块 -->
+        <module>zblog-home</module>
         <module>zblog-portal</module>
         <module>zblog-ai</module>
         <module>zblog-ops</module>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.permission.mapper.PermissionMapper">
+    <select id="selectPermList" resultType="com.github.stazxr.zblog.permission.domain.vo.PermissionVo">
+        SELECT
+            p.ID, p.PID, p.PERM_NAME, p.PERM_CODE, p.PERM_TYPE, p.PERM_LEVEL,
+            p.COMPONENT_NAME, p.ROUTER_PATH,
+            p.ICON, p.SORT, p.CACHEABLE, p.HIDDEN, p.ENABLED, p.VERSION
+        FROM permission p WHERE p.DELETED = 0
+        <if test="blurry != null and blurry != ''">
+            <bind name="blurryBind" value="'%' + blurry + '%'"/>
+            AND (
+                p.PERM_NAME LIKE #{blurryBind} OR p.PERM_CODE LIKE #{blurryBind} OR
+                p.COMPONENT_NAME LIKE #{blurryBind}
+            )
+        </if>
+        <if test="enabled != null">
+            AND p.ENABLED = #{enabled}
+        </if>
+        <if test="onlyShowMenu != null and onlyShowMenu == true">
+            AND p.PERM_TYPE IN (1, 2)
+        </if>
+        ORDER BY p.SORT, p.PERM_NAME
+    </select>
+
+    <select id="selectPermDetail" resultType="com.github.stazxr.zblog.permission.domain.vo.PermissionVo">
+        SELECT
+            p.ID, p.PID, p.PERM_NAME, p.PERM_CODE, p.PERM_TYPE, p.PERM_LEVEL,
+            p.COMPONENT_NAME, p.ROUTER_PATH, p.ICON, p.SORT,
+            p.CACHEABLE, p.HIDDEN, p.ENABLED, p.CREATE_TIME, p.UPDATE_TIME, p.VERSION,
+            (SELECT u.USERNAME FROM user u WHERE u.ID = p.CREATE_USER) AS CREATE_USERNAME,
+            (SELECT u.USERNAME FROM user u WHERE u.ID = p.UPDATE_USER) AS UPDATE_USERNAME
+        FROM permission p
+        WHERE p.DELETED = 0 AND p.ID = #{permId}
+    </select>
+
+    <select id="selectPermCodes" resultType="com.github.stazxr.zblog.permission.domain.vo.PermCodeVo">
+        SELECT
+            r.RESOURCE_NAME NAME, r.RESOURCE_CODE value, r.RESOURCE_LEVEL level,
+            (SELECT IF(COUNT(1) > 0, true, false) FROM permission p WHERE p.DELETED = 0 AND p.PERM_CODE = r.RESOURCE_CODE) DISABLED
+        FROM resource r WHERE r.RESOURCE_CODE IS NOT NULL
+        <if test="searchKey != null and searchKey != ''">
+            <bind name="searchKeyBind" value="'%' + searchKey + '%'"/>
+            AND r.RESOURCE_NAME LIKE #{searchKeyBind} OR r.RESOURCE_CODE LIKE #{searchKeyBind}
+        </if>
+        ORDER BY r.RESOURCE_NAME
+    </select>
+
+    <select id="selectResourceByPermCode" resultType="com.github.stazxr.zblog.foundation.router.Resource">
+        SELECT * FROM resource WHERE RESOURCE_CODE = #{permCode}
+    </select>
+
+    <select id="selectRoleCodesByPermId" resultType="java.lang.String">
+        SELECT DISTINCT ROLE_CODE FROM role WHERE DELETED = 0 AND ID IN (
+            SELECT ROLE_ID FROM role_permission_relation WHERE DELETED = 0 AND PERM_ID = #{permId}
+        )
+    </select>
+
+    <select id="selectPermCodesByUserId" resultType="java.lang.String">
+        SELECT p.PERM_CODE FROM permission p
+        WHERE p.DELETED = 0 AND p.PERM_CODE IS NOT NULL AND p.PERM_CODE != ''
+        <if test="!admin">
+            AND p.ENABLED = 1 AND (
+                (p.PERM_LEVEL IN (1, 2) AND p.PERM_CODE != 'USERQ010')
+                OR (p.PERM_LEVEL = 4 AND EXISTS (
+                    SELECT 1 FROM role_permission_relation rp
+                    INNER JOIN role r ON r.ID = rp.ROLE_ID AND r.ENABLED = 1 AND r.DELETED = 0
+                    INNER JOIN user_role_relation ur ON ur.ROLE_ID = r.ID AND ur.DELETED = 0
+                    WHERE rp.PERM_ID = p.ID AND rp.DELETED = 0 AND ur.USER_ID = #{userId}
+                ))
+            )
+        </if>
+        UNION
+        SELECT res.RESOURCE_CODE FROM resource res
+        WHERE res.RESOURCE_CODE IS NOT NULL AND res.RESOURCE_CODE != ''
+        <if test="!admin">
+            AND res.RESOURCE_LEVEL IN (1, 2) AND res.RESOURCE_CODE != 'USERQ010'
+            AND NOT EXISTS (
+                SELECT 1 FROM permission p WHERE p.DELETED = 0 AND p.PERM_CODE = res.RESOURCE_CODE
+            )
+        </if>
+    </select>
+</mapper>

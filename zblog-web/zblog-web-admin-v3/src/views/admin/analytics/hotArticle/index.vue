@@ -32,7 +32,7 @@
 </template>
 <script setup>
 import { useRoute } from 'vue-router'
-import { readPosition, writePosition } from '@/services/operations'
+import { readPosition, writePosition } from '@/services/recommend'
 import { articleUrl, useStats } from '../ranking'
 import StatsPanel from '../StatsPanel.vue'
 

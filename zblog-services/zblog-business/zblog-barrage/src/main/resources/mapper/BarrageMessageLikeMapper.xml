@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.barrage.mapper.BarrageMessageLikeMapper">
+    <insert id="insertPublishedLike">
+        INSERT INTO barrage_message_like (ID, BARRAGE_MESSAGE_ID, USER_ID, VISITOR_ID, IP, USER_AGENT, CREATE_TIME)
+        SELECT #{row.id}, bm.ID, #{row.userId}, #{row.visitorId}, #{row.ip}, #{row.userAgent}, #{row.createTime}
+        FROM barrage_message bm
+        WHERE bm.ID = #{row.barrageMessageId} AND bm.AUDIT_STATUS = 1
+    </insert>
+</mapper>

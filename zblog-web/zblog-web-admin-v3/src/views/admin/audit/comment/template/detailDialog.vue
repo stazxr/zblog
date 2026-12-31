@@ -213,7 +213,7 @@
 </template>
 
 <script>
-import api from '@/api/audit'
+import commentApi from '@/api/comment'
 import { useDevice } from '@/utils/useDevice'
 import { cleanComment } from '@/utils/cleanComment'
 
@@ -317,7 +317,7 @@ export default {
      * @param {String|Number} dataId 评论ID
      */
     queryDetail(dataId) {
-      api
+      commentApi
         .queryCommentDetail({
           commentId: dataId
         })

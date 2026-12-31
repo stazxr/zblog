@@ -56,7 +56,7 @@
   </section>
 </template>
 <script setup>
-import api from '@/api/monitor'
+import logApi from '@/api/log'
 defineOptions({ name: 'LogOverview' })
 const days = ref(1)
 const range = ref(1)
@@ -91,7 +91,7 @@ async function load() {
   busy.value = true
   error.value = ''
   try {
-    data.value = await api.logCenter('overview', { days: days.value })
+    data.value = await logApi.logCenter('overview', { days: days.value })
     range.value = days.value
   } catch (e) {
     error.value = e.message

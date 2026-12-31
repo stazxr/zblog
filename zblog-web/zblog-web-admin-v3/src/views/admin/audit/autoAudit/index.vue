@@ -157,9 +157,9 @@
 
 <script>
 import { View as btnView } from '@element-plus/icons-vue'
-import api from '@/api/audit'
-import managementApi from '@/api/management'
-const { queryConfListByDictKey } = managementApi
+import auditApi from '@/api/audit'
+import dictApi from '@/api/dict'
+const { queryConfListByDictKey } = dictApi
 import detailDialog from '@/views/admin/audit/autoAudit/template/detailDialog.vue'
 export default {
   setup() {
@@ -266,7 +266,7 @@ export default {
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      api
+      auditApi
         .pageAutoAuditRecordList(param)
         .then((res) => {
           const { data } = res

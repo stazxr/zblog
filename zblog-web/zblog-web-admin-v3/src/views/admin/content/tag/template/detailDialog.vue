@@ -15,7 +15,7 @@
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
 import { auditGroup } from '@/views/admin/base/audit'
-import api from '@/api/content'
+import tagApi from '@/api/tag'
 
 defineProps({ dialogVisible: Boolean })
 const emit = defineEmits(['showDetailDone'])
@@ -41,7 +41,7 @@ async function initData(dataId) {
   const current = ++sequence
   detail.value = {}
   try {
-    const { data } = await api.queryTagDetail({ tagId: dataId })
+    const { data } = await tagApi.queryTagDetail({ tagId: dataId })
     if (current === sequence) detail.value = { ...data, id: data.id ?? dataId }
   } catch {
     if (current === sequence) emit('showDetailDone')

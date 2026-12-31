@@ -66,9 +66,9 @@
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
-import { systemApi } from '@/services/system'
-import monitorApi from '@/api/monitor'
-const { getOptions } = monitorApi
+import permissionService from '@/services/permission'
+import dictApi from '@/api/dict'
+const { getOptions } = dictApi
 import { columns, filters as searchKeys, dicts, choices } from './fields'
 import { auditGroup } from '../audit'
 import PermEditor from './PermEditor.vue'
@@ -76,7 +76,7 @@ import MenuIcon from '@/layouts/MenuIcon.vue'
 
 const refreshAccess = inject('refreshAccess')
 defineOptions({ name: 'Perm' })
-const api = systemApi('perm')
+const api = permissionService
 const list = ref()
 const busy = ref(false)
 const options = reactive({})

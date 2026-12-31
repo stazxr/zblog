@@ -22,7 +22,7 @@
   </section>
 </template>
 <script setup>
-import api from '@/api/aiAdmin'
+import api from '@/api/aiOverview'
 defineOptions({ name: 'AiOverview' })
 const fields = [['requests','今日请求'], ['successes','今日成功'], ['tokens','今日已计量 Token'], ['sessions','保留会话'], ['users','有会话的账号']]
 const busy = ref(false)

@@ -1,0 +1,40 @@
+package com.github.stazxr.zblog.monitor.error;
+
+import com.github.stazxr.zblog.foundation.exception.code.ErrorCode;
+
+/**
+ * 版本错误码定义。
+ *
+ * @author SunTao
+ * @since 2026-09-16
+ */
+public enum SequenceErrorCode implements ErrorCode {
+    /** 序号服务异常 */
+    SSEQUA000("SEQUENCE_SERVER_ERROR");
+
+    private final String i18nKey;
+
+    SequenceErrorCode(String i18nKey) {
+        this.i18nKey = i18nKey;
+    }
+
+    /**
+     * 错误码，唯一且符合规范
+     *
+     * @return 错误码字符串
+     */
+    @Override
+    public String getCode() {
+        return name();
+    }
+
+    /**
+     * 国际化 key，用于获取对应消息
+     *
+     * @return i18n key
+     */
+    @Override
+    public String getI18nKey() {
+        return i18nKey;
+    }
+}

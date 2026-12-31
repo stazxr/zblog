@@ -1,6 +1,10 @@
 package com.github.stazxr.zblog.ai.domain.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.io.Serializable;
 
 /** 小隅对话轮次表。 */
@@ -31,6 +35,7 @@ public class AiTurn implements Serializable {
     private String sources;
 
     /** 对话创建时间 */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private java.time.LocalDateTime createTime;
 
     /** @return 对话轮次id */

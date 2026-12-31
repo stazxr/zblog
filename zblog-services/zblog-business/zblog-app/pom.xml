@@ -12,9 +12,7 @@
 
     <artifactId>zblog-app</artifactId>
     <packaging>jar</packaging>
-    <description>
-        ZBLOG 前后端分离个人博客开源项目
-    </description>
+    <description>组装业务模块，提供博客应用启动入口与运行配置</description>
 
     <dependencies>
         <!-- Z-BLOG -->
@@ -28,11 +26,11 @@
         </dependency>
         <dependency>
             <groupId>com.github.stazxr.zblog</groupId>
-            <artifactId>zblog-content</artifactId>
+            <artifactId>zblog-article</artifactId>
         </dependency>
         <dependency>
             <groupId>com.github.stazxr.zblog</groupId>
-            <artifactId>zblog-content-ext</artifactId>
+            <artifactId>zblog-home</artifactId>
         </dependency>
         <dependency>
             <groupId>com.github.stazxr.zblog</groupId>
@@ -52,6 +50,98 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-site</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-barrage</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-visitor</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-appearance</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-file</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-category</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-tag</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-column</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-album</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-essay</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-comment</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-dict</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-notification</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-role</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-permission</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-user</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-monitor</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-log-governance</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-auth</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-log</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-base</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-ranking</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-recommend</artifactId>
         </dependency>
     </dependencies>
 

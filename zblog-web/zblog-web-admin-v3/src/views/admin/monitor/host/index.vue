@@ -56,8 +56,8 @@
   </section>
 </template>
 <script setup>
-import monitorApi from '@/api/monitor'
-const { getHost } = monitorApi
+import hostApi from '@/api/host'
+const { getHost } = hostApi
 import UsageTrend from '@/components/UsageTrend.vue'
 defineOptions({ name: 'HostMonitoring' })
 

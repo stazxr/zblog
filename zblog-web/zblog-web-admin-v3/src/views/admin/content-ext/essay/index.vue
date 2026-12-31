@@ -58,7 +58,7 @@
 </template>
 <script setup>
 import { Plus, Refresh } from '@element-plus/icons-vue'
-import { list, remove } from '@/services/journal'
+import { list, remove } from '@/services/essay'
 import EssayEditor from './EssayEditor.vue'
 
 defineOptions({ name: 'Essay' })
@@ -88,7 +88,7 @@ async function load() {
   error.value = ''
   busy.value = true
   try {
-    rows.value = await list('essays')
+    rows.value = await list()
     page.value = Math.min(page.value, Math.max(1, Math.ceil(filtered.value.length / 8)))
   } catch (e) {
     error.value = e.message
@@ -99,7 +99,7 @@ async function load() {
 async function discard(row) {
   try {
     await MusesMessage.confirmDelete('确定永久删除这条随笔？', '删除随笔')
-    await remove('essays', row.id)
+    await remove(row.id)
     await load()
   } catch (e) {
     if (e instanceof Error) MusesMessage.error(e.message)

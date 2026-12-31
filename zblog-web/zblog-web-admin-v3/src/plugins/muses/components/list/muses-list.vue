@@ -47,7 +47,7 @@
       :page-sizes="[10, 20, 30, 50]"
       layout="total, prev, pager, next, sizes"
       @size-change="page = 1"
-      @change="load"
+      @change="onPaginationChange"
     />
   </section>
 </template>
@@ -74,8 +74,18 @@ const loading = ref(true)
 const error = ref('')
 let applied = { ...props.initialFilters }
 let sequence = 0
+let requestedPage
+let requestedSize
+
+function onPaginationChange() {
+  // 搜索和删除回退页码时已主动加载，忽略分页组件回传的相同页码和条数
+  if (page.value !== requestedPage || size.value !== requestedSize) return load()
+}
+
 async function load() {
   const current = ++sequence
+  requestedPage = page.value
+  requestedSize = size.value
   selected.value = null
   loading.value = true
   error.value = ''

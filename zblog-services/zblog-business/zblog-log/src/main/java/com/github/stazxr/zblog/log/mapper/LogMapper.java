@@ -10,7 +10,7 @@ import com.github.stazxr.zblog.log.domain.vo.LogErrorCountVo;
 import java.util.List;
 import java.util.Map;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.github.stazxr.zblog.core.base.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.github.stazxr.zblog.log.domain.dto.LogQueryDto;

@@ -152,7 +152,8 @@
 
 <script>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import website from '@/api/website'
+import dictApi from '@/api/dict'
+import websiteLinkApi from '@/api/websiteLink'
 import detailDialog from '@/views/admin/website/websiteLink/template/detailDialog.vue'
 import addOrEditDialog from '@/views/admin/website/websiteLink/template/addOrEditDialog.vue'
 export default {
@@ -208,7 +209,7 @@ export default {
       this.row = row
     },
     loadEnabledList() {
-      website
+      dictApi
         .queryConfListByDictKey({ dictKey: 'COMMON_ENABLED_CONFIG' })
         .then((res) => {
           const { data } = res
@@ -246,7 +247,7 @@ export default {
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      website
+      websiteLinkApi
         .pageWebsiteLinkList(param)
         .then((res) => {
           const { data } = res
@@ -309,7 +310,7 @@ export default {
         type: 'warning'
       })
         .then(() => {
-          return website.deleteWebsiteLink({ websiteLinkId: this.row.id }).then((res) => {
+          return websiteLinkApi.deleteWebsiteLink({ websiteLinkId: this.row.id }).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
           })

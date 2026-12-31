@@ -15,7 +15,7 @@
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
 import { auditGroup } from '@/views/admin/base/audit'
-import website from '@/api/website'
+import websiteLinkApi from '@/api/websiteLink'
 
 defineProps({ dialogVisible: Boolean })
 const emit = defineEmits(['showDetailDone'])
@@ -38,7 +38,7 @@ async function initData(dataId) {
   const current = ++sequence
   detail.value = {}
   try {
-    const { data } = await website.queryWebsiteLinkDetail({ websiteLinkId: dataId })
+    const { data } = await websiteLinkApi.queryWebsiteLinkDetail({ websiteLinkId: dataId })
     if (current === sequence) detail.value = { ...data, id: data.id ?? dataId }
   } catch {
     if (current === sequence) emit('showDetailDone')

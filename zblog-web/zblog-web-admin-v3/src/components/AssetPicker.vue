@@ -21,12 +21,12 @@ function showLibrary() {
   open.value = true
   load()
 }
-import { useCenter } from '@/services/center'
+import { useLibrary } from '@/services/asset'
 import { previewUrl } from '@/utils/previewUrl'
 defineProps({ label: { type: String, default: '素材库' }, disabled: Boolean, headless: Boolean })
 const emit = defineEmits(['choose'])
 const open = ref(false)
-const { items, keyword, load, busy, error, page, more } = useCenter('library', false)
+const { items, keyword, load, busy, error, page, more } = useLibrary()
 function choose(item) {
   open.value = false
   emit('choose', item)

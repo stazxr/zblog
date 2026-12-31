@@ -127,7 +127,7 @@
 import { ArrowUp, ArrowDown } from '@element-plus/icons-vue'
 import { usePageChanges } from '@/router/pageChanges'
 import MusesDialog from '@/plugins/muses/components/dialog'
-import { articleStats, readPosition, writePosition } from '@/services/operations'
+import { candidates as loadCandidates, readPosition, writePosition } from '@/services/recommend'
 import { normalize, articleUrl } from '../../analytics/ranking'
 import { state, selectFeatured } from './selection'
 
@@ -193,7 +193,7 @@ async function load() {
   busy.value = true
   error.value = ''
   try {
-    const [settings, rows] = await Promise.all([readPosition(), articleStats({ range: 'all' }, 'RECOQ001')])
+    const [settings, rows] = await Promise.all([readPosition(), loadCandidates({ range: 'all' })])
     articles.value = normalize(rows)
     position.value = settings
     initial.value = JSON.stringify(settings)

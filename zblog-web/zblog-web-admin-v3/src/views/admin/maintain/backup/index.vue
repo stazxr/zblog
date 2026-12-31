@@ -40,8 +40,8 @@
   </section>
 </template>
 <script setup>
-import { useTask, confirmAction } from '@/services/ops'
-import api from '@/api/ops'
+import { useTask, confirmAction } from '@/services/task'
+import backupApi from '@/api/backup'
 defineOptions({ name: 'OpsBackup' })
 const labels = { RUNNING:'执行中', FAILED:'失败', SUCCESS:'成功' }
 const { busy, error, run } = useTask()
@@ -50,19 +50,19 @@ let timer
 let left = false
 async function read() {
   clearTimeout(timer)
-  data.value = await api.backups()
+  data.value = await backupApi.backups()
   if (!left && data.value.running) timer = setTimeout(load, 4000)
 }
 const load = () => run(read)
 const start = () => run(async () => {
   if (!await confirmAction('将导出当前业务库的结构和数据，可能占用磁盘及数据库资源。确认开始？', '执行备份')) return
-  const started = await api.backup()
+  const started = await backupApi.backup()
   if (started) MusesMessage.success('备份任务已提交')
   else MusesMessage.warning('已有备份正在执行')
   await read()
 })
 const verify = row => run(async () => {
-  if (await api.verify({ id: row.id })) MusesMessage.success('文件大小和 SHA-256 校验通过')
+  if (await backupApi.verify({ id: row.id })) MusesMessage.success('文件大小和 SHA-256 校验通过')
   else MusesMessage.error('文件缺失或校验未通过')
 })
 onMounted(load)

@@ -1,10 +1,11 @@
 package com.github.stazxr.zblog.audit.api.impl;
 
 import com.github.stazxr.zblog.audit.api.AuditService;
-
 import com.github.stazxr.zblog.audit.engine.AuditEngine;
 import com.github.stazxr.zblog.audit.enums.AuditDecision;
+import com.github.stazxr.zblog.audit.mapper.AuditRecordMapper;
 import com.github.stazxr.zblog.audit.model.AuditContext;
+import com.github.stazxr.zblog.audit.model.AuditRecord;
 import com.github.stazxr.zblog.audit.model.AuditResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,8 +25,16 @@ public class AuditServiceImpl implements AuditService {
 
     private final AuditEngine auditEngine;
 
-    public AuditServiceImpl(AuditEngine auditEngine) {
+    private final AuditRecordMapper recordMapper;
+
+    public AuditServiceImpl(AuditEngine auditEngine, AuditRecordMapper recordMapper) {
         this.auditEngine = auditEngine;
+        this.recordMapper = recordMapper;
+    }
+
+    @Override
+    public AuditRecord findRecord(Long oid) {
+        return recordMapper.selectByOid(oid);
     }
 
     /**

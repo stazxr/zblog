@@ -45,9 +45,9 @@
 </template>
 
 <script>
-import api from '@/api/audit'
-import managementApi from '@/api/management'
-const { queryConfListByDictKey } = managementApi
+import commentApi from '@/api/comment'
+import dictApi from '@/api/dict'
+const { queryConfListByDictKey } = dictApi
 import { useDevice } from '@/utils/useDevice'
 import { cleanComment } from '@/utils/cleanComment'
 
@@ -93,7 +93,7 @@ export default {
       this.loadAuditStatusList()
     },
     queryCommentDetail(dataId) {
-      api
+      commentApi
         .queryCommentDetail({ commentId: dataId })
         .then((res) => {
           const { data } = res
@@ -124,7 +124,7 @@ export default {
             status: this.formData.auditStatus,
             reason: this.formData.auditReason
           }
-          api
+          commentApi
             .auditComment(param, { silent: true })
             .then((res) => {
               MusesMessage.success(res.message)

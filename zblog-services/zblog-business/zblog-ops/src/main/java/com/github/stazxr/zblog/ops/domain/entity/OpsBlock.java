@@ -1,6 +1,10 @@
 package com.github.stazxr.zblog.ops.domain.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.io.Serializable;
 
 /** 访客IP黑名单表。 */
@@ -19,9 +23,11 @@ public class OpsBlock implements Serializable {
     private java.time.LocalDateTime expires;
 
     /** 操作用户 */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private Long createUser;
 
     /** 添加时间 */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private java.time.LocalDateTime createTime;
 
     /** @return 标准化后的访客IP */

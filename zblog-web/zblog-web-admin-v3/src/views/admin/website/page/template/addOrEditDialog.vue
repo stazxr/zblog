@@ -63,7 +63,8 @@
 </template>
 
 <script>
-import website from '@/api/website'
+import dictApi from '@/api/dict'
+import pageApi from '@/api/page'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -121,7 +122,7 @@ export default {
       this.loadDisplayModeList()
     },
     getPageDetail(dataId) {
-      website
+      pageApi
         .queryPageDetail({ pageId: dataId })
         .then((res) => {
           const { data } = res
@@ -134,7 +135,7 @@ export default {
         })
     },
     loadDisplayModeList() {
-      website
+      dictApi
         .queryConfListByDictKey({ dictKey: 'PAGE_DISPLAY_MODE_CONFIG' })
         .then((res) => {
           const { data } = res
@@ -151,7 +152,7 @@ export default {
           this.submitLoading = true
           if (this.formData.id === null) {
             // add
-            website
+            pageApi
               .addPage(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)
@@ -165,7 +166,7 @@ export default {
               })
           } else {
             // edit
-            website
+            pageApi
               .editPage(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)

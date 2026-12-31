@@ -24,7 +24,7 @@ public final class LogExcelWriter {
      */
     public static <T> void write(HttpServletResponse response, Function<Page<T>, IPage<T>> loader,
                                  Function<T, Map<String, Object>> mapper) {
-        IPage<T> page = loader.apply(new Page<>(1, 1000));
+        IPage<T> page = loader.apply(exportPage(1));
         if (page.getTotal() > 50000) {
             throw new IllegalArgumentException("导出最多 50000 条，请缩小查询范围");
         }
@@ -33,7 +33,7 @@ public final class LogExcelWriter {
             long pages = page.getPages();
             for (int index = 1; index <= pages; index++) {
                 if (index > 1) {
-                    page = loader.apply(new Page<>(index, 1000, false));
+                    page = loader.apply(exportPage(index));
                 }
                 for (T record : page.getRecords()) {
                     writer.writeRow(mapper.apply(record), header);
@@ -46,5 +46,18 @@ public final class LogExcelWriter {
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
+    }
+
+    /**
+     * 创建内部导出批次，仅首批查询总数。
+     *
+     * @param index 批次页码
+     * @param <T> 导出记录类型
+     * @return 导出分页参数
+     */
+    private static <T> Page<T> exportPage(long index) {
+        Page<T> page = new Page<>(index, 1000, index == 1);
+        page.setMaxLimit(1000L);
+        return page;
     }
 }

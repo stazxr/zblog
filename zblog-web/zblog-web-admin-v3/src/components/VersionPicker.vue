@@ -16,8 +16,8 @@
 </template>
 <script setup>
 defineExpose({ openHistory: () => show(1) })
-import api from '@/api/article'
-import { confirmAction } from '@/services/ops'
+import articleApi from '@/api/article'
+import { confirmAction } from '@/services/task'
 const props = defineProps({ articleId: [String, Number] })
 const emit = defineEmits(['restore'])
 const open = ref(false),
@@ -28,7 +28,7 @@ const open = ref(false),
 async function show(next) {
   busy.value = true
   try {
-    const { data } = await api.pageArticleVersionList({ articleId: props.articleId, page: next, pageSize: 10 })
+    const { data } = await articleApi.pageArticleVersionList({ articleId: props.articleId, page: next, pageSize: 10 })
     rows.value = data.records
     total.value = Number(data.total)
     page.value = next
@@ -41,7 +41,7 @@ async function restore(row) {
   if (!(await confirmAction('将替换编辑器中尚未保存的内容，继续吗？', '载入版本 V' + row.version))) return
   busy.value = true
   try {
-    const { data } = await api.pageArticleVersionList({
+    const { data } = await articleApi.pageArticleVersionList({
       articleId: props.articleId,
       versionId: row.id,
       page: 1,

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.github.stazxr.zblog.visitor.mapper.VisitorMapper">
+    <select id="selectVisitorList" resultType="com.github.stazxr.zblog.visitor.domain.vo.VisitorVo">
+        SELECT
+            v.VISITOR_ID, vp.NICKNAME AS visitorNickname, vp.AVATAR AS visitorAvatar, v.USER_ID, u.USERNAME,
+            v.IP, CONCAT(v.COUNTRY, v.PROVINCE, v.CITY, v.DISTRICT) AS ipRegion, v.ISP,
+            CONCAT(v.BROWSER, v.BROWSER_VERSION) AS BROWSER, v.DEVICE_TYPE,
+            v.FIRST_VISIT_TIME, v.LAST_VISIT_DATE
+        FROM visitor v
+        LEFT JOIN visitor_profile vp ON vp.VISITOR_ID = v.VISITOR_ID
+        LEFT JOIN user u ON u.ID = v.USER_ID
+        <where>
+            <if test="query.username != null and query.username != ''">
+                AND u.USERNAME = #{query.username}
+            </if>
+            <if test="query.ip != null and query.ip != ''">
+                AND v.IP = #{query.ip}
+            </if>
+        </where>
+        ORDER BY v.LAST_VISIT_DATE DESC
+    </select>
+
+    <select id="selectVisitorDetail" resultType="com.github.stazxr.zblog.visitor.domain.vo.VisitorVo">
+        SELECT
+            v.VISITOR_ID, vp.NICKNAME AS visitorNickname, vp.AVATAR AS visitorAvatar, v.USER_ID, u.USERNAME,
+            v.IP, v.COUNTRY, v.PROVINCE, v.CITY, v.DISTRICT, v.ISP,
+            v.USER_AGENT, v.BROWSER, v.BROWSER_VERSION, v.OS, v.DEVICE_TYPE,
+            v.FIRST_VISIT_TIME, v.LAST_VISIT_DATE, v.CREATE_TIME, v.UPDATE_TIME
+        FROM visitor v
+        LEFT JOIN visitor_profile vp ON vp.VISITOR_ID = v.VISITOR_ID
+        LEFT JOIN user u ON u.ID = v.USER_ID
+        WHERE v.VISITOR_ID = #{visitorId}
+    </select>
+
+    <insert id="recordVisit">
+        INSERT INTO visitor (
+            VISITOR_ID, USER_ID, IP, COUNTRY, PROVINCE, CITY, DISTRICT, ISP,
+            USER_AGENT, BROWSER, BROWSER_VERSION, OS, DEVICE_TYPE,
+            FIRST_VISIT_TIME, LAST_VISIT_DATE, CREATE_TIME
+        ) VALUES (
+            #{visitorId}, #{userId}, #{ip}, #{country}, #{province}, #{city}, #{district}, #{isp},
+            #{userAgent}, #{browser}, #{browserVersion}, #{os}, #{deviceType},
+            #{firstVisitTime}, #{lastVisitDate}, #{createTime}
+        )
+        ON DUPLICATE KEY UPDATE
+            USER_ID = COALESCE(USER_ID, #{userId}),
+            <if test="ip != null">
+                IP = #{ip}, COUNTRY = #{country}, PROVINCE = #{province}, CITY = #{city},
+                DISTRICT = #{district}, ISP = #{isp},
+            </if>
+            <if test="userAgent != null">
+                USER_AGENT = #{userAgent}, BROWSER = #{browser}, BROWSER_VERSION = #{browserVersion},
+                OS = #{os}, DEVICE_TYPE = #{deviceType},
+            </if>
+            LAST_VISIT_DATE = GREATEST(LAST_VISIT_DATE, #{lastVisitDate})
+    </insert>
+</mapper>

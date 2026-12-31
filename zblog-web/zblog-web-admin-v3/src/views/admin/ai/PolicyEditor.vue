@@ -45,7 +45,7 @@
   </section>
 </template>
 <script setup>
-import api from '@/api/aiAdmin'
+import api from '@/api/aiPolicy'
 import { usePageChanges } from '@/router/pageChanges'
 
 const props = defineProps({ kind: String, title: String, permission: String })

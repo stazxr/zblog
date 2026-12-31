@@ -379,16 +379,17 @@ INSERT INTO `i18n_message` (`code`, `locale`, `message`, `type`) VALUES
 -- 标签
 ('TAG_NAME_REQUIRED', 'zh-CN', '标签名称不能为空', 'common'),
 ('TAG_NAME_REQUIRED', 'en-US', 'Tag name cannot be blank', 'common'),
+('TAG_NAME_EXISTS', 'zh-CN', '标签名称已存在', 'common'),
+('TAG_NAME_EXISTS', 'en-US', 'Tag name already exists', 'common'),
 ('TAG_SLUG_REQUIRED', 'zh-CN', '标签路径标识不能为空', 'common'),
 ('TAG_SLUG_REQUIRED', 'en-US', 'Tag slug cannot be empty', 'common'),
+('TAG_SLUG_EXISTS', 'zh-CN', '标签路径标识已存在', 'common'),
+('TAG_SLUG_EXISTS', 'en-US', 'Tag slug already exists', 'common'),
+
 ('TAG_SEARCH_INDEX_REQUIRED', 'zh-CN', '搜索引擎收录设置不能为空', 'common'),
 ('TAG_SEARCH_INDEX_REQUIRED', 'en-US', 'Search engine indexing setting cannot be empty', 'common'),
 ('TAG_STATUS_REQUIRED', 'zh-CN', '标签状态不能为空', 'common'),
 ('TAG_STATUS_REQUIRED', 'en-US', 'Tag status cannot be blank', 'common'),
-('TAG_NAME_EXISTS', 'zh-CN', '标签名称已存在', 'common'),
-('TAG_NAME_EXISTS', 'en-US', 'Tag name already exists', 'common'),
-('TAG_SLUG_EXISTS', 'zh-CN', '标签路径标识已存在', 'common'),
-('TAG_SLUG_EXISTS', 'en-US', 'Tag slug already exists', 'common'),
 ('TAG_HAS_ARTICLES', 'zh-CN', '标签下存在文章，无法删除', 'common'),
 ('TAG_HAS_ARTICLES', 'en-US', 'Cannot delete a tag that has articles', 'common'),
 -- 专栏

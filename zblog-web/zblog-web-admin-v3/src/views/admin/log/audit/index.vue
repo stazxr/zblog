@@ -73,7 +73,7 @@
 </template>
 
 <script setup>
-import api from '@/api/monitor'
+import logApi from '@/api/log'
 import { localPage } from '@/utils/localPage'
 
 defineOptions({ name: 'LogAudit' })
@@ -105,7 +105,7 @@ const modules = {
 const query = localPage(
   (filters) => {
     if (filters.businessId && !/^\d{1,20}$/.test(filters.businessId)) throw new Error('业务编号请输入 1 至 20 位数字')
-    return api.logCenter('audit', filters)
+    return logApi.logCenter('audit', filters)
   },
   (rows) => rows
 )

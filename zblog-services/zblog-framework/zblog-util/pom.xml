@@ -15,7 +15,7 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>通用 Java 工具</description>
+    <description>提供字符串、日期、文件和网络等通用 Java 工具</description>
 
     <dependencies>
         <!-- hutool -->

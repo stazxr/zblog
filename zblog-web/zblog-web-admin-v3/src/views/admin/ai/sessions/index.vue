@@ -17,7 +17,7 @@
   </section>
 </template>
 <script setup>
-import api from '@/api/aiAdmin'
+import api from '@/api/aiSession'
 defineOptions({ name: 'AiSessions' })
 const rows = ref([])
 const page = ref(1)

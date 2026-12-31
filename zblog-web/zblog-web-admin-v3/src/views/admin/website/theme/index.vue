@@ -239,7 +239,8 @@
 
 <script>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit } from '@element-plus/icons-vue'
-import website from '@/api/website'
+import dictApi from '@/api/dict'
+import themeApi from '@/api/theme'
 import nodataImg from '@/assets/images/nodata.png'
 import detailDialog from '@/views/admin/website/theme/template/detailDialog.vue'
 import addOrEditDialog from '@/views/admin/website/theme/template/addOrEditDialog.vue'
@@ -350,7 +351,7 @@ export default {
       this.row = row
     },
     loadThemeTypeList() {
-      website
+      dictApi
         .queryConfListByDictKey({ dictKey: 'THEME_TYPE_CONFIG' })
         .then((res) => {
           const { data } = res
@@ -361,7 +362,7 @@ export default {
         })
     },
     loadThemeOwnerTypeList() {
-      website
+      dictApi
         .queryConfListByDictKey({ dictKey: 'THEME_OWNER_TYPE_CONFIG' })
         .then((res) => {
           const { data } = res
@@ -372,7 +373,7 @@ export default {
         })
     },
     loadThemeSystemStatusList() {
-      website
+      dictApi
         .queryConfListByDictKey({ dictKey: 'THEME_SYSTEM_STATUS_CONFIG' })
         .then((res) => {
           const { data } = res
@@ -383,7 +384,7 @@ export default {
         })
     },
     loadThemeUserStatusList() {
-      website
+      dictApi
         .queryConfListByDictKey({ dictKey: 'THEME_USER_STATUS_CONFIG' })
         .then((res) => {
           const { data } = res
@@ -449,7 +450,7 @@ export default {
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      website
+      themeApi
         .pageThemeList(param)
         .then((res) => {
           const { data } = res
@@ -536,7 +537,7 @@ export default {
       })
         .then(() => {
           const param = { themeId: this.row.id, version: this.row.version, status: isActive }
-          return website.editUserThemeStatus(param).then((res) => {
+          return themeApi.editUserThemeStatus(param).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
           })
@@ -559,7 +560,7 @@ export default {
         type: 'warning'
       })
         .then(() => {
-          return website.upgradeTheme({ themeId: this.row.id }).then((res) => {
+          return themeApi.upgradeTheme({ themeId: this.row.id }).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
           })
@@ -590,7 +591,7 @@ export default {
       })
         .then(() => {
           const param = { themeId: this.row.id, version: this.row.version, status: isDefault }
-          return website.editSystemThemeStatus(param).then((res) => {
+          return themeApi.editSystemThemeStatus(param).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
           })
@@ -627,7 +628,7 @@ export default {
         type: 'warning'
       })
         .then(() => {
-          return website.deleteTheme({ themeId: this.row.id }).then((res) => {
+          return themeApi.deleteTheme({ themeId: this.row.id }).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
           })

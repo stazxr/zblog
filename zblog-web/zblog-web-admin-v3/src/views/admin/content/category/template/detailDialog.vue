@@ -44,7 +44,7 @@
 <script>
 import { auditGroup } from '@/views/admin/base/audit'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
-import api from '@/api/content'
+import categoryApi from '@/api/category'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -92,7 +92,7 @@ export default {
       })
     },
     queryDetail(dataId) {
-      api
+      categoryApi
         .queryCategoryDetail({ categoryId: dataId })
         .then((res) => {
           const { data } = res

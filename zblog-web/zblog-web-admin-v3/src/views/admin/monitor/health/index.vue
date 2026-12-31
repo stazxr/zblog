@@ -23,8 +23,8 @@
 </template>
 <script setup>
 import { Coin, Lightning, Message, FolderOpened, ChatDotRound } from '@element-plus/icons-vue'
-import api from '@/api/ops'
-import { useTask } from '@/services/ops'
+import healthApi from '@/api/health'
+import { useTask } from '@/services/task'
 defineOptions({ name: 'OpsHealth' })
 const names = ['MySQL', 'Redis', '邮件', '存储', '千问']
 const descriptions = ['执行只读查询', '发送 PING', '验证 SMTP 连接', '检查目录权限或读取云端文件', '验证模型列表访问权限']
@@ -39,7 +39,7 @@ const count = status => results.value.filter(row => row.status === status).lengt
 const check = () => run(async () => {
   results.value = []
   time.value = ''
-  results.value = await api.health()
+  results.value = await healthApi.health()
   time.value = new Date().toLocaleString()
 })
 </script>

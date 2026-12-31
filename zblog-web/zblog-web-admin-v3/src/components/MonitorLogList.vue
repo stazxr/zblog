@@ -162,7 +162,8 @@
 import { useRoute } from 'vue-router'
 import { Download as btnDownload, Delete as btnDelete } from '@element-plus/icons-vue'
 import LogDetailDrawer from './LogDetailDrawer.vue'
-import api from '@/api/monitor'
+import dictApi from '@/api/dict'
+import logApi from '@/api/log'
 const props = defineProps({ interfaceLog: Boolean, loginLog: Boolean, mode: String, initialCode: String })
 const loginTypes = ref([])
 const loginNames = { LT00: '访客', LT01: '密码', LT02: 'QQ互信', LT99: '未知' }
@@ -249,14 +250,14 @@ async function runAction(kind) {
       verb + title
     )
     if (deleting) {
-      const result = await api.deleteLogs(resource, scope)
+      const result = await logApi.deleteLogs(resource, scope)
       page.value = 1
       await load()
       MusesMessage.success(
         '已归档 ' + result.removed + ' 条' + (error.value ? '' : '，当前条件剩余 ' + total.value + ' 条')
       )
     } else {
-      const file = await api.exportLogs(resource, scope)
+      const file = await logApi.exportLogs(resource, scope)
       const link = document.createElement('a')
       link.href = URL.createObjectURL(file)
       link.download = title + '列表.xlsx'
@@ -291,7 +292,7 @@ async function load() {
   error.value = ''
   try {
     const params = { ...query, page: page.value, pageSize: size.value }
-    const data = props.mode ? await api.logCenter(props.mode, params) : await api.pageLogs(resource, params)
+    const data = props.mode ? await logApi.logCenter(props.mode, params) : await logApi.pageLogs(resource, params)
     if (current === sequence) {
       rows.value = data.records
       total.value = Number(data.total)
@@ -319,7 +320,7 @@ function reset() {
 onMounted(load)
 async function loadOptions(target, dictKey) {
   try {
-    target.value = await api.getOptions(dictKey)
+    target.value = await dictApi.getOptions(dictKey)
   } catch (cause) {
     MusesMessage.error(cause.message || '筛选字典加载失败')
   }

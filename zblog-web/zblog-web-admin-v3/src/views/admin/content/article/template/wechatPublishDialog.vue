@@ -86,7 +86,7 @@
 </template>
 
 <script>
-import api from '@/api/article'
+import articleApi from '@/api/article'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -149,7 +149,7 @@ export default {
       }
     },
     queryWeChatSyncConfig(articleId) {
-      api
+      articleApi
         .queryWeChatSyncConfig({ articleId })
         .then(({ data }) => {
           if (data) {
@@ -169,7 +169,7 @@ export default {
         })
     },
     queryArticlePublishVersions(articleId) {
-      api
+      articleApi
         .queryArticleVersionList({ articleId })
         .then(({ data }) => {
           if (data == null || !Array.isArray(data) || data.length === 0) {
@@ -184,7 +184,7 @@ export default {
         })
     },
     queryArticleCurrentDetail(articleId) {
-      api
+      articleApi
         .queryMyArticleDetail({ articleId })
         .then(({ data }) => {
           if (!data) {
@@ -226,7 +226,7 @@ export default {
             wechatAuthor: this.formData.wechatAuthor,
             wechatDigest: this.formData.wechatDigest
           }
-          api
+          articleApi
             .saveWeChatSyncConfig(param)
             .then((res) => {
               MusesMessage.success(res.message)
@@ -252,7 +252,7 @@ export default {
       }
 
       this.submitLoading2 = true
-      api
+      articleApi
         .publishWeChat({ articleId: this.formData.articleId })
         .then((res) => {
           MusesMessage.success(res.message)

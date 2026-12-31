@@ -35,9 +35,10 @@
 <script setup>
 import { listChanges } from '@/stores/listChanges'
 import { useRoute } from 'vue-router'
-import api from '@/api/system'
-import monitorApi from '@/api/monitor'
-const { getOptions } = monitorApi
+import roleApi from '@/api/role'
+import userApi from '@/api/user'
+import dictApi from '@/api/dict'
+const { getOptions } = dictApi
 import { filters as searchKeys, dicts as dictionaryKeys, columns, choices } from '@/views/admin/base/user/fields'
 defineOptions({ name: 'RoleMembers' })
 const route = useRoute()
@@ -57,7 +58,7 @@ function selectable(row) {
   return !adding.value || !row.roleIds?.some((id) => String(id) === String(roleId))
 }
 function query(params) {
-  return api.pagePublicUsers(adding.value ? params : { ...params, roleId })
+  return userApi.pagePublicUsers(adding.value ? params : { ...params, roleId })
 }
 function switchMode(value) {
   selected.value = []
@@ -70,7 +71,7 @@ async function submit() {
   try {
     const verb = adding.value ? '添加' : '移除'
     await MusesMessage.confirm('确认' + verb + '选中的 ' + userIds.length + ' 位成员？', verb + '角色成员')
-    const submit = adding.value ? api.batchAddUserRole : api.batchDeleteUserRole
+    const submit = adding.value ? roleApi.batchAddUserRole : roleApi.batchDeleteUserRole
     await submit({ roleId, userIds })
     listChanges.users++
     listChanges.roles++

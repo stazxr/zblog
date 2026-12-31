@@ -95,9 +95,9 @@
 </template>
 <script setup>
 import { Delete as btnDelete } from '@element-plus/icons-vue'
-import { files, uploadFile, downloadFile, deleteFile } from '@/services/maintain'
-import monitorApi from '@/api/monitor'
-const { getOptions } = monitorApi
+import { files, uploadFile, downloadFile, deleteFile } from '@/services/file'
+import dictApi from '@/api/dict'
+const { getOptions } = dictApi
 defineOptions({ name: 'Storage' })
 const providers = ['本地存储', '阿里云（OSS）', '七牛云（Kodo）', '腾讯云（COS）']
 const provider = ref(1)

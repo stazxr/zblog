@@ -2,12 +2,14 @@ package com.github.stazxr.zblog.ai.domain.dto;
 
 import lombok.Getter;
 import lombok.Setter;
+
 import javax.validation.constraints.*;
 
 @Getter
 @Setter
 public abstract class AssistantPolicyDto {
-    @NotNull @Min(0)
+    @NotNull(message = "{LOCK_VERSION_REQUIRED}")
+    @Min(value = 0, message = "{CONFIG_VERSION_INVALID}")
     private Integer version;
 
     @Getter @Setter

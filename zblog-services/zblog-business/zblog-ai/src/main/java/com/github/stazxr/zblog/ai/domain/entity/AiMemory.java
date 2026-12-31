@@ -1,6 +1,9 @@
 package com.github.stazxr.zblog.ai.domain.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.io.Serializable;
 
 /** 小隅用户长期记忆表。 */
@@ -16,6 +19,7 @@ public class AiMemory implements Serializable {
     private String preference;
 
     /** 记忆更新时间 */
+    @TableField(fill = FieldFill.UPDATE)
     private java.time.LocalDateTime updateTime;
 
     /** @return 登录用户id */

@@ -1,11 +1,9 @@
 package com.github.stazxr.zblog.portal.domain.bo;
 
-import com.github.stazxr.zblog.content.ext.domain.entity.WebsiteConfig;
-import com.github.stazxr.zblog.content.ext.domain.vo.ThemePageVo;
+import com.github.stazxr.zblog.appearance.api.model.PortalPage;
+import com.github.stazxr.zblog.site.api.model.SiteConfig;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.io.Serializable;
 import java.util.List;
@@ -17,27 +15,49 @@ import java.util.Map;
  * @author SunTao
  * @since 2026-08-22
  */
-@Getter
-@Setter
 @ApiModel("网站初始化信息")
 public class WebInitInfo implements Serializable {
-    private static final long serialVersionUID = -2276604381760439948L;
+    private static final long serialVersionUID = 1L;
 
     /**
      * 网站配置
      */
     @ApiModelProperty("网站配置")
-    private WebsiteConfig config;
+    private SiteConfig config;
 
     /**
      * 网站封面
      */
     @ApiModelProperty("网站封面")
-    private Map<String, List<ThemePageVo>> pages;
+    private Map<String, List<PortalPage>> pages;
 
     /**
      * 网站链接
      */
     @ApiModelProperty("网站链接")
     private Map<String, String> links;
+
+    public SiteConfig getConfig() {
+        return config;
+    }
+
+    public void setConfig(SiteConfig config) {
+        this.config = config;
+    }
+
+    public Map<String, List<PortalPage>> getPages() {
+        return pages;
+    }
+
+    public void setPages(Map<String, List<PortalPage>> pages) {
+        this.pages = pages;
+    }
+
+    public Map<String, String> getLinks() {
+        return links;
+    }
+
+    public void setLinks(Map<String, String> links) {
+        this.links = links;
+    }
 }

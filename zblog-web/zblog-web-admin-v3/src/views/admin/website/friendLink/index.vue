@@ -281,7 +281,8 @@
 
 <script>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import website from '@/api/website'
+import dictApi from '@/api/dict'
+import friendLinkApi from '@/api/friendLink'
 import detailDialog from '@/views/admin/website/friendLink/template/detailDialog.vue'
 import auditDialog from '@/views/admin/website/friendLink/template/auditDialog.vue'
 import addOrEditDialog from '@/views/admin/website/friendLink/template/addOrEditDialog.vue'
@@ -364,7 +365,7 @@ export default {
       this.row = row
     },
     loadLinkTypeList() {
-      website
+      dictApi
         .queryConfListByDictKey({ dictKey: 'FRIEND_LINK_TYPE_CONFIG' })
         .then((res) => {
           const { data } = res
@@ -375,7 +376,7 @@ export default {
         })
     },
     loadStatusList() {
-      website
+      dictApi
         .queryConfListByDictKey({ dictKey: 'FRIEND_LINK_STATUS_CONFIG' })
         .then((res) => {
           const { data } = res
@@ -386,7 +387,7 @@ export default {
         })
     },
     loadVisibleList() {
-      website
+      dictApi
         .queryConfListByDictKey({ dictKey: 'COMMON_VISIBLE_CONFIG' })
         .then((res) => {
           const { data } = res
@@ -397,7 +398,7 @@ export default {
         })
     },
     loadAllowFollowList() {
-      website
+      dictApi
         .queryConfListByDictKey({ dictKey: 'FRIEND_LINK_SEO_CONFIG' })
         .then((res) => {
           const { data } = res
@@ -408,7 +409,7 @@ export default {
         })
     },
     loadCheckEnabledList() {
-      website
+      dictApi
         .queryConfListByDictKey({ dictKey: 'FRIEND_LINK_CHECK_ENABLED_CONFIG' })
         .then((res) => {
           const { data } = res
@@ -446,7 +447,7 @@ export default {
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      website
+      friendLinkApi
         .pageFriendLinkList(param)
         .then((res) => {
           const { data } = res
@@ -520,7 +521,7 @@ export default {
         type: 'warning'
       })
         .then(() => {
-          return website.deleteFriendLink({ friendLinkId: this.row.id }).then((res) => {
+          return friendLinkApi.deleteFriendLink({ friendLinkId: this.row.id, version: this.row.version }).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
           })

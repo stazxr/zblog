@@ -1,17 +1,15 @@
 package com.github.stazxr.zblog.ops.service.impl;
 
-import com.github.stazxr.zblog.base.service.NoticeService;
+import com.github.stazxr.zblog.file.api.FileApi;
+import com.github.stazxr.zblog.file.api.model.FileMetadata;
+import com.github.stazxr.zblog.notification.api.NotificationApi;
 
 import com.github.stazxr.zblog.ops.domain.dto.CenterDto;
 import com.github.stazxr.zblog.ops.domain.vo.CenterVo.*;
 import com.github.stazxr.zblog.ops.mapper.CenterMapper;
 import com.github.stazxr.zblog.ops.service.CenterService;
-import com.github.stazxr.zblog.base.operations.RankingService;
-import com.github.stazxr.zblog.base.mapper.FileMapper;
-import com.github.stazxr.zblog.base.domain.vo.FileVo;
-import com.github.stazxr.zblog.base.service.FileService;
-import com.github.stazxr.zblog.content.service.ArticleService;
-import com.github.stazxr.zblog.foundation.file.handler.FileHandlerEnum;
+import com.github.stazxr.zblog.ranking.api.RankingApi;
+import com.github.stazxr.zblog.article.api.ArticleApi;
 import com.github.stazxr.zblog.foundation.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,11 +26,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CenterServiceImpl implements CenterService {
     private final CenterMapper db;
-    private final NoticeService notices;
-    private final ArticleService articles;
-    private final RankingService ranking;
-    private final FileMapper files;
-    private final FileService storage;
+    private final NotificationApi notices;
+    private final ArticleApi articles;
+    private final RankingApi ranking;
+    private final FileApi fileApi;
     private final TransactionTemplate tx;
 
     public List<Entry> jobs(CenterDto q) {
@@ -84,7 +81,7 @@ public class CenterServiceImpl implements CenterService {
                 log.error("定时发布失败 {}",id,ex);
                 if (db.fail(id)==1) {
                     db.log("publish",id,"失败",ex.getClass().getSimpleName(),0);
-                    notices.notifyUsers("task","定时发布失败","任务 " + id + "，请在任务中心查看",0);
+                    notices.broadcast("task","定时发布失败","任务 " + id + "，请在任务中心查看",0);
                 }
             }
         }
@@ -107,10 +104,10 @@ public class CenterServiceImpl implements CenterService {
 
     public boolean inspect(CenterDto q) {
         long id=q.getId();
-        FileVo file=files.selectFileDetailById(id);
+        FileMetadata file=fileApi.find(id);
         Assert.notNull(file,"文件记录不存在");
         String result;
-        try (InputStream input=FileHandlerEnum.instance(file.getUploadType()).getFileStream(file.getFileAbsolutePath())) {
+        try (InputStream input=fileApi.openStream(id)) {
             result=input.read()>=0 ? "可读取" : "无法读取";
         } catch (Exception ex) {
             result="无法读取";
@@ -145,7 +142,7 @@ public class CenterServiceImpl implements CenterService {
         Assert.state(db.lockFile(id)!=null && db.expired(id)!=null && db.refs(id).isEmpty(),"需回收满30天且无引用");
         db.forget(id);
         db.log("purge",id,"成功","永久移除文件记录",SecurityUtils.getLoginId());
-        storage.deleteFile(id);
+        fileApi.deleteFile(id);
         return true;
     }
 
@@ -157,6 +154,6 @@ public class CenterServiceImpl implements CenterService {
             if (Boolean.TRUE.equals(tx.execute(status -> recycle(id,0)))) count++;
         }
         db.log("scan",0,"成功","回收 " + count + " 个文件",0);
-        if (count>0) notices.notifyUsers("resource","资源清理完成","已移入回收站 " + count + " 个文件",0);
+        if (count>0) notices.broadcast("resource","资源清理完成","已移入回收站 " + count + " 个文件",0);
     }
 }

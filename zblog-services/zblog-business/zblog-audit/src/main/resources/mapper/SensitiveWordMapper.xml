@@ -5,4 +5,24 @@
     <select id="selectAllWords" resultType="string">
         SELECT WORD FROM sensitive_word WHERE STATUS = 1
     </select>
+
+    <select id="selectSensitiveWordList" resultType="com.github.stazxr.zblog.audit.domain.vo.SensitiveWordVo">
+        SELECT
+            sw.ID, sw.WORD, sw.TYPE, sw.LEVEL, sw.STATUS, sw.REMARK,
+            sw.CREATE_USER, sw.CREATE_TIME, sw.VERSION, sw.UPDATE_USER, sw.UPDATE_TIME,
+            (SELECT u.USERNAME FROM user u WHERE u.ID = sw.CREATE_USER) AS CREATE_USERNAME,
+            (SELECT u.USERNAME FROM user u WHERE u.ID = sw.UPDATE_USER) AS UPDATE_USERNAME
+        FROM sensitive_word sw
+        <where>
+            <if test="query.word != null and query.word != ''">
+                <bind name="wordBind" value="'%' + query.word + '%'"/>
+                AND sw.WORD LIKE #{v}
+            </if>
+            <if test="query.status != null">
+                AND sw.STATUS = #{query.status}
+            </if>
+        </where>
+        ORDER BY sw.CREATE_TIME DESC
+    </select>
 </mapper>
+

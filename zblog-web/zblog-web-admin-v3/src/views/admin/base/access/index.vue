@@ -43,8 +43,8 @@
 </template>
 <script setup>
 import { usePageChanges } from '@/router/pageChanges'
-import { useTask, confirmAction } from '@/services/ops'
-import api from '@/api/ops'
+import { useTask, confirmAction } from '@/services/task'
+import accessGuardApi from '@/api/accessGuard'
 defineOptions({ name: 'OpsAccess' })
 const has = usePermission()
 const { run, busy, error } = useTask()
@@ -59,7 +59,7 @@ const filtered = computed(() => (data.value?.items || []).filter(row => row.ip.i
 watch(query, () => { page.value = 1 })
 usePageChanges(() => dirty.value || editing.value)
 async function read(keep = false) {
-  const next = await api.access()
+  const next = await accessGuardApi.access()
   if (keep) next.rule = data.value.rule
   else rule.value = { ...next.rule }
   data.value = next
@@ -69,7 +69,7 @@ const refresh = () => run(async () => {
   if (!dirty.value || await confirmAction('放弃尚未保存的防刷设置？','重新读取')) await read()
 })
 const save = () => run(async () => {
-  await api.rule(rule.value)
+  await accessGuardApi.rule(rule.value)
   await read()
   MusesMessage.success('防刷策略已保存，约 5 秒后生效')
 })
@@ -78,14 +78,14 @@ function show() {
   editing.value = true
 }
 const block = () => run(async () => {
-  await api.block(draft.value)
+  await accessGuardApi.block(draft.value)
   editing.value = false
   query.value = ''
   await read(dirty.value)
 })
 const remove = ip => run(async () => {
   if (!await confirmAction('确认解除 ' + ip + ' 的访问限制？','解除限制')) return
-  await api.unblock({ ip })
+  await accessGuardApi.unblock({ ip })
   await read(dirty.value)
 })
 onMounted(refresh)

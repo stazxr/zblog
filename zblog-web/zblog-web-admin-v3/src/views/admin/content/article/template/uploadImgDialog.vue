@@ -40,7 +40,7 @@
 </template>
 
 <script>
-import api from '@/api/article'
+import fileApi from '@/api/file'
 import * as imageConversion from 'image-conversion'
 export default {
   components: { ElDrawer, ElUpload, ElCol, ElButton, ElDialog },
@@ -139,7 +139,7 @@ export default {
         const data = file.response.data
         if (data && Array.isArray(data)) {
           for (let i = 0; i < data.length; i++) {
-            api.deleteFile({ fileId: data[i].fileId })
+            fileApi.deleteArticleFile({ fileId: data[i].fileId })
           }
         }
       }

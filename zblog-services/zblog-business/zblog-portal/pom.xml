@@ -14,7 +14,7 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>博客门户管理模块</description>
+    <description>提供面向访客的门户接口、跨模块数据组装及实时消息推送</description>
 
     <dependencies>
         <dependency>
@@ -28,11 +28,7 @@
         </dependency>
         <dependency>
             <groupId>com.github.stazxr.zblog</groupId>
-            <artifactId>zblog-content</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.github.stazxr.zblog</groupId>
-            <artifactId>zblog-content-ext</artifactId>
+            <artifactId>zblog-article</artifactId>
         </dependency>
         <!-- Springboot Websocket -->
         <dependency>
@@ -55,6 +51,75 @@
         <dependency>
             <groupId>com.github.stazxr.zblog</groupId>
             <artifactId>zblog-friendlink</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-site</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-barrage</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-visitor</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-appearance</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-file</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-comment</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-category</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-tag</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-dict</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-role</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-permission</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-user</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-policy</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-log</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-recommend</artifactId>
         </dependency>
     </dependencies>
 </project>

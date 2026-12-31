@@ -193,9 +193,9 @@
 
 <script>
 import { View as btnView, Delete as btnDelete } from '@element-plus/icons-vue'
-import api from '@/api/audit'
-import managementApi from '@/api/management'
-const { queryConfListByDictKey } = managementApi
+import commentApi from '@/api/comment'
+import dictApi from '@/api/dict'
+const { queryConfListByDictKey } = dictApi
 import { cleanComment } from '@/utils/cleanComment'
 
 import detailDialog from '@/views/admin/audit/comment/template/detailDialog.vue'
@@ -351,7 +351,7 @@ export default {
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      api
+      commentApi
         .pageCommentList(param)
         .then((res) => {
           const { data } = res
@@ -403,7 +403,7 @@ export default {
         type: 'warning'
       })
         .then(() => {
-          return api.deleteComment({ commentId: this.row.id }).then((res) => {
+          return commentApi.deleteComment({ commentId: this.row.id }).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
           })

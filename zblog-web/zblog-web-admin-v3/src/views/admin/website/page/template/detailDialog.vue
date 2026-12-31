@@ -27,7 +27,7 @@
 <script>
 import { auditGroup } from '@/views/admin/base/audit'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
-import website from '@/api/website'
+import pageApi from '@/api/page'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -69,7 +69,7 @@ export default {
       })
     },
     queryDetail(dataId) {
-      website
+      pageApi
         .queryPageDetail({ pageId: dataId })
         .then((res) => {
           const { data } = res

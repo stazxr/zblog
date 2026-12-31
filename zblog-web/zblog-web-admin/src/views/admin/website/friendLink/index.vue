@@ -350,7 +350,7 @@ export default {
         cancelButtonText: '取消',
         type: 'warning'
       }).then(() => {
-        this.$mapi.friendLink.deleteFriendLink({ friendLinkId: this.row.id }).then(res => {
+        this.$mapi.friendLink.deleteFriendLink({ friendLinkId: this.row.id, version: this.row.version }).then(res => {
           this.$message.success(res.message)
           this.listTableData()
         })

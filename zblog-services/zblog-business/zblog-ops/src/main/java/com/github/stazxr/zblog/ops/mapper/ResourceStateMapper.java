@@ -1,6 +1,6 @@
 package com.github.stazxr.zblog.ops.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.github.stazxr.zblog.core.base.BaseMapper;
 
 import com.github.stazxr.zblog.ops.domain.entity.ResourceState;
 

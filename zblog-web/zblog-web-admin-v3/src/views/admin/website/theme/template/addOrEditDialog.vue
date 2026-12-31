@@ -71,7 +71,7 @@
 </template>
 
 <script>
-import website from '@/api/website'
+import themeApi from '@/api/theme'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -139,7 +139,7 @@ export default {
       this.formData.previewCover = null
     },
     queryDetail(dataId) {
-      website
+      themeApi
         .queryThemeDetail({ themeId: dataId })
         .then((res) => {
           const { data } = res
@@ -160,7 +160,7 @@ export default {
           this.submitLoading = true
           if (this.formData.id == null || this.formData.id === '') {
             // add
-            website
+            themeApi
               .addTheme(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)
@@ -174,7 +174,7 @@ export default {
               })
           } else {
             // edit
-            website
+            themeApi
               .editTheme(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)

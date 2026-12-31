@@ -302,9 +302,11 @@
 
 <script>
 import { View as btnView } from '@element-plus/icons-vue'
-import api from '@/api/article'
-import managementApi from '@/api/management'
-const { queryConfListByDictKey } = managementApi
+import articleApi from '@/api/article'
+import categoryApi from '@/api/category'
+import tagApi from '@/api/tag'
+import dictApi from '@/api/dict'
+const { queryConfListByDictKey } = dictApi
 import { useDevice } from '@/utils/useDevice'
 
 import previewDialog from '@/views/admin/content/article/template/previewDialog.vue'
@@ -426,7 +428,7 @@ export default {
       this.row = row
     },
     loadCategoryTree() {
-      api
+      categoryApi
         .queryPublicCategoryTree()
         .then(({ data }) => {
           this.categoryList = data
@@ -436,7 +438,7 @@ export default {
         })
     },
     loadTagList() {
-      api
+      tagApi
         .queryPublicTagList()
         .then(({ data }) => {
           this.tagList = data
@@ -528,7 +530,7 @@ export default {
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      api
+      articleApi
         .pageAuditAndPublishList(param)
         .then((res) => {
           const { data } = res
@@ -547,7 +549,7 @@ export default {
         })
     },
     loadArticleCountInfo() {
-      api.queryAuditAndPublishCountInfo().then((res) => {
+      articleApi.queryAuditAndPublishCountInfo().then((res) => {
         const { data } = res
         Object.keys(this.articleCountInfo).forEach((key) => {
           this.articleCountInfo[key] = data[key] || 0

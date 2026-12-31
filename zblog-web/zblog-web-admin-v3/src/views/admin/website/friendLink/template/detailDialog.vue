@@ -60,7 +60,7 @@
 <script>
 import { auditGroup } from '@/views/admin/base/audit'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
-import website from '@/api/website'
+import friendLinkApi from '@/api/friendLink'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -116,7 +116,7 @@ export default {
       })
     },
     queryDetail(dataId) {
-      website
+      friendLinkApi
         .queryFriendLinkDetail({ friendLinkId: dataId })
         .then((res) => {
           const { data } = res

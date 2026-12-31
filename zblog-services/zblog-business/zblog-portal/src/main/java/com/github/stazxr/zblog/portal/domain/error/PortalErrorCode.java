@@ -9,8 +9,6 @@ import com.github.stazxr.zblog.foundation.exception.code.ErrorCode;
  * @since 2026-08-30
  */
 public enum PortalErrorCode implements ErrorCode {
-    /** 友链申请开关已关闭 */
-    EPORTA001("PORTAL_FRIEND_LINK_SWITCH_OFF"),
     /** 评论对象不存在 */
     EPORTA002("PORTAL_COMMENT_OBJECT_NOT_EXIST"),
     /** 回复的评论不存在或已被删除 */

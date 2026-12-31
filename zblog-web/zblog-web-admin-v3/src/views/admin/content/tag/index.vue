@@ -151,9 +151,9 @@
 
 <script>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import api from '@/api/content'
-import managementApi from '@/api/management'
-const { queryConfListByDictKey } = managementApi
+import tagApi from '@/api/tag'
+import dictApi from '@/api/dict'
+const { queryConfListByDictKey } = dictApi
 import detailDialog from '@/views/admin/content/tag/template/detailDialog.vue'
 import addOrEditDialog from '@/views/admin/content/tag/template/addOrEditDialog.vue'
 export default {
@@ -267,7 +267,7 @@ export default {
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      api
+      tagApi
         .pageTagList(param)
         .then((res) => {
           const { data } = res
@@ -330,7 +330,7 @@ export default {
         type: 'warning'
       })
         .then(() => {
-          return api.deleteTag({ tagId: this.row.id }).then((res) => {
+          return tagApi.deleteTag({ tagId: this.row.id }).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
           })

@@ -66,7 +66,7 @@
 </template>
 <script setup>
 import { useRoute } from 'vue-router'
-import api from '@/api/monitor'
+import logApi from '@/api/log'
 import LogInspect from '../LogInspect.vue'
 import LogOperations from './LogOperations.vue'
 import { usePermission } from '@/utils/usePermission'
@@ -126,7 +126,7 @@ async function cleanup() {
         ' 条。确认执行？',
       '清理到期日志'
     )
-    const result = await api.cleanupLogs(version)
+    const result = await logApi.cleanupLogs(version)
     await load()
     MusesMessage.success('实际清理 ' + result.removed + ' 条')
   } catch (e) {
@@ -139,7 +139,7 @@ async function load() {
   busy.value = true
   error.value = ''
   try {
-    data.value = await api.logCenter('settings')
+    data.value = await logApi.logCenter('settings')
     form.value = { ...data.value.settings }
   } catch (e) {
     error.value = e.message
@@ -167,7 +167,7 @@ async function save() {
     return
   busy.value = true
   try {
-    await api.saveLogs(form.value)
+    await logApi.saveLogs(form.value)
     MusesMessage.success('已保存')
     await load()
   } catch (e) {

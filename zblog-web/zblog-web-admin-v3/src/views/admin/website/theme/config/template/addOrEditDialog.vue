@@ -45,7 +45,8 @@
 </template>
 
 <script>
-import website from '@/api/website'
+import pageApi from '@/api/page'
+import themePageApi from '@/api/themePage'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -111,7 +112,7 @@ export default {
     },
     getThemePageDetail(dataId) {
       if (dataId != null && dataId !== '') {
-        website
+        themePageApi
           .queryThemePageDetail({ themePageId: dataId })
           .then((res) => {
             const { data } = res
@@ -125,7 +126,7 @@ export default {
       }
     },
     loadPageList() {
-      website
+      pageApi
         .pageList()
         .then((res) => {
           const { data } = res
@@ -142,7 +143,7 @@ export default {
           this.submitLoading = true
           if (this.formData.id == null || this.formData.id === '') {
             // add
-            website
+            themePageApi
               .addThemePage(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)
@@ -156,7 +157,7 @@ export default {
               })
           } else {
             // edit
-            website
+            themePageApi
               .editThemePage(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)

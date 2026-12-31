@@ -42,9 +42,9 @@
 </template>
 
 <script>
-import api from '@/api/article'
-import managementApi from '@/api/management'
-const { queryConfListByDictKey } = managementApi
+import articleApi from '@/api/article'
+import dictApi from '@/api/dict'
+const { queryConfListByDictKey } = dictApi
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -101,7 +101,7 @@ export default {
       this.$refs.auditForm.validate((valid) => {
         if (valid) {
           this.submitLoading = true
-          api
+          articleApi
             .reviewArticle(this.formData, { silent: true })
             .then((res) => {
               MusesMessage.success(res.message)

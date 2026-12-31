@@ -159,9 +159,9 @@
 
 <script>
 import { Plus as btnPlus, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import api from '@/api/audit'
-import managementApi from '@/api/management'
-const { queryConfListByDictKey } = managementApi
+import sensitiveWordApi from '@/api/sensitiveWord'
+import dictApi from '@/api/dict'
+const { queryConfListByDictKey } = dictApi
 import addOrEditDialog from '@/views/admin/audit/sensitiveWord/template/addOrEditDialog.vue'
 export default {
   setup() {
@@ -261,7 +261,7 @@ export default {
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      api
+      sensitiveWordApi
         .pageSensitiveWordList(param)
         .then((res) => {
           const { data } = res
@@ -312,7 +312,7 @@ export default {
         type: 'warning'
       })
         .then(() => {
-          return api.deleteSensitiveWord({ sensitiveWordId: this.row.id }).then((res) => {
+          return sensitiveWordApi.deleteSensitiveWord({ sensitiveWordId: this.row.id }).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
           })

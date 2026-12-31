@@ -99,7 +99,7 @@
 </template>
 
 <script>
-import api from '@/api/audit'
+import barrageApi from '@/api/barrage'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -161,7 +161,7 @@ export default {
       })
     },
     queryDetail(dataId) {
-      api
+      barrageApi
         .queryBarrageMessageDetail({ barrageMessageId: dataId })
         .then((res) => {
           const { data } = res

@@ -27,7 +27,7 @@ public class CommentDto extends BaseDto {
     /**
      * 评论类型
      *
-     * @see com.github.stazxr.zblog.content.ext.domain.enums.CommentType
+     * @see com.github.stazxr.zblog.comment.domain.enums.CommentType
      */
     @ApiModelProperty("评论类型")
     private Integer type;

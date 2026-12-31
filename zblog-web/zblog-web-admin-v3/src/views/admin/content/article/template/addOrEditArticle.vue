@@ -369,7 +369,10 @@ import ArticleSummary from '@/components/ArticleSummary.vue'
 import AssetPicker from '@/components/AssetPicker.vue'
 import VersionPicker from '@/components/VersionPicker.vue'
 import { renderArticle, previewUrl } from '@/plugins/muses/components/markdown-editor/markdown'
-import api from '@/api/article'
+import articleApi from '@/api/article'
+import categoryApi from '@/api/category'
+import fileApi from '@/api/file'
+import tagApi from '@/api/tag'
 import { generateSlug } from '@/utils/slug'
 import { CircleCheck as CircleCheckIcon } from '@element-plus/icons-vue'
 import addArticleImageIcon from '@/assets/images/add-article-image-icon.png'
@@ -610,7 +613,7 @@ export default {
 
     // 获取文章分类列表
     getArticleCategoryTree() {
-      api
+      categoryApi
         .queryPublicCategoryTree()
         .then(({ data }) => {
           if (Array.isArray(data) && data.length > 0) {
@@ -626,7 +629,7 @@ export default {
     },
     // 获取文章标签
     getArticleTagList() {
-      api
+      tagApi
         .queryPublicTagList()
         .then(({ data }) => {
           this.tagList = data || []
@@ -656,7 +659,7 @@ export default {
 
     // 初始化文章信息
     initArticle() {
-      api
+      articleApi
         .initArticle()
         .then(({ data }) => {
           this.formData = this.normalizeArticleData(data)
@@ -672,7 +675,7 @@ export default {
     // 查询文章详情
     queryArticleDetail(articleId) {
       this.pageLoading = true
-      api
+      articleApi
         .queryMyArticleDetail({ articleId })
         .then(({ data }) => {
           if (!data) {
@@ -778,7 +781,7 @@ export default {
       }
 
       this.isAutoSaving = true
-      api
+      articleApi
         .autoSaveArticleContent(param)
         .then(({ data }) => {
           if (data != null) {
@@ -809,7 +812,7 @@ export default {
       }
 
       this.doAutoSaveArticleContent()
-      api
+      articleApi
         .queryAutoSaveArticleContentById({ recordId })
         .then(({ data }) => {
           if (!data) {
@@ -839,7 +842,7 @@ export default {
 
     // 查询最近草稿
     queryRecentDraft() {
-      api
+      articleApi
         .queryLastArticleDraft()
         .then(({ data }) => {
           if (!data) {
@@ -890,7 +893,7 @@ export default {
       const param = this.buildCommonSubmitData()
       this.draftLoading = true
       const snapshot = JSON.stringify(this.formData)
-      api
+      articleApi
         .saveArticle(param)
         .then((res) => {
           window.dispatchEvent(new Event('xiaoyu-saved'))
@@ -978,7 +981,7 @@ export default {
       MusesMessage.confirm(`确定移除该封面吗？`)
         .then(() => {
           const param = { fileId: file.fileId }
-          return api.deleteFile(param)
+          return fileApi.deleteArticleFile(param)
         })
         .then((res) => {
           this.formData.coverImages.splice(index, 1)
@@ -1071,7 +1074,7 @@ export default {
       formData.append('file', file)
       formData.append('articleId', this.formData.id)
       formData.append('type', type)
-      return api.uploadFile(formData).then((res) => {
+      return articleApi.uploadFile(formData).then((res) => {
         const fileData = res && res.data
         return {
           id: fileData.fileId,
@@ -1101,7 +1104,7 @@ export default {
 
         // 发送请求
         this.submitLoading = true
-        api
+        articleApi
           .publishArticle(param)
           .then((res) => {
             window.dispatchEvent(new Event('xiaoyu-saved'))
@@ -1172,7 +1175,7 @@ export default {
       param.publishTime = publishTime
 
       this.autoSubmitLoading = true
-      api
+      articleApi
         .autoPublishArticle(param)
         .then(() => {
           // 只有接口成功后才关闭弹窗和清理编辑数据。

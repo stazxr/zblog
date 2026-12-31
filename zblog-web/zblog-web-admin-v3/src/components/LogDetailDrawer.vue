@@ -42,7 +42,7 @@
   </el-drawer>
 </template>
 <script setup>
-import api from '@/api/monitor'
+import logApi from '@/api/log'
 const visible = defineModel({ type: Boolean })
 const props = defineProps({ row: Object, resource: String })
 defineEmits(['trace'])
@@ -84,7 +84,7 @@ watch(visible, async (open, old, onCleanup) => {
   loading.value = true
   tab.value = props.row.execResult ? 'requestParam' : 'stack'
   try {
-    const result = await api.queryLogException(props.resource, { logId: props.row.id })
+    const result = await logApi.queryLogException(props.resource, { logId: props.row.id })
     if (active) data.value = result || {}
   } catch (e) {
     if (active) error.value = e.message

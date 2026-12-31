@@ -51,8 +51,8 @@
 </template>
 <script setup>
 defineOptions({ name: 'Opsjobs' })
-import { useCenter } from '@/services/center'
-const { items, filter, page, busy, more, error, load, act } = useCenter('jobs')
+import { useJobs } from '@/services/job'
+const { items, filter, page, busy, more, error, load, act } = useJobs()
 const kinds = {
   timing: '定时发布',
   publish: '发布执行',

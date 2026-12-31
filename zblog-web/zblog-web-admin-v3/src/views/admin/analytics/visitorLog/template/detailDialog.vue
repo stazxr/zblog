@@ -74,7 +74,7 @@
 </template>
 
 <script>
-import api from '@/api/analytics'
+import visitorLogApi from '@/api/visitorLog'
 import {
   View as ViewIcon,
   Document as DocumentIcon,
@@ -146,7 +146,7 @@ export default {
       })
     },
     queryDetail(dataId) {
-      api
+      visitorLogApi
         .queryVisitorLogDetail({
           visitorLogId: dataId
         })

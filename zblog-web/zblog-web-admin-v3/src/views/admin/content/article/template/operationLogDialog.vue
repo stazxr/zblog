@@ -114,7 +114,7 @@
 </template>
 
 <script>
-import api from '@/api/article'
+import articleApi from '@/api/article'
 import { Right as RightIcon } from '@element-plus/icons-vue'
 import { useDevice } from '@/utils/useDevice'
 
@@ -190,7 +190,7 @@ export default {
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      api
+      articleApi
         .pageArticleOperationLogList(param)
         .then((res) => {
           const { data } = res

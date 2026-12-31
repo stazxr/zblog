@@ -65,8 +65,9 @@
 </template>
 <script setup>
 import DeliveryReport from './DeliveryReport.vue'
-import { inbox, unread, useTask } from '@/services/ops'
-import api from '@/api/ops'
+import { inbox, unread } from '@/services/notification'
+import { useTask } from '@/services/task'
+import notificationApi from '@/api/notification'
 defineOptions({ name: 'OpsInbox' })
 const has = usePermission()
 const reports = ref(false)
@@ -116,12 +117,12 @@ async function read(next) {
 }
 const load = next => run(() => read(next))
 const mark = id => run(async () => {
-  await api.read({ id })
+  await notificationApi.read({ id })
   await read(page.value)
 })
 const markAll = () => run(async () => {
   const list = await inbox(1, true)
-  if (list.length) await api.read({ id: list[0].id, through: true })
+  if (list.length) await notificationApi.read({ id: list[0].id, through: true })
   await read(1)
 })
 function validLink(value) {
@@ -140,13 +141,13 @@ function open(row) {
   if (!row.seen && has('NTFCU001')) mark(row.id)
 }
 const acknowledge = () => run(async () => {
-  if (!await api.read({ id: selected.value.id, confirm: true })) throw new Error('确认失败，请刷新后重试')
+  if (!await notificationApi.read({ id: selected.value.id, confirm: true })) throw new Error('确认失败，请刷新后重试')
   showDetail.value = false
   await read(page.value)
 })
 const publish = () => run(async () => {
   if (link.value && !validLink(link.value)) throw new Error('请填写有效的站内路径或 HTTPS 网址')
-  const id = await api.publish({ title: title.value, content: content.value, link: link.value, requireAck: requireAck.value })
+  const id = await notificationApi.publish({ title: title.value, content: content.value, link: link.value, requireAck: requireAck.value })
   if (!Number(id)) throw new Error('公告链接无效，请检查')
   link.value = ''
   requireAck.value = false

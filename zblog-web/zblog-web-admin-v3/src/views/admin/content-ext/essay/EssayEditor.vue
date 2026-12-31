@@ -45,7 +45,7 @@
 <script setup>
 import MusesDialog from '@/plugins/muses/components/dialog'
 import ImagePicker from '../ImagePicker.vue'
-import { save } from '@/services/journal'
+import { save } from '@/services/essay'
 const props = defineProps({ record: Object })
 const emit = defineEmits(['close', 'saved'])
 const form = ref({
@@ -75,7 +75,7 @@ async function submit() {
   if (!form.value.content.trim() && !form.value.images.length) return (error.value = '请写下内容或添加图片')
   busy.value = true
   try {
-    await save('essays', form.value)
+    await save(form.value)
     MusesMessage.success('随笔已保存')
     emit('saved')
     emit('close')

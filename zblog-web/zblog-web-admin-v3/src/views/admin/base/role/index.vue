@@ -97,9 +97,11 @@ import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete 
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
 import { useRouter } from 'vue-router'
-import { systemApi, publicTree, assigned, authorize } from '@/services/system'
-import monitorApi from '@/api/monitor'
-const { getOptions } = monitorApi
+import roleService from '@/services/role'
+import { publicTree } from '@/services/permission'
+import { assigned, authorize } from '@/services/role'
+import dictApi from '@/api/dict'
+const { getOptions } = dictApi
 import { columns, filters as searchKeys, dicts, choices } from './fields'
 import { auditGroup } from '../audit'
 import RoleEditor from './RoleEditor.vue'
@@ -114,7 +116,7 @@ onActivated(() => {
   list.value.load()
 })
 defineOptions({ name: 'Role' })
-const api = systemApi('role')
+const api = roleService
 const router = useRouter()
 const list = ref()
 const busy = ref(false)

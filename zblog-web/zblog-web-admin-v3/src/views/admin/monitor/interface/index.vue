@@ -109,8 +109,10 @@
 </template>
 <script setup>
 import { Download as btnDownload } from '@element-plus/icons-vue'
-import monitorApi from '@/api/monitor'
-const { getOptions, getInterfaces, exportInterfaces } = monitorApi
+import dictApi from '@/api/dict'
+import interfaceMonitorApi from '@/api/interfaceMonitor'
+const { getOptions } = dictApi
+const { getInterfaces, exportInterfaces } = interfaceMonitorApi
 defineOptions({ name: 'Interface' })
 
 const container = ref()

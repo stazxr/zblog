@@ -161,9 +161,9 @@
 
 <script>
 import { View as btnView, Delete as btnDelete } from '@element-plus/icons-vue'
-import api from '@/api/audit'
-import managementApi from '@/api/management'
-const { queryConfListByDictKey } = managementApi
+import barrageApi from '@/api/barrage'
+import dictApi from '@/api/dict'
+const { queryConfListByDictKey } = dictApi
 import detailDialog from '@/views/admin/audit/barrageMessage/template/detailDialog.vue'
 import auditDialog from '@/views/admin/audit/barrageMessage/template/auditDialog.vue'
 export default {
@@ -263,7 +263,7 @@ export default {
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      api
+      barrageApi
         .pageBarrageMessageList(param)
         .then((res) => {
           const { data } = res
@@ -319,7 +319,7 @@ export default {
         type: 'warning'
       })
         .then(() => {
-          return api.deleteBarrageMessage({ barrageMessageId: this.row.id }).then((res) => {
+          return barrageApi.deleteBarrageMessage({ barrageMessageId: this.row.id }).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
           })

@@ -88,7 +88,7 @@
 </template>
 
 <script>
-import website from '@/api/website'
+import friendLinkApi from '@/api/friendLink'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -173,7 +173,7 @@ export default {
       })
     },
     queryDetail(dataId) {
-      website
+      friendLinkApi
         .queryFriendLinkDetail({ friendLinkId: dataId })
         .then((res) => {
           const { data } = res
@@ -225,7 +225,7 @@ export default {
           this.submitLoading = true
           if (this.formData.id == null || this.formData.id === '') {
             // add
-            website
+            friendLinkApi
               .addFriendLink(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)
@@ -239,7 +239,7 @@ export default {
               })
           } else {
             // edit
-            website
+            friendLinkApi
               .editFriendLink(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)

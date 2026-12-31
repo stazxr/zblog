@@ -33,7 +33,7 @@
 <script>
 import { auditGroup } from '@/views/admin/base/audit'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
-import website from '@/api/website'
+import themeApi from '@/api/theme'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -77,7 +77,7 @@ export default {
       })
     },
     queryDetail(dataId) {
-      website
+      themeApi
         .queryThemeDetail({ themeId: dataId })
         .then((res) => {
           const { data } = res

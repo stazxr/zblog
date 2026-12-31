@@ -63,7 +63,7 @@
 </template>
 
 <script>
-import api from '@/api/analytics'
+import visitorApi from '@/api/visitor'
 import {
   User as UserIcon,
   Location as LocationIcon,
@@ -130,7 +130,7 @@ export default {
       })
     },
     queryDetail(dataId) {
-      api
+      visitorApi
         .queryVisitorDetail({
           visitorId: dataId
         })

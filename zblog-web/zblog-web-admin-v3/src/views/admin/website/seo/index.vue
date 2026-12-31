@@ -80,9 +80,9 @@ function fillDefaults() {
   current.value.seoTitle = current.value.title
   current.value.seoDescription = current.value.summary
 }
-import { useCenter } from '@/services/center'
+import { useSeo } from '@/services/seo'
 const has = usePermission()
-const { items, filter, page, busy, more, error, load, act, keyword } = useCenter('seo')
+const { items, filter, page, busy, more, error, load, act, keyword } = useSeo()
 
 const current = ref({}),
   open = ref(false)

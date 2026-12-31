@@ -5,7 +5,7 @@
 </template>
 <script setup>
 import { Bell } from '@element-plus/icons-vue'
-import { unread, inbox, resetUnread } from '@/services/ops'
+import { unread, inbox, resetUnread } from '@/services/notification'
 
 const props = defineProps({ to: String })
 let timer

@@ -1,6 +1,6 @@
 package com.github.stazxr.zblog.log.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.github.stazxr.zblog.core.base.BaseMapper;
 import com.github.stazxr.zblog.log.domain.vo.LogTraceVo;
 import java.util.List;
 import java.util.Map;

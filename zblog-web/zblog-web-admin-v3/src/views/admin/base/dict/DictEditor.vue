@@ -39,7 +39,7 @@
 <script setup>
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesForm from '@/plugins/muses/components/form'
-import { systemApi } from '@/services/system'
+import dictService from '@/services/dict'
 import { choices } from './fields'
 
 const props = defineProps({ mode: String, row: Object, detail: Object })
@@ -82,7 +82,7 @@ async function save() {
   busy.value = true
   try {
     if (!(await formRef.value.validate())) return
-    await systemApi('dict').save({ ...form })
+    await dictService.save({ ...form })
     MusesMessage.success('保存成功')
     emit('saved')
     emit('close')

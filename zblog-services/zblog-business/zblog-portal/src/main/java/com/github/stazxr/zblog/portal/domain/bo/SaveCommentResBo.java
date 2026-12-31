@@ -1,6 +1,6 @@
 package com.github.stazxr.zblog.portal.domain.bo;
 
-import com.github.stazxr.zblog.content.ext.domain.enums.CommentStatus;
+import com.github.stazxr.zblog.comment.domain.enums.CommentStatus;
 import com.github.stazxr.zblog.portal.domain.vo.PortalCommentVo;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;

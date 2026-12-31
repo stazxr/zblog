@@ -14,7 +14,7 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>公共业务模型及约定</description>
+    <description>承载跨业务模块共享的模型与约定</description>
 
     <dependencies>
     </dependencies>

@@ -1,6 +1,6 @@
 package com.github.stazxr.zblog.base.service.impl;
 
-import com.github.stazxr.zblog.base.mapper.ResourceMapper;
+import com.github.stazxr.zblog.permission.mapper.ResourceMapper;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.exceptions.PersistenceException;
 import org.apache.ibatis.mapping.Environment;

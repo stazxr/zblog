@@ -68,7 +68,7 @@
 </template>
 <script setup>
 import { Picture as PictureIcon, Plus, Refresh } from '@element-plus/icons-vue'
-import { list, remove, save } from '@/services/journal'
+import { list, remove, save } from '@/services/album'
 import MusesDialog from '@/plugins/muses/components/dialog'
 import AlbumPhotos from './AlbumPhotos.vue'
 
@@ -103,7 +103,7 @@ async function load() {
   busy.value = true
   error.value = ''
   try {
-    rows.value = await list('albums')
+    rows.value = await list()
   } catch (e) {
     error.value = e.message
   } finally {
@@ -121,7 +121,7 @@ async function submit() {
   if (!editing.value.name.trim()) return (saveError.value = '请填写相册名称')
   busy.value = true
   try {
-    await save('albums', editing.value)
+    await save(editing.value)
     editing.value = null
     MusesMessage.success('相册已保存')
     await load()
@@ -135,7 +135,7 @@ async function discard(row) {
   if (row.photos.length) return MusesMessage.warning('请先移出照片并清空该相册的回收站')
   try {
     await MusesMessage.confirmDelete('确定删除空相册「' + row.name + '」？', '删除相册')
-    await remove('albums', row.id)
+    await remove(row.id)
     await load()
   } catch (e) {
     if (e instanceof Error) MusesMessage.error(e.message)

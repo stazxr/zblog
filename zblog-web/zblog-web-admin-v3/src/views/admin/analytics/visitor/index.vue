@@ -140,7 +140,7 @@
 
 <script>
 import { View as btnView } from '@element-plus/icons-vue'
-import api from '@/api/analytics'
+import visitorApi from '@/api/visitor'
 import detailDialog from '@/views/admin/analytics/visitor/template/detailDialog.vue'
 export default {
   setup() {
@@ -220,7 +220,7 @@ export default {
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      api
+      visitorApi
         .pageVisitorList(param)
         .then((res) => {
           const { data } = res

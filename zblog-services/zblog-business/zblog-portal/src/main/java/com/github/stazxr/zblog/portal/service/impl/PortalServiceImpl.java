@@ -1,51 +1,46 @@
 package com.github.stazxr.zblog.portal.service.impl;
 
-import com.github.stazxr.zblog.base.operations.EditorialService;
-import com.github.stazxr.zblog.base.operations.PolicyService;
+import com.github.stazxr.zblog.policy.api.SystemPolicy;
+
+import com.github.stazxr.zblog.core.base.BaseErrorCode;
+
+import com.github.stazxr.zblog.comment.domain.entity.Comment;
+import com.github.stazxr.zblog.comment.domain.entity.CommentLike;
+import com.github.stazxr.zblog.comment.domain.enums.CommentStatus;
+import com.github.stazxr.zblog.comment.api.CommentApi;
+import com.github.stazxr.zblog.file.api.FileApi;
+import com.github.stazxr.zblog.file.api.model.FileMetadata;
+import com.github.stazxr.zblog.recommend.api.RecommendApi;
 import com.github.stazxr.zblog.portal.domain.entity.ArticleReaction;
 import com.github.stazxr.zblog.portal.mapper.ArticleReactionMapper;
 import com.github.stazxr.zblog.portal.domain.dto.ArticleReactionDto;
 import com.github.stazxr.zblog.portal.domain.vo.ArticleReactionVo;
 import com.github.stazxr.zblog.portal.domain.dto.query.CollectionQueryDto;
 import com.github.stazxr.zblog.portal.domain.vo.CollectionItemVo;
-import com.github.stazxr.zblog.portal.domain.vo.ReleaseVo;
-import com.github.stazxr.zblog.portal.domain.dto.query.ReleaseQueryDto;
-import cn.hutool.http.useragent.*;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.github.stazxr.zblog.visitor.api.VisitorApi;
+import com.github.stazxr.zblog.visitor.api.model.VisitorIdentity;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.github.stazxr.zblog.site.api.SiteApi;
+import com.github.stazxr.zblog.site.api.model.SiteConfig;
+import com.github.stazxr.zblog.site.api.model.CommentEmojiVo;
 import com.github.stazxr.zblog.audit.api.AuditService;
 import com.github.stazxr.zblog.audit.enums.AuditScene;
 import com.github.stazxr.zblog.audit.model.AuditContext;
 import com.github.stazxr.zblog.audit.model.AuditResult;
 import com.github.stazxr.zblog.foundation.context.Context;
-import com.github.stazxr.zblog.foundation.encryption.util.Md5Utils;
-import com.github.stazxr.zblog.foundation.exception.ServiceException;
 import com.github.stazxr.zblog.foundation.exception.ThrowUtils;
 import com.github.stazxr.zblog.foundation.security.SecurityUtils;
 import com.github.stazxr.zblog.foundation.sequence.util.SequenceUtils;
-import com.github.stazxr.zblog.base.domain.entity.FileRelation;
-import com.github.stazxr.zblog.base.domain.entity.User;
-import com.github.stazxr.zblog.base.domain.vo.FileVo;
-import com.github.stazxr.zblog.base.mapper.FileMapper;
-import com.github.stazxr.zblog.base.mapper.FileRelationMapper;
-import com.github.stazxr.zblog.base.util.Constants;
-import com.github.stazxr.zblog.content.domain.enums.ServiceUploadBusinessType;
-import com.github.stazxr.zblog.content.domain.vo.ArticleCoverImageVo;
-import com.github.stazxr.zblog.content.domain.vo.ArticleTagNameVo;
-import com.github.stazxr.zblog.content.ext.domain.entity.*;
-import com.github.stazxr.zblog.content.ext.domain.enums.*;
-import com.github.stazxr.zblog.content.ext.domain.error.FriendLinkErrorCode;
-import com.github.stazxr.zblog.content.ext.domain.vo.*;
-import com.github.stazxr.zblog.content.ext.mapper.*;
-import com.github.stazxr.zblog.content.mapper.ArticleVersionMapper;
-import com.github.stazxr.zblog.core.base.BaseErrorCode;
+import com.github.stazxr.zblog.user.domain.entity.User;
+import com.github.stazxr.zblog.core.audit.AuditOperatorProvider;
+import com.github.stazxr.zblog.article.domain.enums.ServiceUploadBusinessType;
+import com.github.stazxr.zblog.article.domain.vo.ArticleCoverImageVo;
+import com.github.stazxr.zblog.article.domain.vo.ArticleTagNameVo;
+import com.github.stazxr.zblog.article.api.ArticleApi;
 import com.github.stazxr.zblog.portal.domain.bo.SaveCommentResBo;
 import com.github.stazxr.zblog.portal.domain.bo.UserBaseInfo;
-import com.github.stazxr.zblog.portal.domain.bo.WebInitInfo;
 import com.github.stazxr.zblog.portal.domain.bo.WebLoginUser;
-import com.github.stazxr.zblog.portal.domain.dto.ApplyFriendLinkDto;
-import com.github.stazxr.zblog.portal.domain.dto.BarrageMessageDto;
 import com.github.stazxr.zblog.portal.domain.dto.CommentDto;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalArticleQueryDto;
 import com.github.stazxr.zblog.portal.domain.dto.query.PortalCommentQueryDto;
@@ -55,27 +50,16 @@ import com.github.stazxr.zblog.portal.domain.vo.PortalArticleDetailVo;
 import com.github.stazxr.zblog.portal.domain.vo.PortalArticleVo;
 import com.github.stazxr.zblog.portal.domain.vo.PortalCommentVo;
 import com.github.stazxr.zblog.portal.mapper.PortalMapper;
-import com.github.stazxr.zblog.portal.publisher.BarrageMessagePublisher;
 import com.github.stazxr.zblog.portal.service.CommentObjectService;
 import com.github.stazxr.zblog.portal.service.PortalService;
 import com.github.stazxr.zblog.portal.util.CommentContentParser;
-import com.github.stazxr.zblog.portal.util.VisitorUtil;
 import com.github.stazxr.zblog.util.StringUtils;
-import com.github.stazxr.zblog.util.http.UrlUtils;
-import com.github.stazxr.zblog.util.net.IpRegion;
 import com.github.stazxr.zblog.util.net.IpRegionUtils;
 import com.github.stazxr.zblog.util.net.IpUtils;
-import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.RandomStringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.servlet.http.HttpServletRequest;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import com.github.stazxr.zblog.foundation.cache.util.GlobalCache;
 import java.util.concurrent.TimeUnit;
@@ -89,81 +73,54 @@ import java.util.stream.Collectors;
  * @since 2026-07-07
  */
 @Service
-@RequiredArgsConstructor
 public class PortalServiceImpl implements PortalService {
-    private static final Logger log = LoggerFactory.getLogger(PortalServiceImpl.class);
 
-    private final EditorialService editorial;
+    private final RecommendApi editorial;
 
-    private final PolicyService policies;
+    private final SystemPolicy policies;
 
     private final PortalMapper portalMapper;
 
     private final ArticleReactionMapper reactionMapper;
 
-    private final WebsiteConfigMapper websiteConfigMapper;
+    private final SiteApi siteApi;
 
-    private final WebsiteLinkConfigMapper websiteLinkConfigMapper;
-
-    private final ThemeMapper themeMapper;
-
-    private final ThemePageMapper themePageMapper;
-
-    private final VisitorMapper visitorMapper;
-
-    private final VisitorProfileMapper visitorProfileMapper;
-
-    private final VisitorLogMapper visitorLogMapper;
+    private final VisitorApi visitorApi;
 
     private final AuditService auditService;
 
-    private final BarrageMessageMapper barrageMessageMapper;
+    private final CommentApi commentApi;
 
-    private final BarrageMessageLikeMapper barrageMessageLikeMapper;
-
-    private final BarrageMessagePublisher barrageMessagePublisher;
-
-    private final FriendLinkMapper friendLinkMapper;
-
-    private final FriendLinkStatMapper friendLinkStatMapper;
-
-    private final FriendLinkClickLogMapper friendLinkClickLogMapper;
-
-    private final CommentEmojiMapper commentEmojiMapper;
-
-    private final CommentMapper commentMapper;
-
-    private final CommentLikeMapper commentLikeMapper;
 
     private final CommentObjectService commentObjectService;
 
-    private final ArticleVersionMapper articleVersionMapper;
+    private final ArticleApi articleApi;
 
-    private final FileMapper fileMapper;
+    private final FileApi fileApi;
 
-    private final FileRelationMapper fileRelationMapper;
 
-    /**
-     * 获取网站初始化信息
-     *
-     * @return WebInitInfo
-     */
-    @Override
-    public WebInitInfo init() {
-        WebInitInfo webInitInfo = new WebInitInfo();
-        WebsiteConfig config = websiteConfigMapper.selectById(1L);
-        webInitInfo.setConfig(config);
-        Map<String, List<ThemePageVo>> pages = queryPageInfo();
-        webInitInfo.setPages(pages);
-        List<WebsiteLinkConfigVo> websiteLinks = websiteLinkConfigMapper.selectPortalWebsiteLinks();
-        Map<String, String> links = new LinkedHashMap<>();
-        for (WebsiteLinkConfigVo websiteLink : websiteLinks) {
-            if (StringUtils.isNotBlank(websiteLink.getLinkUrl())) {
-                links.put(websiteLink.getLinkType(), websiteLink.getLinkUrl());
-            }
-        }
-        webInitInfo.setLinks(links);
-        return webInitInfo;
+    public PortalServiceImpl(RecommendApi editorial,
+            SystemPolicy policies,
+            PortalMapper portalMapper,
+            ArticleReactionMapper reactionMapper,
+            SiteApi siteApi,
+            VisitorApi visitorApi,
+            AuditService auditService,
+            CommentApi commentApi,
+            CommentObjectService commentObjectService,
+            ArticleApi articleApi,
+            FileApi fileApi) {
+        this.editorial = editorial;
+        this.policies = policies;
+        this.portalMapper = portalMapper;
+        this.reactionMapper = reactionMapper;
+        this.siteApi = siteApi;
+        this.visitorApi = visitorApi;
+        this.auditService = auditService;
+        this.commentApi = commentApi;
+        this.commentObjectService = commentObjectService;
+        this.articleApi = articleApi;
+        this.fileApi = fileApi;
     }
 
     /**
@@ -185,336 +142,12 @@ public class PortalServiceImpl implements PortalService {
             // 获取访客信息
             String visitorId = Context.get("x-visitor-id");
             if (StringUtils.isNotBlank(visitorId)) {
-                VisitorProfile profile = visitorProfileMapper.selectById(visitorId);
+                VisitorIdentity profile = visitorApi.findIdentity(visitorId);
                 webLoginUser.setUser(new UserBaseInfo(profile));
             }
         }
 
         return webLoginUser;
-    }
-
-    /**
-     * 查询博客页面信息
-     *
-     * @return Map<String, List<ThemePageVo>>
-     *     K: pageLabel
-     *     V: List<ThemePageVo>
-     */
-    @Override
-    public Map<String, List<ThemePageVo>> queryPageInfo() {
-        // 获取客户端类型
-        String clientType = Context.get("x-client-type");
-        ThemeType themeType = "01".equals(clientType) ? ThemeType.MOBILE : ThemeType.PC;
-
-        ThemeVo themeVo = null; // 当前主题
-        if (SecurityUtils.isAuthenticated()) { // 用户已登录，查询用户当前激活主题
-            Long loginId = SecurityUtils.getLoginId();
-            themeVo = themeMapper.selectUserCurrentTheme(loginId, themeType);
-        }
-
-        if (themeVo == null) { // 查询系统默认主题
-            themeVo = themeMapper.selectDefaultTheme(themeType);
-        }
-
-        // 查询主题页面
-        List<ThemePageVo> themePages = themePageMapper.selectPortalPages(themeVo == null ? null : themeVo.getId());
-        Map<String, List<ThemePageVo>> themeMap = new LinkedHashMap<>();
-        for (ThemePageVo themePage : themePages) {
-            List<ThemePageVo> pages = themeMap.getOrDefault(themePage.getPageLabel(), new ArrayList<>());
-            pages.add(themePage);
-            themeMap.putIfAbsent(themePage.getPageLabel(), pages);
-        }
-        return themeMap;
-    }
-
-    /**
-     * 记录访客信息
-     *
-     * @param request    请求信息
-     */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void recordVisitor(HttpServletRequest request) {
-        String visitorId = Context.get("x-visitor-id");
-        if (StringUtils.isBlank(visitorId)) {
-            return;
-        }
-
-        // 获取请求信息
-        String ip = IpUtils.getTrustedIp(request);
-        String ua = IpUtils.getUserAgent(request);
-        LocalDateTime now = LocalDateTime.now();
-        Long userId = SecurityUtils.isAuthenticated() ? SecurityUtils.getLoginId() : null;
-
-        // 查询访客信息
-        Visitor visitor = visitorMapper.selectById(visitorId);
-        if (visitor == null) {
-            visitor = new Visitor();
-            visitor.setVisitorId(visitorId);
-            visitor.setUserId(userId);
-            fillVisitorIpInfo(visitor, ip);
-            fillVisitorUserAgent(visitor, ua);
-            visitor.setFirstVisitTime(now);
-            visitor.setLastVisitDate(LocalDate.now());
-            visitor.setCreateTime(now);
-            visitorMapper.insert(visitor);
-
-            VisitorProfile profile = new VisitorProfile();
-            profile.setVisitorId(visitorId);
-            profile.setNickname(generateVisitorNickname(visitorId));
-            profile.setAvatar(generateVisitorAvatar(visitorId));
-            visitorProfileMapper.insert(profile);
-        } else {
-            boolean change = false;
-            if (StringUtils.isNotBlank(ip) && !ip.equals(visitor.getIp())) {
-                change = true;
-                fillVisitorIpInfo(visitor, ip);
-            }
-            if (StringUtils.isNotBlank(ua) && !ua.equals(visitor.getUserAgent())) {
-                change = true;
-                fillVisitorUserAgent(visitor, ua);
-            }
-            if (visitor.getUserId() == null && userId != null) {
-                // 访客ID只能绑定一次用户ID，不能切绑
-                change = true;
-                visitor.setUserId(userId);
-            }
-            if (!LocalDate.now().equals(visitor.getLastVisitDate())) {
-                change = true;
-                visitor.setLastVisitDate(LocalDate.now());
-                visitor.setUpdateTime(now);
-            }
-
-            if (change) {
-                visitorMapper.updateById(visitor);
-            }
-        }
-    }
-
-    /**
-     * 记录访客日志
-     *
-     * @param request 请求信息
-     */
-    @Override
-    public void recordVisitorLog(HttpServletRequest request) {
-        try {
-            String visitorId = Context.get("x-visitor-id");
-            String path = Context.get("x-page-path");
-            String title = Context.get("x-page-title");
-            String type = Context.get("x-page-type");
-            if (StringUtils.hasBlank(visitorId, path, title, type)) {
-                return;
-            }
-
-            try {
-                title = URLDecoder.decode(title, StandardCharsets.UTF_8.name());
-            } catch (Exception e) {
-                log.error("decode title error: {}", title, e);
-            }
-
-            VisitorLog visitorLog = new VisitorLog();
-            visitorLog.setId(SequenceUtils.getId());
-            visitorLog.setVisitorId(visitorId);
-            visitorLog.setUserId(SecurityUtils.isAuthenticated() ? SecurityUtils.getLoginId() : null);
-            visitorLog.setPath(path);
-            visitorLog.setTitle(title);
-            visitorLog.setType(type);
-            visitorLog.setReferer(request.getHeader("Referer"));
-            fillVisitorLogIpInfo(visitorLog, IpUtils.getTrustedIp(request));
-            fillVisitorLogUserAgent(visitorLog, IpUtils.getUserAgent(request));
-            visitorLog.setVisitTime(LocalDateTime.now());
-            visitorLogMapper.insert(visitorLog);
-        } catch (Exception e) {
-            log.error("记录访客日志失败", e);
-        }
-    }
-
-    /**
-     * 查询最新弹幕列表
-     *
-     * @return List<BarrageMessageVo>
-     */
-    @Override
-    public List<BarrageMessageVo> queryBarrageMessageList() {
-        WebsiteConfig websiteConfig = websiteConfigMapper.selectById(1L);
-        return barrageMessageMapper.selectLastedBarrageMessageList(websiteConfig.getBarrageMessageLoadSize());
-    }
-
-    /**
-     * 新增弹幕
-     *
-     * @param request           请求信息
-     * @param barrageMessageDto 弹幕信息
-     */
-    @Override
-    public void addBarrageMessage(HttpServletRequest request, BarrageMessageDto barrageMessageDto) {
-        // 生成弹幕id
-        Long messageId = SequenceUtils.getId();
-
-        // 1.审核
-        String content = barrageMessageDto.getContent().trim();
-        if (content.length() > 200) {
-            throw new IllegalArgumentException("弹幕不能超过 200 个字符");
-        }
-        AuditResult auditResult = auditBarrageMessage(messageId, content);
-
-        // 2.入库
-        BarrageMessage message = buildBarrageMessage(request, content, messageId, auditResult);
-        ThrowUtils.when(barrageMessageMapper.insert(message) != 1).system(BaseErrorCode.SCOREA001);
-
-        // 3.广播
-        if (BarrageMessageAuditStatus.APPROVED.getStatus().equals(message.getAuditStatus())) {
-            // 公开频道只发送展示字段，避免暴露 IP、访客标识、设备和审核记录。
-            BarrageMessageVo published = new BarrageMessageVo();
-            published.setId(messageId);
-            published.setContent(message.getContent());
-            published.setNickname(message.getNickname());
-            published.setAvatar(message.getAvatar());
-            published.setColor(message.getColor());
-            published.setLikeCount(0);
-            barrageMessagePublisher.send(published);
-        }
-    }
-
-    /**
-     * 点赞弹幕
-     *
-     * @param request 请求信息
-     * @param barrageMessageId 弹幕id
-     * @return boolean true:点赞成功 false:已点赞
-     */
-    @Override
-    public boolean likeBarrageMessage(HttpServletRequest request, Long barrageMessageId) {
-        boolean authenticated = SecurityUtils.isAuthenticated();
-        BarrageMessageLike newLike = null;
-        if (authenticated) {
-            Long userId = SecurityUtils.getLoginId();
-            BarrageMessageLike like = barrageMessageLikeMapper.selectOneByUserId(barrageMessageId, userId);
-            if (like == null) {
-                newLike = new BarrageMessageLike();
-                newLike.setUserId(userId);
-            }
-        } else {
-            String visitorId = Context.get("x-visitor-id");
-            if (StringUtils.isBlank(visitorId)) {
-                return false;
-            }
-            BarrageMessageLike like = barrageMessageLikeMapper.selectOneByVisitorId(barrageMessageId, visitorId);
-            if (like == null) {
-                newLike = new BarrageMessageLike();
-                newLike.setVisitorId(visitorId);
-            }
-        }
-
-        if (newLike != null) {
-            newLike.setId(SequenceUtils.getId());
-            newLike.setBarrageMessageId(barrageMessageId);
-            newLike.setIp(IpUtils.getTrustedIp(request));
-            newLike.setUserAgent(IpUtils.getUserAgent(request));
-            newLike.setCreateTime(LocalDateTime.now());
-            barrageMessageLikeMapper.insert(newLike);
-            return true;
-        }
-
-        return false;
-    }
-
-    /**
-     * 查询前台友链列表
-     *
-     * @return Map<String, List<FriendLinkVo>>
-     */
-    @Override
-    public Map<String, List<FriendLinkVo>> queryFriendLinkList() {
-        List<FriendLinkVo> friendLinks = friendLinkMapper.selectWebFriendLinkList();
-        return friendLinks.stream().collect(Collectors.groupingBy(
-            f -> f.getLinkType().toString(),
-            LinkedHashMap::new,
-            Collectors.collectingAndThen(
-                Collectors.toList(),
-                list -> list.stream().sorted(
-                    Comparator.comparing(FriendLinkVo::getSort).reversed()
-                            .thenComparing(FriendLinkVo::getCreateTime)
-                ).collect(Collectors.toList())
-            )
-        ));
-    }
-
-    /**
-     * 友链申请
-     *
-     * @param friendLinkDto 友链信息
-     */
-    @Override
-    public void applyFriendLink(ApplyFriendLinkDto friendLinkDto) {
-        WebsiteConfig websiteConfig = websiteConfigMapper.selectById(1L);
-        ThrowUtils.throwIf(!websiteConfig.getFriendLinkApplySwitch(), PortalErrorCode.EPORTA001);
-
-        // 获取友链信息
-        FriendLink friendLink = new FriendLink();
-        friendLink.setId(SequenceUtils.getId());
-        friendLink.setName(friendLinkDto.getName().trim());
-        try {
-            friendLink.setUrl(UrlUtils.normalize(friendLinkDto.getUrl()));
-        } catch (Exception e) {
-            throw new ServiceException(FriendLinkErrorCode.ELINKA002, e);
-        }
-        try {
-            friendLink.setLogo(UrlUtils.normalize(friendLinkDto.getLogo()));
-        } catch (Exception e) {
-            throw new ServiceException(FriendLinkErrorCode.ELINKA003, e);
-        }
-        friendLink.setDescription(friendLinkDto.getDescription().trim());
-        friendLink.setEmail(friendLinkDto.getEmail()); // 暂不使用
-        friendLink.setContact(friendLinkDto.getContact()); // 暂不使用
-        friendLink.setLinkType(FriendLinkType.NORMAL.getType());
-        friendLink.setStatus(FriendLinkStatus.PENDING.getStatus());
-        friendLink.setIsVisible(true);
-        friendLink.setAllowFollow(false);
-        friendLink.setCheckEnabled(false);
-        friendLink.setSort(0);
-        // 友链信息检查
-        ThrowUtils.throwIf(checkFriendLinkUrlExist(friendLink), FriendLinkErrorCode.ELINKA001);
-        // 新增友链
-        ThrowUtils.when(friendLinkMapper.insert(friendLink) != 1).system(BaseErrorCode.SCOREA001);
-    }
-
-    /**
-     * 记录友链点击日志
-     *
-     * @param request      请求信息
-     * @param friendLinkId 友链id
-     */
-    @Override
-    public void recordFriendLinkClickLog(HttpServletRequest request, Long friendLinkId) {
-        try {
-            // 查询友链信息
-            FriendLink friendLink = friendLinkMapper.selectById(friendLinkId);
-            ThrowUtils.throwIfNull(friendLink, BaseErrorCode.ECOREA001);
-
-            // 记录点击日志
-            FriendLinkClickLog clickLog = new FriendLinkClickLog();
-            clickLog.setId(SequenceUtils.getId());
-            clickLog.setLinkId(friendLinkId);
-            clickLog.setVisitorId(Context.get("x-visitor-id"));
-            clickLog.setIp(IpUtils.getTrustedIp(request));
-            clickLog.setCreateTime(LocalDateTime.now());
-            friendLinkClickLogMapper.insert(clickLog);
-            friendLinkStatMapper.incrementClickCount(friendLinkId);
-        } catch (Exception e) {
-            log.error("记录友链访问日志失败", e);
-        }
-    }
-
-    /**
-     * 查询评论表情包
-     *
-     * @return List<CommentEmojiVo>
-     */
-    @Override
-    public List<CommentEmojiVo> queryCommentImageList() {
-        return commentEmojiMapper.selectCommentEmojis();
     }
 
     /**
@@ -563,7 +196,7 @@ public class PortalServiceImpl implements PortalService {
      */
     @Override
     public IPage<PortalCommentVo> queryCommentReplyList(PortalCommentQueryDto queryDto) {
-        Comment parent = commentMapper.selectById(queryDto.getParentId());
+        Comment parent = commentApi.find(queryDto.getParentId());
         ThrowUtils.throwIf(parent == null || !CommentStatus.NORMAL.getValue().equals(parent.getStatus()), PortalErrorCode.EPORTA008);
         commentObjectService.checkExists(parent.getType(), parent.getObjectId());
         // 读者身份只取自当前请求。
@@ -601,7 +234,7 @@ public class PortalServiceImpl implements PortalService {
             throw new IllegalArgumentException("评论内容应为 1 至 1000 个字符");
         }
         if (!isAuthenticated) {
-            WebsiteConfig websiteConfig = websiteConfigMapper.selectById(1L);
+            SiteConfig websiteConfig = siteApi.getConfig();
             boolean commentGuestSwitch = websiteConfig != null && Boolean.TRUE.equals(websiteConfig.getCommentGuestSwitch());
             ThrowUtils.throwIf(!commentGuestSwitch, PortalErrorCode.EPORTA009);
         }
@@ -629,7 +262,7 @@ public class PortalServiceImpl implements PortalService {
         // 校验父评论
         if (comment.getParentId() > 0) {
             // 存在父评论
-            Comment parentComment = commentMapper.selectById(commentDto.getParentId());
+            Comment parentComment = commentApi.find(commentDto.getParentId());
             boolean parentCommentNotExist = parentComment == null || !CommentStatus.NORMAL.getValue().equals(parentComment.getStatus());
             ThrowUtils.throwIf(parentCommentNotExist, PortalErrorCode.EPORTA008);
 
@@ -644,7 +277,7 @@ public class PortalServiceImpl implements PortalService {
             // 回复评论 ID 默认为一级评论
             Comment replyComment = parentComment;
             if (commentDto.getReplyCommentId() != null) {
-                replyComment = commentMapper.selectById(commentDto.getReplyCommentId());
+                replyComment = commentApi.find(commentDto.getReplyCommentId());
                 boolean replyCommentNotExist = replyComment == null || !CommentStatus.NORMAL.getValue().equals(replyComment.getStatus());
                 ThrowUtils.throwIf(replyCommentNotExist, PortalErrorCode.EPORTA003);
             }
@@ -681,20 +314,20 @@ public class PortalServiceImpl implements PortalService {
                 }
                 comment.setStatus(CommentStatus.NORMAL.getValue());
                 comment.setAuditReason("自动审核通过");
-                comment.setAuditUser(Constants.SYSTEM_USER_ID);
+                comment.setAuditUser(AuditOperatorProvider.SYSTEM_USER_ID);
                 comment.setContent(auditResult.getContent());
                 comment.setAuditTime(now);
                 break;
             case REJECT:
                 comment.setStatus(CommentStatus.REJECTED.getValue());
                 comment.setAuditReason(auditResult.getReason());
-                comment.setAuditUser(Constants.SYSTEM_USER_ID);
+                comment.setAuditUser(AuditOperatorProvider.SYSTEM_USER_ID);
                 comment.setAuditTime(now);
                 break;
             case MANUAL:
                 comment.setStatus(CommentStatus.MANUAL.getValue());
                 comment.setAuditReason(auditResult.getReason());
-                comment.setAuditUser(Constants.SYSTEM_USER_ID);
+                comment.setAuditUser(AuditOperatorProvider.SYSTEM_USER_ID);
                 comment.setAuditTime(now);
                 break;
             default:
@@ -707,7 +340,7 @@ public class PortalServiceImpl implements PortalService {
             emojiNames -> {
                 Map<String, String> result = new LinkedHashMap<>();
                 if (emojiNames != null && !emojiNames.isEmpty()) {
-                    List<CommentEmojiVo> commentEmojiVos = commentEmojiMapper.selectCommentEmojisNames(emojiNames);
+                    List<CommentEmojiVo> commentEmojiVos = siteApi.findEmojis(emojiNames);
                     for (CommentEmojiVo commentEmojiVo : commentEmojiVos) {
                         result.put(commentEmojiVo.getName(), commentEmojiVo.getUrl());
                     }
@@ -718,14 +351,10 @@ public class PortalServiceImpl implements PortalService {
                 Map<Long, String> result = new LinkedHashMap<>();
                 if (imageIds != null && !imageIds.isEmpty()) {
                     for (Long imageId : imageIds) {
-                        FileVo fileVo = fileMapper.selectFileDetailById(imageId);
+                        FileMetadata fileVo = fileApi.find(imageId);
                         if (fileVo != null && comment.getUserId() != null && comment.getUserId().equals(fileVo.getCreateUser())
                                 && fileVo.getFileType() != null && fileVo.getFileType().matches("image/(jpeg|png|webp|gif)")) {
-                            FileRelation fileRelation = new FileRelation();
-                            fileRelation.setFileId(imageId);
-                            fileRelation.setBusinessId(commentId);
-                            fileRelation.setBusinessType(ServiceUploadBusinessType.COMMENT_IMG);
-                            fileRelationMapper.insert(fileRelation);
+                            fileApi.bind(imageId, commentId, ServiceUploadBusinessType.COMMENT_IMG);
                             result.put(imageId, fileVo.getFileAccessUrl());
                         }
                     }
@@ -742,12 +371,7 @@ public class PortalServiceImpl implements PortalService {
         comment.setIpSource(IpRegionUtils.getRegion(comment.getIpAddress()));
         comment.setUserAgent(IpUtils.getUserAgent(request));
         comment.setCreateTime(now);
-        commentMapper.insert(comment);
-
-        // 更新一级评论回复数量
-        if (comment.getParentId() != 0 && CommentStatus.NORMAL.getValue().equals(comment.getStatus())) {
-            commentMapper.incrementReplyCount(comment.getParentId());
-        }
+        commentApi.save(comment);
 
         SaveCommentResBo res = new SaveCommentResBo();
         res.setStatus(CommentStatus.of(comment.getStatus()));
@@ -768,7 +392,7 @@ public class PortalServiceImpl implements PortalService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean likeComment(HttpServletRequest request, Long commentId) {
-        Comment target = commentMapper.selectById(commentId);
+        Comment target = commentApi.find(commentId);
         ThrowUtils.throwIf(target == null || !CommentStatus.NORMAL.getValue().equals(target.getStatus()), PortalErrorCode.EPORTA008);
         commentObjectService.checkExists(target.getType(), target.getObjectId());
         CommentLike commentLike = new CommentLike();
@@ -789,20 +413,7 @@ public class PortalServiceImpl implements PortalService {
             return false;
         }
 
-        if (commentLikeMapper.isLiked(commentLike)) {
-            // 取消点赞
-            commentLikeMapper.deleteCommentLike(commentLike);
-            commentMapper.decrementLikeCount(commentId);
-        } else {
-            // 点赞
-            commentLike.setId(SequenceUtils.getId());
-            String ip = IpUtils.getTrustedIp(request);
-            commentLike.setIpAddress(ip);
-            commentLike.setIpSource(IpRegionUtils.getRegion(ip));
-            commentLike.setCreateTime(LocalDateTime.now());
-            commentLikeMapper.insert(commentLike);
-            commentMapper.incrementLikeCount(commentId);
-        }
+        commentApi.toggleLike(commentLike, IpUtils.getTrustedIp(request));
 
         return true;
     }
@@ -815,7 +426,7 @@ public class PortalServiceImpl implements PortalService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteComment(Long commentId) {
-        Comment comment = commentMapper.selectById(commentId);
+        Comment comment = commentApi.find(commentId);
         boolean commentNotExist = comment == null || CommentStatus.DELETED.getValue().equals(comment.getStatus());
         ThrowUtils.throwIf(commentNotExist, BaseErrorCode.ECOREA001);
         if (SecurityUtils.isAuthenticated()) {
@@ -828,10 +439,7 @@ public class PortalServiceImpl implements PortalService {
             ThrowUtils.throwIfBlank(visitorId, PortalErrorCode.EPORTA006);
             ThrowUtils.throwIf(!visitorId.equals(comment.getVisitorId()), PortalErrorCode.EPORTA007);
         }
-        ThrowUtils.throwIf(commentMapper.deleteComment(commentId, comment.getStatus()) != 1, BaseErrorCode.ECOREA005);
-        if (comment.getParentId() != 0 && CommentStatus.NORMAL.getValue().equals(comment.getStatus())) {
-            commentMapper.decrementReplyCount(comment.getParentId());
-        }
+        commentApi.delete(comment);
     }
 
     /**
@@ -853,9 +461,6 @@ public class PortalServiceImpl implements PortalService {
     /** 精选编号仅允许由后台推荐配置传入。 */
     private IPage<PortalArticleVo> pageArticles(PortalArticleQueryDto queryDto, List<Long> picks) {
         queryDto.checkPage();
-        if (queryDto.getPage() < 1 || queryDto.getPageSize() < 1 || queryDto.getPageSize() > 100) {
-            throw new IllegalArgumentException("每页数量应为 1 至 100，页码从 1 开始");
-        }
         if (queryDto.getKeyword() != null) {
             queryDto.setKeyword(queryDto.getKeyword().trim());
             if (queryDto.getKeyword().length() > 80) {
@@ -877,13 +482,13 @@ public class PortalServiceImpl implements PortalService {
         List<Long> articleVersionIds = records.stream().map(PortalArticleVo::getVersionId).collect(Collectors.toList());
         if (!articleVersionIds.isEmpty()) {
             // 批量查询标签
-            List<ArticleTagNameVo> tagRows = articleVersionMapper.selectArticleTagNamesByArticleVersionIds(articleVersionIds);
+            List<ArticleTagNameVo> tagRows = articleApi.tags(articleVersionIds);
             Map<Long, List<String>> tagMap = tagRows.stream().collect(Collectors.groupingBy(
                 ArticleTagNameVo::getArticleId, Collectors.mapping(ArticleTagNameVo::getTagName, Collectors.toList())
             ));
 
             // 批量查询封面
-            List<ArticleCoverImageVo> imageRows = articleVersionMapper.selectArticleCoverImagesByArticleVersionIds(articleVersionIds);
+            List<ArticleCoverImageVo> imageRows = articleApi.covers(articleVersionIds);
             Map<Long, List<String>> imageMap = imageRows.stream().collect(Collectors.groupingBy(
                 ArticleCoverImageVo::getArticleId, Collectors.mapping(ArticleCoverImageVo::getCoverImage, Collectors.toList())
             ));
@@ -894,7 +499,6 @@ public class PortalServiceImpl implements PortalService {
                 articleVo.setCoverImageList(imageMap.getOrDefault(articleVo.getVersionId(), Collections.emptyList()));
             }
         }
-
 
     }
 
@@ -993,204 +597,11 @@ public class PortalServiceImpl implements PortalService {
         return auditService.audit(auditContext);
     }
 
-    // 留言审核
-    private AuditResult auditBarrageMessage(Long messageId, String content) {
-        AuditContext auditContext = new AuditContext(content, AuditScene.BARRAGE);
-        auditContext.setOid(String.valueOf(messageId));
-        if (SecurityUtils.isAuthenticated()) {
-            auditContext.setUid(String.valueOf(SecurityUtils.getLoginId()));
-        } else {
-            String visitorId = Context.get("x-visitor-id");
-            if (StringUtils.isNotBlank(visitorId)) {
-                auditContext.setUid(visitorId);
-            }
-        }
-        return auditService.audit(auditContext);
-    }
-
-    private BarrageMessage buildBarrageMessage(HttpServletRequest request,
-            String content, Long messageId, AuditResult auditResult) {
-        BarrageMessage message = new BarrageMessage();
-        message.setId(messageId);
-        message.setContent(content);
-        if (SecurityUtils.isAuthenticated()) {
-            User user = SecurityUtils.getLoginUser();
-            message.setUserId(user.getId());
-            message.setNickname(user.getNickname());
-            message.setAvatar(user.getHeadImgUrl());
-        } else {
-            String visitorId = Context.get("x-visitor-id");
-            VisitorProfile profile = null;
-            if (StringUtils.isNotBlank(visitorId)) {
-                message.setVisitorId(visitorId);
-                profile = visitorProfileMapper.selectById(visitorId);
-            }
-
-            if (profile != null) {
-                message.setNickname(profile.getNickname());
-                message.setAvatar(profile.getAvatar());
-            } else {
-                message.setNickname("游客" + RandomStringUtils.randomAlphanumeric(4).toUpperCase());
-            }
-        }
-
-        LocalDateTime now = LocalDateTime.now();
-        switch (auditResult.getDecision()) {
-            case PASS:
-                message.setAuditStatus(BarrageMessageAuditStatus.APPROVED.getStatus());
-                message.setAuditReason("自动审核通过");
-                message.setContent(auditResult.getContent());
-                message.setAuditUserId(Constants.SYSTEM_USER_ID);
-                message.setAuditTime(now);
-                break;
-            case REJECT:
-                message.setAuditStatus(BarrageMessageAuditStatus.REJECTED.getStatus());
-                message.setAuditReason(auditResult.getReason());
-                message.setAuditUserId(Constants.SYSTEM_USER_ID);
-                message.setAuditTime(now);
-                break;
-            case MANUAL:
-                message.setAuditStatus(BarrageMessageAuditStatus.MANUAL.getStatus());
-                message.setAuditReason(auditResult.getReason());
-                message.setAuditUserId(Constants.SYSTEM_USER_ID);
-                message.setAuditTime(now);
-                break;
-            default:
-                // 如果存在修改内容，则人为审核
-                message.setAuditStatus(BarrageMessageAuditStatus.PENDING.getStatus());
-        }
-
-        String ip = IpUtils.getTrustedIp(request);
-        String userAgent = IpUtils.getUserAgent(request);
-        message.setIp(ip);
-        message.setIpRegion(IpRegionUtils.getRegion(ip));
-        message.setUserAgent(userAgent);
-        message.setDeviceId(Md5Utils.md5(ip + userAgent));
-        message.setColor("#FFFFFF");
-        message.setCreateTime(now);
-        return message;
-    }
-
-    private void fillVisitorIpInfo(Visitor visitor, String ip) {
-        if (StringUtils.isBlank(ip) || visitor == null) {
-            return;
-        }
-
-        visitor.setIp(ip);
-        IpRegion search = IpRegionUtils.search(ip);
-        visitor.setCountry(search.getCountry());
-        visitor.setProvince(search.getProvince());
-        visitor.setCity(search.getCity());
-        visitor.setDistrict(null);
-        visitor.setIsp(search.getIsp());
-    }
-
-    private void fillVisitorUserAgent(Visitor visitor, String ua) {
-        if (StringUtils.isBlank(ua) || visitor == null) {
-            return;
-        }
-
-        try {
-            visitor.setUserAgent(ua);
-            UserAgent userAgent = UserAgentUtil.parse(ua);
-            if (userAgent == null) {
-                return;
-            }
-
-            Browser browser = userAgent.getBrowser();
-            if (browser != null) {
-                visitor.setBrowser(browser.getName());
-                visitor.setBrowserVersion(browser.getVersion(ua));
-            }
-
-            OS os = userAgent.getOs();
-            if (os != null) {
-                visitor.setOs(os.getName());
-            }
-
-            Platform platform = userAgent.getPlatform();
-            if (platform != null) {
-                visitor.setDeviceType(detectDeviceType(platform));
-            }
-        } catch (Exception e) {
-            log.error("parse user agent error: {}", ua, e);
-        }
-    }
-
-    private void fillVisitorLogIpInfo(VisitorLog visitorLog, String ip) {
-        if (StringUtils.isNotBlank(ip) && visitorLog != null) {
-            visitorLog.setIp(ip);
-            IpRegion search = IpRegionUtils.search(ip);
-            visitorLog.setCountry(search.getCountry());
-            visitorLog.setProvince(search.getProvince());
-            visitorLog.setCity(search.getCity());
-            visitorLog.setDistrict(null);
-            visitorLog.setIsp(search.getIsp());
-        }
-    }
-
-    private void fillVisitorLogUserAgent(VisitorLog visitorLog, String ua) {
-        if (StringUtils.isBlank(ua) || visitorLog == null) {
-            return;
-        }
-
-        try {
-            visitorLog.setUserAgent(ua);
-            UserAgent userAgent = UserAgentUtil.parse(ua);
-            if (userAgent == null) {
-                return;
-            }
-
-            Browser browser = userAgent.getBrowser();
-            if (browser != null) {
-                visitorLog.setBrowser(browser.getName());
-                visitorLog.setBrowserVersion(browser.getVersion(ua));
-            }
-
-            OS os = userAgent.getOs();
-            if (os != null) {
-                visitorLog.setOs(os.getName());
-            }
-
-            Platform platform = userAgent.getPlatform();
-            if (platform != null) {
-                visitorLog.setDeviceType(detectDeviceType(platform));
-            }
-        } catch (Exception e) {
-            log.error("parse user agent error: {}", ua, e);
-        }
-    }
-
-    private String detectDeviceType(Platform platform) {
-        return platform.getName();
-    }
-
-    private String generateVisitorNickname(String visitorId) {
-        return VisitorUtil.getNickname(visitorId);
-    }
-
-    private String generateVisitorAvatar(String visitorId) {
-        return VisitorUtil.getAvatar(visitorId);
-    }
-
-    private boolean checkFriendLinkUrlExist(FriendLink friendLink) {
-        if (friendLink.getUrl() != null) {
-            LambdaQueryWrapper<FriendLink> queryWrapper = new LambdaQueryWrapper<>();
-            queryWrapper.eq(FriendLink::getUrl, friendLink.getUrl());
-            if (friendLink.getId() != null) {
-                queryWrapper.ne(FriendLink::getId, friendLink.getId());
-            }
-            return friendLinkMapper.exists(queryWrapper);
-        }
-        return false;
-    }
-
     /** 分页限制先于配图查询，只有公开内容可以返回到门户。 */
     @Override
     public IPage<CollectionItemVo> queryCollection(CollectionQueryDto query) {
-        query.checkPage();
+        query.checkPage(48);
         if (!java.util.Arrays.asList("journal", "album", "photos").contains(query.getSection())
-                || query.getPage() < 1 || query.getPageSize() < 1 || query.getPageSize() > 48
                 || ("photos".equals(query.getSection()) && query.getAlbumId() == null)) {
             throw new IllegalArgumentException("内容类型或分页参数无效");
         }
@@ -1228,15 +639,5 @@ public class PortalServiceImpl implements PortalService {
         int delta = dto.getActive() ? reactionMapper.insert(reaction) : -reactionMapper.delete(reaction);
         reactionMapper.adjust(id, dto.getKind(), delta);
         return reactionMapper.state(id, reader);
-    }
-
-    /** 限制单次读取的更新说明数量。 */
-    @Override
-    public IPage<ReleaseVo> queryReleases(ReleaseQueryDto query) {
-        query.checkPage();
-        if (query.getPage() < 1 || query.getPageSize() < 1 || query.getPageSize() > 30) {
-            throw new IllegalArgumentException("分页参数超出范围");
-        }
-        return portalMapper.selectReleases(new Page<>(query.getPage(), query.getPageSize()));
     }
 }

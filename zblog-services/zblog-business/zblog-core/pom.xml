@@ -14,7 +14,7 @@
     <packaging>jar</packaging>
 
     <name>zblog-core</name>
-    <description>业务开发基础框架</description>
+    <description>提供业务基础实体、分页、校验及 MyBatis-Plus 数据访问支持</description>
 
     <dependencies>
         <!-- 基础框架 -->

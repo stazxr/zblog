@@ -52,7 +52,7 @@
 </template>
 
 <script>
-import api from '@/api/article'
+import articleApi from '@/api/article'
 import previewDialog from '@/views/admin/content/article/template/previewDialog.vue'
 export default {
   directives: { loading: ElLoading.directive },
@@ -95,7 +95,7 @@ export default {
           pageSize: this.pageSize
         }
         this.tableLoading = true
-        api
+        articleApi
           .queryAutoSaveArticleContentByPage(param)
           .then(({ data }) => {
             this.tableData = data.records

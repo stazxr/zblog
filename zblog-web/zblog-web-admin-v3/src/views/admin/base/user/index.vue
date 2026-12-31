@@ -79,9 +79,9 @@
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesDescriptions from '@/plugins/muses/components/descriptions'
 import { Plus, Edit, Delete, View } from '@element-plus/icons-vue'
-import { systemApi } from '@/services/system'
-import monitorApi from '@/api/monitor'
-const { getOptions } = monitorApi
+import userService from '@/services/user'
+import dictApi from '@/api/dict'
+const { getOptions } = dictApi
 import { useSession } from '@/stores/session'
 import { columns, filters as searchKeys, dicts, choices, allowedTypes } from './fields'
 import { auditGroup } from '../audit'
@@ -97,7 +97,7 @@ onActivated(() => {
   list.value.load()
 })
 defineOptions({ name: 'User' })
-const api = systemApi('user')
+const api = userService
 const session = useSession()
 const list = ref()
 const busy = ref(false)

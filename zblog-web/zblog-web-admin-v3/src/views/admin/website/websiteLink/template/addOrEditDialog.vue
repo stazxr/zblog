@@ -67,7 +67,7 @@
 </template>
 
 <script>
-import website from '@/api/website'
+import websiteLinkApi from '@/api/websiteLink'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -127,7 +127,7 @@ export default {
       })
     },
     queryDetail(dataId) {
-      website
+      websiteLinkApi
         .queryWebsiteLinkDetail({ websiteLinkId: dataId })
         .then((res) => {
           const { data } = res
@@ -173,7 +173,7 @@ export default {
           this.submitLoading = true
           if (this.formData.id == null || this.formData.id === '') {
             // add
-            website
+            websiteLinkApi
               .addWebsiteLink(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)
@@ -187,7 +187,7 @@ export default {
               })
           } else {
             // edit
-            website
+            websiteLinkApi
               .editWebsiteLink(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)

@@ -161,7 +161,7 @@
 
 <script>
 import { Plus as btnPlus, View as btnView, Edit as btnEdit, Delete as btnDelete } from '@element-plus/icons-vue'
-import website from '@/api/website'
+import pageApi from '@/api/page'
 import nodataImg from '@/assets/images/nodata.png'
 import detailDialog from '@/views/admin/website/page/template/detailDialog.vue'
 import addOrEditDialog from '@/views/admin/website/page/template/addOrEditDialog.vue'
@@ -249,7 +249,7 @@ export default {
         pageSize: this.pageSize
       }
       this.tableLoading = true
-      website
+      pageApi
         .pagePageList(param)
         .then((res) => {
           const { data } = res
@@ -312,7 +312,7 @@ export default {
         type: 'warning'
       })
         .then(() => {
-          return website.deletePage({ pageId: this.row.id }).then((res) => {
+          return pageApi.deletePage({ pageId: this.row.id }).then((res) => {
             MusesMessage.success(res.message)
             this.listTableData()
           })

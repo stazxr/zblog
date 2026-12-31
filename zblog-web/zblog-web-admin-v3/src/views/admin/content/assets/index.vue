@@ -130,9 +130,9 @@
 </template>
 <script setup>
 defineOptions({ name: 'Opsassets' })
-import { useCenter } from '@/services/center'
+import { useAssets, refs } from '@/services/asset'
 const has = usePermission()
-const { items, filter, page, busy, more, error, load, act, keyword, stats } = useCenter('assets')
+const { items, filter, page, busy, more, error, load, act, keyword, stats } = useAssets()
 const kinds = {
   timing: '定时发布',
   publish: '发布执行',
@@ -147,7 +147,6 @@ const kinds = {
 const states = { '-1': '待审核', 0: '待发布', 1: '执行中', 2: '已发布', 3: '失败', 4: '已取消' }
 const current = ref({}),
   open = ref(false)
-import api from '@/api/center'
 const links = ref([])
 const business = {
   0: '用户头像',
@@ -164,7 +163,7 @@ const business = {
 const size = (n) =>
   Number(n) > 1048576 ? (Number(n) / 1048576).toFixed(2) + ' MB' : (Number(n) / 1024).toFixed(1) + ' KB'
 async function show(row) {
-  links.value = await api.refs({ id: row.id })
+  links.value = await refs({ id: row.id })
   current.value = row
   open.value = true
 }

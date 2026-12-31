@@ -42,10 +42,10 @@
 
     <select id="selectPublishedVersions" resultType="com.github.stazxr.zblog.version.api.model.PublishedVersion">
         SELECT
-            v.VERSION_NAME, v.UPDATE_CONTENT, v.PUBLISHED_TIME
-        FROM version v
-        WHERE v.PUBLISHED_TIME IS NOT NULL AND v.PUBLISHED_TIME &lt;= CURRENT_TIMESTAMP
-        ORDER BY v.PUBLISHED_TIME DESC, v.ID DESC
+            VERSION_NAME, UPDATE_CONTENT, PUBLISHED_TIME
+        FROM version
+        WHERE PUBLISHED_TIME IS NOT NULL AND PUBLISHED_TIME &lt;= CURRENT_TIMESTAMP
+        ORDER BY PUBLISHED_TIME DESC, ID DESC
     </select>
 
     <delete id="deleteDraft">

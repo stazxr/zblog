@@ -68,7 +68,7 @@
 </template>
 
 <script>
-import api from '@/api/content'
+import tagApi from '@/api/tag'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -133,7 +133,7 @@ export default {
       })
     },
     queryDetail(dataId) {
-      api
+      tagApi
         .queryTagDetail({ tagId: dataId })
         .then((res) => {
           const { data } = res
@@ -181,7 +181,7 @@ export default {
           this.submitLoading = true
           if (this.formData.id == null || this.formData.id === '') {
             // add
-            api
+            tagApi
               .addTag(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)
@@ -195,7 +195,7 @@ export default {
               })
           } else {
             // edit
-            api
+            tagApi
               .editTag(this.formData, { silent: true })
               .then((res) => {
                 MusesMessage.success(res.message)

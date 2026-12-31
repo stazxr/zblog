@@ -5,7 +5,7 @@
 </template>
 <script setup>
 import AssetPicker from '@/components/AssetPicker.vue'
-import { image } from '@/services/journal'
+import { image } from '@/services/journalImage'
 defineProps({ disabled: Boolean })
 const emit = defineEmits(['picked', 'busy'])
 const input = ref()

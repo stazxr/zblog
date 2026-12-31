@@ -141,7 +141,7 @@
   </section>
 </template>
 <script setup>
-import api from '@/api/monitor'
+import logApi from '@/api/log'
 import { useRoute } from 'vue-router'
 const props = defineProps({ tab: { type: String, required: true } })
 const route = useRoute()
@@ -201,7 +201,7 @@ async function load() {
   }
   busy.value = true
   try {
-    const result = await api.logCenter(props.tab, {
+    const result = await logApi.logCenter(props.tab, {
       page: page.value,
       source: source.value,
       [props.tab === 'trace' ? 'trace' : 'keyword']: keyword.value,

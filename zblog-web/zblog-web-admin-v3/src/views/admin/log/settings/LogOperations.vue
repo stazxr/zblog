@@ -134,7 +134,7 @@
   </div>
 </template>
 <script setup>
-import api from '@/api/monitor'
+import logApi from '@/api/log'
 import { usePermission } from '@/utils/usePermission'
 const rules = [
   ['errorCodeThreshold', '同一错误码失败次数'],
@@ -165,39 +165,39 @@ async function run(action) {
 }
 function load() {
   return run(async () => {
-    data.value = await api.logCenter(props.tab)
+    data.value = await logApi.logCenter(props.tab)
   })
 }
 function save() {
   return run(async () => {
-    data.value = await api.logAction('saveAlerts', data.value)
+    data.value = await logApi.logAction('saveAlerts', data.value)
     MusesMessage.success('告警策略已保存')
   })
 }
 function retry() {
   return run(async () => {
-    data.value = await api.logAction('retry', { node: data.value.node })
+    data.value = await logApi.logAction('retry', { node: data.value.node })
     MusesMessage.success('本批重试结束，剩余待人工处理 ' + data.value.manual + ' 条')
   })
 }
 function handle(name, ignore) {
   return run(async () => {
     if (ignore) await MusesMessage.confirmDelete('隔离后停止重试，文件保留在本节点。确认继续？', '隔离失败日志')
-    data.value = await api.logAction(ignore ? 'ignoreRetry' : 'retry', { name, node: data.value.node })
+    data.value = await logApi.logAction(ignore ? 'ignoreRetry' : 'retry', { name, node: data.value.node })
     if (data.value.details.some((item) => item.id === name)) MusesMessage.warning('处理未成功，请检查失败类型')
     else MusesMessage.success('本次处理结束')
   })
 }
 function verify(row) {
   return run(async () => {
-    await api.logCenter('verify', { name: row.name })
+    await logApi.logCenter('verify', { name: row.name })
     MusesMessage.success('文件摘要与登记记录一致')
   })
 }
 function restore(row) {
   return run(async () => {
     await MusesMessage.confirm('将 ' + row.name + ' 中符合日期范围的日志恢复到历史表，已存在的记录会跳过。', '恢复日志')
-    const result = await api.logAction('restore', {
+    const result = await logApi.logAction('restore', {
       name: row.name,
       node: row.node,
       remote: row.remote === 'REMOTE',
@@ -213,8 +213,8 @@ function remove(name) {
       '仅删除本机文件，保留历史表及远程副本。文件名 ' + name + '，确认已另行备份？',
       '删除日志归档'
     )
-    await api.logAction('removeArchive', { name })
-    data.value = await api.logCenter('archives')
+    await logApi.logAction('removeArchive', { name })
+    data.value = await logApi.logCenter('archives')
     MusesMessage.success('归档文件已删除')
   })
 }
@@ -223,7 +223,7 @@ const previewText = ref('')
 function previewFile(name) {
   return run(async () => {
     if (!window.DecompressionStream) throw new Error('当前浏览器不支持在线解压，请下载后查看')
-    const blob = await api.downloadArchive(name)
+    const blob = await logApi.downloadArchive(name)
     const reader = blob
       .stream()
       .pipeThrough(new DecompressionStream('gzip'))
@@ -251,7 +251,7 @@ function previewFile(name) {
 }
 function download(name) {
   return run(async () => {
-    const file = await api.downloadArchive(name)
+    const file = await logApi.downloadArchive(name)
     if (!(file instanceof Blob) || file.type.includes('json')) throw new Error('归档下载失败，请检查文件及权限')
     const link = document.createElement('a')
     link.href = URL.createObjectURL(file)

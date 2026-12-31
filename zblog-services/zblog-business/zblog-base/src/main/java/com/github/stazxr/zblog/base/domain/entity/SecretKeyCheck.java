@@ -1,6 +1,10 @@
 package com.github.stazxr.zblog.base.domain.entity;
 
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.io.Serializable;
 
 /** 系统主密钥校验表。 */
@@ -16,6 +20,7 @@ public class SecretKeyCheck implements Serializable {
     private String verifier;
 
     /** 创建时间 */
+    @TableField(fill = FieldFill.INSERT, updateStrategy = FieldStrategy.NEVER)
     private java.time.LocalDateTime createTime;
 
     /** @return 系统主密钥校验记录编号，固定为1 */

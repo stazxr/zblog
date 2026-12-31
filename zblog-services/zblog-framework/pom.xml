@@ -17,9 +17,7 @@
 
     <name>${project.artifactId}</name>
 
-    <description>
-        ZBLOG 技术基础框架，提供通用工具及基础设施能力。
-    </description>
+    <description>聚合通用工具与基础设施模块</description>
 
     <modules>
         <module>zblog-util</module>

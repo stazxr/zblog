@@ -1,11 +1,9 @@
 package com.github.stazxr.zblog.portal.domain.bo;
 
-import com.github.stazxr.zblog.base.domain.entity.User;
-import com.github.stazxr.zblog.content.ext.domain.entity.VisitorProfile;
+import com.github.stazxr.zblog.user.domain.entity.User;
+import com.github.stazxr.zblog.visitor.api.model.VisitorIdentity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.io.Serializable;
 
@@ -15,8 +13,6 @@ import java.io.Serializable;
  * @author SunTao
  * @since 2026-07-19
  */
-@Getter
-@Setter
 @ApiModel("用户基本信息")
 public class UserBaseInfo implements Serializable {
     private static final long serialVersionUID = -6995102083248032506L;
@@ -36,7 +32,7 @@ public class UserBaseInfo implements Serializable {
         }
     }
 
-    public UserBaseInfo(VisitorProfile visitorProfile) {
+    public UserBaseInfo(VisitorIdentity visitorProfile) {
         if (visitorProfile != null) {
             this.id = visitorProfile.getVisitorId();
             this.nickname = visitorProfile.getNickname();
@@ -85,4 +81,60 @@ public class UserBaseInfo implements Serializable {
      */
     @ApiModelProperty("用户邮箱")
     private String email;
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getNickname() {
+        return nickname;
+    }
+
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public String getWebSite() {
+        return webSite;
+    }
+
+    public void setWebSite(String webSite) {
+        this.webSite = webSite;
+    }
+
+    public String getIntro() {
+        return intro;
+    }
+
+    public void setIntro(String intro) {
+        this.intro = intro;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
 }

@@ -55,8 +55,8 @@
   </el-dialog>
 </template>
 <script setup>
-import { useTask, confirmAction } from '@/services/ops'
-import api from '@/api/ops'
+import { useTask, confirmAction } from '@/services/task'
+import notificationApi from '@/api/notification'
 defineEmits(['close'])
 const { run, busy, error } = useTask()
 const labels = { SENT: '投递成功', EMPTY: '无接收人', PENDING: '待投递', FAILED: '投递失败', LEGACY: '历史消息' }
@@ -68,13 +68,13 @@ const load = (row, next) => run(async () => {
   if (row !== selected.value) state.value = 'all'
   selected.value = row
   page.value = next
-  rows.value = row ? await api.recipients({ id: row.id, state: state.value, page: next }) : await api.reports({ page: next })
+  rows.value = row ? await notificationApi.recipients({ id: row.id, state: state.value, page: next }) : await notificationApi.reports({ page: next })
 })
 async function retry(row) {
   if (!await confirmAction('将按当前有效账号重新投递该消息，是否继续？', '重试投递')) return
   await run(async () => {
-    if (!await api.retry({ id: row.id })) throw new Error('状态已变更或待投递不足 5 分钟，请刷新')
-    rows.value = await api.reports({ page: page.value })
+    if (!await notificationApi.retry({ id: row.id })) throw new Error('状态已变更或待投递不足 5 分钟，请刷新')
+    rows.value = await notificationApi.reports({ page: page.value })
   })
 }
 onMounted(() => load(null, 1))

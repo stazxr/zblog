@@ -15,7 +15,7 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>通用技术基础设施</description>
+    <description>提供缓存、上下文、安全、任务调度与异常处理等基础设施</description>
 
     <dependencies>
         <!-- Z-BLOG Util -->

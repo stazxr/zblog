@@ -1,5 +1,5 @@
 import { computed, ref, watch } from 'vue'
-import { articleStats } from '@/services/operations'
+import { articleStats } from '@/services/ranking'
 import { usePermission } from '@/utils/usePermission'
 export { articleUrl } from '@/utils/portal'
 

@@ -14,7 +14,7 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>内容审核模块（先实现基本功能，慢慢打磨）</description>
+    <description>管理敏感词、自动审核策略、审核决策与审核记录</description>
 
     <dependencies>
         <dependency>
@@ -33,16 +33,19 @@
             <groupId>com.tencentcloudapi</groupId>
             <artifactId>tencentcloud-sdk-java</artifactId>
         </dependency>
-        <!-- Z-BLOG Base -->
-        <dependency>
-            <groupId>com.github.stazxr.zblog</groupId>
-            <artifactId>zblog-base</artifactId>
-        </dependency>
         <!-- Springboot Configuration -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.github.stazxr.zblog</groupId>
+            <artifactId>zblog-log</artifactId>
         </dependency>
     </dependencies>
 </project>

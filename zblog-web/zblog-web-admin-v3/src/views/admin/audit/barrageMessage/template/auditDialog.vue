@@ -45,9 +45,9 @@
 </template>
 
 <script>
-import api from '@/api/audit'
-import managementApi from '@/api/management'
-const { queryConfListByDictKey } = managementApi
+import barrageApi from '@/api/barrage'
+import dictApi from '@/api/dict'
+const { queryConfListByDictKey } = dictApi
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -92,7 +92,7 @@ export default {
       this.loadAuditStatusList()
     },
     queryBarrageMessageDetail(dataId) {
-      api
+      barrageApi
         .queryBarrageMessageDetail({ barrageMessageId: dataId })
         .then((res) => {
           const { data } = res
@@ -123,7 +123,7 @@ export default {
             auditStatus: this.formData.auditStatus,
             auditReason: this.formData.auditReason
           }
-          api
+          barrageApi
             .auditBarrageMessage(param, { silent: true })
             .then((res) => {
               MusesMessage.success(res.message)

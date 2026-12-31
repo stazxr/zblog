@@ -532,7 +532,8 @@
 </template>
 
 <script>
-import website from '@/api/website'
+import userApi from '@/api/user'
+import websiteConfigApi from '@/api/websiteConfig'
 import {
   Monitor,
   Bell,
@@ -674,7 +675,7 @@ export default {
       clearTimeout(this.userSearchTimer)
       this.userSearchTimer = setTimeout(() => {
         this.userLoading = true
-        website
+        userApi
           .pageListOfPublic({
             nickname: keyword.trim(),
             page: 1,
@@ -827,7 +828,7 @@ export default {
      * 查询网站配置
      */
     queryWebsiteConfig() {
-      website
+      websiteConfigApi
         .queryWebsiteConfigDetail()
         .then((res) => {
           const data = res.data || {}
@@ -903,7 +904,7 @@ export default {
           }))
         }
         this.submitLoading = true
-        website
+        websiteConfigApi
           .editWebsiteConfig(param)
           .then((res) => {
             this.config.version = res.data

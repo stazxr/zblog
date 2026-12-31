@@ -544,7 +544,7 @@ public class JavaCodeAnalyzer {
 
     public static void main(String[] args) throws IOException {
         JavaCodeAnalyzer analyzer = new JavaCodeAnalyzer();
-        AnalysisResult analyze = analyzer.analyze("D:\\ProjectCode\\workspace\\thomas\\zblog\\zblog-services\\zblog-business\\zblog-content\\src\\main\\java\\com\\github\\stazxr\\zblog\\content\\service\\impl\\ArticleServiceImpl.java", 116);
+        AnalysisResult analyze = analyzer.analyze("D:\\ProjectCode\\workspace\\thomas\\zblog\\zblog-services\\zblog-business\\zblog-article\\src\\main\\java\\com\\github\\stazxr\\zblog\\article\\service\\impl\\ArticleServiceImpl.java", 116);
         System.out.println(analyze);
     }
 }

@@ -33,7 +33,8 @@
 </template>
 
 <script>
-import website from '@/api/website'
+import dictApi from '@/api/dict'
+import friendLinkApi from '@/api/friendLink'
 import { useDevice } from '@/utils/useDevice'
 
 export default {
@@ -78,7 +79,7 @@ export default {
       this.loadStatusList()
     },
     queryFriendLinkDetail(dataId) {
-      website
+      friendLinkApi
         .queryFriendLinkDetail({ friendLinkId: dataId })
         .then((res) => {
           const { data } = res
@@ -90,7 +91,7 @@ export default {
         })
     },
     loadStatusList() {
-      website
+      dictApi
         .queryConfListByDictKey({ dictKey: 'AUDIT_STATUS_1_CONFIG' })
         .then((res) => {
           const { data } = res
@@ -110,7 +111,7 @@ export default {
               version: this.formData.version,
             status: this.formData.status
           }
-          website
+          friendLinkApi
             .auditFriendLink(param, { silent: true })
             .then((res) => {
               MusesMessage.success(res.message)

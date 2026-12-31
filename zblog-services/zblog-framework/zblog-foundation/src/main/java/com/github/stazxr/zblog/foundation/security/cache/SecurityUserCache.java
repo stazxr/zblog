@@ -5,8 +5,6 @@ import com.github.stazxr.zblog.foundation.security.core.SecurityUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -111,32 +109,18 @@ public final class SecurityUserCache {
      */
     public static void remove(String userId) {
         if (userId != null) {
-            afterCommit(() -> GlobalCache.remove(buildKey(userId)));
+            SecurityCacheInvalidation.afterCommit(() -> GlobalCache.remove(buildKey(userId)));
             log.debug("remove user cache: {}", userId);
         }
     }
 
     public static void invalidateAll() {
-        afterCommit(() -> GlobalCache.put(VERSION_KEY, UUID.randomUUID().toString(), 1, TimeUnit.DAYS));
+        SecurityCacheInvalidation.afterCommit(() -> GlobalCache.put(VERSION_KEY, UUID.randomUUID().toString(), 1, TimeUnit.DAYS));
     }
 
     // Redis 反序列化后不再是原来的对象引用；空用户没有有效用户ID。
     private static boolean isEmptyUser(SecurityUser user) {
         return user == null || user.getId() == null;
-    }
-
-    private static void afterCommit(Runnable action) {
-        if (!TransactionSynchronizationManager.isSynchronizationActive()
-                || !TransactionSynchronizationManager.isActualTransactionActive()) {
-            action.run();
-            return;
-        }
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                action.run();
-            }
-        });
     }
 
     private static String buildKey(String userId) {

@@ -1,9 +1,6 @@
 import api from '@/utils/request'
 
 const articlesApi = '/api/articles'
-const categoriesApi = '/api/categories'
-const tagsApi = '/api/tags'
-const fileApi = '/api/file'
 
 export default {
   pageMyArticleList: (params) => {
@@ -80,14 +77,5 @@ export default {
   },
   reviewArticle: (params, options) => {
     return api.httpRequest().post(`${articlesApi}/reviewArticle`, params, options)
-  },
-  queryPublicCategoryTree: () => {
-    return api.httpRequest().get(`${categoriesApi}/queryPublicCategoryTree`)
-  },
-  queryPublicTagList: () => {
-    return api.httpRequest().get(`${tagsApi}/queryPublicTagList`)
-  },
-  deleteFile: (params) => {
-    return api.httpRequest().post(`${fileApi}/deleteFile`, new URLSearchParams(params))
   }
 }

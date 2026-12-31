@@ -79,7 +79,8 @@ import { paths } from 'virtual:admin-pages'
 const pageNames = Object.keys(paths).sort()
 import MusesDialog from '@/plugins/muses/components/dialog'
 import MusesForm from '@/plugins/muses/components/form'
-import { systemApi, menus, codes, resource } from '@/services/system'
+import permissionService from '@/services/permission'
+import { menus, codes, resource } from '@/services/permission'
 import { choices } from './fields'
 import { menuIcons } from '@/layouts/menuIcons'
 import MenuIcon from '@/layouts/MenuIcon.vue'
@@ -199,7 +200,7 @@ async function save() {
   busy.value = true
   try {
     if (!(await formRef.value.validate())) return
-    await systemApi('perm').save({ ...form })
+    await permissionService.save({ ...form })
     MusesMessage.success('保存成功')
     emit('saved')
     emit('close')

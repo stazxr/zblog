@@ -39,8 +39,8 @@
 </template>
 <script setup>
 import { personalLogs } from '@/services/userCenter'
-import monitorApi from '@/api/monitor'
-const { getOptions } = monitorApi
+import dictApi from '@/api/dict'
+const { getOptions } = dictApi
 const props = defineProps({ login: Boolean })
 const result = props.login ? 'loginResult' : 'execResult'
 const prefix = props.login ? 'login' : 'event'

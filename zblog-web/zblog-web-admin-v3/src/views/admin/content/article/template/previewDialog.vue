@@ -65,7 +65,7 @@
 </template>
 
 <script>
-import api from '@/api/article'
+import articleApi from '@/api/article'
 import { previewUrl } from '@/utils/previewUrl'
 import { User as UserIcon, Folder as FolderIcon, Document as DocumentIcon } from '@element-plus/icons-vue'
 export default {
@@ -132,7 +132,7 @@ export default {
 
       this.pageLoading = true
       this.article = this.createEmptyArticle()
-      api
+      articleApi
         .queryMyArticleDetail({ articleId })
         .then(({ data }) => {
           // 忽略已经过期的请求结果

@@ -1,6 +1,6 @@
 package com.github.stazxr.zblog.ai.mapper;
 
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.github.stazxr.zblog.core.base.BaseMapper;
 
 import com.github.stazxr.zblog.ai.domain.entity.AiMemory;
 
