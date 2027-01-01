@@ -3,7 +3,7 @@
 <mapper namespace="com.github.stazxr.zblog.version.mapper.VersionMapper">
     <select id="selectVersionList" resultType="com.github.stazxr.zblog.version.domain.vo.VersionVo">
         SELECT
-            v.ID, v.VERSION_NAME, v.UPDATE_CONTENT, v.PUBLISHED_TIME, v.SORT,
+            v.ID, v.VERSION_NAME, v.UPDATE_CONTENT, v.PUBLISHED_TIME,
             v.VERSION, v.CREATE_USER, v.CREATE_TIME, v.UPDATE_USER, v.UPDATE_TIME,
             (SELECT USERNAME FROM user u WHERE u.ID = v.CREATE_USER) AS CREATE_USERNAME,
             (SELECT USERNAME FROM user u WHERE u.ID = v.UPDATE_USER) AS UPDATE_USERNAME
@@ -28,16 +28,25 @@
                 </choose>
             </if>
         </where>
-        ORDER BY v.SORT DESC, v.ID DESC
+        ORDER BY v.PUBLISHED_TIME DESC, v.ID DESC
     </select>
 
     <select id="selectVersionDetail" resultType="com.github.stazxr.zblog.version.domain.vo.VersionVo">
         SELECT
-            v.ID, v.VERSION_NAME, v.UPDATE_CONTENT, v.PUBLISHED_TIME, v.SORT,
+            v.ID, v.VERSION_NAME, v.UPDATE_CONTENT, v.PUBLISHED_TIME,
             v.VERSION, v.CREATE_USER, v.CREATE_TIME, v.UPDATE_USER, v.UPDATE_TIME,
             (SELECT USERNAME FROM user u WHERE u.ID = v.CREATE_USER) AS CREATE_USERNAME,
             (SELECT USERNAME FROM user u WHERE u.ID = v.UPDATE_USER) AS UPDATE_USERNAME
         FROM version v WHERE v.ID = #{versionId}
+    </select>
+
+    <select id="selectLatestPublishedVersionName" resultType="java.lang.String">
+        SELECT
+            VERSION_NAME
+        FROM version
+        WHERE PUBLISHED_TIME IS NOT NULL AND PUBLISHED_TIME &lt;= CURRENT_TIMESTAMP
+        ORDER BY PUBLISHED_TIME DESC, ID DESC
+        LIMIT 1
     </select>
 
     <select id="selectPublishedVersions" resultType="com.github.stazxr.zblog.version.api.model.PublishedVersion">

@@ -330,7 +330,6 @@ CREATE TABLE `version` (
   `VERSION_NAME` VARCHAR(30) NOT NULL COMMENT '版本名称',
   `UPDATE_CONTENT` TEXT NOT NULL COMMENT '版本更新说明（纯文本）',
   `PUBLISHED_TIME` DATETIME DEFAULT NULL COMMENT '发布时间，空表示草稿',
-  `SORT` INT NOT NULL DEFAULT 99999 COMMENT '排序字段',
   `VERSION` INT NOT NULL DEFAULT 1 COMMENT '乐观锁',
   `CREATE_USER` BIGINT NOT NULL COMMENT '创建用户',
   `CREATE_TIME` DATETIME(3) NOT NULL COMMENT '创建时间',
@@ -1634,7 +1633,7 @@ INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, CO
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4064546681645961221, 4064546681645961220, '查看缓存详情', 'CACHQ002', 3, 4, null, null, null, 3301, null, null, 1, 0, 1, 1, NOW(), null, null);
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4064546681645961222, 4064546681645961220, '删除缓存', 'CACHD001', 3, 4, null, null, null, 3302, null, null, 1, 0, 1, 1, NOW(), null, null);
 -- 修订版本管理
-INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4064546681641766945, 4064546681641766944, '版本维护', 'VERSQ001', 2, 4, 'Version', '/maintain/version', 'lucide-GitBranch', 50, 1, 0, 1, 0, 1, 1, NOW(), null, null);
+INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4064546681641766945, 4064546681641766944, '版本维护', 'VERSQ001', 2, 4, 'Version', '/version', 'lucide-GitBranch', 50, 1, 0, 1, 0, 1, 1, NOW(), null, null);
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4064546681641766946, 4064546681641766945, '查询版本详情', 'VERSQ002', 3, 4, null, null, null, 3101, null, null, 1, 0, 1, 1, NOW(), null, null);
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4064546681641766947, 4064546681641766945, '新增版本', 'VERSA001', 3, 4, null, null, null, 3102, null, null, 1, 0, 1, 1, NOW(), null, null);
 INSERT INTO permission (ID, PID, PERM_NAME, PERM_CODE, PERM_TYPE, PERM_LEVEL, COMPONENT_NAME, ROUTER_PATH, ICON, SORT, CACHEABLE, HIDDEN, ENABLED, DELETED, VERSION, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME) VALUES (4064546681641766948, 4064546681641766945, '修改版本', 'VERSU001', 3, 4, null, null, null, 3103, null, null, 1, 0, 1, 1, NOW(), null, null);
@@ -1806,61 +1805,61 @@ INSERT INTO `zblog`.`dict` (`ID`, `PID`, `DICT_NAME`, `DICT_TYPE`, `DICT_KEY`, `
 INSERT INTO `zblog`.`dict` (`ID`, `PID`, `DICT_NAME`, `DICT_TYPE`, `DICT_KEY`, `DICT_VALUE`, `DICT_SORT`, `DICT_DESC`, `ENABLED`, `DELETED`, `VERSION`, `CREATE_USER`, `CREATE_TIME`, `UPDATE_USER`, `UPDATE_TIME`) VALUES (4152492274346889243, 4152492274346889242, '开启', 2, 'ARTICLE_COMMENT_FLAG_CONFIG', 'true', 2, NULL, 1, 0, 1, 2, '2025-12-24 00:51:50', NULL, NULL);
 INSERT INTO `zblog`.`dict` (`ID`, `PID`, `DICT_NAME`, `DICT_TYPE`, `DICT_KEY`, `DICT_VALUE`, `DICT_SORT`, `DICT_DESC`, `ENABLED`, `DELETED`, `VERSION`, `CREATE_USER`, `CREATE_TIME`, `UPDATE_USER`, `UPDATE_TIME`) VALUES (4152492274346889244, 4152492274346889242, '关闭', 2, 'ARTICLE_COMMENT_FLAG_CONFIG', 'false', 1, NULL, 1, 0, 1, 2, '2025-12-24 00:52:11', NULL, NULL);
 
--- 历史修订记录，保留原始版本名称、排序及发布时间
+-- 历史修订记录，保留原始版本名称及发布时间
 INSERT INTO `version` (
-    `ID`, `VERSION_NAME`, `UPDATE_CONTENT`, `PUBLISHED_TIME`, `SORT`, `VERSION`, `CREATE_USER`, `CREATE_TIME`
+    `ID`, `VERSION_NAME`, `UPDATE_CONTENT`, `PUBLISHED_TIME`, `VERSION`, `CREATE_USER`, `CREATE_TIME`
 ) VALUES
     (1, '1.0.0',
      '首个单体版本上线\n- 实现博客基础功能',
-     '2021-03-21 04:54:39', 1, 1, 1, '2021-03-21 04:54:39'),
+     '2021-03-21 04:54:39', 1, 1, '2021-03-21 04:54:39'),
     (2, '1.1.0',
      '版本管理与个人中心\n- 新增版本刷新管理模块\n- 新增个人中心\n- 支持切换至阿里云存储',
-     '2021-03-24 01:47:09', 2, 1, 1, '2021-03-24 01:47:09'),
+     '2021-03-24 01:47:09', 1, 1, '2021-03-24 01:47:09'),
     (3, '1.1.1',
      '页面展示与草稿修复\n- 优化页脚展示\n- 修复草稿保存问题\n- 修复评论数显示异常',
-     '2021-03-25 01:03:13', 3, 1, 1, '2021-03-25 01:03:13'),
+     '2021-03-25 01:03:13', 1, 1, '2021-03-25 01:03:13'),
     (4, '1.1.2',
      '博客页面与主题管理\n- 优化博客前台页面\n- 后台新增主题管理，支持自定义页面展示内容',
-     '2021-03-25 01:58:09', 4, 1, 1, '2021-03-25 01:58:09'),
+     '2021-03-25 01:58:09', 1, 1, '2021-03-25 01:58:09'),
     (5, '1.1.3',
      '编辑器功能增强\n- 优化 CKEditor 编辑器\n- 支持选择字体和字号\n- 支持导出 PDF\n- 支持自动保存',
-     '2021-04-04 06:17:37', 5, 1, 1, '2021-04-04 06:17:37'),
+     '2021-04-04 06:17:37', 1, 1, '2021-04-04 06:17:37'),
     (6, '1.1.3.update1',
      '界面细节调整\n- 调整字典列表列宽\n- 调整博客前台字体大小',
-     '2021-05-10 23:49:54', 6, 1, 1, '2021-05-10 23:49:54'),
+     '2021-05-10 23:49:54', 1, 1, '2021-05-10 23:49:54'),
     (7, '1.1.3.update2',
      '网站协议与 HTTPS\n- 更新网站协议\n- 增加 SSL 认证，网站切换至 HTTPS',
-     '2021-05-11 02:21:37', 7, 1, 1, '2021-05-11 02:21:37'),
+     '2021-05-11 02:21:37', 1, 1, '2021-05-11 02:21:37'),
     (8, '1.1.3.update3',
      '主题管理调整\n- 下线主题管理功能\n- 删除 base 主题',
-     '2021-05-11 02:21:52', 8, 1, 1, '2021-05-11 02:21:52'),
+     '2021-05-11 02:21:52', 1, 1, '2021-05-11 02:21:52'),
     (9, '2.0.0',
      '首个正式版本\n- 全面更新 1.x 版本的前端模板\n- 新增日志监控\n- 引入全局异常处理机制\n- 集成 SLF4J\n- 优化后端代码及排版，修复已知问题',
-     '2021-05-25 02:43:21', 9, 1, 1, '2021-05-25 02:43:21'),
+     '2021-05-25 02:43:21', 1, 1, '2021-05-25 02:43:21'),
     (10, '3.0.0',
      '后端与部署架构升级\n- 优化后端功能\n- 使用 layuiadmin1.7_std 改进管理端页面\n- 将 CKEditor 4 升级至 CKEditor 5\n- 分离部署应用服务器与数据库服务器\n- 集成 Redis 缓存\n- 移除在线用户统计功能\n- 改用阿里云 SSL 证书',
-     '2021-08-07 20:05:36', 10, 1, 1, '2021-08-07 20:05:36'),
+     '2021-08-07 20:05:36', 1, 1, '2021-08-07 20:05:36'),
     (11, '3.1.0',
      '文章缩略图与页面展示\n- 支持自动生成文章缩略图\n- 优化 Web 页面展示\n- 修复热门文章数量配置丢失问题',
-     '2021-08-11 05:35:33', 11, 1, 1, '2021-08-11 05:35:33'),
+     '2021-08-11 05:35:33', 1, 1, '2021-08-11 05:35:33'),
     (12, '3.1.1',
      '工具集成与消息推送\n- 集成二维码生成工具和飞鸽快信 API\n- 新增 OMS 消息自动推送\n- 修复字典列表查询失败问题',
-     '2021-08-19 18:13:15', 12, 1, 1, '2021-08-19 18:13:15'),
+     '2021-08-19 18:13:15', 1, 1, '2021-08-19 18:13:15'),
     (13, '3.1.2',
      '文章图片展示调整\n- 调整文章图片的展示方式\n- 关闭自动生成机制',
-     '2021-06-10 00:02:58', 13, 1, 1, '2021-06-10 00:02:58'),
+     '2021-06-10 00:02:58', 1, 1, '2021-06-10 00:02:58'),
     (14, '3.2.0',
      '首页、监控与主题管理\n- 优化首页排版，提取公共模板\n- 新增服务器监控\n- 移除 OMS 相关代码\n- 优化字典管理\n- 新增网站主题管理，支持动态切换前端主题\n- 修复字典子表编辑和删除按钮失效问题',
-     '2022-06-20 16:03:51', 14, 1, 1, '2022-06-20 16:03:51'),
+     '2022-06-20 16:03:51', 1, 1, '2022-06-20 16:03:51'),
     (15, '4.0.0',
      '前后端分离与项目开源\n- 完成前后端分离改造\n- 开源项目代码\n- 完成数据迁移',
-     '2023-02-21 01:42:28', 15, 1, 1, '2023-02-21 01:42:28'),
+     '2023-02-21 01:42:28', 1, 1, '2023-02-21 01:42:28'),
     (16, '4.1.0',
      '弹幕墙与相册页面优化\n- 优化弹幕展示，屏蔽敏感词\n- 调整相册和说说页面排版\n- 修复已知问题',
-     '2023-04-22 02:12:14', 16, 1, 1, '2023-04-22 02:12:14'),
+     '2023-04-22 02:12:14', 1, 1, '2023-04-22 02:12:14'),
     (17, '4.2.0',
      '项目结构与公共模块重构\n- 重构项目目录结构\n- 提取序号生成、消息推送、文件上传等公共模块，提升代码复用性和可维护性',
-     '2023-07-12 20:21:15', 17, 1, 1, '2023-07-12 20:21:15');
+     '2023-07-12 20:21:15', 1, 1, '2023-07-12 20:21:15');
 
 INSERT INTO `i18n_message` (`code`, `locale`, `message`, `type`) VALUES
 -- 公共错误码 >-->

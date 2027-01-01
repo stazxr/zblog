@@ -1,23 +1,24 @@
-import api from '@/utils/request'
+import { dataRequest } from '@/utils/request'
 
 const versionApi = '/api/version'
 
 export default {
   versions: (params) => {
-    return api.httpRequest().get(`${versionApi}/pageList`, params, { silent: true, dataOnly: true })
+    return dataRequest.get(`${versionApi}/pageList`, params)
   },
   versionDetail: (versionId) => {
-    return api.httpRequest().get(`${versionApi}/queryVersionDetail`, { versionId }, { silent: true, dataOnly: true })
+    return dataRequest.get(`${versionApi}/queryVersionDetail`, { versionId })
   },
   addVersion: (params) => {
-    return api.httpRequest().post(`${versionApi}/addVersion`, params, { silent: true, dataOnly: true })
+    return dataRequest.post(`${versionApi}/addVersion`, params)
   },
   editVersion: (params) => {
-    return api.httpRequest().post(`${versionApi}/editVersion`, params, { silent: true, dataOnly: true })
+    return dataRequest.post(`${versionApi}/editVersion`, params)
   },
   deleteVersion: (versionId, version) => {
-    return api.httpRequest().post(`${versionApi}/deleteVersion`, new URLSearchParams({ versionId, version }), {
-        silent: true, dataOnly: true
-    })
+    return dataRequest.post(`${versionApi}/deleteVersion`, new URLSearchParams({ versionId, version }))
+  },
+  latestRelease: () => {
+    return dataRequest.get(`${versionApi}/queryLatestVersionName`)
   }
 }

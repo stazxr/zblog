@@ -18,7 +18,7 @@ test('权限表、注册表与动态路由保持一致', async () => {
     if (row.PERM_TYPE === '2')
       nodes.push({ name: row.COMPONENT_NAME, path: row.ROUTER_PATH, hidden: row.HIDDEN === '1' })
   }
-  assert.deepEqual(nodes.map((n) => n.name).sort(), Object.keys(scanPages('src/views/admin')).sort())
+  assert.deepEqual(nodes.map((n) => n.name).sort(), Object.keys(scanPages('src/views')).sort())
   const server = await createServer({
     configFile: false,
     plugins: [adminPages()],
@@ -34,6 +34,7 @@ test('权限表、注册表与动态路由保持一致', async () => {
       assert.equal(router.resolve(node.path.replace(':themeId', '1')).name, node.name)
       assert.equal(entries[0].children.find((n) => n.name === node.name).hidden, node.hidden)
     }
+    assert.equal(router.resolve('/version').name, 'Version')
     const session = nodes.find((n) => n.name === 'Session')
     registerMenu(router, buildMenu([{ path: 'dir-2', children: [session] }]))
     assert.equal(router.resolve('/maintain/session').name, 'Session')

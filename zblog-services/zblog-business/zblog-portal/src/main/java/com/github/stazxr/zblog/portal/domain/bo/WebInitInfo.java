@@ -37,6 +37,12 @@ public class WebInitInfo implements Serializable {
     @ApiModelProperty("网站链接")
     private Map<String, String> links;
 
+    /**
+     * 最新发布的版本名称
+     */
+    @ApiModelProperty("最新发布的版本名称")
+    private String currentVersion;
+
     public SiteConfig getConfig() {
         return config;
     }
@@ -59,5 +65,13 @@ public class WebInitInfo implements Serializable {
 
     public void setLinks(Map<String, String> links) {
         this.links = links;
+    }
+
+    public String getCurrentVersion() {
+        return currentVersion;
+    }
+
+    public void setCurrentVersion(String currentVersion) {
+        this.currentVersion = currentVersion;
     }
 }

@@ -51,4 +51,11 @@ public interface VersionService extends BaseService<Version> {
      * @param version 读取时的乐观锁版本
      */
     void deleteVersion(Long versionId, Integer version);
+
+    /**
+     * 查询最新发布的版本名称
+     *
+     * @return 最新版本名称，无已发布版本时返回 null
+     */
+    String queryLatestVersionName();
 }

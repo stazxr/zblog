@@ -81,11 +81,13 @@ function isEnabled(value) {
  */
 const footerLinks = computed(() => {
   const links = websiteLinks.value
+  const version = websiteStore.currentVersion
+  const label = /^\d/.test(version) ? `v${version}` : version
 
   return [
     { title: '首页', path: '/', external: false },
     { title: '文章归档', path: '/archive', external: false },
-    { title: '更新日志', path: '/releases', external: false },
+    { title: label ? `更新日志 · ${label}` : '更新日志', path: '/releases', external: false },
     { title: '搜索', path: '/search', external: false },
     { title: '关于我', path: links.ABOUT_ME, external: true },
     { title: '文档', path: links.DOCUMENT, external: true },

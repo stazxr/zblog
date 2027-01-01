@@ -1,4 +1,4 @@
-import MusesList from './muses-list.vue'
+import MusesList from './MusesList.vue'
 
 MusesList.install = app => {
   app.component('MusesList', MusesList)

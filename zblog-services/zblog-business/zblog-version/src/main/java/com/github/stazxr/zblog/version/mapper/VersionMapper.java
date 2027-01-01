@@ -51,4 +51,11 @@ public interface VersionMapper extends BaseMapper<Version> {
      * @return 删除行数
      */
     int deleteDraft(@Param("versionId") Long versionId, @Param("version") Integer version);
+
+    /**
+     * 查询门户最新发布的版本名称
+     *
+     * @return 最新版本名称，无已发布版本时返回 null
+     */
+    String selectLatestPublishedVersionName();
 }

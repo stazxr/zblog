@@ -91,7 +91,7 @@
           />
           <route-fallback v-else-if="$route.meta.status" :status="$route.meta.status" :recent="recentPages" @search="finder?.open()" />
           <router-view v-slot="{ Component }">
-            <!-- 每个缓存标签独立持有一个实例，关闭或刷新只销毁对应页面。 -->
+            <!-- 每个缓存标签独立持有一个实例，关闭或刷新只销毁对应页面 -->
             <keep-alive v-for="tab in cachedTabs" :key="[tab.url, tab.revision].join(':')">
               <component :is="Component" v-if="tab.path === route.path"/>
             </keep-alive>
@@ -101,6 +101,11 @@
         <footer v-if="prefs.footer" class="admin-footer">
           {{ config.copyright.replaceAll('{year}', String(new Date().getFullYear())) }}
           <a href="https://github.com/stazxr/zblog/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a>
+          <template v-if="releaseName">
+            <span aria-hidden="true"> · </span>
+            <router-link v-if="versionPage" :to="versionPage.path" title="查看版本维护">{{ releaseName }}</router-link>
+            <span v-else>{{ releaseName }}</span>
+          </template>
           <span v-if="config.icp"> · </span>
           <a v-if="config.icp" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{{ config.icp }}</a>
         </footer>
@@ -112,6 +117,7 @@
 <script setup>
 import AssistantHost from '../../../zblog-web-ai/shared/AssistantHost.vue'
 import {config} from '@/services/adminConfig'
+import {latestReleaseName, releaseRevision} from '@/services/version'
 import {useSession} from '@/stores/session'
 import {confirmChanges} from '@/router/pageChanges'
 import {useRouter, useRoute} from 'vue-router'
@@ -138,6 +144,7 @@ const {logoutSession} = authApi
 
 defineProps({size: String})
 
+// 递归提取可见的末级页面，供收藏、最近访问和页脚跳转使用
 function destinations(nodes) {
   return nodes
     .filter((node) => !node.hidden)
@@ -147,11 +154,29 @@ function destinations(nodes) {
 const pages = computed(() => destinations(menu.value))
 const session = useSession()
 const menu = computed(() => buildMenu(session.menus, session.perms))
+// 版本号可公开展示，只有菜单中存在版本维护入口时才提供跳转
+const versionPage = computed(() => pages.value.find(page => page.name === 'Version'))
+const releaseName = ref('')
+
+// 登录、开启页脚或版本保存成功时查询最新发布记录，关闭页脚时清空展示值
+watch([() => prefs.footer && session.user?.id, releaseRevision], async ([enabled], previous, onCleanup) => {
+  if (!enabled) {
+    releaseName.value = ''
+    return
+  }
+  let active = true
+  // 上次请求可能晚于新请求返回，监听失效后忽略旧结果
+  onCleanup(() => { active = false })
+  const name = await latestReleaseName().catch(() => '')
+  if (active) releaseName.value = name
+}, { immediate: true })
+
 const route = useRoute()
 const badge = useMenuBadges(menu, route)
 const navigation = menu
 const viewport = window.matchMedia('(max-width:760px)')
 const mobile = ref(viewport.matches)
+// 移动端抽屉独立开关，避免收起抽屉时覆盖桌面端的折叠偏好
 const showMenu = computed({
   get: () => (mobile.value ? mobileOpen.value : !prefs.collapsed),
   set: (value) => {
@@ -160,6 +185,7 @@ const showMenu = computed({
   }
 })
 const mobileOpen = ref(false)
+// 首页固定在首位。path 标识标签，url 保留查询参数和锚点，revision 用于重建页面实例
 const tabs = ref([{path: '/', title: '首页', url: '/', pinned: true, revision: 0}])
 const activeTab = computed(() => tabs.value.find((tab) => tab.path === route.path))
 const {content, cachedTabs} = useTabCache(tabs, activeTab)
@@ -167,9 +193,11 @@ const pageTabs = ref()
 const sidebar = ref()
 const {favoritePages, recentPages, toggle, move, clearRecent} = useMenuLinks(pages, session, route)
 const router = useRouter()
+// 按用户隔离当前浏览器标签页内的工作区记录
 const storageKey = () => 'admin-tabs:' + session.user.id
 let restored = false
 
+// 从当前路由表重新获取标题和缓存策略，跳过已失效或无菜单信息的地址
 function resolveTab({url, pinned}) {
   if (typeof url !== 'string' || !/^\/(?!\/)/.test(url)) return
   const {path, meta} = router.resolve(url)
@@ -177,6 +205,7 @@ function resolveTab({url, pinned}) {
   return {path, url, pinned: !!pinned, title: meta.trail.at(-1), cache: meta.cache, revision: 0}
 }
 
+// 等首次导航和动态路由注册完成后再恢复标签，当前地址优先于存储的旧参数
 router.isReady().then(() => {
   if (!session.user) return
   const restoredTabs = [tabs.value[0]]
@@ -195,6 +224,7 @@ router.isReady().then(() => {
   tabs.value = restoredTabs
 }).catch(() => { /* 首次导航失败由 router.onError 提示 */ })
 watch(
+  // 恢复完成后才允许写回，避免用初始首页覆盖已保存的标签
   [tabs, () => prefs.restore],
   ([items, restore]) => {
     if (!restored || !session.user) return
@@ -208,8 +238,14 @@ watch(
   {deep: true}
 )
 
+// 权限请求序号用于丢弃过期响应，退出登录时也会递增
 let version = 0
 
+/**
+ * 同步授权变更，保留仍可访问的标签和未受影响的缓存实例
+ *
+ * 当前页面失去访问权限时返回首页，用户取消确认时保留现有工作区
+ */
 async function refreshAccess() {
   const current = ++version
   try {
@@ -219,12 +255,14 @@ async function refreshAccess() {
     const next = buildMenu(menus, perms || [])
     const pagesByPath = new Map()
 
+    // 隐藏页面也可能通过站内链接打开，权限检查要遍历完整菜单树
     function collect(entry) {
       if (entry.component) pagesByPath.set(entry.path, entry)
       entry.children.forEach(collect)
     }
 
     next.forEach(collect)
+    // 路由被移除、组件被替换或缓存策略改变时，先确认受影响页面的未保存编辑
     const affected = tabs.value.filter((tab) => {
       const {view, cache} = router.resolve(tab.url).meta
       const entry = pagesByPath.get(tab.path)
@@ -235,6 +273,7 @@ async function refreshAccess() {
       return
     }
     if (current !== version || !session.user) return
+    // 确认期间可能再次刷新权限，只有最新请求可以替换路由并重建受影响的标签
     registerMenu(router, next)
     session.$patch((state) => {
       state.user = user
@@ -254,8 +293,10 @@ async function refreshAccess() {
   }
 }
 
+// 授权页面保存后通过注入的回调刷新当前会话，无需重新登录
 provide('refreshAccess', refreshAccess)
 watch(
+  // 同一路径只更新完整地址，首次访问有面包屑的页面时新增标签
   () => route.fullPath,
   (url) => {
     if (activeTab.value) activeTab.value.url = url
@@ -271,15 +312,17 @@ watch(
   {immediate: true}
 )
 
+// 离开非缓存页面会销毁实例，需要先检查未保存的内容
 const removeGuard = router.beforeEach((to, from) => {
   const paths = from.meta.cache ? [] : [from.path]
-  // 同一标签打开另一篇文章时，即使原编辑页在后台也要确认。
+  // 同一标签打开另一篇文章时，即使原编辑页在后台也要确认
   const target = tabs.value.find((tab) => tab.path === to.path)
   if (target?.cache && target.url !== to.fullPath) paths.push(target.path)
   return confirmChanges(paths)
 })
 onBeforeUnmount(removeGuard)
 
+// 跨过窄屏断点时关闭抽屉，保留桌面端侧栏偏好
 function resize() {
   mobile.value = viewport.matches
   mobileOpen.value = false
@@ -298,6 +341,7 @@ function fullscreen() {
   else document.documentElement.requestFullscreen()
 }
 
+// 会话初始化失败时重载整个应用，正常情况下只刷新活动标签
 function reload() {
   if (session.error) return window.location.reload()
   return pageTabs.value?.refresh()
@@ -305,6 +349,7 @@ function reload() {
 
 const leaving = ref(false)
 
+// 服务端退出成功后清理当前用户的最近访问和标签，再重置会话
 async function logout() {
   leaving.value = true
   try {

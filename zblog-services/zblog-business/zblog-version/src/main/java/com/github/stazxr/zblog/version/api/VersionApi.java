@@ -18,4 +18,11 @@ public interface VersionApi {
      * @return 已发布的修订版本
      */
     PageResult<PublishedVersion> queryPublishedVersions(PageParam pageParam);
+
+    /**
+     * 查询门户最新发布的版本名称
+     *
+     * @return 最新版本名称，无已发布版本时返回 null
+     */
+    String queryLatestPublishedVersionName();
 }

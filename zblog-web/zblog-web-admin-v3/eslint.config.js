@@ -42,7 +42,7 @@ export default [
 
   // 菜单主页面沿用 permission.COMPONENT_NAME 中的单词名称。
   {
-    files: ['src/views/admin/**/index.vue'],
+    files: ['src/views/admin/**/index.vue', 'src/views/*/index.vue'],
     rules: {
       'vue/multi-word-component-names': [
         'error',

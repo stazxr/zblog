@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.github.stazxr.zblog.core.base.BaseConst;
 import com.github.stazxr.zblog.foundation.router.ApiVersion;
 import com.github.stazxr.zblog.foundation.router.Router;
+import com.github.stazxr.zblog.foundation.router.RouterLevel;
 import com.github.stazxr.zblog.foundation.validation.group.Create;
 import com.github.stazxr.zblog.foundation.validation.group.Update;
 import com.github.stazxr.zblog.log.annotation.Log;
@@ -110,5 +111,18 @@ public class VersionController {
     @Router(name = "删除版本", code = "VERSD001")
     public void deleteVersion(@RequestParam Long versionId, @RequestParam Integer version) {
         versionService.deleteVersion(versionId, version);
+    }
+
+    /**
+     * 查询最新发布的版本名称
+     *
+     * @return 最新版本名称，无已发布版本时返回 null
+     */
+    @GetMapping(value = "/queryLatestVersionName")
+    @ApiOperation("查询最新发布的版本名称")
+    @ApiVersion(BaseConst.ApiVersion.V_5_0_0)
+    @Router(name = "查询最新发布的版本名称", code = "VERSQ003", level = RouterLevel.PUBLIC)
+    public String queryLatestVersionName() {
+        return versionService.queryLatestVersionName();
     }
 }

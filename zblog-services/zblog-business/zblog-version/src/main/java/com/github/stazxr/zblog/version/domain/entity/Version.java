@@ -40,11 +40,6 @@ public class Version extends BaseEntity {
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private LocalDateTime publishedTime;
 
-    /**
-     * 版本排序
-     */
-    private Integer sort;
-
     public Long getId() {
         return id;
     }
@@ -75,13 +70,5 @@ public class Version extends BaseEntity {
 
     public void setPublishedTime(LocalDateTime publishedTime) {
         this.publishedTime = publishedTime;
-    }
-
-    public Integer getSort() {
-        return sort;
-    }
-
-    public void setSort(Integer sort) {
-        this.sort = sort;
     }
 }

@@ -11,6 +11,7 @@ export const useWebsiteStore = defineStore('website', () => {
   // =========================
 
   // 网站配置信息
+  const currentVersion = ref('')
   const websiteConfig = ref({})
 
   // 链接信息
@@ -32,6 +33,7 @@ export const useWebsiteStore = defineStore('website', () => {
     const res = await api.portal.init()
     const data = res.data || {}
 
+    currentVersion.value = String(data.currentVersion || '').trim()
     websiteConfig.value = data.config || {}
     links.value = data.links || {}
     pages.value = data.pages || {}
@@ -55,6 +57,7 @@ export const useWebsiteStore = defineStore('website', () => {
 
   return {
     refreshPages,
+    currentVersion,
     websiteConfig,
     links,
     pages,

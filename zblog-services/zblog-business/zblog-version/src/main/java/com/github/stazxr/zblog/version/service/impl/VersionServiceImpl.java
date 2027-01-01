@@ -117,6 +117,16 @@ public class VersionServiceImpl extends BaseServiceImpl<VersionMapper, Version> 
         ThrowUtils.throwIf(deleted != 1, VersionErrorCode.EVERSA001);
     }
 
+    /**
+     * 查询最新发布的版本名称
+     *
+     * @return 最新版本名称，无已发布版本时返回 null
+     */
+    @Override
+    public String queryLatestVersionName() {
+        return baseMapper.selectLatestPublishedVersionName();
+    }
+
     private void checkVersion(Version version) {
         // 检查版本名称是否存在
         version.setVersionName(version.getVersionName().trim());

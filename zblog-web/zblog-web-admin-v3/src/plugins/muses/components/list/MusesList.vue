@@ -14,6 +14,7 @@
     <div class="table-frame" :class="{ refreshing: loading && rows.length }">
       <span v-if="loading" class="sr-only" role="status">正在加载列表</span>
       <el-table
+        ref="tableRef"
         border
         @header-dragend="(width, old, column) => tools?.rememberWidth(width, column)"
         v-bind="tableProps"
@@ -65,6 +66,7 @@ const props = defineProps({
 })
 defineEmits(['sort'])
 const filters = ref({ ...props.initialFilters })
+const tableRef = ref(null)
 const selected = ref(null)
 const rows = ref([])
 const page = ref(1)
@@ -86,6 +88,7 @@ async function load() {
   const current = ++sequence
   requestedPage = page.value
   requestedSize = size.value
+  tableRef.value?.setCurrentRow()
   selected.value = null
   loading.value = true
   error.value = ''
@@ -161,6 +164,9 @@ defineExpose({ load, refresh, search, reset, searchWith })
 .el-table :deep(th) {
   font-size: 12px;
   font-weight: 600;
+}
+.el-table :deep(.el-table__body td.el-table__cell) {
+  transition: none;
 }
 .el-table :deep(.current-row > td:first-child) {
   box-shadow: inset 3px 0 var(--admin-accent);

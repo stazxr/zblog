@@ -40,12 +40,6 @@ public class VersionVo extends VersionedVo {
     @ApiModelProperty("发布时间")
     private LocalDateTime publishedTime;
 
-    /**
-     * 版本排序
-     */
-    @ApiModelProperty("版本排序")
-    private Integer sort;
-
     public Long getId() {
         return id;
     }
@@ -76,13 +70,5 @@ public class VersionVo extends VersionedVo {
 
     public void setPublishedTime(LocalDateTime publishedTime) {
         this.publishedTime = publishedTime;
-    }
-
-    public Integer getSort() {
-        return sort;
-    }
-
-    public void setSort(Integer sort) {
-        this.sort = sort;
     }
 }

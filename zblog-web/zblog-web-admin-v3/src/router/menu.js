@@ -30,6 +30,7 @@ export function buildMenu(nodes, perms, ancestors = [], paths = new Set()) {
       }
     }
     if (!node.path.trim() || /^(?:[a-z]+:|\/\/)|[?#\\()*]|(?:^|\/)\.{1,2}(?:\/|$)/i.test(node.path)) return []
+    // 页面直接使用权限配置的路由，目录使用独立标识以免与页面路径冲突
     const path = node.name ? node.path : '/@group/' + node.path
     if (
       node.name &&

@@ -40,7 +40,7 @@ export default function adminPages() {
   return {
     name: 'admin-pages',
     configResolved(config) {
-      root = join(config.root, 'src/views/admin')
+      root = join(config.root, 'src/views')
     },
     resolveId(name) {
       if (name === id) return '\0' + id
@@ -50,7 +50,7 @@ export default function adminPages() {
       const pages = scanPages(root)
       previous = JSON.stringify(pages)
       const imports = Object.entries(pages).map(
-        ([key, path]) => key + ':()=>import(' + JSON.stringify('/src/views/admin/' + path) + ')'
+        ([key, path]) => key + ':()=>import(' + JSON.stringify('/src/views/' + path) + ')'
       )
       return 'export const paths=' + previous + ';export default {' + imports.join(',') + '}'
     },

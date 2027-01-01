@@ -10,23 +10,33 @@ import com.github.stazxr.zblog.foundation.security.SecurityUtils;
 import com.github.stazxr.zblog.portal.domain.bo.WebInitInfo;
 import com.github.stazxr.zblog.site.api.SiteApi;
 import com.github.stazxr.zblog.site.api.model.CommentEmojiVo;
+import com.github.stazxr.zblog.version.api.VersionApi;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** 门户网站配置接口 */
+/**
+ * 门户网站配置接口
+ *
+ * @author SunTao
+ * @since 2026-08-22
+ */
 @RestController
 @RequestMapping("/api/portal")
-@Api(value = "PortalSiteController", tags = {"门户网站配置"})
+@Api(value = "PortalSiteController", tags = { "门户网站配置" })
 public class PortalSiteController {
     private final SiteApi siteApi;
+
     private final AppearanceApi appearanceApi;
 
-    public PortalSiteController(SiteApi siteApi, AppearanceApi appearanceApi) {
+    private final VersionApi versionApi;
+
+    public PortalSiteController(SiteApi siteApi, AppearanceApi appearanceApi, VersionApi versionApi) {
         this.siteApi = siteApi;
         this.appearanceApi = appearanceApi;
+        this.versionApi = versionApi;
     }
 
     /**
@@ -42,6 +52,7 @@ public class PortalSiteController {
         WebInitInfo info = new WebInitInfo();
         info.setConfig(siteApi.getConfig());
         Long userId = SecurityUtils.isAuthenticated() ? SecurityUtils.getLoginId() : null;
+        info.setCurrentVersion(versionApi.queryLatestPublishedVersionName());
         info.setPages(appearanceApi.queryPageInfo(userId, Context.get("x-client-type")));
         info.setLinks(siteApi.getLinks());
         return info;

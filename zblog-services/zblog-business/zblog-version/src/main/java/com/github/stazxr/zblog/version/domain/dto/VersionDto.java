@@ -43,15 +43,6 @@ public class VersionDto extends VersionedDto {
     private String updateContent;
 
     /**
-     * 版本排序
-     */
-    @NotNull(groups = {Create.class, Update.class}, message = "{PARAM_SORT_REQUIRED}")
-    @Min(value = 1, groups = {Create.class, Update.class}, message = "{PARAM_SORT_MIN1}")
-    @Max(value = 99999, groups = {Create.class, Update.class}, message = "{PARAM_SORT_MAX99999}")
-    @ApiModelProperty("版本排序")
-    private Integer sort;
-
-    /**
      * 是否在门户公开更新说明
      */
     @NotNull(groups = {Create.class, Update.class})
@@ -79,14 +70,6 @@ public class VersionDto extends VersionedDto {
 
     public void setUpdateContent(String updateContent) {
         this.updateContent = updateContent;
-    }
-
-    public Integer getSort() {
-        return sort;
-    }
-
-    public void setSort(Integer sort) {
-        this.sort = sort;
     }
 
     public Boolean getPublished() {

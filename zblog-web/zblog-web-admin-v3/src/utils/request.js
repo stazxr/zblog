@@ -19,7 +19,11 @@ const STATUS_MESSAGES = {
   504: '服务器响应超时，请稍后重试'
 }
 
-const json = JsonBig({ storeAsString: true, protoAction: 'error', constructorAction: 'error' })
+const json = JsonBig({
+  storeAsString: true,
+  protoAction: 'error',
+  constructorAction: 'error'
+})
 
 // 在 Axios 默认 JSON 解析之前保留长整型编号，非 JSON 错误页交给状态码处理。
 function parseBody(value) {
@@ -151,6 +155,20 @@ export function get(url, params, options = {}) {
 export function post(url, data, options = {}) {
   // 交由 Axios 区分 JSON、URLSearchParams 和带 boundary 的 FormData。
   return send({ ...options, url, method: 'post', data })
+}
+
+// 页面自行提示错误，成功时直接获取业务数据
+export const dataRequest = {
+  get: (url, params, options) => get(url, params, {
+    silent: true,
+    dataOnly: true,
+    ...options
+  }),
+  post: (url, data, options) => post(url, data, {
+    silent: true,
+    dataOnly: true,
+    ...options
+  })
 }
 
 const methods = { get, post }

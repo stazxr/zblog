@@ -39,4 +39,14 @@ public class VersionApiImpl implements VersionApi {
         );
         return PageResult.from(page);
     }
+
+    /**
+     * 查询门户最新发布的版本名称
+     *
+     * @return 最新版本名称，无已发布版本时返回 null
+     */
+    @Override
+    public String queryLatestPublishedVersionName() {
+        return versionMapper.selectLatestPublishedVersionName();
+    }
 }

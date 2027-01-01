@@ -1,3 +1,4 @@
+import MusesForm from './components/form'
 import MusesDialog from './components/dialog'
 import MusesTableToolbar from './components/table-toolbar'
 import { defineAsyncComponent } from 'vue'
@@ -11,6 +12,7 @@ import { MusesMarkdownEditor, MusesMarkdownPreview } from './components/markdown
 export { MusesMessage }
 
 const components = {
+  MusesForm,
   MusesDialog,
   MusesTableToolbar,
   MusesSearchForm,
